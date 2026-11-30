@@ -36,6 +36,7 @@ type viewMemo struct {
 	// current and upNext are the Mirror's, never copied per build.
 	current      kept[playingKey, catalog.Song]
 	upNext       kept[playingKey, []catalog.Song]
+	queue        kept[queueKey, string] // the Queue page's line under the title
 	banner       kept[remote.Link, bannerText]
 	devtoolsStep string
 	rows         map[string]*rowText

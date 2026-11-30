@@ -75,6 +75,7 @@ var navItems = [...]navTarget{
 	{key: "Home", path: pathHome, label: locales.NavHome, icon: icHome},
 	{key: "Explore", path: pathExplore, label: locales.NavExplore, icon: icCompass},
 	{key: "Library", path: pathLibrary, label: locales.NavLibrary, icon: icLibrary},
+	{key: "Queue", path: pathQueue, label: locales.Queue, icon: icQueue},
 }
 
 func (a *app) navItem(c *ui.Context, item *navTarget) {

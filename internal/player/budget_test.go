@@ -110,4 +110,12 @@ func TestBudgetQueueEdits(t *testing.T) {
 		p.Enqueue(ids, true)
 		p.Remove(p.at + 1)
 	})
+	// 0 allocs today: a scan for each song named.
+	first, last := p.queue[p.order[10]], p.queue[p.order[bigQueue-10]]
+	budget.Allocs(t, 0, 100, func() {
+		p.MoveSong(first, last)
+		p.MoveSong(first, "")
+		p.Enqueue(ids, true)
+		p.RemoveSong("new")
+	})
 }

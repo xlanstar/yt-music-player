@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"math"
-	"slices"
 	"strings"
 	"time"
 	"yt-music-player/internal/api"
@@ -585,20 +584,12 @@ func (m *model) enqueue() bool {
 	}
 	switch it.kind {
 	case itemSong:
+		m.tell(remote.QueuedNotice(m.mirror.Queue(), it.song))
 		m.ctl.Enqueue([]string{it.song.ID}, false, []catalog.Song{it.song})
-		if slices.Contains(m.mirror.Queue(), it.song.ID) {
-			m.say(locales.TuiAlreadyQueued(it.song.Title))
-		} else {
-			m.say(locales.TuiQueued(it.song.Title))
-		}
 	case itemPlayAll:
 		songs := p.songs()
+		m.tell(remote.QueuedSongsNotice(m.mirror.Queue(), songs))
 		m.ctl.Enqueue(songIDs(songs), false, songs)
-		if n := unqueued(m.mirror.Queue(), songs); n > 0 {
-			m.say(locales.TuiQueuedSongs(n))
-		} else {
-			m.say(locales.TuiAllQueued())
-		}
 	default:
 		return false
 	}
@@ -613,25 +604,9 @@ func (m *model) remove() bool {
 	if !ok || p.list != &m.queue || it.kind != itemSong {
 		return false
 	}
-	m.ctl.Remove(min(max(p.list.cursor, 0), p.n-1))
-	m.say(locales.TuiRemoved(it.song.Title))
+	m.ctl.Remove(min(max(p.list.cursor, 0), p.n-1), it.song.ID)
+	m.tell(remote.RemovedNotice(it.song))
 	return true
-}
-
-// unqueued counts the songs, each once, not in queue.
-func unqueued(queue []string, songs []catalog.Song) int {
-	seen := make(map[string]struct{}, len(queue)+len(songs))
-	for _, id := range queue {
-		seen[id] = struct{}{}
-	}
-	n := 0
-	for _, s := range songs {
-		if _, ok := seen[s.ID]; !ok {
-			seen[s.ID] = struct{}{}
-			n++
-		}
-	}
-	return n
 }
 
 // like likes or unlikes the selected song; on a page without a list, the

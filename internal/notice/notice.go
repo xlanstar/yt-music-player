@@ -1,6 +1,7 @@
-// Package notice holds messages for the user produced outside a build
-// (by the session, playback and the settings). The app shows them on its
-// next build, as a toast or in the sign-in sheet, all through one path.
+// Package notice holds messages for the user, made by ytmd, the session,
+// playback, the settings and the front-ends' controls. Each front-end
+// shows them all through one path: the Desktop as a toast or in the
+// sign-in sheet, the TUI in its status line.
 //
 // A Notice holds no text, only plain data: codes naming its messages, and
 // their arguments. Whoever shows it says them in the user's language (see
@@ -53,6 +54,11 @@ const (
 	ThemeReadFailed           // Couldn’t read the theme {name}
 	ThemeFallback             // {reason}. The default theme shows instead.
 	LayoutFailed              // Couldn’t use your layout
+	Queued                    // Added “{title}” to the queue
+	QueuedSongs               // Added {N} songs to the queue
+	AlreadyQueued             // “{title}” is already in the queue
+	AllQueued                 // These songs are already in the queue
+	Removed                   // Removed “{title}” from the queue
 
 	// NumCodes is the length of a table indexed by Code.
 	NumCodes
@@ -80,6 +86,7 @@ const (
 	TopicPlayback Topic = "playback" // a song failed to play
 	TopicSignIn   Topic = "sign-in"  // something needs an account
 	TopicControl  Topic = "control"  // the daemon failed a control or did not answer
+	TopicQueue    Topic = "queue"    // songs were added to or removed from the queue
 
 	TopicSettingsSave Topic = "settings-save" // the settings failed to save
 	TopicSettingsRead Topic = "settings-read" // the settings failed to read

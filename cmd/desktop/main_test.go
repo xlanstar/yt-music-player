@@ -308,7 +308,7 @@ func TestPanelToggles(t *testing.T) {
 	}
 	// Reopen it mid-close, then close it mid-open.
 	tt.Advance(2 * frameTime)
-	click(t, tt, "Queue")
+	click(t, tt, "Show queue")
 	tt.Advance(2 * frameTime)
 	if !a.panel.isShown || a.panel.tab != tabQueue {
 		t.Fatalf("panel %v tab %d after reopening it", a.panel.isShown, a.panel.tab)

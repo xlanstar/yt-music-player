@@ -908,6 +908,86 @@ func (msgs Messages) Queue() string {
 	return Catalog.Format(msgs.locale, "queue", nil)
 }
 
+// QueueEmpty says "The queue is empty"
+// in the language the app shows.
+func QueueEmpty() string { return In(i18n.Locale()).QueueEmpty() }
+
+// QueueEmpty says "The queue is empty"
+// in the language of msgs.
+func (msgs Messages) QueueEmpty() string {
+	return Catalog.Format(msgs.locale, "queueEmpty", nil)
+}
+
+// QueueEmptyHint says "Find songs in Search or your Library, then play them or add them to the queue."
+// in the language the app shows.
+//
+// The Queue page while nothing is queued.
+func QueueEmptyHint() string { return In(i18n.Locale()).QueueEmptyHint() }
+
+// QueueEmptyHint says "Find songs in Search or your Library, then play them or add them to the queue."
+// in the language of msgs.
+//
+// The Queue page while nothing is queued.
+func (msgs Messages) QueueEmptyHint() string {
+	return Catalog.Format(msgs.locale, "queueEmptyHint", nil)
+}
+
+// QueueLength says "{count, plural, one {# song} other {# songs}} · {minutes, plural, one {# min} other {# min}}"
+// in the language the app shows.
+//
+// Under the Queue page's title: how many songs the queue holds, and how
+// long they play.
+func QueueLength(count int, minutes int) string { return In(i18n.Locale()).QueueLength(count, minutes) }
+
+// QueueLength says "{count, plural, one {# song} other {# songs}} · {minutes, plural, one {# min} other {# min}}"
+// in the language of msgs.
+//
+// Under the Queue page's title: how many songs the queue holds, and how
+// long they play.
+func (msgs Messages) QueueLength(count int, minutes int) string {
+	return Catalog.Format(msgs.locale, "queueLength", map[string]any{"count": count, "minutes": minutes})
+}
+
+// AddToQueue says "Add to queue"
+// in the language the app shows.
+//
+// A button that adds a song, or an album's or playlist's songs, to the end
+// of the queue.
+func AddToQueue() string { return In(i18n.Locale()).AddToQueue() }
+
+// AddToQueue says "Add to queue"
+// in the language of msgs.
+//
+// A button that adds a song, or an album's or playlist's songs, to the end
+// of the queue.
+func (msgs Messages) AddToQueue() string {
+	return Catalog.Format(msgs.locale, "addToQueue", nil)
+}
+
+// RemoveFromQueue says "Remove from queue"
+// in the language the app shows.
+func RemoveFromQueue() string { return In(i18n.Locale()).RemoveFromQueue() }
+
+// RemoveFromQueue says "Remove from queue"
+// in the language of msgs.
+func (msgs Messages) RemoveFromQueue() string {
+	return Catalog.Format(msgs.locale, "removeFromQueue", nil)
+}
+
+// ClearUpNext says "Clear up next"
+// in the language the app shows.
+//
+// A button on the Queue page: removes the songs after the one playing.
+func ClearUpNext() string { return In(i18n.Locale()).ClearUpNext() }
+
+// ClearUpNext says "Clear up next"
+// in the language of msgs.
+//
+// A button on the Queue page: removes the songs after the one playing.
+func (msgs Messages) ClearUpNext() string {
+	return Catalog.Format(msgs.locale, "clearUpNext", nil)
+}
+
 // Mute says "Mute"
 // in the language the app shows.
 func Mute() string { return In(i18n.Locale()).Mute() }
@@ -1960,6 +2040,72 @@ func (msgs Messages) NoticeControlFailed() string {
 	return Catalog.Format(msgs.locale, "noticeControlFailed", nil)
 }
 
+// NoticeQueued says "Added “{title}” to the queue"
+// in the language the app shows.
+func NoticeQueued(title string) string { return In(i18n.Locale()).NoticeQueued(title) }
+
+// NoticeQueued says "Added “{title}” to the queue"
+// in the language of msgs.
+func (msgs Messages) NoticeQueued(title string) string {
+	return Catalog.Format(msgs.locale, "noticeQueued", map[string]any{"title": title})
+}
+
+// NoticeQueuedSongs says "Added {count, plural, one {# song} other {# songs}} to the queue"
+// in the language the app shows.
+func NoticeQueuedSongs(count int) string { return In(i18n.Locale()).NoticeQueuedSongs(count) }
+
+// NoticeQueuedSongs says "Added {count, plural, one {# song} other {# songs}} to the queue"
+// in the language of msgs.
+func (msgs Messages) NoticeQueuedSongs(count int) string {
+	return Catalog.Format(msgs.locale, "noticeQueuedSongs", map[string]any{"count": count})
+}
+
+// NoticeAlreadyQueued says "“{title}” is already in the queue"
+// in the language the app shows.
+//
+// After adding a song to the queue: it was queued already, so nothing was
+// added.
+func NoticeAlreadyQueued(title string) string { return In(i18n.Locale()).NoticeAlreadyQueued(title) }
+
+// NoticeAlreadyQueued says "“{title}” is already in the queue"
+// in the language of msgs.
+//
+// After adding a song to the queue: it was queued already, so nothing was
+// added.
+func (msgs Messages) NoticeAlreadyQueued(title string) string {
+	return Catalog.Format(msgs.locale, "noticeAlreadyQueued", map[string]any{"title": title})
+}
+
+// NoticeAllQueued says "These songs are already in the queue"
+// in the language the app shows.
+//
+// After adding an album's or playlist's songs to the queue: all were queued
+// already, so nothing was added.
+func NoticeAllQueued() string { return In(i18n.Locale()).NoticeAllQueued() }
+
+// NoticeAllQueued says "These songs are already in the queue"
+// in the language of msgs.
+//
+// After adding an album's or playlist's songs to the queue: all were queued
+// already, so nothing was added.
+func (msgs Messages) NoticeAllQueued() string {
+	return Catalog.Format(msgs.locale, "noticeAllQueued", nil)
+}
+
+// NoticeRemoved says "Removed “{title}” from the queue"
+// in the language the app shows.
+//
+// A song was taken out of the queue.
+func NoticeRemoved(title string) string { return In(i18n.Locale()).NoticeRemoved(title) }
+
+// NoticeRemoved says "Removed “{title}” from the queue"
+// in the language of msgs.
+//
+// A song was taken out of the queue.
+func (msgs Messages) NoticeRemoved(title string) string {
+	return Catalog.Format(msgs.locale, "noticeRemoved", map[string]any{"title": title})
+}
+
 // QuitAndStop says "Quit and Stop Playback"
 // in the language the app shows.
 //
@@ -2800,16 +2946,6 @@ func (msgs Messages) TuiNothingPlaying() string {
 	return Catalog.Format(msgs.locale, "tuiNothingPlaying", nil)
 }
 
-// TuiQueueEmpty says "The queue is empty"
-// in the language the app shows.
-func TuiQueueEmpty() string { return In(i18n.Locale()).TuiQueueEmpty() }
-
-// TuiQueueEmpty says "The queue is empty"
-// in the language of msgs.
-func (msgs Messages) TuiQueueEmpty() string {
-	return Catalog.Format(msgs.locale, "tuiQueueEmpty", nil)
-}
-
 // TuiQueueEmptyHint says "Find songs in Search or Library, then press enter to play them or a to add them."
 // in the language the app shows.
 //
@@ -2838,74 +2974,6 @@ func TuiSearchHint() string { return In(i18n.Locale()).TuiSearchHint() }
 // untranslated.
 func (msgs Messages) TuiSearchHint() string {
 	return Catalog.Format(msgs.locale, "tuiSearchHint", nil)
-}
-
-// TuiQueued says "Added “{title}” to the queue"
-// in the language the app shows.
-func TuiQueued(title string) string { return In(i18n.Locale()).TuiQueued(title) }
-
-// TuiQueued says "Added “{title}” to the queue"
-// in the language of msgs.
-func (msgs Messages) TuiQueued(title string) string {
-	return Catalog.Format(msgs.locale, "tuiQueued", map[string]any{"title": title})
-}
-
-// TuiQueuedSongs says "Added {count, plural, one {# song} other {# songs}} to the queue"
-// in the language the app shows.
-func TuiQueuedSongs(count int) string { return In(i18n.Locale()).TuiQueuedSongs(count) }
-
-// TuiQueuedSongs says "Added {count, plural, one {# song} other {# songs}} to the queue"
-// in the language of msgs.
-func (msgs Messages) TuiQueuedSongs(count int) string {
-	return Catalog.Format(msgs.locale, "tuiQueuedSongs", map[string]any{"count": count})
-}
-
-// TuiAlreadyQueued says "“{title}” is already in the queue"
-// in the language the app shows.
-//
-// The terminal player after a: the song was queued already, so nothing was
-// added.
-func TuiAlreadyQueued(title string) string { return In(i18n.Locale()).TuiAlreadyQueued(title) }
-
-// TuiAlreadyQueued says "“{title}” is already in the queue"
-// in the language of msgs.
-//
-// The terminal player after a: the song was queued already, so nothing was
-// added.
-func (msgs Messages) TuiAlreadyQueued(title string) string {
-	return Catalog.Format(msgs.locale, "tuiAlreadyQueued", map[string]any{"title": title})
-}
-
-// TuiRemoved says "Removed “{title}” from the queue"
-// in the language the app shows.
-//
-// The terminal player after backspace on the queue: the selected song was
-// taken out of it.
-func TuiRemoved(title string) string { return In(i18n.Locale()).TuiRemoved(title) }
-
-// TuiRemoved says "Removed “{title}” from the queue"
-// in the language of msgs.
-//
-// The terminal player after backspace on the queue: the selected song was
-// taken out of it.
-func (msgs Messages) TuiRemoved(title string) string {
-	return Catalog.Format(msgs.locale, "tuiRemoved", map[string]any{"title": title})
-}
-
-// TuiAllQueued says "These songs are already in the queue"
-// in the language the app shows.
-//
-// The terminal player after a on a collection whose songs were all queued
-// already, so nothing was added.
-func TuiAllQueued() string { return In(i18n.Locale()).TuiAllQueued() }
-
-// TuiAllQueued says "These songs are already in the queue"
-// in the language of msgs.
-//
-// The terminal player after a on a collection whose songs were all queued
-// already, so nothing was added.
-func (msgs Messages) TuiAllQueued() string {
-	return Catalog.Format(msgs.locale, "tuiAllQueued", nil)
 }
 
 // TuiSignedOutTitle says "You’re not signed in"

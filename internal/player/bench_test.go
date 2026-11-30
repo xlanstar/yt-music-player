@@ -213,6 +213,17 @@ func BenchmarkMove(b *testing.B) {
 	}
 }
 
+// BenchmarkMoveSong finds both songs of a long queue by ID, then moves.
+func BenchmarkMoveSong(b *testing.B) {
+	p := bigPlayer()
+	first, last := p.queue[p.order[10]], p.queue[p.order[bigQueue-10]]
+	b.ReportAllocs()
+	for b.Loop() {
+		p.MoveSong(first, last)
+		p.MoveSong(first, "")
+	}
+}
+
 // enqueueCases enqueue a collection of 100 songs already in a long queue,
 // past fewIDs, so the queue is indexed; their budgets live here.
 var enqueueCases = []struct {

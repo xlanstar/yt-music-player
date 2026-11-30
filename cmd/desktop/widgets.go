@@ -109,12 +109,14 @@ func (a *app) likeButton(c *ui.Context, id string, size btnSize) {
 	}
 }
 
-func (a *app) shuffleButton(c *ui.Context, size btnSize) {
+func (a *app) shuffleButton(c *ui.Context, size btnSize) ui.Element {
 	isShuffled := a.mirror.State().Shuffled
 	opts := iconOpts{isOn: isShuffled, isToggle: true, isChecked: isShuffled}
-	if iconButton(c, "shuffle", icShuffle, locales.Shuffle(), size, opts).Clicked() {
+	b := iconButton(c, "shuffle", icShuffle, locales.Shuffle(), size, opts)
+	if b.Clicked() {
 		a.client.ToggleShuffle()
 	}
+	return b
 }
 
 type pillStyle uint8

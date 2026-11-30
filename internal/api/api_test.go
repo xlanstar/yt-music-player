@@ -81,8 +81,8 @@ func fullFrame() *Frame {
 		Call: &Call{
 			Method: MethodPlay,
 			IDs:    &IDsArgs{IDs: []string{"a", "b"}, Start: 1, Next: true, Songs: songs},
-			Index:  &IndexArgs{Index: 2},
-			Move:   &MoveArgs{From: 1, To: 4},
+			Index:  &IndexArgs{Index: 2, ID: "s2"},
+			Move:   &MoveArgs{From: 1, To: 4, ID: "s1", Before: "s5"},
 			Seek:   &SeekArgs{Seconds: 12.5},
 			Volume: &VolumeArgs{Volume: 0.4},
 			Query:  &QueryArgs{Query: "lofi"},

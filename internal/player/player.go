@@ -520,6 +520,48 @@ func (p *Player) Move(from, to int) {
 	p.gen++
 }
 
+// RemoveSong takes song id out of the queue, wherever it is now, as
+// Remove does: a front-end may have seen the queue before another edit.
+// A song not queued is out already.
+func (p *Player) RemoveSong(id string) {
+	if at := p.find(id); at >= 0 {
+		p.Remove(at)
+	}
+}
+
+// MoveSong moves song id to just before song before, or to the end when
+// before is "", wherever both are now, as Move does. A song not queued
+// moves nothing.
+func (p *Player) MoveSong(id, before string) {
+	from := p.find(id)
+	if from < 0 {
+		return
+	}
+	to := len(p.order) - 1
+	if before != "" {
+		at := p.find(before)
+		if at < 0 {
+			return
+		}
+		// Before at, once from is out of the way.
+		to = at
+		if at > from {
+			to--
+		}
+	}
+	p.Move(from, to)
+}
+
+// find returns song id's index in play order, -1 when it is not queued.
+func (p *Player) find(id string) int {
+	for at, i := range p.order {
+		if p.queue[i] == id {
+			return at
+		}
+	}
+	return -1
+}
+
 // move moves s[from] to s[to], shifting what lies between.
 func move[T any](s []T, from, to int) {
 	v := s[from]

@@ -55,7 +55,7 @@ type app struct {
 
 	// goTo, showLook and actions are made once: a func made per build
 	// allocates.
-	goTo     [3]func()
+	goTo     [len(navItems)]func()
 	showLook func()
 	actions  actions
 
@@ -105,6 +105,7 @@ type panelState struct {
 type pageState struct {
 	mood    int
 	library [len(libraryTabs)]ui.ListState
+	queue   queueState
 }
 
 // seenState is what reconcile last acted on (the loader's location, the
@@ -155,9 +156,11 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 	a.mirror = a.client.Mirror()
 	a.loader = loader.New(a.client, &a.fetches, cat, a.post)
 	a.connectAccount(cat, clientPost, accountCache)
-	for i, path := range [...]string{pathHome, pathExplore, pathLibrary} {
+	for i := range navItems {
+		path := navItems[i].path
 		a.goTo[i] = func() { a.router.Push(path) }
 	}
+	a.page.queue.list.Reorder = a.reorder
 	a.showLook = a.openLook
 	ctl := a.client
 	a.actions = actions{
@@ -215,6 +218,7 @@ func (a *app) reconcile(c *ui.Context) {
 	a.syncLanguage()
 	a.syncQuery()
 	a.syncLoad()
+	a.syncQueue()
 	a.syncAccount(c)
 	a.syncNotices(c)
 	a.announceLink(c)

@@ -197,6 +197,10 @@ func (a *app) collectionActions(c *ui.Context, songs []catalog.Song) {
 		}
 		ui.Box(c).Width(th.Space(1.5))
 		a.shuffleButton(c, btnAction)
+		enqueue := iconOpts{isDisabled: len(songs) == 0}
+		if iconButton(c, "enqueue", icListPlus, locales.AddToQueue(), btnAction, enqueue).Clicked() {
+			a.enqueueAll(c, songs)
+		}
 		iconButton(c, "save", icPlus, locales.SaveToLibrary(), btnAction, iconOpts{})
 		iconButton(c, "download", icDownload, locales.Download(), btnAction, iconOpts{})
 		iconButton(c, "more", icMore, locales.More(), btnAction, iconOpts{})
@@ -265,20 +269,77 @@ func (a *app) songList(
 	w, top float32,
 	header func(),
 ) {
-	albumWidth := min(max(w*0.24, 120), 260)
-	opts := songRowOpts{isInTable: true, hasActions: true}
-	if showAlbum {
-		opts.art, opts.albumWidth = 40, albumWidth
+	a.songTable(c, state, &songTable{songs: songs, showAlbum: showAlbum}, w, top, header)
+}
+
+// songTable is what a table of songs lists: songs, or the queue's IDs,
+// whose rows read the Mirror's songs rather than a copy of thousands.
+type songTable struct {
+	songs []catalog.Song
+	queue []string
+	// focus is the song whose row takes the keyboard focus, "" none.
+	focus     string
+	showAlbum bool
+}
+
+func (t *songTable) len() int {
+	if t.queue != nil {
+		return len(t.queue)
 	}
-	pageList(c, state, top, len(songs), func(i int) any { return a.rowText(&songs[i]).key }, func() {
-		header()
-		if len(songs) > 0 {
-			tableHead(c, showAlbum, albumWidth)
+	return len(t.songs)
+}
+
+func (a *app) tableSong(t *songTable, i int) catalog.Song {
+	if t.queue != nil {
+		return a.queueSong(t.queue[i])
+	}
+	return t.songs[i]
+}
+
+// tableRows is what a songTable's closures share: one allocation a
+// build, not one for each.
+type tableRows struct {
+	t       songTable
+	opts    songRowOpts
+	focused string
+}
+
+// songTable lists t under header and the table's head, and returns the
+// song whose row has the keyboard focus, "" for none.
+func (a *app) songTable(c *ui.Context, state *ui.ListState, t *songTable, w, top float32, header func()) string {
+	albumWidth := min(max(w*0.24, 120), 260)
+	r := tableRows{t: *t, opts: songRowOpts{isInTable: true, hasActions: true, isQueued: t.queue != nil}}
+	if t.showAlbum {
+		r.opts.art, r.opts.albumWidth = 40, albumWidth
+	}
+	n := t.len()
+	key := func(i int) any {
+		s := a.tableSong(&r.t, i)
+		return a.rowText(&s).key
+	}
+	pageList(c, state, top, n, key, func() {
+		head := ui.Column(c)
+		if state != nil && state.Reorder != nil {
+			// The header is row 0, which drags as rows do: taking the
+			// pointer's moves, it keeps a press on its text, as its
+			// buttons do theirs. Reorder must still ignore row 0.
+			head.Dragged()
 		}
+		head.Children(func() {
+			header()
+			if n > 0 {
+				tableHead(c, r.t.showAlbum, albumWidth)
+			}
+		})
 	}, func(i int) {
-		opts.index = i
-		a.songRow(c, songs[i], opts)
+		s := a.tableSong(&r.t, i)
+		r.opts.index = i
+		r.opts.takesFocus = r.t.focus != "" && s.ID == r.t.focus
+		if a.songRow(c, s, r.opts) {
+			r.focused = s.ID
+		}
 	})
+	return r.focused
 }
 
 func tableHead(c *ui.Context, showAlbum bool, albumWidth float32) {
@@ -290,7 +351,7 @@ func tableHead(c *ui.Context, showAlbum bool, albumWidth float32) {
 		if showAlbum {
 			ui.Text(c, locales.ColumnAlbum()).LetterSpacing(1).Width(albumWidth)
 		}
-		ui.Box(c).Width(likeColumn)
+		ui.Box(c).Width(actionsColumn())
 		ui.Row(c).Width(durationColumn).Justify(ui.End).Children(func() { ui.Icon(c, icClock).Size(15, 15) })
 	})
 }

@@ -374,8 +374,8 @@ func TestControls(t *testing.T) {
 		c.Seek(12.5)
 		c.SetVolume(0.5)
 		c.Enqueue([]string{"b"}, true, songs[1:])
-		c.Move(1, 0)
-		c.Remove(1)
+		c.Move(1, 0, "b", "a")
+		c.Remove(1, "a")
 		synctest.Wait()
 		f.ui.run()
 		if len(f.notices) != 0 {
@@ -395,6 +395,13 @@ func TestControls(t *testing.T) {
 		}
 		if enq := frames[4].Call.IDs; !enq.Next || len(enq.Songs) != 1 {
 			t.Errorf("Enqueue's args %+v", enq)
+		}
+		// Indexes for daemons before IDs, and the songs for those after.
+		if mv := frames[5].Call.Move; *mv != (api.MoveArgs{From: 1, To: 0, ID: "b", Before: "a"}) {
+			t.Errorf("Move's args %+v", mv)
+		}
+		if rm := frames[6].Call.Index; *rm != (api.IndexArgs{Index: 1, ID: "a"}) {
+			t.Errorf("Remove's args %+v", rm)
 		}
 	})
 }

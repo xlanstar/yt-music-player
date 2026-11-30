@@ -25,28 +25,32 @@ var frameBudgets = map[string]frameBudget{
 	"Home":              {30, 1160, 1, 3730}, // 26 allocs, 1008 B, 3236 KB today.
 	"Explore":           {11, 540, 1, 3260},  // 9 allocs, 464 B, 2829 KB today.
 	"Library/Playlists": {27, 1500, 1, 2430}, // 23 allocs, 1296 B, 2113 KB today.
-	"Library/Songs":     {33, 2030, 1, 3210}, // 28 allocs, 1760 B, 2788 KB today.
+	"Library/Songs":     {33, 2060, 1, 3210}, // 28 allocs, 1784 B, 2750 KB today.
 	"Library/Albums":    {29, 1900, 1, 2500}, // 25 allocs, 1648 B, 2171 KB today.
 	"Library/Artists":   {29, 1880, 1, 2490}, // 25 allocs, 1632 B, 2163 KB today.
-	"Album":             {21, 1150, 1, 2140}, // 18 allocs, 992 B, 1858 KB today.
-	"Playlist":          {21, 1150, 1, 2620}, // 18 allocs, 992 B, 2277 KB today.
-	"LikedMusic":        {20, 1070, 1, 2470}, // 17 allocs, 928 B, 2144 KB today.
+	"Album":             {21, 1170, 1, 2140}, // 18 allocs, 1016 B, 1821 KB today.
+	"Playlist":          {21, 1170, 1, 2620}, // 18 allocs, 1016 B, 2310 KB today.
+	"LikedMusic":        {20, 1100, 1, 2470}, // 17 allocs, 952 B, 2116 KB today.
 	"Search":            {15, 1180, 1, 2220}, // 13 allocs, 1024 B, 1926 KB today.
 	"Home/PanelHidden":  {25, 980, 1, 3520},  // 21 allocs, 848 B, 3059 KB today.
 	// The equalizer only paints: the frame builds once.
 	"Home/Playing":       {30, 1160, 1, 3730}, // 26 allocs, 1008 B, 3237 KB today.
-	"Library/Songs/2000": {33, 2030, 1, 4570}, // 28 allocs, 1760 B (as 18 songs), 3969 KB today.
+	"Library/Songs/2000": {33, 2060, 1, 4570}, // 28 allocs, 1784 B (as 18 songs), 3930 KB today.
 	// The covers' pixels at the size they show.
 	"Library/Albums/Thumbnails": {29, 1900, 1, 8680}, // 25 allocs, 1648 B, 7547 KB today.
 	// Some 90 covers of 352 px.
 	"Home/Feed":     {30, 1160, 1, 54070}, // 26 allocs, 1008 B, 47009 KB today.
-	"Playlist/2000": {21, 1150, 1, 4800},  // 18 allocs, 992 B, 4166 KB today.
+	"Playlist/2000": {21, 1170, 1, 4800},  // 18 allocs, 1016 B, 4144 KB today.
 	// The sheet's radios and segmented controls, MyGo's, built only
 	// while it is open.
 	"Home/Appearance": {69, 2230, 1, 4270}, // 61 allocs, 1952 B, 3710 KB today, with the background player's switches.
 	// The sheet cleans the pasted header once per edit, not per build.
 	"Home/SignIn":     {36, 1350, 1, 4150}, // 31 allocs, 1168 B, 3604 KB today.
-	"LikedMusic/2000": {20, 1070, 1, 5200}, // 17 allocs, 928 B, 4515 KB today.
+	"LikedMusic/2000": {20, 1100, 1, 5200}, // 17 allocs, 952 B, 4465 KB today.
+	// ListState.Reorder makes each row built a drag source: 14 allocs,
+	// MyGo's (list.go's dragFrom), by the rows shown, not the queue's.
+	"Queue":      {36, 1460, 1, 3180}, // 31 allocs, 1272 B, 2768 KB today.
+	"Queue/2000": {36, 1460, 1, 4790}, // 31 allocs, 1272 B (as 18 songs), 4162 KB today.
 }
 
 // frameRuns is how many steady frames a budget averages; they cost the same.
@@ -98,9 +102,11 @@ type interactionBudget struct {
 // built, at the input's instant. The hero's slow posed thumbnails are held
 // per build; hovers, up to 400 ms an op, take fewer runs.
 var interactionBudgets = map[string]interactionBudget{
-	"HoverRows":  {35, 6120, 1, 20, false},   // 30 allocs, 5319 B today: the row's fade only paints.
+	// The row's fade only paints; its Add to queue button, built while
+	// hovered, makes MyGo's ~3.9 KB record of its color's fade.
+	"HoverRows":  {36, 11140, 1, 20, false},  // 31 allocs, 9683 B today.
 	"HoverCards": {598, 23240, 20, 3, false}, // 520 allocs, 20203 B today.
-	"HoverPlay":  {664, 48380, 20, 3, false}, // 560 allocs, 27621 B today.
+	"HoverPlay":  {664, 48380, 20, 3, false}, // 549 allocs, 30117 B today, Add to queue's fade as HoverRows'.
 	"HoverHero":  {31, 1180, 20, 3, true},    // 26.1 allocs, 1012 B a build today.
 	// The placeholder's painted sleeves.
 	"HoverHero/Painted": {601, 23290, 20, 3, false}, // 522 allocs, 20245 B today.
@@ -112,6 +118,10 @@ var interactionBudgets = map[string]interactionBudget{
 	"LibraryTabs": {111, 118140, 1, 8, false},   // 96 allocs, 102725 B today, with MyGo 0.6's layout cache.
 	// With the other front-end's request and ytmd's work, in this process.
 	"remote-event": {79, 6040, 1, 20, false}, // 68 allocs, 5248 B today.
+	// The event's 2000 IDs decode, as on any page (remote's Mirror); the
+	// page derives only its title's line.
+	"QueueEvent":     {2380, 172760, 1, 20, false}, // 2068 allocs, 150223 B today.
+	"HoverQueueRows": {38, 9740, 1, 20, false},     // 33 allocs, 8471 B today.
 }
 
 func TestBudgetInteractions(t *testing.T) {
@@ -259,6 +269,8 @@ var idleCases = []struct {
 	{"Explore", thumbScreen(pathExplore), pageQuiet, false},
 	{"Library", thumbScreen(libraryPath(tabAlbums)), pageQuiet, false},
 	{"Search", thumbScreen(searchPath("lumen")), pageQuiet, false},
+	// It follows the current song, reading which rows show.
+	{"Queue", thumbScreen(pathQueue), pageQuiet, false},
 	// The next frame is due as the position shown turns 65 s.
 	{"Playing/unfocused", playingScreen(true, false), playingQuiet, false},
 }

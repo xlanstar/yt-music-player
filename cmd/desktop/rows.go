@@ -11,8 +11,16 @@ import (
 const (
 	numberColumn   = 28
 	likeColumn     = 36
+	queueColumn    = 36
 	durationColumn = 48
 )
+
+// tableGap is between a table's columns.
+func tableGap() float32 { return th.Space(4) }
+
+// actionsColumn holds Like and the queue's button: one cell, not one each,
+// as every table row builds it, empty or not.
+func actionsColumn() float32 { return likeColumn + tableGap() + queueColumn }
 
 type songRowOpts struct {
 	index      int     // position shown in a table or ranked, from 0
@@ -23,15 +31,21 @@ type songRowOpts struct {
 	// isRanked leads with a chart position and its trend.
 	isRanked   bool
 	showsAlbum bool // "artist · album" under the title, not just the artist
-	// hasActions shows Like and More on hover or focus; liked songs keep Like.
+	// hasActions shows Like, Add to queue and More on hover or focus; liked
+	// songs keep Like.
 	hasActions bool
 	isCompact  bool // smaller type, for the narrow queue
+	// isQueued: the row is the Queue page's, at index in play order.
+	// Remove takes Add to queue's place, as Backspace and Delete do.
+	isQueued bool
+	// takesFocus gives the song button the keyboard focus.
+	takesFocus bool
 }
 
 // songRow puts the song button's actions beside it, not inside:
 // assistive technology reads a button as one leaf, hiding buttons nested
-// in it.
-func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) {
+// in it. It reports whether the row has the keyboard focus.
+func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocused bool) {
 	isCurrent := s.ID == a.currentID()
 	text := a.rowText(&s)
 	row := ui.Row(c.Key(text.key)).Radius(th.Radius.Control).AlignItems(ui.Center).Cursor(ui.CursorPointer)
@@ -39,7 +53,7 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) {
 	switch {
 	case opts.isInTable:
 		row.Height(th.Layout.Sized().Row).Padding(0, th.Space(3))
-		gap = th.Space(4)
+		gap = tableGap()
 	case opts.isCompact:
 		row.Padding(th.Space(1.75), th.Space(2))
 		gap = th.Space(3)
@@ -49,7 +63,8 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) {
 	row.Gap(gap)
 	// Focus inside counts as hover, so the actions built only then stay
 	// reachable with Tab.
-	hovered := row.Hovered() || row.FocusWithin()
+	isFocused = row.FocusWithin()
+	hovered := row.Hovered() || isFocused
 	switch {
 	case hovered:
 		row.Background(th.Color.RowHover)
@@ -82,15 +97,22 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) {
 				ui.Text(c, s.Album).FontSize(th.Type.Detail).TextColor(th.Color.Muted).Width(opts.albumWidth).SingleLine()
 			}
 		})
+		if opts.takesFocus {
+			songButton.Focus()
+		}
 		if songButton.Clicked() {
 			a.playSong(&s)
 		}
-		a.songActions(c, s, opts, hovered)
+		a.songActions(c, &s, opts, hovered)
 	})
 	// Clicks on the row's padding and duration miss the button.
 	if row.Clicked() {
 		a.playSong(&s)
 	}
+	if opts.isQueued && (row.Shortcut(0, ui.KeyBackspace) || row.Shortcut(0, ui.KeyDelete)) {
+		a.dequeueFocused(c, opts.index, &s)
+	}
+	return isFocused
 }
 
 func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songRowOpts, isCurrent bool) {
@@ -112,22 +134,32 @@ func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songR
 	})
 }
 
-// songActions builds what follows the song button: Like and More where
-// enabled, then the duration, which More replaces on hover outside tables.
-func (a *app) songActions(c *ui.Context, s catalog.Song, opts songRowOpts, hovered bool) {
+// songActions builds what follows the song button: Like, Add to queue (or
+// Remove) and More where enabled, then the duration, which More replaces
+// on hover outside tables.
+func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hovered bool) {
 	like := func() {
 		if opts.hasActions && (hovered || a.session.IsLiked(s.ID)) {
 			a.likeButton(c, s.ID, btnCompact)
 		}
 	}
 	if opts.isInTable {
-		ui.Row(c).Width(likeColumn).Justify(ui.Center).Children(like)
+		// Each button centered in its column's room, as the head lines up.
+		pad := (likeColumn - btnCompact.box) / 2
+		actions := ui.Row(c).Width(actionsColumn()).Padding(0, pad).Gap(tableGap() + 2*pad).AlignItems(ui.Center)
+		actions.Children(func() {
+			like()
+			if opts.hasActions && hovered {
+				a.queueButton(c, s, opts)
+			}
+		})
 		ui.Text(c, clock(s.Seconds)).FontSize(th.Type.Detail).TextColor(th.Color.Muted).FontFeatures("tnum").
 			Width(durationColumn).TextAlign(ui.End)
 		return
 	}
 	like()
 	if opts.hasActions && hovered {
+		a.queueButton(c, s, opts)
 		iconButton(c, "more", icMore, locales.More(), btnCompact, iconOpts{})
 		return
 	}
@@ -137,6 +169,20 @@ func (a *app) songActions(c *ui.Context, s catalog.Song, opts songRowOpts, hover
 	}
 	ui.Text(c, clock(s.Seconds)).FontSize(size).TextColor(th.Color.Faint).FontFeatures("tnum").
 		Width(40).TextAlign(ui.End)
+}
+
+// queueButton adds s to the end of the queue or, on the Queue page, takes
+// it out.
+func (a *app) queueButton(c *ui.Context, s *catalog.Song, opts songRowOpts) {
+	if opts.isQueued {
+		if iconButton(c, "dequeue", icClose, locales.RemoveFromQueue(), btnCompact, iconOpts{keys: hints.remove}).Clicked() {
+			a.dequeue(c, opts.index, s)
+		}
+		return
+	}
+	if iconButton(c, "enqueue", icListPlus, locales.AddToQueue(), btnCompact, iconOpts{}).Clicked() {
+		a.enqueue(c, s)
+	}
 }
 
 func (a *app) trackNumber(c *ui.Context, index int, isCurrent, hovered bool) {

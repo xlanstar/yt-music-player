@@ -52,6 +52,8 @@ var (
 	icVolume       = mustIcon("volume-2")
 	icVolumeMuted  = mustIcon("volume-x")
 	icQueue        = mustIcon("list-music")
+	icListPlus     = mustIcon("list-plus")
+	icListX        = mustIcon("list-x")
 	icLyrics       = mustIcon("message-circle-text")
 	icChevronLeft  = mustIcon("chevron-left")
 	icChevronRight = mustIcon("chevron-right")

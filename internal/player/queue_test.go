@@ -115,6 +115,53 @@ func TestRemove(t *testing.T) {
 	checkQueue(t, shuffled, slices.Delete(order, 2, 3), order[0])
 }
 
+// Songs named by ID are found wherever they are now: another front-end
+// may have edited the queue since the caller saw it.
+func TestRemoveSong(t *testing.T) {
+	p := New(abcd)
+	p.Play("c")
+	p.RemoveSong("a")
+	checkQueue(t, p, []string{"b", "c", "d"}, "c")
+	p.RemoveSong("a")
+	p.RemoveSong("x")
+	checkQueue(t, p, []string{"b", "c", "d"}, "c")
+	p.RemoveSong("c")
+	checkQueue(t, p, []string{"b", "d"}, "d")
+
+	shuffled := New(abcd)
+	shuffled.ToggleShuffle()
+	order := playOrder(shuffled)
+	shuffled.RemoveSong(order[2])
+	checkQueue(t, shuffled, slices.Delete(order, 2, 3), order[0])
+}
+
+func TestMoveSong(t *testing.T) {
+	p := New(abcd)
+	p.Play("b")
+	for _, tc := range []struct {
+		id, before string
+		want       []string
+	}{
+		{"a", "d", []string{"b", "c", "a", "d"}},
+		{"d", "b", []string{"d", "b", "c", "a"}},
+		{"d", "", []string{"b", "c", "a", "d"}},
+		{"c", "c", []string{"b", "c", "a", "d"}},
+		// Before the song after it: where it is.
+		{"c", "a", []string{"b", "c", "a", "d"}},
+		{"x", "a", []string{"b", "c", "a", "d"}},
+		{"a", "x", []string{"b", "c", "a", "d"}},
+	} {
+		p.MoveSong(tc.id, tc.before)
+		checkQueue(t, p, tc.want, "b")
+	}
+
+	p.ToggleShuffle()
+	order := playOrder(p)
+	p.MoveSong(order[3], order[1])
+	move(order, 3, 1)
+	checkQueue(t, p, order, "b")
+}
+
 func TestMove(t *testing.T) {
 	p := New(abcd)
 	p.Play("b")

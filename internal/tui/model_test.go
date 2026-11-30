@@ -53,7 +53,7 @@ func TestQueueRemove(t *testing.T) {
 	h := placeholderHarness(t)
 	songs := catalog.Placeholder().Songs
 	h.press("down", "backspace")
-	if got := h.ctl.take(); !reflect.DeepEqual(got, []string{"Remove 1"}) {
+	if got := h.ctl.take(); !reflect.DeepEqual(got, []string{"Remove 1 " + songs[1].ID}) {
 		t.Errorf("backspace sent %q", got)
 	}
 	h.screenHas("Removed “" + songs[1].Title + "” from the queue")

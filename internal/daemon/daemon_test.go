@@ -175,6 +175,9 @@ func TestQueueEdits(t *testing.T) {
 		{api.Call{Method: api.MethodRemove, Index: &api.IndexArgs{Index: 2}}, []string{"s2", "s0", "y", "s1"}, nil},
 		{api.Call{Method: api.MethodClearUpNext}, []string{"s2", "s0"}, nil},
 		{api.Call{Method: api.MethodEnqueue, IDs: &api.IDsArgs{IDs: []string{"x"}, Songs: extra[:1]}}, []string{"s2", "s0", "x"}, extra[:1]},
+		// Songs named by ID go by them, not by the indexes the caller saw.
+		{api.Call{Method: api.MethodMove, Move: &api.MoveArgs{From: 0, To: 1, ID: "x", Before: "s2"}}, []string{"x", "s2", "s0"}, nil},
+		{api.Call{Method: api.MethodRemove, Index: &api.IndexArgs{Index: 0, ID: "s2"}}, []string{"x", "s0"}, nil},
 	} {
 		c.call(tc.call)
 		ev := c.eventWith(func(ev api.Event) bool { return ev.Queue != nil })
@@ -187,14 +190,14 @@ func TestQueueEdits(t *testing.T) {
 	}
 	// The daemon keeps only the queue's songs.
 	h.do(func() {
-		if got := ids(h.svc.cat.Songs); !slices.Equal(slices.Sorted(slices.Values(got)), []string{"s0", "s2", "x"}) {
+		if got := ids(h.svc.cat.Songs); !slices.Equal(slices.Sorted(slices.Values(got)), []string{"s0", "x"}) {
 			t.Errorf("catalog %q", got)
 		}
 	})
 	// A new subscriber gets all of them.
 	late := h.connect(true)
 	ev := late.event()
-	if len(ev.Songs) != 3 || !slices.Equal(ev.Queue.IDs, []string{"s2", "s0", "x"}) {
+	if len(ev.Songs) != 2 || !slices.Equal(ev.Queue.IDs, []string{"x", "s0"}) {
 		t.Errorf("snapshot %+v", ev)
 	}
 }

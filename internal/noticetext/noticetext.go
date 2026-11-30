@@ -65,6 +65,11 @@ var messages = [notice.NumCodes]message{
 	notice.ThemeReadFailed:      named(locales.Messages.NoticeThemeReadFailed),
 	notice.ThemeFallback:        named(locales.Messages.NoticeThemeFallback),
 	notice.LayoutFailed:         plain(locales.Messages.NoticeLayoutFailed),
+	notice.Queued:               named(locales.Messages.NoticeQueued),
+	notice.QueuedSongs:          counted(locales.Messages.NoticeQueuedSongs),
+	notice.AlreadyQueued:        named(locales.Messages.NoticeAlreadyQueued),
+	notice.AllQueued:            plain(locales.Messages.NoticeAllQueued),
+	notice.Removed:              named(locales.Messages.NoticeRemoved),
 	// An error's text is in no language of ours.
 	notice.Reason: {args: 1, say: func(_ locales.Messages, args []string, _ int) string { return args[0] }},
 }

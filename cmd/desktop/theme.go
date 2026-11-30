@@ -123,14 +123,16 @@ func tip(c *ui.Context, e ui.Element, text, keys string) {
 
 // hints names the shortcuts as the platform's menus write them; Play's,
 // the space bar, is a word: locales.KeySpace.
-var hints = func() (h struct{ next, prev, search, back, forward, appearance string }) {
+var hints = func() (h struct{ next, prev, search, back, forward, appearance, remove string }) {
 	if runtime.GOOS == "darwin" {
 		h.next, h.prev, h.search = "⌘→", "⌘←", "⌘K"
 		h.back, h.forward, h.appearance = "⌘[", "⌘]", "⌘,"
+		h.remove = "⌫"
 		return h
 	}
 	h.next, h.prev, h.search = "Ctrl+→", "Ctrl+←", "Ctrl+K"
 	h.back, h.forward, h.appearance = "Alt+←", "Alt+→", "Ctrl+,"
+	h.remove = "Backspace"
 	return h
 }()
 

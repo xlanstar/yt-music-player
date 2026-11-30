@@ -110,11 +110,21 @@ type IDsArgs struct {
 	Next bool
 }
 
-// IndexArgs name a song by its index in the queue.
-type IndexArgs struct{ Index int }
+// IndexArgs name a song of the queue: by ID, when set, wherever the song
+// is now; else, as daemons before IDs do, by Index in play order, which is
+// where the caller saw it.
+type IndexArgs struct {
+	Index int
+	ID    string
+}
 
-// MoveArgs move the queue's song at From to To.
-type MoveArgs struct{ From, To int }
+// MoveArgs move a song of the queue: song ID, when set, to just before
+// song Before ("" the end), both wherever they are now; else, as daemons
+// before IDs do, the song at From in play order to To.
+type MoveArgs struct {
+	From, To   int
+	ID, Before string
+}
 
 // SeekArgs seek to Seconds into the current song.
 type SeekArgs struct{ Seconds float64 }

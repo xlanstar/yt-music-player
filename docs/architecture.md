@@ -48,7 +48,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `loader`: page fetches (album, playlist, feeds, search) for the page shown.
 - `fetchstate`: `Resource` and `Fetch` state; the `Registry` pages read (`a.fetches`).
 - `job`: one piece of off-thread work whose `done` runs on the UI thread, dropped when stale.
-- `notice`: messages for the user, made by session and playback, as codes and arguments; `noticetext`: their words, which `tell` shows (`Render`).
+- `notice`: messages for the user, made by ytmd, the session, playback, the settings and the front-ends' controls, as codes and arguments; `noticetext`: their words, which `tell` shows (`Render`).
 - `duration`: lengths of time as the Desktop, the TUI and `ytm status` say them (`Clock`, `Minutes`); knows no UI.
 - `theme`: design tokens, presets, derived palettes, theme files ([theme.md](theme.md)); `settings`: preferences and user themes on disk.
 
@@ -69,8 +69,8 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `fetch.go` (router → resource, `syncLoad`), `account.go` + `signin.go` (the session over ytmd, which gets the account's events, `tell`: the one path for every notice).
 - `playback.go`: what plays, from the mirror: the position's frames (timed here), the current song and those up next, controls, sliders held while dragged.
 - `appearance.go`: the settings sheet.
-- `routes.go`: `/home`, `/explore`, `/library?tab=`, `/album/{id}`, `/playlist/{id}`, `/liked`, `/search?q=`.
-- Pages: `home.go`, `explore.go`, `library.go`, `collection.go`, `search.go`. Chrome: `sidebar.go`, `topbar.go`, `playerbar.go`, `nowplaying.go`.
+- `routes.go`: `/home`, `/explore`, `/library?tab=`, `/queue`, `/album/{id}`, `/playlist/{id}`, `/liked`, `/search?q=`.
+- Pages: `home.go`, `explore.go`, `library.go`, `queue.go` (the whole queue, and adding to it), `collection.go`, `search.go`. Chrome: `sidebar.go`, `topbar.go`, `playerbar.go`, `nowplaying.go`.
 - `rows.go` (the one song row), `widgets.go`, `theme.go` (`th`), `art.go`, `phrase.go` (messages of string arguments in one allocation).
 - `icons.go` + `icons/`: Lucide SVGs, embedded; `mygo.json` ships them too.
 

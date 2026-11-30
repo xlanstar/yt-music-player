@@ -69,6 +69,16 @@ var pageCases = []struct {
 		a.session.KeepLikes(a.cat.SongIDs())
 		a.router.Push(pathLiked)
 	}},
+	{"Queue", func(a *app) { a.router.Push(pathQueue) }},
+	{"Queue/2000", useBigQueue},
+}
+
+// useBigQueue shows the Queue page over a queue of 2000 songs, paused.
+func useBigQueue(a *app) {
+	useCatalog(a, bigCatalog())
+	a.client.PlayAll(a.cat.SongIDs(), a.cat.Songs)
+	a.client.Pause()
+	a.router.Push(pathQueue)
 }
 
 // pastedCookie is a Cookie header the size of YouTube Music's, pasted
@@ -296,6 +306,16 @@ var interactionCases = []struct {
 		ys := rowsAt(tb, s.tt, s.a.cat.Songs[:8])
 		return func(i int) { s.tt.Move(700, ys[i%len(ys)]) }
 	}},
+	// The pointer moves from one row of a long queue to the next, each
+	// hovered once first: the first hovers grow MyGo's damage tracking
+	// (scene.Differ) once, by some 256 KB.
+	{"HoverQueueRows", useBigQueue, func(tb testing.TB, s *screen) func(int) {
+		ys := rowsAt(tb, s.tt, s.a.cat.Songs[:8])
+		for _, y := range ys {
+			s.tt.Move(700, y)
+		}
+		return func(i int) { s.tt.Move(700, ys[i%len(ys)]) }
+	}},
 	// The pointer moves from one card of a Home shelf to the next.
 	{"HoverCards", useFeed, func(tb testing.TB, s *screen) func(int) {
 		items := s.a.loader.Home().Shelves[1].Items[:5]
@@ -400,6 +420,18 @@ var interactionCases = []struct {
 			}
 			call(tb, other, api.Call{Method: api.MethodMove, Move: &api.MoveArgs{From: from, To: to}})
 			// The event's batch, in one post.
+			(<-s.q.client)()
+			s.tt.Frame()
+		}
+	}},
+	// As remote-event, on the Queue page of a long queue: the event's
+	// 2000 IDs decode, and the page remakes what it derives from the queue.
+	{"QueueEvent", useBigQueue, func(tb testing.TB, s *screen) func(int) {
+		other := peer(tb, s.q)
+		return func(int) {
+			// The first song goes after the second: they swap.
+			queue := s.a.mirror.Queue()
+			call(tb, other, api.Call{Method: api.MethodMove, Move: &api.MoveArgs{ID: queue[0], Before: queue[2]}})
 			(<-s.q.client)()
 			s.tt.Frame()
 		}
@@ -650,6 +682,9 @@ var memoCases = []struct {
 	// A scan of 2000 songs, without allocating.
 	{"HoldsCurrent", 0, func(a *app) { sinkBool = a.holdsCurrent(a.cat.Songs) }},
 	{"RowText", 7, func(a *app) { sinkRowText = a.rowText(&a.cat.Songs[0]) }}, // 6 allocs today, the map included.
+	// 8 allocs today, the plural message's: the queue's songs are read,
+	// not copied.
+	{"QueueMeta", 9, func(a *app) { sinkString = a.queueMeta() }},
 	// 35 allocs today: the tracks of a scan of 2000 songs, and the line.
 	{"CachedCollection/album", 41, func(a *app) {
 		sinkCollection = a.cachedCollection(fetchstate.Resource{Kind: fetchstate.Album, ID: "neon-tide"})

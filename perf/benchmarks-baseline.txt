@@ -1,1473 +1,1502 @@
 # yt-music-player benchmarks, scripts/bench.sh -count 6 -benchtime 100ms
 # suite: full
-# date: 2026-11-05T17:04:19Z
-# go: go version go1.27.3 darwin/arm64
+# date: 2026-11-29T20:32:44Z
+# go: go version go1.27.4 darwin/arm64
 # cpu: Apple M4 Max, 16 CPUs
-# git: cb3eee7, 0 files changed
-# load: 4.26 3.41 3.30
+# git: 484715c, 41 files changed
+# load: 2.88 2.66 2.46
 # format: per package, one line per benchmark and unit: name, unit, each run's value in run order, or one value when every run gave it
 goos: darwin
 goarch: arm64
 cpu: Apple M4 Max
 
 pkg: yt-music-player/cmd/desktop
-BenchmarkPages/Home-16 ns/op 290656 292725 290276 296058 282118 279449
+BenchmarkPages/Home-16 ns/op 267415 267368 276641 267259 266610 261891
 BenchmarkPages/Home-16 builds/op 1.000
-BenchmarkPages/Home-16 live-KB 3356 3352 3355 3354 3354 3355
+BenchmarkPages/Home-16 live-KB 3382 3376 3376 3376 3376 3376
 BenchmarkPages/Home-16 B/op 1008
 BenchmarkPages/Home-16 allocs/op 26
-BenchmarkPages/Explore-16 ns/op 231969 225914 224649 228513 225236 238494
+BenchmarkPages/Explore-16 ns/op 210263 208818 208340 210394 207854 208902
 BenchmarkPages/Explore-16 builds/op 1.000
-BenchmarkPages/Explore-16 live-KB 2918 2928 2927 2925 2925 2925
+BenchmarkPages/Explore-16 live-KB 2929 2932 2932 2932 2933 2933
 BenchmarkPages/Explore-16 B/op 464
 BenchmarkPages/Explore-16 allocs/op 9
-BenchmarkPages/Library/Playlists-16 ns/op 206645 202645 201023 200305 208724 206502
+BenchmarkPages/Library/Playlists-16 ns/op 193048 190612 193463 196275 196499 194632
 BenchmarkPages/Library/Playlists-16 builds/op 1.000
-BenchmarkPages/Library/Playlists-16 live-KB 2151 2151 2151 2151 2152 2151
+BenchmarkPages/Library/Playlists-16 live-KB 2157 2157 2156 2157 2154 2157
 BenchmarkPages/Library/Playlists-16 B/op 1296
 BenchmarkPages/Library/Playlists-16 allocs/op 23
-BenchmarkPages/Library/Songs-16 ns/op 266338 261787 262721 265768 267860 271103
+BenchmarkPages/Library/Songs-16 ns/op 248323 256516 254040 258121 253507 250816
 BenchmarkPages/Library/Songs-16 builds/op 1.000
-BenchmarkPages/Library/Songs-16 live-KB 2867 2855 2855 2855 2855 2858
-BenchmarkPages/Library/Songs-16 B/op 1752
+BenchmarkPages/Library/Songs-16 live-KB 2878 2866 2863 2863 2863 2865
+BenchmarkPages/Library/Songs-16 B/op 1784
 BenchmarkPages/Library/Songs-16 allocs/op 28
-BenchmarkPages/Library/Albums-16 ns/op 221777 215992 219249 215811 213103 215702
+BenchmarkPages/Library/Albums-16 ns/op 205060 204712 214775 211457 203933 202312
 BenchmarkPages/Library/Albums-16 builds/op 1.000
-BenchmarkPages/Library/Albums-16 live-KB 2216 2217 2219 2219 2219 2219
+BenchmarkPages/Library/Albums-16 live-KB 2225 2225 2222 2225 2225 2225
 BenchmarkPages/Library/Albums-16 B/op 1648
 BenchmarkPages/Library/Albums-16 allocs/op 25
-BenchmarkPages/Library/Artists-16 ns/op 207499 216792 212019 217073 211261 213041
+BenchmarkPages/Library/Artists-16 ns/op 202203 205999 203449 203715 207029 202214
 BenchmarkPages/Library/Artists-16 builds/op 1.000
-BenchmarkPages/Library/Artists-16 live-KB 2197 2196 2196 2196 2197 2196
+BenchmarkPages/Library/Artists-16 live-KB 2202 2202 2201 2202 2202 2199
 BenchmarkPages/Library/Artists-16 B/op 1632
 BenchmarkPages/Library/Artists-16 allocs/op 25
-BenchmarkPages/Album-16 ns/op 171239 171477 168725 177873 170796 175433
+BenchmarkPages/Album-16 ns/op 166475 163011 163036 161879 161878 161771
 BenchmarkPages/Album-16 builds/op 1.000
-BenchmarkPages/Album-16 live-KB 1911 1881 1881 1880 1880 1881
-BenchmarkPages/Album-16 B/op 984
+BenchmarkPages/Album-16 live-KB 1914 1897 1896 1896 1896 1896
+BenchmarkPages/Album-16 B/op 1016
 BenchmarkPages/Album-16 allocs/op 18
-BenchmarkPages/Playlist-16 ns/op 227808 222896 226862 226629 222405 223568
+BenchmarkPages/Playlist-16 ns/op 210217 207511 209391 207284 209227 210854
 BenchmarkPages/Playlist-16 builds/op 1.000
-BenchmarkPages/Playlist-16 live-KB 2330
-BenchmarkPages/Playlist-16 B/op 984
+BenchmarkPages/Playlist-16 live-KB 2402
+BenchmarkPages/Playlist-16 B/op 1016
 BenchmarkPages/Playlist-16 allocs/op 18
-BenchmarkPages/LikedMusic-16 ns/op 204291 202795 201837 206621 201387 202389
+BenchmarkPages/LikedMusic-16 ns/op 195495 190017 189977 190913 191135 192674
 BenchmarkPages/LikedMusic-16 builds/op 1.000
-BenchmarkPages/LikedMusic-16 live-KB 2184
-BenchmarkPages/LikedMusic-16 B/op 920
+BenchmarkPages/LikedMusic-16 live-KB 2200 2197 2200 2199 2200 2199
+BenchmarkPages/LikedMusic-16 B/op 952
 BenchmarkPages/LikedMusic-16 allocs/op 17
-BenchmarkPages/Search-16 ns/op 166499 169790 173112 168414 169919 170384
+BenchmarkPages/Search-16 ns/op 158681 158890 158951 159253 160144 158560
 BenchmarkPages/Search-16 builds/op 1.000
-BenchmarkPages/Search-16 live-KB 1987 1966 1966 1966 1966 1966
+BenchmarkPages/Search-16 live-KB 1992 1969 1969 1969 1969 1969
 BenchmarkPages/Search-16 B/op 1024
 BenchmarkPages/Search-16 allocs/op 13
-BenchmarkPages/Home/PanelHidden-16 ns/op 277487 264141 265299 267241 262579 264550
+BenchmarkPages/Home/PanelHidden-16 ns/op 246695 248998 249064 252537 248704 249752
 BenchmarkPages/Home/PanelHidden-16 builds/op 1.000
-BenchmarkPages/Home/PanelHidden-16 live-KB 3194 3172 3171 3171 3171 3169
+BenchmarkPages/Home/PanelHidden-16 live-KB 3201 3178 3178 3178 3179 3176
 BenchmarkPages/Home/PanelHidden-16 B/op 848
 BenchmarkPages/Home/PanelHidden-16 allocs/op 21
-BenchmarkPages/Home/Playing-16 ns/op 291017 283745 283387 287671 285690 290197
+BenchmarkPages/Home/Playing-16 ns/op 268652 268592 267629 269284 267671 269200
 BenchmarkPages/Home/Playing-16 builds/op 1.000
-BenchmarkPages/Home/Playing-16 live-KB 3348 3346 3353 3346 3346 3346
+BenchmarkPages/Home/Playing-16 live-KB 3368 3369 3369 3369 3369 3369
 BenchmarkPages/Home/Playing-16 B/op 1088
 BenchmarkPages/Home/Playing-16 allocs/op 27
-BenchmarkPages/Library/Songs/2000-16 ns/op 265578 272609 269174 265409 267560 277814
+BenchmarkPages/Library/Songs/2000-16 ns/op 249568 250951 249577 250275 250009 249200
 BenchmarkPages/Library/Songs/2000-16 builds/op 1.000
-BenchmarkPages/Library/Songs/2000-16 live-KB 4053 4038 4038 4038 4038 4040
-BenchmarkPages/Library/Songs/2000-16 B/op 1752
+BenchmarkPages/Library/Songs/2000-16 live-KB 4053 4045 4052 4045 4045 4048
+BenchmarkPages/Library/Songs/2000-16 B/op 1784
 BenchmarkPages/Library/Songs/2000-16 allocs/op 28
-BenchmarkPages/Library/Albums/Thumbnails-16 ns/op 192856 190525 185850 191995 189479 194155
+BenchmarkPages/Library/Albums/Thumbnails-16 ns/op 181082 181193 180995 181265 181911 182671
 BenchmarkPages/Library/Albums/Thumbnails-16 builds/op 1.000
-BenchmarkPages/Library/Albums/Thumbnails-16 live-KB 7573 7584 7584 7587 7584 7586
+BenchmarkPages/Library/Albums/Thumbnails-16 live-KB 7596 7606 7612 7605 7605 7605
 BenchmarkPages/Library/Albums/Thumbnails-16 B/op 1648
 BenchmarkPages/Library/Albums/Thumbnails-16 allocs/op 25
-BenchmarkPages/Home/Feed-16 ns/op 434917 441297 435498 435308 430212 460313
+BenchmarkPages/Home/Feed-16 ns/op 399537 404718 403252 404137 407097 407443
 BenchmarkPages/Home/Feed-16 builds/op 1.000
-BenchmarkPages/Home/Feed-16 live-KB 47273 47172 47338 47338 47344 47343
+BenchmarkPages/Home/Feed-16 live-KB 47249 47293 47301 47307 47304 47310
 BenchmarkPages/Home/Feed-16 B/op 1008
 BenchmarkPages/Home/Feed-16 allocs/op 26
-BenchmarkPages/Playlist/2000-16 ns/op 226301 224789 223584 224078 225278 225934
+BenchmarkPages/Playlist/2000-16 ns/op 217517 214680 213855 214649 215774 217817
 BenchmarkPages/Playlist/2000-16 builds/op 1.000
-BenchmarkPages/Playlist/2000-16 live-KB 4234 4225 4234 4234 4228 4228
-BenchmarkPages/Playlist/2000-16 B/op 984
+BenchmarkPages/Playlist/2000-16 live-KB 4271 4250 4240 4246 4246 4239
+BenchmarkPages/Playlist/2000-16 B/op 1016
 BenchmarkPages/Playlist/2000-16 allocs/op 18
-BenchmarkPages/Home/Appearance-16 ns/op 351845 357552 365769 352350 345027 354833
+BenchmarkPages/Home/Appearance-16 ns/op 335574 334051 336518 336842 337418 334916
 BenchmarkPages/Home/Appearance-16 builds/op 1.000
-BenchmarkPages/Home/Appearance-16 live-KB 3903 3873 3873 3873 3873 3873
+BenchmarkPages/Home/Appearance-16 live-KB 3993 3971 3968 3968 3971 3968
 BenchmarkPages/Home/Appearance-16 B/op 1952
 BenchmarkPages/Home/Appearance-16 allocs/op 61
-BenchmarkPages/Home/SignIn-16 ns/op 367018 358430 357478 363560 355921 350636
+BenchmarkPages/Home/SignIn-16 ns/op 335970 334198 335460 338424 333613 332404
 BenchmarkPages/Home/SignIn-16 builds/op 1.000
-BenchmarkPages/Home/SignIn-16 live-KB 3762 3760 3763 3760 3763 3763
+BenchmarkPages/Home/SignIn-16 live-KB 3768 3768 3768 3768 3765 3765
 BenchmarkPages/Home/SignIn-16 B/op 1168
 BenchmarkPages/Home/SignIn-16 allocs/op 31
-BenchmarkPages/LikedMusic/2000-16 ns/op 232470 247357 236811 233335 239742 237767
+BenchmarkPages/LikedMusic/2000-16 ns/op 222747 226375 240687 219808 221611 224080
 BenchmarkPages/LikedMusic/2000-16 builds/op 1.000
-BenchmarkPages/LikedMusic/2000-16 live-KB 4544 4573 4550 4571 4560 4563
-BenchmarkPages/LikedMusic/2000-16 B/op 920
+BenchmarkPages/LikedMusic/2000-16 live-KB 4576 4580 4588 4579 4575 4574
+BenchmarkPages/LikedMusic/2000-16 B/op 952
 BenchmarkPages/LikedMusic/2000-16 allocs/op 17
-BenchmarkInteractions/HoverRows-16 ns/op 3862826 3690924 3644842 3860327 4043281 3652840
+BenchmarkPages/Queue-16 ns/op 258786 257871 257900 259264 258588 257901
+BenchmarkPages/Queue-16 builds/op 1.000
+BenchmarkPages/Queue-16 live-KB 2894 2881 2881 2881 2881 2881
+BenchmarkPages/Queue-16 B/op 1272
+BenchmarkPages/Queue-16 allocs/op 31
+BenchmarkPages/Queue/2000-16 ns/op 259984 261424 258978 258477 259073 261182
+BenchmarkPages/Queue/2000-16 builds/op 1.000
+BenchmarkPages/Queue/2000-16 live-KB 4272 4271 4278 4271 4272 4272
+BenchmarkPages/Queue/2000-16 B/op 1272
+BenchmarkPages/Queue/2000-16 allocs/op 31
+BenchmarkInteractions/HoverRows-16 ns/op 3363578 3509400 3438241 3403883 3418187 3521733
 BenchmarkInteractions/HoverRows-16 builds/op 1.000
-BenchmarkInteractions/HoverRows-16 live-KB 3951 3934 3934 3934 3934 3934
-BenchmarkInteractions/HoverRows-16 B/op 5807 4832 4832 4913 4920 4832
-BenchmarkInteractions/HoverRows-16 allocs/op 31 29 29 29 29 29
-BenchmarkInteractions/HoverCards-16 ns/op 11635920 11154484 11126667 11335292 11463097 11551521
+BenchmarkInteractions/HoverRows-16 live-KB 3966 3945 3941 3942 3941 3945
+BenchmarkInteractions/HoverRows-16 B/op 10163 8962 8925 8938 8912 8956
+BenchmarkInteractions/HoverRows-16 allocs/op 34 30 30 30 30 30
+BenchmarkInteractions/HoverQueueRows-16 ns/op 4529906 4515997 4522938 4585211 4463519 4203926
+BenchmarkInteractions/HoverQueueRows-16 builds/op 1.000
+BenchmarkInteractions/HoverQueueRows-16 live-KB 4282 4269 4269 4269 4269 4268
+BenchmarkInteractions/HoverQueueRows-16 B/op 8876 8912 8876 8919 8853 8784
+BenchmarkInteractions/HoverQueueRows-16 allocs/op 33 33 33 33 33 32
+BenchmarkInteractions/HoverCards-16 ns/op 10697814 10717109 10683804 10714090 10813920 10720340
 BenchmarkInteractions/HoverCards-16 builds/op 20.00
-BenchmarkInteractions/HoverCards-16 live-KB 48206 48199 48196 48199 48223 48168
-BenchmarkInteractions/HoverCards-16 B/op 20169 20160 20160 20160 20160 20160
+BenchmarkInteractions/HoverCards-16 live-KB 48150 48153 48151 48161 48150 48159
+BenchmarkInteractions/HoverCards-16 B/op 20160
 BenchmarkInteractions/HoverCards-16 allocs/op 520
-BenchmarkInteractions/HoverPlay-16 ns/op 6382662 6367288 6510504 6555377 6439349 6483664
+BenchmarkInteractions/HoverPlay-16 ns/op 6098865 6060413 6073468 6084143 6057940 6070377
 BenchmarkInteractions/HoverPlay-16 builds/op 20.00
-BenchmarkInteractions/HoverPlay-16 live-KB 3382 3367 3367 3359 3359 3359
-BenchmarkInteractions/HoverPlay-16 B/op 25697 24702 24569 24388 24388 24388
-BenchmarkInteractions/HoverPlay-16 allocs/op 529 527 527 527 527 527
-BenchmarkInteractions/HoverHero-16 ns/op 8877000 9328660 8865542 9038923 8549731 8964029
+BenchmarkInteractions/HoverPlay-16 live-KB 3378 3379 3386 3379 3379 3379
+BenchmarkInteractions/HoverPlay-16 B/op 26268 26378 26268 26268 26268 26268
+BenchmarkInteractions/HoverPlay-16 allocs/op 525
+BenchmarkInteractions/HoverHero-16 ns/op 8371792 8406817 8595298 8382359 8401253 8430965
 BenchmarkInteractions/HoverHero-16 builds/op 20.00
-BenchmarkInteractions/HoverHero-16 live-KB 47341 47169 47364 47338 47338 47345
-BenchmarkInteractions/HoverHero-16 B/op 20198 20201 20201 20198 20198 20198
+BenchmarkInteractions/HoverHero-16 live-KB 47307 47290 47314 47142 47310 47151
+BenchmarkInteractions/HoverHero-16 B/op 20198
 BenchmarkInteractions/HoverHero-16 allocs/op 520
-BenchmarkInteractions/HoverHero/Painted-16 ns/op 5956504 5816487 5885972 5914268 6068905 6028691
+BenchmarkInteractions/HoverHero/Painted-16 ns/op 5594540 5616644 5614388 5555371 5674165 5637117
 BenchmarkInteractions/HoverHero/Painted-16 builds/op 20.00
-BenchmarkInteractions/HoverHero/Painted-16 live-KB 3352 3356 3355 3355 3355 3355
-BenchmarkInteractions/HoverHero/Painted-16 B/op 20186 20186 20187 20186 20187 20186
+BenchmarkInteractions/HoverHero/Painted-16 live-KB 3376 3376 3376 3376 3376 3383
+BenchmarkInteractions/HoverHero/Painted-16 B/op 20184
 BenchmarkInteractions/HoverHero/Painted-16 allocs/op 520
-BenchmarkInteractions/ScrollSongs-16 ns/op 12020870 12317866 12208514 12269194 12168157 12065606
+BenchmarkInteractions/ScrollSongs-16 ns/op 11750067 11848462 11788004 11730254 11610856 11771892
 BenchmarkInteractions/ScrollSongs-16 builds/op 2.000
-BenchmarkInteractions/ScrollSongs-16 live-KB 4350 4330 4332 4331 4329 4329
-BenchmarkInteractions/ScrollSongs-16 B/op 40136 40173 40020 40034 40036 40221
-BenchmarkInteractions/ScrollSongs-16 allocs/op 514 515 514 514 514 515
-BenchmarkInteractions/TypeSearch-16 ns/op 562431 576702 574736 543518 566629 566934
-BenchmarkInteractions/TypeSearch-16 builds/op 2.502 2.500 2.500 2.502 2.500 2.500
-BenchmarkInteractions/TypeSearch-16 live-KB 2955 2954 2955 2955 2955 2955
-BenchmarkInteractions/TypeSearch-16 B/op 7234 7245 7187 7277 7172 7187
-BenchmarkInteractions/TypeSearch-16 allocs/op 100 99 99 100 99 99
-BenchmarkInteractions/remote-event-16 ns/op 1899962 1816983 1858700 1796986 1830940 1804216
+BenchmarkInteractions/ScrollSongs-16 live-KB 4341 4341 4342 4342 4342 4340
+BenchmarkInteractions/ScrollSongs-16 B/op 41463 41589 41764 41589 44203 41589
+BenchmarkInteractions/ScrollSongs-16 allocs/op 487 488 489 488 515 488
+BenchmarkInteractions/TypeSearch-16 ns/op 533125 538560 533337 534829 532126 536317
+BenchmarkInteractions/TypeSearch-16 builds/op 2.502 2.500 2.502 2.502 2.500 2.502
+BenchmarkInteractions/TypeSearch-16 live-KB 2977 2976 2976 2976 2976 2976
+BenchmarkInteractions/TypeSearch-16 B/op 7331 7316 7167 7162 7184 7209
+BenchmarkInteractions/TypeSearch-16 allocs/op 100 100 99 99 99 100
+BenchmarkInteractions/remote-event-16 ns/op 1675180 1652197 1652701 1641070 1636090 1641243
 BenchmarkInteractions/remote-event-16 builds/op 1.000
-BenchmarkInteractions/remote-event-16 live-KB 3389 3386 3386 3386 3386 3386
-BenchmarkInteractions/remote-event-16 B/op 13373 13307 13681 12394 12828 13345
-BenchmarkInteractions/remote-event-16 allocs/op 79 67 67 67 67 67
-BenchmarkInteractions/LibraryTabs-16 ns/op 8403383 8387983 8326083 8411922 8349800 8428772
+BenchmarkInteractions/remote-event-16 live-KB 3410 3407 3407 3407 3408 3407
+BenchmarkInteractions/remote-event-16 B/op 12258 11692 11464 11692 11298 11932
+BenchmarkInteractions/remote-event-16 allocs/op 77 67 67 67 67 67
+BenchmarkInteractions/QueueEvent-16 ns/op 7987003 7964938 8021696 7960289 8021851 8005304
+BenchmarkInteractions/QueueEvent-16 builds/op 1.000
+BenchmarkInteractions/QueueEvent-16 live-KB 4318 4315 4315 4315 4315 4315
+BenchmarkInteractions/QueueEvent-16 B/op 174217 173849 173896 173841 173854 173841
+BenchmarkInteractions/QueueEvent-16 allocs/op 2080 2069 2070 2069 2069 2069
+BenchmarkInteractions/LibraryTabs-16 ns/op 8421897 8400800 8250822 8257406 8241271 8182008
 BenchmarkInteractions/LibraryTabs-16 builds/op 1.000
-BenchmarkInteractions/LibraryTabs-16 live-KB 9183 9224 9224 9236 9223 9235
-BenchmarkInteractions/LibraryTabs-16 B/op 98761 102626 102626 102696 102626 102654
-BenchmarkInteractions/LibraryTabs-16 allocs/op 93 94 94 94 94 94
-BenchmarkMemo/LikedCount/hit-16 ns/op 1.855 1.977 1.895 1.899 1.865 1.875
+BenchmarkInteractions/LibraryTabs-16 live-KB 9336 9333 9334 9335 9275 9275
+BenchmarkInteractions/LibraryTabs-16 B/op 102621 102565 102662 102635 98718 98873
+BenchmarkInteractions/LibraryTabs-16 allocs/op 94 94 94 94 93 94
+BenchmarkMemo/LikedCount/hit-16 ns/op 1.824 1.823 1.818 1.819 1.822 1.814
 BenchmarkMemo/LikedCount/hit-16 B/op 0
 BenchmarkMemo/LikedCount/hit-16 allocs/op 0
-BenchmarkMemo/LikedCount/miss-16 ns/op 13171 12931 13078 13003 13118 14055
+BenchmarkMemo/LikedCount/miss-16 ns/op 12382 12385 12326 12388 12327 12384
 BenchmarkMemo/LikedCount/miss-16 B/op 0
 BenchmarkMemo/LikedCount/miss-16 allocs/op 0
-BenchmarkMemo/LikedCollection/hit-16 ns/op 10.91 10.80 10.65 10.72 10.80 10.61
+BenchmarkMemo/LikedCollection/hit-16 ns/op 10.31 10.32 10.43 10.36 10.36 10.35
 BenchmarkMemo/LikedCollection/hit-16 B/op 0
 BenchmarkMemo/LikedCollection/hit-16 allocs/op 0
-BenchmarkMemo/LikedCollection/miss-16 ns/op 66958 69182 63992 64186 68636 64521
+BenchmarkMemo/LikedCollection/miss-16 ns/op 64218 60647 61723 61055 59870 60449
 BenchmarkMemo/LikedCollection/miss-16 B/op 213480
 BenchmarkMemo/LikedCollection/miss-16 allocs/op 13
-BenchmarkMemo/SidebarItems/hit-16 ns/op 1.998 1.957 1.954 1.993 1.966 1.977
+BenchmarkMemo/SidebarItems/hit-16 ns/op 1.998 1.995 1.833 1.972 1.998 1.960
 BenchmarkMemo/SidebarItems/hit-16 B/op 0
 BenchmarkMemo/SidebarItems/hit-16 allocs/op 0
-BenchmarkMemo/SidebarItems/miss-16 ns/op 446.9 435.4 427.0 439.2 436.6 431.1
+BenchmarkMemo/SidebarItems/miss-16 ns/op 402.8 404.5 401.3 395.9 399.8 399.6
 BenchmarkMemo/SidebarItems/miss-16 B/op 992
 BenchmarkMemo/SidebarItems/miss-16 allocs/op 22
-BenchmarkMemo/HomeCards/hit-16 ns/op 3.178 3.351 3.479 3.213 3.304 3.158
+BenchmarkMemo/HomeCards/hit-16 ns/op 3.190 3.247 3.031 3.048 2.990 2.990
 BenchmarkMemo/HomeCards/hit-16 B/op 0
 BenchmarkMemo/HomeCards/hit-16 allocs/op 0
-BenchmarkMemo/HomeCards/miss-16 ns/op 4323 4322 4389 4328 4226 4327
+BenchmarkMemo/HomeCards/miss-16 ns/op 4050 4054 4001 4014 4053 4067
 BenchmarkMemo/HomeCards/miss-16 B/op 5480
 BenchmarkMemo/HomeCards/miss-16 allocs/op 134
-BenchmarkMemo/ReleaseCards/hit-16 ns/op 2.852 2.805 2.829 3.017 2.899 2.869
+BenchmarkMemo/ReleaseCards/hit-16 ns/op 2.876 2.917 2.685 2.733 2.881 2.578
 BenchmarkMemo/ReleaseCards/hit-16 B/op 0
 BenchmarkMemo/ReleaseCards/hit-16 allocs/op 0
-BenchmarkMemo/ReleaseCards/miss-16 ns/op 664.6 669.0 671.6 671.2 690.2 687.2
+BenchmarkMemo/ReleaseCards/miss-16 ns/op 617.4 616.8 617.6 625.2 617.8 617.0
 BenchmarkMemo/ReleaseCards/miss-16 B/op 704
 BenchmarkMemo/ReleaseCards/miss-16 allocs/op 21
-BenchmarkMemo/MoodKeys/hit-16 ns/op 3.482 3.485 3.539 3.365 3.366 3.336
+BenchmarkMemo/MoodKeys/hit-16 ns/op 10.12 10.13 10.10 10.14 10.07 10.05
 BenchmarkMemo/MoodKeys/hit-16 B/op 0
 BenchmarkMemo/MoodKeys/hit-16 allocs/op 0
-BenchmarkMemo/MoodKeys/miss-16 ns/op 168.5 169.2 167.6 173.3 182.1 183.5
+BenchmarkMemo/MoodKeys/miss-16 ns/op 154.2 154.5 154.2 154.6 154.5 155.5
 BenchmarkMemo/MoodKeys/miss-16 B/op 384
 BenchmarkMemo/MoodKeys/miss-16 allocs/op 13
-BenchmarkMemo/LikedLine/hit-16 ns/op 2.048 2.063 2.009 1.910 1.993 2.049
+BenchmarkMemo/LikedLine/hit-16 ns/op 1.993 1.980 1.957 1.858 1.830 1.826
 BenchmarkMemo/LikedLine/hit-16 B/op 0
 BenchmarkMemo/LikedLine/hit-16 allocs/op 0
-BenchmarkMemo/LikedLine/miss-16 ns/op 13755 13501 13593 13477 13588 13590
+BenchmarkMemo/LikedLine/miss-16 ns/op 12989 13046 12910 12933 12915 12964
 BenchmarkMemo/LikedLine/miss-16 B/op 472
 BenchmarkMemo/LikedLine/miss-16 allocs/op 8
-BenchmarkMemo/PlaylistCards/hit-16 ns/op 1.932 1.970 1.988 1.936 1.930 2.019
+BenchmarkMemo/PlaylistCards/hit-16 ns/op 1.994 1.862 1.868 1.991 1.996 1.900
 BenchmarkMemo/PlaylistCards/hit-16 B/op 0
 BenchmarkMemo/PlaylistCards/hit-16 allocs/op 0
-BenchmarkMemo/PlaylistCards/miss-16 ns/op 2418 2457 2457 2565 2427 2421
+BenchmarkMemo/PlaylistCards/miss-16 ns/op 2226 2198 2147 2153 2176 2183
 BenchmarkMemo/PlaylistCards/miss-16 B/op 3360
 BenchmarkMemo/PlaylistCards/miss-16 allocs/op 50
-BenchmarkMemo/AlbumCards/hit-16 ns/op 3.754 3.729 3.509 3.551 3.761 3.584
+BenchmarkMemo/AlbumCards/hit-16 ns/op 3.489 3.465 3.290 3.458 3.490 3.367
 BenchmarkMemo/AlbumCards/hit-16 B/op 0
 BenchmarkMemo/AlbumCards/hit-16 allocs/op 0
-BenchmarkMemo/AlbumCards/miss-16 ns/op 436.8 437.2 463.9 443.1 434.7 429.1
+BenchmarkMemo/AlbumCards/miss-16 ns/op 404.2 401.5 403.1 403.5 402.9 402.4
 BenchmarkMemo/AlbumCards/miss-16 B/op 736
 BenchmarkMemo/AlbumCards/miss-16 allocs/op 31
-BenchmarkMemo/ArtistCards/hit-16 ns/op 3.624 3.575 3.465 3.813 3.447 3.450
+BenchmarkMemo/ArtistCards/hit-16 ns/op 3.323 3.327 3.322 3.490 3.423 3.315
 BenchmarkMemo/ArtistCards/hit-16 B/op 0
 BenchmarkMemo/ArtistCards/hit-16 allocs/op 0
-BenchmarkMemo/ArtistCards/miss-16 ns/op 371.4 375.0 371.3 370.5 366.6 363.7
+BenchmarkMemo/ArtistCards/miss-16 ns/op 339.7 338.2 341.3 341.1 340.8 339.2
 BenchmarkMemo/ArtistCards/miss-16 B/op 480
 BenchmarkMemo/ArtistCards/miss-16 allocs/op 11
-BenchmarkMemo/TypedText/hit-16 ns/op 2.860 2.824 2.698 2.783 2.694 2.750
+BenchmarkMemo/TypedText/hit-16 ns/op 2.741 2.606 2.612 2.492 2.495 2.596
 BenchmarkMemo/TypedText/hit-16 B/op 0
 BenchmarkMemo/TypedText/hit-16 allocs/op 0
-BenchmarkMemo/TypedText/miss-16 ns/op 64.00 63.26 62.41 63.64 62.93 62.82
+BenchmarkMemo/TypedText/miss-16 ns/op 59.04 58.02 58.71 57.78 59.15 58.45
 BenchmarkMemo/TypedText/miss-16 B/op 64
 BenchmarkMemo/TypedText/miss-16 allocs/op 2
-BenchmarkMemo/FoundText/hit-16 ns/op 4.605 4.341 4.375 4.419 4.403 4.303
+BenchmarkMemo/FoundText/hit-16 ns/op 4.154 4.151 4.118 4.158 4.141 4.147
 BenchmarkMemo/FoundText/hit-16 B/op 0
 BenchmarkMemo/FoundText/hit-16 allocs/op 0
-BenchmarkMemo/FoundText/miss-16 ns/op 460.8 463.6 449.2 457.5 454.9 487.1
+BenchmarkMemo/FoundText/miss-16 ns/op 420.0 418.1 415.7 417.5 415.9 419.6
 BenchmarkMemo/FoundText/miss-16 B/op 752
 BenchmarkMemo/FoundText/miss-16 allocs/op 32
-BenchmarkMemo/HoldsCurrent/hit-16 ns/op 6.151 6.245 6.127 6.129 6.191 6.178
+BenchmarkMemo/HoldsCurrent/hit-16 ns/op 6.046 6.041 6.051 6.034 6.066 6.032
 BenchmarkMemo/HoldsCurrent/hit-16 B/op 0
 BenchmarkMemo/HoldsCurrent/hit-16 allocs/op 0
-BenchmarkMemo/HoldsCurrent/miss-16 ns/op 44.41 44.66 44.77 44.70 45.45 45.23
+BenchmarkMemo/HoldsCurrent/miss-16 ns/op 43.50 43.45 43.22 43.97 42.85 42.94
 BenchmarkMemo/HoldsCurrent/miss-16 B/op 0
 BenchmarkMemo/HoldsCurrent/miss-16 allocs/op 0
-BenchmarkMemo/RowText/hit-16 ns/op 10.05 9.675 9.689 9.784 9.648 9.924
+BenchmarkMemo/RowText/hit-16 ns/op 9.520 9.363 9.433 9.591 9.635 9.495
 BenchmarkMemo/RowText/hit-16 B/op 0
 BenchmarkMemo/RowText/hit-16 allocs/op 0
-BenchmarkMemo/RowText/miss-16 ns/op 159.4 165.2 164.0 156.2 165.4 156.2
+BenchmarkMemo/RowText/miss-16 ns/op 143.1 144.1 142.7 142.0 143.0 145.0
 BenchmarkMemo/RowText/miss-16 B/op 424
 BenchmarkMemo/RowText/miss-16 allocs/op 6
-BenchmarkMemo/CachedCollection/album/hit-16 ns/op 10.78 10.98 10.99 10.79 10.85 10.79
+BenchmarkMemo/QueueMeta/hit-16 ns/op 2.000 1.998 1.878 1.824 1.854 1.827
+BenchmarkMemo/QueueMeta/hit-16 B/op 0
+BenchmarkMemo/QueueMeta/hit-16 allocs/op 0
+BenchmarkMemo/QueueMeta/miss-16 ns/op 707.4 708.0 703.1 709.2 698.6 700.0
+BenchmarkMemo/QueueMeta/miss-16 B/op 464
+BenchmarkMemo/QueueMeta/miss-16 allocs/op 8
+BenchmarkMemo/CachedCollection/album/hit-16 ns/op 10.41 10.42 10.43 10.97 10.44 10.41
 BenchmarkMemo/CachedCollection/album/hit-16 B/op 0
 BenchmarkMemo/CachedCollection/album/hit-16 allocs/op 0
-BenchmarkMemo/CachedCollection/album/miss-16 ns/op 14305 12565 13483 12153 12445 12919
-BenchmarkMemo/CachedCollection/album/miss-16 B/op 65434 65435 65436 65436 65435 65435
+BenchmarkMemo/CachedCollection/album/miss-16 ns/op 11375 11475 11518 11640 11366 11633
+BenchmarkMemo/CachedCollection/album/miss-16 B/op 65435 65436 65436 65436 65435 65436
 BenchmarkMemo/CachedCollection/album/miss-16 allocs/op 23
-BenchmarkMemo/CachedCollection/playlist/hit-16 ns/op 10.95 10.69 10.63 10.78 10.76 10.85
+BenchmarkMemo/CachedCollection/playlist/hit-16 ns/op 10.47 10.41 10.47 10.41 10.39 10.42
 BenchmarkMemo/CachedCollection/playlist/hit-16 B/op 0
 BenchmarkMemo/CachedCollection/playlist/hit-16 allocs/op 0
-BenchmarkMemo/CachedCollection/playlist/miss-16 ns/op 780.7 892.4 777.7 784.0 767.9 768.1
+BenchmarkMemo/CachedCollection/playlist/miss-16 ns/op 733.3 723.4 700.3 708.1 714.5 715.8
 BenchmarkMemo/CachedCollection/playlist/miss-16 B/op 1232
 BenchmarkMemo/CachedCollection/playlist/miss-16 allocs/op 9
 
 pkg: yt-music-player/internal/account
-BenchmarkFetch-16 ns/op 388.9 381.9 381.7 380.1 408.4 373.3
+BenchmarkFetch-16 ns/op 483.4 395.6 393.0 392.4 392.1 393.7
 BenchmarkFetch-16 B/op 408
 BenchmarkFetch-16 allocs/op 7
-BenchmarkLike-16 ns/op 346.3 368.0 350.2 347.0 341.9 343.1
+BenchmarkLike-16 ns/op 354.5 356.0 354.8 355.7 356.3 350.9
 BenchmarkLike-16 B/op 288
 BenchmarkLike-16 allocs/op 4
-BenchmarkStatus-16 ns/op 2.815 2.803 2.806 2.873 2.833 2.831
+BenchmarkStatus-16 ns/op 2.743 2.737 2.731 2.737 2.732 2.742
 BenchmarkStatus-16 B/op 0
 BenchmarkStatus-16 allocs/op 0
 
 pkg: yt-music-player/internal/accountcache
-BenchmarkLoad-16 ns/op 3704244 3836149 3796046 3612031 3709206 4007654
-BenchmarkLoad-16 MB/s 445.66 430.34 434.88 457.04 445.06 411.92
-BenchmarkLoad-16 B/op 4030976 4027665 4023856 4023802 4023958 4023817
-BenchmarkLoad-16 allocs/op 34780 34773 34766 34766 34767 34766
-BenchmarkSave-16 ns/op 4142931 3911360 3956450 4226096 4157243 4489920
-BenchmarkSave-16 B/op 1789 1855 1801 1813 1812 1889
-BenchmarkSave-16 allocs/op 14 14 14 14 14 15
+BenchmarkLoad-16 ns/op 3856659 3399588 3369514 3372562 3378290 3366960
+BenchmarkLoad-16 MB/s 428.05 485.60 489.93 489.49 488.66 490.30
+BenchmarkLoad-16 B/op 4033540 4023816 4023835 4023831 4026451 4030806
+BenchmarkLoad-16 allocs/op 34785 34766 34767 34767 34767 34779
+BenchmarkSave-16 ns/op 3268997 3224841 3500486 3316163 3472224 3796494
+BenchmarkSave-16 B/op 1749 1741 1749 1749 1768 1778
+BenchmarkSave-16 allocs/op 14
 
 pkg: yt-music-player/internal/api
-BenchmarkEncode/state-16 ns/op 269.1 277.4 265.3 268.9 268.6 271.2
-BenchmarkEncode/state-16 MB/s 174.64 169.41 177.13 174.81 174.96 173.31
+BenchmarkEncode/state-16 ns/op 310.8 258.6 259.0 260.1 257.5 259.4
+BenchmarkEncode/state-16 MB/s 151.22 181.77 181.49 180.70 182.50 181.18
 BenchmarkEncode/state-16 B/op 0
 BenchmarkEncode/state-16 allocs/op 0
-BenchmarkEncode/queue-5000-16 ns/op 26906 27100 27140 26774 26619 27028
-BenchmarkEncode/queue-5000-16 MB/s 1633.28 1621.60 1619.21 1641.35 1650.87 1625.94
+BenchmarkEncode/queue-5000-16 ns/op 25281 25096 25267 25374 24641 25625
+BenchmarkEncode/queue-5000-16 MB/s 1738.29 1751.06 1739.25 1731.92 1783.44 1714.91
 BenchmarkEncode/queue-5000-16 B/op 0
 BenchmarkEncode/queue-5000-16 allocs/op 0
-BenchmarkEncode/part-313-16 ns/op 25475 24683 24621 25447 24852 24842
-BenchmarkEncode/part-313-16 MB/s 797.85 823.43 825.51 798.71 817.83 818.17
+BenchmarkEncode/part-313-16 ns/op 24708 24762 24621 24535 24544 24251
+BenchmarkEncode/part-313-16 MB/s 822.60 820.83 825.51 828.40 828.10 838.11
 BenchmarkEncode/part-313-16 B/op 0
 BenchmarkEncode/part-313-16 allocs/op 0
-BenchmarkEncode/playlist-5000-16 ns/op 27082 26608 26338 27164 26756 26851
-BenchmarkEncode/playlist-5000-16 MB/s 1622.21 1651.10 1668.02 1617.26 1641.95 1636.12
+BenchmarkEncode/playlist-5000-16 ns/op 25318 24739 25942 26161 24750 25374
+BenchmarkEncode/playlist-5000-16 MB/s 1735.23 1775.79 1693.44 1679.26 1775.05 1731.40
 BenchmarkEncode/playlist-5000-16 B/op 0
 BenchmarkEncode/playlist-5000-16 allocs/op 0
-BenchmarkEncode/enqueue-5000-16 ns/op 26639 27321 26712 26673 26210 27607
-BenchmarkEncode/enqueue-5000-16 MB/s 1648.26 1607.12 1643.73 1646.18 1675.25 1590.47
+BenchmarkEncode/enqueue-5000-16 ns/op 25610 24757 25247 25744 24855 25655
+BenchmarkEncode/enqueue-5000-16 MB/s 1714.47 1773.54 1739.13 1705.59 1766.57 1711.47
 BenchmarkEncode/enqueue-5000-16 B/op 0
 BenchmarkEncode/enqueue-5000-16 allocs/op 0
-BenchmarkValidate-16 ns/op 5.449 5.390 5.433 5.930 5.802 5.433
+BenchmarkValidate-16 ns/op 5.729 5.334 5.316 5.324 5.303 5.382
 BenchmarkValidate-16 B/op 0
 BenchmarkValidate-16 allocs/op 0
-BenchmarkCleanCredentials-16 ns/op 2335 2334 2349 2335 2332 2315
-BenchmarkCleanCredentials-16 MB/s 840.55 841.10 835.76 840.75 841.81 847.93
+BenchmarkCleanCredentials-16 ns/op 2138 2129 2115 2127 2114 2118
+BenchmarkCleanCredentials-16 MB/s 918.26 922.19 927.94 922.75 928.50 926.61
 BenchmarkCleanCredentials-16 B/op 2048
 BenchmarkCleanCredentials-16 allocs/op 1
-BenchmarkSplit/playlist-5000-16 ns/op 284.7 287.1 322.9 288.2 289.8 286.8
+BenchmarkSplit/playlist-5000-16 ns/op 289.9 295.8 305.0 288.3 292.5 286.0
 BenchmarkSplit/playlist-5000-16 B/op 1920
 BenchmarkSplit/playlist-5000-16 allocs/op 2
-BenchmarkSplit/library-2000-16 ns/op 314.9 316.0 358.3 352.5 318.0 317.2
+BenchmarkSplit/library-2000-16 ns/op 322.2 310.2 309.4 307.4 315.5 318.6
 BenchmarkSplit/library-2000-16 B/op 1920
 BenchmarkSplit/library-2000-16 allocs/op 2
-BenchmarkJoin/playlist-5000-16 ns/op 75579 69174 69289 70046 69328 68729
-BenchmarkJoin/playlist-5000-16 B/op 524289 524288 524288 524288 524288 524288
+BenchmarkJoin/playlist-5000-16 ns/op 74234 74230 72837 74558 73732 75852
+BenchmarkJoin/playlist-5000-16 B/op 524290 524288 524288 524288 524288 524288
 BenchmarkJoin/playlist-5000-16 allocs/op 1
-BenchmarkJoin/library-2000-16 ns/op 94222 89074 107204 92144 92002 93229
-BenchmarkJoin/library-2000-16 B/op 671744 671744 671746 671744 671744 671744
+BenchmarkJoin/library-2000-16 ns/op 100279 100029 112766 105889 99513 104085
+BenchmarkJoin/library-2000-16 B/op 671745 671747 671745 671745 671746 671746
 BenchmarkJoin/library-2000-16 allocs/op 4
 
 pkg: yt-music-player/internal/artwork
-BenchmarkBucket/96-16 ns/op 2.671 2.686 2.676 2.715 2.694 2.716
+BenchmarkBucket/96-16 ns/op 3.230 2.622 2.635 2.622 2.639 2.617
 BenchmarkBucket/96-16 B/op 0
 BenchmarkBucket/96-16 allocs/op 0
-BenchmarkBucket/336-16 ns/op 3.877 3.580 3.858 3.642 3.661 3.555
+BenchmarkBucket/336-16 ns/op 3.765 3.928 3.612 3.598 3.609 3.643
 BenchmarkBucket/336-16 B/op 0
 BenchmarkBucket/336-16 allocs/op 0
-BenchmarkBucket/2000-16 ns/op 6.800 6.904 6.862 7.047 7.575 6.870
+BenchmarkBucket/2000-16 ns/op 6.777 6.661 6.711 7.079 6.980 6.559
 BenchmarkBucket/2000-16 B/op 0
 BenchmarkBucket/2000-16 allocs/op 0
-BenchmarkSizedURL/google-16 ns/op 276.8 273.1 273.4 280.9 281.4 270.3
+BenchmarkSizedURL/google-16 ns/op 255.2 255.6 253.0 255.0 251.2 250.4
 BenchmarkSizedURL/google-16 B/op 224
 BenchmarkSizedURL/google-16 allocs/op 2
-BenchmarkSizedURL/ytimg-16 ns/op 212.6 228.9 206.6 202.5 209.9 211.1
+BenchmarkSizedURL/ytimg-16 ns/op 198.6 192.3 191.4 193.0 198.4 194.7
 BenchmarkSizedURL/ytimg-16 B/op 192
 BenchmarkSizedURL/ytimg-16 allocs/op 2
-BenchmarkSizedURL/ytimg_signed-16 ns/op 194.5 206.3 214.1 201.5 200.1 201.3
+BenchmarkSizedURL/ytimg_signed-16 ns/op 178.1 180.8 177.1 177.3 177.2 175.8
 BenchmarkSizedURL/ytimg_signed-16 B/op 144
 BenchmarkSizedURL/ytimg_signed-16 allocs/op 1
-BenchmarkSizedURL/other-16 ns/op 119.6 109.3 107.6 108.7 107.7 104.7
+BenchmarkSizedURL/other-16 ns/op 106.4 98.94 97.63 96.92 97.72 97.28
 BenchmarkSizedURL/other-16 B/op 144
 BenchmarkSizedURL/other-16 allocs/op 1
-BenchmarkDecode/jpeg/544-16 ns/op 4074692 4066955 4057796 4042853 4101733 4073558
-BenchmarkDecode/jpeg/544-16 MB/s 21.34 21.38 21.43 21.51 21.20 21.34
-BenchmarkDecode/jpeg/544-16 B/op 1008072 1008073 1008072 1008073 1008072 1008072
+BenchmarkDecode/jpeg/544-16 ns/op 4034353 4006504 4026689 4004497 3992093 3987743
+BenchmarkDecode/jpeg/544-16 MB/s 21.55 21.70 21.59 21.71 21.78 21.80
+BenchmarkDecode/jpeg/544-16 B/op 1008072 1008073 1008073 1008072 1008072 1008072
 BenchmarkDecode/jpeg/544-16 allocs/op 14
-BenchmarkDecode/jpeg/1200-16 ns/op 17544826 17238806 17277222 17299674 17929382 17531660
-BenchmarkDecode/jpeg/1200-16 MB/s 23.21 23.63 23.57 23.54 22.72 23.23
-BenchmarkDecode/jpeg/1200-16 B/op 2722776 2722776 2722776 2722776 2722794 2722776
+BenchmarkDecode/jpeg/1200-16 ns/op 17038056 16959701 16973806 17090306 16958042 16990680
+BenchmarkDecode/jpeg/1200-16 MB/s 23.90 24.01 23.99 23.83 24.02 23.97
+BenchmarkDecode/jpeg/1200-16 B/op 2722784 2722776 2722776 2722776 2722776 2722776
 BenchmarkDecode/jpeg/1200-16 allocs/op 15
-BenchmarkDecode/jpeg/hqdefault-16 ns/op 1584657 1680593 1573494 1569436 1569157 1567026
-BenchmarkDecode/jpeg/hqdefault-16 MB/s 26.72 25.20 26.91 26.98 26.99 27.02
+BenchmarkDecode/jpeg/hqdefault-16 ns/op 1557103 1544454 1544767 1548027 1542873 1544406
+BenchmarkDecode/jpeg/hqdefault-16 MB/s 27.20 27.42 27.41 27.35 27.45 27.42
 BenchmarkDecode/jpeg/hqdefault-16 B/op 320104
 BenchmarkDecode/jpeg/hqdefault-16 allocs/op 16
-BenchmarkDecode/jpeg/hq720-16 ns/op 9657653 9600715 9635472 9577201 9618149 9645010
-BenchmarkDecode/jpeg/hq720-16 MB/s 27.21 27.37 27.27 27.43 27.32 27.24
+BenchmarkDecode/jpeg/hq720-16 ns/op 9499184 9498156 9771410 9593573 9455299 9429375
+BenchmarkDecode/jpeg/hq720-16 MB/s 27.66 27.66 26.89 27.39 27.79 27.86
 BenchmarkDecode/jpeg/hq720-16 B/op 1436120
 BenchmarkDecode/jpeg/hq720-16 allocs/op 15
-BenchmarkDecode/png/544-16 ns/op 6722252 6262861 6197504 6267037 6274586 6259904
-BenchmarkDecode/png/544-16 MB/s 59.16 63.50 64.17 63.46 63.39 63.53
-BenchmarkDecode/png/544-16 B/op 1791194 1791188 1791194 1791189 1791188 1791188
+BenchmarkDecode/png/544-16 ns/op 6153577 6141735 6102665 6112044 6092510 6131478
+BenchmarkDecode/png/544-16 MB/s 64.63 64.76 65.17 65.07 65.28 64.87
+BenchmarkDecode/png/544-16 B/op 1791189 1791200 1791194 1791188 1791194 1791188
 BenchmarkDecode/png/544-16 allocs/op 187
-BenchmarkDecode/png/1200-16 ns/op 27647844 27154594 26974031 26785542 27015740 28623500
-BenchmarkDecode/png/1200-16 MB/s 64.88 66.06 66.51 66.97 66.40 62.67
-BenchmarkDecode/png/1200-16 B/op 6426052 6426052 6426080 6426052 6426052 6426052
+BenchmarkDecode/png/1200-16 ns/op 26602646 26548083 26621000 26353875 26086875 26288490
+BenchmarkDecode/png/1200-16 MB/s 67.43 67.57 67.39 68.07 68.77 68.24
+BenchmarkDecode/png/1200-16 B/op 6426052
 BenchmarkDecode/png/1200-16 allocs/op 579
-BenchmarkDecode/webp/544-16 ns/op 7537931 7347369 7290642 7328008 7359206 7364517
-BenchmarkDecode/webp/544-16 MB/s 6.04 6.19 6.24 6.21 6.18 6.18
+BenchmarkDecode/webp/544-16 ns/op 7425500 7280458 7246975 7281783 7285586 7325331
+BenchmarkDecode/webp/544-16 MB/s 6.13 6.25 6.28 6.25 6.25 6.21
 BenchmarkDecode/webp/544-16 B/op 1045704
 BenchmarkDecode/webp/544-16 allocs/op 25
-BenchmarkDecode/webp/1200-16 ns/op 32286177 34783819 32197698 32470812 32716458 33438639
-BenchmarkDecode/webp/1200-16 MB/s 6.42 5.96 6.43 6.38 6.33 6.20
-BenchmarkDecode/webp/1200-16 B/op 2938712 2938749 2938712 2938712 2938712 2938749
+BenchmarkDecode/webp/1200-16 ns/op 32201490 32113417 32032000 32033469 32055802 32198719
+BenchmarkDecode/webp/1200-16 MB/s 6.43 6.45 6.47 6.47 6.46 6.43
+BenchmarkDecode/webp/1200-16 B/op 2938712 2938712 2938712 2938712 2938712 2938716
 BenchmarkDecode/webp/1200-16 allocs/op 25
-BenchmarkShrink/544-16 ns/op 773130 781667 778983 773073 786389 775047
-BenchmarkShrink/544-16 B/op 527681 527680 527680 527680 527680 527682
+BenchmarkShrink/544-16 ns/op 770351 770917 772534 767644 765083 767596
+BenchmarkShrink/544-16 B/op 527680
 BenchmarkShrink/544-16 allocs/op 4
-BenchmarkShrink/1200-16 ns/op 1647955 1634085 1632665 1641802 1638931 1626248
+BenchmarkShrink/1200-16 ns/op 1623496 1616942 1627102 1630665 1623945 1621598
 BenchmarkShrink/1200-16 B/op 527680
 BenchmarkShrink/1200-16 allocs/op 4
-BenchmarkAverage-16 ns/op 64501 66693 64696 67361 65102 64771
-BenchmarkAverage-16 MB/s 7683.84 7431.30 7660.66 7357.60 7612.93 7651.84
+BenchmarkAverage-16 ns/op 64461 64347 64227 64514 64544 64540
+BenchmarkAverage-16 MB/s 7688.60 7702.19 7716.61 7682.32 7678.73 7679.26
 BenchmarkAverage-16 B/op 0
 BenchmarkAverage-16 allocs/op 0
-BenchmarkTrimBars/letterbox-16 ns/op 414.7 405.4 405.4 406.2 406.9 406.2
+BenchmarkTrimBars/letterbox-16 ns/op 405.9 403.6 404.7 405.4 405.1 404.0
 BenchmarkTrimBars/letterbox-16 B/op 0
 BenchmarkTrimBars/letterbox-16 allocs/op 0
-BenchmarkTrimBars/square-16 ns/op 1.790 1.793 1.845 1.787 1.787 1.787
+BenchmarkTrimBars/square-16 ns/op 1.784 1.769 1.764 1.757 1.770 1.763
 BenchmarkTrimBars/square-16 B/op 0
 BenchmarkTrimBars/square-16 allocs/op 0
-BenchmarkGet/hit-16 ns/op 21.79 20.31 20.47 21.36 20.54 21.01
+BenchmarkGet/hit-16 ns/op 20.43 20.32 20.93 19.81 19.87 19.96
 BenchmarkGet/hit-16 B/op 0
 BenchmarkGet/hit-16 allocs/op 0
-BenchmarkGet/loading-16 ns/op 30.70 29.36 31.44 29.07 29.55 29.07
+BenchmarkGet/loading-16 ns/op 27.93 28.95 29.97 30.83 28.99 28.71
 BenchmarkGet/loading-16 B/op 0
 BenchmarkGet/loading-16 allocs/op 0
-BenchmarkGet/other_size-16 ns/op 47.32 43.81 42.64 43.73 44.11 45.27
+BenchmarkGet/other_size-16 ns/op 45.57 43.39 42.22 42.30 41.41 42.49
 BenchmarkGet/other_size-16 B/op 0
 BenchmarkGet/other_size-16 allocs/op 0
-BenchmarkNextFrame/24-16 ns/op 528.1 525.7 551.0 538.2 505.5 554.3
+BenchmarkNextFrame/24-16 ns/op 507.0 497.7 479.8 483.4 495.1 498.2
 BenchmarkNextFrame/24-16 B/op 0
 BenchmarkNextFrame/24-16 allocs/op 0
-BenchmarkNextFrame/200_over_budget-16 ns/op 4468 4565 4725 4925 5690 5589
+BenchmarkNextFrame/200_over_budget-16 ns/op 4072 4255 4354 4253 4291 4211
 BenchmarkNextFrame/200_over_budget-16 B/op 0
 BenchmarkNextFrame/200_over_budget-16 allocs/op 0
-BenchmarkFinish-16 ns/op 174.0 178.1 184.3 182.2 173.1 187.4
+BenchmarkFinish-16 ns/op 136.9 128.9 128.6 132.5 132.3 130.3
 BenchmarkFinish-16 B/op 136
 BenchmarkFinish-16 allocs/op 3
-BenchmarkFetch/disk-16 ns/op 30189 31124 34324 35427 34301 35635
+BenchmarkFetch/disk-16 ns/op 22046 21995 22106 21899 21824 21813
 BenchmarkFetch/disk-16 B/op 90904
 BenchmarkFetch/disk-16 allocs/op 9
-BenchmarkFetch/shared_download-16 ns/op 51.75 53.77 54.31 61.34 60.19 66.85
+BenchmarkFetch/shared_download-16 ns/op 34.51 34.56 34.45 34.29 34.63 34.34
 BenchmarkFetch/shared_download-16 B/op 0
 BenchmarkFetch/shared_download-16 allocs/op 0
-BenchmarkPrune/under_budget-16 ns/op 7530000 7011097 6313141 6830381 6320516 6129393
-BenchmarkPrune/under_budget-16 B/op 1110089 1110089 1110095 1110097 1110089 1110090
+BenchmarkPrune/under_budget-16 ns/op 3142823 3089772 3140711 3099980 3130681 3110856
+BenchmarkPrune/under_budget-16 B/op 1110089 1110091 1110091 1110095 1110091 1110094
 BenchmarkPrune/under_budget-16 allocs/op 9019
-BenchmarkLoad-16 ns/op 5767767 5724260 6001608 6307410 6321520 6287833
-BenchmarkLoad-16 MB/s 15.07 15.19 14.49 13.78 13.75 13.83
-BenchmarkLoad-16 B/op 1099946 1099958 1099946 1099950 1099946 1099952
+BenchmarkLoad-16 ns/op 4034022 4011478 4008656 4004560 4010368 3998743
+BenchmarkLoad-16 MB/s 21.55 21.67 21.69 21.71 21.68 21.74
+BenchmarkLoad-16 B/op 1099944 1099944 1099943 1099944 1099942 1099942
 BenchmarkLoad-16 allocs/op 32
 
 pkg: yt-music-player/internal/atomicfile
-BenchmarkWriteFile/1KB-16 ns/op 259977 249936 241110 225797 225329 219751
-BenchmarkWriteFile/1KB-16 MB/s 3.94 4.10 4.25 4.54 4.54 4.66
-BenchmarkWriteFile/1KB-16 B/op 1262 1262 1262 1261 1262 1262
+BenchmarkWriteFile/1KB-16 ns/op 157862 134520 135171 135456 134977 137010
+BenchmarkWriteFile/1KB-16 MB/s 6.49 7.61 7.58 7.56 7.59 7.47
+BenchmarkWriteFile/1KB-16 B/op 1262 1262 1261 1262 1262 1262
 BenchmarkWriteFile/1KB-16 allocs/op 13
-BenchmarkWriteFile/1MB-16 ns/op 333560 311516 328732 336233 368257 488896
-BenchmarkWriteFile/1MB-16 MB/s 3143.59 3366.04 3189.76 3118.59 2847.41 2144.78
-BenchmarkWriteFile/1MB-16 B/op 1262 1262 1261 1262 1262 1262
+BenchmarkWriteFile/1MB-16 ns/op 358784 803783 793912 736309 298358 206110
+BenchmarkWriteFile/1MB-16 MB/s 2922.58 1304.55 1320.77 1424.10 3514.49 5087.47
+BenchmarkWriteFile/1MB-16 B/op 1262 1262 1262 1263 1262 1261
 BenchmarkWriteFile/1MB-16 allocs/op 13
 
 pkg: yt-music-player/internal/audio
-BenchmarkFake/Load-16 ns/op 87.40 92.99 91.90 90.90 85.38 79.84
+BenchmarkFake/Load-16 ns/op 54.26 47.70 45.70 45.89 46.10 45.97
 BenchmarkFake/Load-16 B/op 82
 BenchmarkFake/Load-16 allocs/op 2
-BenchmarkFake/PlayPause-16 ns/op 12.12 8.956 10.19 9.287 9.512 9.154
+BenchmarkFake/PlayPause-16 ns/op 8.523 6.846 7.814 7.596 7.492 6.907
 BenchmarkFake/PlayPause-16 B/op 0
 BenchmarkFake/PlayPause-16 allocs/op 0
-BenchmarkFake/Position-16 ns/op 1.882 1.881 1.873 1.869 1.890 1.900
+BenchmarkFake/Position-16 ns/op 1.737 1.731 1.718 1.728 1.754 1.744
 BenchmarkFake/Position-16 B/op 0
 BenchmarkFake/Position-16 allocs/op 0
-BenchmarkFake/SetInfo-16 ns/op 3.759 3.886 4.046 4.269 4.873 5.341
+BenchmarkFake/SetInfo-16 ns/op 3.457 3.451 3.442 3.458 3.467 3.443
 BenchmarkFake/SetInfo-16 B/op 0
 BenchmarkFake/SetInfo-16 allocs/op 0
-BenchmarkFake/Emit-16 ns/op 5.728 5.728 5.732 5.675 5.162 5.065
+BenchmarkFake/Emit-16 ns/op 3.289 3.268 3.284 3.281 3.276 3.299
 BenchmarkFake/Emit-16 B/op 0
 BenchmarkFake/Emit-16 allocs/op 0
-BenchmarkIsCommand-16 ns/op 2.402 2.225 2.139 2.106 2.023 1.956
+BenchmarkIsCommand-16 ns/op 1.595 1.580 1.584 1.584 1.587 1.592
 BenchmarkIsCommand-16 B/op 0
 BenchmarkIsCommand-16 allocs/op 0
-BenchmarkSourceRead/4MB-16 ns/op 292097 300154 310327 301201 302744 347620
-BenchmarkSourceRead/4MB-16 MB/s 14359.27 13973.85 13515.75 13925.28 13854.28 12065.78
-BenchmarkSourceRead/4MB-16 B/op 1135792 1107986 1083498 1076226 1114111 1203503
-BenchmarkSourceRead/4MB-16 allocs/op 150 150 148 150 150 151
-BenchmarkSourceRead/10min-16 ns/op 688398 654501 673447 683561 692279 768456
-BenchmarkSourceRead/10min-16 MB/s 15232.11 16021.00 15570.27 15339.90 15146.73 13645.22
-BenchmarkSourceRead/10min-16 B/op 1319877 1249915 1244338 1249157 1313737 1307031
-BenchmarkSourceRead/10min-16 allocs/op 329 327 326 329 326 329
-BenchmarkOpusRead-16 ns/op 7222628 7259628 7181756 7211617 7503547 7488431
-BenchmarkOpusRead-16 x-realtime 830.7 826.5 835.5 832.0 799.6 801.2
-BenchmarkOpusRead-16 B/op 13360
+BenchmarkSourceRead/4MB-16 ns/op 302925 303889 302164 295467 301401 300711
+BenchmarkSourceRead/4MB-16 MB/s 13846.00 13802.09 13880.89 14195.49 13916.01 13947.98
+BenchmarkSourceRead/4MB-16 B/op 1061522 1073908 1066040 1065833 1073075 1059982
+BenchmarkSourceRead/4MB-16 allocs/op 150 150 150 149 150 149
+BenchmarkSourceRead/10min-16 ns/op 677535 676400 678119 674134 672174 674290
+BenchmarkSourceRead/10min-16 MB/s 15476.33 15502.32 15463.01 15554.42 15599.76 15550.81
+BenchmarkSourceRead/10min-16 B/op 1167494 1153382 1152852 1157155 1152439 1148569
+BenchmarkSourceRead/10min-16 allocs/op 326 325 328 326 326 324
+BenchmarkOpusRead-16 ns/op 6638935 6499299 6549181 6531819 6613657 6519363
+BenchmarkOpusRead-16 x-realtime 903.8 923.2 916.1 918.6 907.2 920.3
+BenchmarkOpusRead-16 B/op 12755 11746 11746 11746 11746 11746
 BenchmarkOpusRead-16 allocs/op 9
-BenchmarkOpusSetPosition-16 ns/op 655.5 638.7 633.6 656.3 682.8 594.2
+BenchmarkOpusSetPosition-16 ns/op 503.7 520.0 506.1 498.2 502.6 498.2
 BenchmarkOpusSetPosition-16 B/op 3680
 BenchmarkOpusSetPosition-16 allocs/op 5
 
 pkg: yt-music-player/internal/auth
-BenchmarkParse/value-16 ns/op 3047 3215 2940 2960 2923 2947
-BenchmarkParse/value-16 MB/s 558.66 529.37 578.83 575.05 582.21 577.44
+BenchmarkParse/value-16 ns/op 3201 2709 2704 2715 2708 2727
+BenchmarkParse/value-16 MB/s 531.69 628.33 629.36 626.83 628.52 624.08
 BenchmarkParse/value-16 B/op 3640
 BenchmarkParse/value-16 allocs/op 7
-BenchmarkParse/cookie_line-16 ns/op 2866 2898 2916 2882 2948 3251
-BenchmarkParse/cookie_line-16 MB/s 596.70 590.11 586.49 593.25 580.00 526.03
+BenchmarkParse/cookie_line-16 ns/op 2643 2650 2669 2683 2663 2681
+BenchmarkParse/cookie_line-16 MB/s 646.88 645.29 640.63 637.25 642.22 637.80
 BenchmarkParse/cookie_line-16 B/op 3640
 BenchmarkParse/cookie_line-16 allocs/op 7
-BenchmarkParse/chrome-16 ns/op 3952 3778 3600 3524 3557 3515
-BenchmarkParse/chrome-16 MB/s 631.57 660.69 693.32 708.19 701.80 710.09
+BenchmarkParse/chrome-16 ns/op 3272 3293 3304 3297 3264 3288
+BenchmarkParse/chrome-16 MB/s 762.87 758.01 755.38 757.07 764.66 759.14
 BenchmarkParse/chrome-16 B/op 3592
 BenchmarkParse/chrome-16 allocs/op 6
-BenchmarkParse/chrome_lines-16 ns/op 3552 3504 3540 3577 3772 3538
-BenchmarkParse/chrome_lines-16 MB/s 535.79 543.10 537.60 531.99 504.57 537.87
+BenchmarkParse/chrome_lines-16 ns/op 3300 3316 3336 3299 3334 3351
+BenchmarkParse/chrome_lines-16 MB/s 576.66 573.91 570.52 576.85 570.83 567.88
 BenchmarkParse/chrome_lines-16 B/op 3592
 BenchmarkParse/chrome_lines-16 allocs/op 6
-BenchmarkParse/firefox-16 ns/op 3471 3505 3489 3740 3474 3787
-BenchmarkParse/firefox-16 MB/s 697.83 691.03 694.20 647.63 697.26 639.56
+BenchmarkParse/firefox-16 ns/op 3281 3287 3330 3262 3240 3238
+BenchmarkParse/firefox-16 MB/s 738.08 736.75 727.43 742.38 747.62 748.02
 BenchmarkParse/firefox-16 B/op 3592
 BenchmarkParse/firefox-16 allocs/op 6
-BenchmarkParse/safari-16 ns/op 3162 3239 3201 3180 3171 3173
-BenchmarkParse/safari-16 MB/s 682.09 665.91 673.77 678.40 680.25 679.73
+BenchmarkParse/safari-16 ns/op 2936 2941 2935 2996 2948 2960
+BenchmarkParse/safari-16 MB/s 734.78 733.32 734.92 720.06 731.71 728.61
 BenchmarkParse/safari-16 B/op 3592
 BenchmarkParse/safari-16 allocs/op 6
-BenchmarkParse/curl-16 ns/op 3261 3282 3471 3245 3272 3243
-BenchmarkParse/curl-16 MB/s 679.14 674.89 638.20 682.59 677.06 682.94
+BenchmarkParse/curl-16 ns/op 3110 3012 3027 3019 3025 3013
+BenchmarkParse/curl-16 MB/s 712.17 735.30 731.63 733.61 732.18 735.09
 BenchmarkParse/curl-16 B/op 5384
 BenchmarkParse/curl-16 allocs/op 7
-BenchmarkParse/browser_json-16 ns/op 4900 4826 4828 4838 5201 4810
-BenchmarkParse/browser_json-16 MB/s 403.06 409.23 409.06 408.21 379.73 410.60
-BenchmarkParse/browser_json-16 B/op 7950 7950 7949 7950 7949 7953
+BenchmarkParse/browser_json-16 ns/op 4507 4381 4443 4422 4419 4431
+BenchmarkParse/browser_json-16 MB/s 438.24 450.83 444.54 446.67 446.97 445.73
+BenchmarkParse/browser_json-16 B/op 7950 7949 7951 7951 7951 7950
 BenchmarkParse/browser_json-16 allocs/op 21
-BenchmarkDecorator-16 ns/op 268.5 291.4 268.3 267.5 266.6 269.1
+BenchmarkDecorator-16 ns/op 255.0 252.8 252.9 252.0 253.0 258.1
 BenchmarkDecorator-16 B/op 144
 BenchmarkDecorator-16 allocs/op 6
-BenchmarkSAPISIDHash-16 ns/op 78.18 77.47 78.82 78.93 77.78 84.28
+BenchmarkSAPISIDHash-16 ns/op 72.35 72.39 72.24 72.65 72.93 72.53
 BenchmarkSAPISIDHash-16 B/op 64
 BenchmarkSAPISIDHash-16 allocs/op 1
-BenchmarkMergeCookies-16 ns/op 30.26 31.95 31.34 29.65 33.42 30.15
+BenchmarkMergeCookies-16 ns/op 29.84 29.95 30.03 29.88 29.90 30.94
 BenchmarkMergeCookies-16 B/op 0
 BenchmarkMergeCookies-16 allocs/op 0
-BenchmarkCookieNames-16 ns/op 853.9 848.5 848.5 843.4 850.0 854.5
+BenchmarkCookieNames-16 ns/op 821.3 813.1 813.5 806.6 816.4 803.0
 BenchmarkCookieNames-16 B/op 1640
 BenchmarkCookieNames-16 allocs/op 7
-BenchmarkSecret-16 ns/op 140.4 152.2 141.4 144.2 152.7 153.5
+BenchmarkSecret-16 ns/op 138.8 139.8 139.4 141.1 139.2 140.5
 BenchmarkSecret-16 B/op 1792
 BenchmarkSecret-16 allocs/op 1
-BenchmarkMemoryStore/load-16 ns/op 6.860 6.812 6.848 6.838 6.807 6.821
+BenchmarkMemoryStore/load-16 ns/op 6.724 6.705 6.733 6.715 6.751 6.877
 BenchmarkMemoryStore/load-16 B/op 0
 BenchmarkMemoryStore/load-16 allocs/op 0
-BenchmarkMemoryStore/save-16 ns/op 5.807 5.806 5.835 5.820 6.121 5.792
+BenchmarkMemoryStore/save-16 ns/op 5.811 5.733 5.730 5.720 5.741 5.730
 BenchmarkMemoryStore/save-16 B/op 0
 BenchmarkMemoryStore/save-16 allocs/op 0
 
 pkg: yt-music-player/internal/autostart
-BenchmarkRender/plist-16 ns/op 386.4 375.1 405.1 373.9 410.7 408.3
+BenchmarkRender/plist-16 ns/op 389.1 353.2 349.6 346.3 344.5 347.0
 BenchmarkRender/plist-16 B/op 1264
 BenchmarkRender/plist-16 allocs/op 4
-BenchmarkRender/plist-escaped-16 ns/op 273.0 273.1 268.7 284.4 267.6 267.7
+BenchmarkRender/plist-escaped-16 ns/op 245.7 247.9 246.4 246.9 250.3 247.8
 BenchmarkRender/plist-escaped-16 B/op 1048
 BenchmarkRender/plist-escaped-16 allocs/op 4
-BenchmarkRender/unit-16 ns/op 175.1 174.2 174.6 175.9 175.9 174.7
+BenchmarkRender/unit-16 ns/op 169.9 168.2 168.4 168.6 168.4 167.7
 BenchmarkRender/unit-16 B/op 208
 BenchmarkRender/unit-16 allocs/op 1
-BenchmarkRender/unit-quoted-16 ns/op 245.6 262.5 248.1 244.3 259.3 247.9
+BenchmarkRender/unit-quoted-16 ns/op 235.3 233.9 233.9 233.3 233.6 233.7
 BenchmarkRender/unit-quoted-16 B/op 240
 BenchmarkRender/unit-quoted-16 allocs/op 1
-BenchmarkEditPath/add/short-16 ns/op 51.82 47.33 48.28 48.34 47.63 48.39
+BenchmarkEditPath/add/short-16 ns/op 45.42 45.26 45.21 45.25 45.03 44.94
 BenchmarkEditPath/add/short-16 B/op 112
 BenchmarkEditPath/add/short-16 allocs/op 1
-BenchmarkEditPath/remove/short-16 ns/op 144.1 145.7 145.0 145.7 150.4 147.1
+BenchmarkEditPath/remove/short-16 ns/op 141.0 143.2 142.7 144.6 145.9 144.7
 BenchmarkEditPath/remove/short-16 B/op 16
 BenchmarkEditPath/remove/short-16 allocs/op 1
-BenchmarkEditPath/add/long-60-16 ns/op 2345 2387 2385 2708 2349 2546
+BenchmarkEditPath/add/long-60-16 ns/op 2246 2258 2240 2238 2232 2233
 BenchmarkEditPath/add/long-60-16 B/op 3072
 BenchmarkEditPath/add/long-60-16 allocs/op 1
-BenchmarkEditPath/remove/long-60-16 ns/op 5597 5544 5509 5516 5524 5542
+BenchmarkEditPath/remove/long-60-16 ns/op 5298 5180 5194 5196 5172 5146
 BenchmarkEditPath/remove/long-60-16 B/op 5232
 BenchmarkEditPath/remove/long-60-16 allocs/op 8
 
 pkg: yt-music-player/internal/catalog
-BenchmarkNew/18-16 ns/op 522.8 492.9 495.9 537.2 504.6 495.1
+BenchmarkNew/18-16 ns/op 618.4 464.4 464.2 469.5 469.6 468.5
 BenchmarkNew/18-16 B/op 1920
 BenchmarkNew/18-16 allocs/op 11
-BenchmarkNew/5000-16 ns/op 66964 67395 67273 67445 75362 68242
-BenchmarkNew/5000-16 B/op 219417 219417 219416 219419 219417 219417
+BenchmarkNew/5000-16 ns/op 64051 65588 65713 65811 64687 65696
+BenchmarkNew/5000-16 B/op 219417 219417 219416 219420 219417 219417
 BenchmarkNew/5000-16 allocs/op 25
-BenchmarkPlaceholder-16 ns/op 1554 1515 1542 1567 1533 1527
+BenchmarkPlaceholder-16 ns/op 1444 1452 1464 1481 1480 1476
 BenchmarkPlaceholder-16 B/op 9448
 BenchmarkPlaceholder-16 allocs/op 34
-BenchmarkAdd/fresh-16 ns/op 2149 2239 2134 2985 2960 3232
-BenchmarkAdd/fresh-16 B/op 12462 12460 12478 12464 12468 12473
+BenchmarkAdd/fresh-16 ns/op 2136 2950 2954 2880 2857 2905
+BenchmarkAdd/fresh-16 B/op 12465 12461 12475 12467 12474 12473
 BenchmarkAdd/fresh-16 allocs/op 0
-BenchmarkAdd/known-16 ns/op 219.4 216.3 217.4 216.6 216.8 216.6
+BenchmarkAdd/known-16 ns/op 215.2 215.1 214.0 214.1 215.3 215.3
 BenchmarkAdd/known-16 B/op 0
 BenchmarkAdd/known-16 allocs/op 0
-BenchmarkAdd/feed_playlists-16 ns/op 221.3 220.6 222.5 240.2 242.7 222.4
+BenchmarkAdd/feed_playlists-16 ns/op 215.2 213.6 212.9 215.2 213.4 212.9
 BenchmarkAdd/feed_playlists-16 B/op 640
 BenchmarkAdd/feed_playlists-16 allocs/op 1
-BenchmarkAddAlbum-16 ns/op 200.0 193.6 191.5 191.9 192.0 193.1
+BenchmarkAddAlbum-16 ns/op 186.4 185.9 186.0 185.4 186.2 185.4
 BenchmarkAddAlbum-16 B/op 192
 BenchmarkAddAlbum-16 allocs/op 1
-BenchmarkSearch/18/hit-16 ns/op 498.0 493.7 539.7 502.8 498.7 526.9
+BenchmarkSearch/18/hit-16 ns/op 470.8 461.1 465.9 469.9 470.9 489.5
 BenchmarkSearch/18/hit-16 B/op 416
 BenchmarkSearch/18/hit-16 allocs/op 3
-BenchmarkSearch/18/miss-16 ns/op 460.9 465.2 462.0 475.5 456.0 459.0
+BenchmarkSearch/18/miss-16 ns/op 447.8 444.3 454.3 439.6 445.4 446.5
 BenchmarkSearch/18/miss-16 B/op 0
 BenchmarkSearch/18/miss-16 allocs/op 0
-BenchmarkSearch/18/blank-16 ns/op 4.888 4.890 4.879 4.912 4.919 4.907
+BenchmarkSearch/18/blank-16 ns/op 4.879 4.940 4.870 4.917 4.880 4.883
 BenchmarkSearch/18/blank-16 B/op 0
 BenchmarkSearch/18/blank-16 allocs/op 0
-BenchmarkSearch/5000/hit-16 ns/op 98014 98547 96757 95992 96017 96112
+BenchmarkSearch/5000/hit-16 ns/op 91472 91646 91802 90512 94799 91451
 BenchmarkSearch/5000/hit-16 B/op 130496
 BenchmarkSearch/5000/hit-16 allocs/op 11
-BenchmarkSearch/5000/miss-16 ns/op 94803 93488 99176 95072 96829 94915
+BenchmarkSearch/5000/miss-16 ns/op 91617 90080 89115 89161 91412 88979
 BenchmarkSearch/5000/miss-16 B/op 0
 BenchmarkSearch/5000/miss-16 allocs/op 0
-BenchmarkSearch/5000/blank-16 ns/op 4.809 4.812 4.815 4.862 4.818 4.807
+BenchmarkSearch/5000/blank-16 ns/op 4.812 4.823 4.813 4.815 4.815 4.833
 BenchmarkSearch/5000/blank-16 B/op 0
 BenchmarkSearch/5000/blank-16 allocs/op 0
-BenchmarkSong/hit-16 ns/op 7.232 7.271 7.320 7.582 7.385 7.180
+BenchmarkSong/hit-16 ns/op 7.065 7.079 7.035 7.068 7.067 7.032
 BenchmarkSong/hit-16 B/op 0
 BenchmarkSong/hit-16 allocs/op 0
-BenchmarkSong/miss-16 ns/op 7.143 7.112 7.482 7.099 7.116 7.095
+BenchmarkSong/miss-16 ns/op 6.999 6.999 6.999 7.013 7.000 7.024
 BenchmarkSong/miss-16 B/op 0
 BenchmarkSong/miss-16 allocs/op 0
-BenchmarkSongsByID/10-16 ns/op 283.2 286.7 313.7 285.2 286.9 290.6
+BenchmarkSongsByID/10-16 ns/op 270.8 271.4 269.5 272.8 274.9 273.4
 BenchmarkSongsByID/10-16 B/op 1152
 BenchmarkSongsByID/10-16 allocs/op 1
-BenchmarkSongsByID/2000-16 ns/op 59157 64267 58651 58851 58811 58720
+BenchmarkSongsByID/2000-16 ns/op 55541 55164 55080 55292 55046 55046
 BenchmarkSongsByID/2000-16 B/op 212992
 BenchmarkSongsByID/2000-16 allocs/op 1
-BenchmarkSongIDs-16 ns/op 15451 16776 15834 15844 15183 17181
+BenchmarkSongIDs-16 ns/op 15523 15698 15515 16152 15692 15721
 BenchmarkSongIDs-16 B/op 81920
 BenchmarkSongIDs-16 allocs/op 1
-BenchmarkAlbumTracks/track_order-16 ns/op 355.4 354.6 350.2 347.6 383.8 348.8
+BenchmarkAlbumTracks/track_order-16 ns/op 340.6 340.7 346.1 344.4 344.5 345.8
 BenchmarkAlbumTracks/track_order-16 B/op 1280
 BenchmarkAlbumTracks/track_order-16 allocs/op 1
-BenchmarkAlbumTracks/catalog_order-16 ns/op 6740 6729 6732 6729 6933 7326
+BenchmarkAlbumTracks/catalog_order-16 ns/op 6646 6597 6627 6601 6609 6612
 BenchmarkAlbumTracks/catalog_order-16 B/op 320
 BenchmarkAlbumTracks/catalog_order-16 allocs/op 2
-BenchmarkAlbum-16 ns/op 7.152 6.993 7.018 7.431 7.084 6.949
+BenchmarkAlbum-16 ns/op 6.939 6.973 6.957 6.954 6.986 6.973
 BenchmarkAlbum-16 B/op 0
 BenchmarkAlbum-16 allocs/op 0
-BenchmarkPlaylist-16 ns/op 6.986 6.963 7.336 6.985 7.060 7.134
+BenchmarkPlaylist-16 ns/op 7.040 7.077 7.033 6.988 7.018 7.107
 BenchmarkPlaylist-16 B/op 0
 BenchmarkPlaylist-16 allocs/op 0
-BenchmarkLibraryPlaylists-16 ns/op 1.777 1.759 1.795 1.773 1.823 1.765
+BenchmarkLibraryPlaylists-16 ns/op 1.678 1.691 1.662 1.651 1.658 1.660
 BenchmarkLibraryPlaylists-16 B/op 0
 BenchmarkLibraryPlaylists-16 allocs/op 0
-BenchmarkAlbumArtists-16 ns/op 533.6 594.2 539.4 538.7 538.1 539.7
+BenchmarkAlbumArtists-16 ns/op 518.8 509.6 507.5 508.2 503.1 517.4
 BenchmarkAlbumArtists-16 B/op 2072
 BenchmarkAlbumArtists-16 allocs/op 8
-BenchmarkSetLibrary-16 ns/op 182.3 182.9 181.0 182.2 181.9 202.5
+BenchmarkSetLibrary-16 ns/op 178.7 178.7 177.1 176.8 175.7 177.0
 BenchmarkSetLibrary-16 B/op 640
 BenchmarkSetLibrary-16 allocs/op 1
-BenchmarkTotalSeconds/18-16 ns/op 5.886 5.752 6.027 5.926 6.019 5.568
+BenchmarkTotalSeconds/18-16 ns/op 5.640 5.824 5.630 5.505 5.548 5.699
 BenchmarkTotalSeconds/18-16 B/op 0
 BenchmarkTotalSeconds/18-16 allocs/op 0
-BenchmarkTotalSeconds/2000-16 ns/op 886.2 903.4 891.7 903.7 906.2 894.9
+BenchmarkTotalSeconds/2000-16 ns/op 861.9 860.8 859.4 846.2 866.6 858.2
 BenchmarkTotalSeconds/2000-16 B/op 0
 BenchmarkTotalSeconds/2000-16 allocs/op 0
-BenchmarkPlaceholderSource/Search-16 ns/op 493.9 526.9 492.8 523.4 499.4 504.1
+BenchmarkPlaceholderSource/Search-16 ns/op 475.2 476.8 475.3 488.4 473.0 473.7
 BenchmarkPlaceholderSource/Search-16 B/op 416
 BenchmarkPlaceholderSource/Search-16 allocs/op 3
-BenchmarkPlaceholderSource/Album-16 ns/op 114.1 113.6 114.4 123.5 115.0 124.4
+BenchmarkPlaceholderSource/Album-16 ns/op 108.8 110.9 108.8 109.7 109.9 110.5
 BenchmarkPlaceholderSource/Album-16 B/op 320
 BenchmarkPlaceholderSource/Album-16 allocs/op 2
-BenchmarkPlaceholderSource/Playlist-16 ns/op 198.6 198.4 196.2 198.2 196.3 213.5
+BenchmarkPlaceholderSource/Playlist-16 ns/op 189.5 189.9 200.0 197.1 196.6 196.3
 BenchmarkPlaceholderSource/Playlist-16 B/op 880
 BenchmarkPlaceholderSource/Playlist-16 allocs/op 2
-BenchmarkPlaceholderSource/Playlist/liked-16 ns/op 120.3 120.8 120.0 120.7 120.9 120.9
+BenchmarkPlaceholderSource/Playlist/liked-16 ns/op 116.0 115.4 116.0 115.8 116.9 116.1
 BenchmarkPlaceholderSource/Playlist/liked-16 B/op 480
 BenchmarkPlaceholderSource/Playlist/liked-16 allocs/op 2
-BenchmarkPlaceholderSource/Home-16 ns/op 1505 1474 1624 1647 1510 1517
+BenchmarkPlaceholderSource/Home-16 ns/op 1471 1477 1476 1475 1472 1476
 BenchmarkPlaceholderSource/Home-16 B/op 13008
 BenchmarkPlaceholderSource/Home-16 allocs/op 9
-BenchmarkPlaceholderSource/Explore-16 ns/op 361.8 367.3 362.0 367.1 365.3 368.1
+BenchmarkPlaceholderSource/Explore-16 ns/op 358.9 361.6 357.0 357.5 357.9 358.4
 BenchmarkPlaceholderSource/Explore-16 B/op 2432
 BenchmarkPlaceholderSource/Explore-16 allocs/op 3
-BenchmarkPlaceholderSource/Account-16 ns/op 5.967 5.937 6.221 5.921 5.925 5.934
+BenchmarkPlaceholderSource/Account-16 ns/op 5.961 5.962 5.959 5.982 5.966 5.955
 BenchmarkPlaceholderSource/Account-16 B/op 0
 BenchmarkPlaceholderSource/Account-16 allocs/op 0
-BenchmarkPlaceholderSource/Library-16 ns/op 660.7 735.2 675.4 689.0 673.0 665.3
+BenchmarkPlaceholderSource/Library-16 ns/op 643.2 635.2 645.0 641.8 641.4 644.3
 BenchmarkPlaceholderSource/Library-16 B/op 4688
 BenchmarkPlaceholderSource/Library-16 allocs/op 11
-BenchmarkPlaceholderSource/Like-16 ns/op 32.97 31.71 31.36 31.53 31.46 31.39
+BenchmarkPlaceholderSource/Like-16 ns/op 31.02 29.62 29.50 29.69 29.62 29.60
 BenchmarkPlaceholderSource/Like-16 B/op 0
 BenchmarkPlaceholderSource/Like-16 allocs/op 0
-BenchmarkShareStrings/album-16 ns/op 388.3 383.6 422.4 383.0 385.3 380.8
+BenchmarkShareStrings/album-16 ns/op 372.4 369.9 368.2 367.9 369.5 371.3
 BenchmarkShareStrings/album-16 B/op 664
 BenchmarkShareStrings/album-16 allocs/op 4
-BenchmarkShareStrings/5000-16 ns/op 192867 181993 181779 180270 180582 182753
-BenchmarkShareStrings/5000-16 B/op 328049 328048 328050 328051 328048 328049
+BenchmarkShareStrings/5000-16 ns/op 175845 173961 173659 174149 174997 176563
+BenchmarkShareStrings/5000-16 B/op 328049 328052 328049 328050 328050 328051
 BenchmarkShareStrings/5000-16 allocs/op 18
-BenchmarkShareIDs/5000-16 ns/op 15156 15174 15109 14887 16028 15636
+BenchmarkShareIDs/5000-16 ns/op 15052 15242 14927 14724 14755 14894
 BenchmarkShareIDs/5000-16 B/op 0
 BenchmarkShareIDs/5000-16 allocs/op 0
-BenchmarkKeepSongs-16 ns/op 194695 193408 191354 208357 192759 191794
-BenchmarkKeepSongs-16 B/op 524289
+BenchmarkKeepSongs-16 ns/op 199659 196851 198044 196709 197908 195976
+BenchmarkKeepSongs-16 B/op 524291 524290 524289 524291 524289 524289
 BenchmarkKeepSongs-16 allocs/op 1
 
 pkg: yt-music-player/internal/daemon
-BenchmarkDispatch/ping-16 ns/op 84.99 90.50 86.89 81.11 81.22 80.67
+BenchmarkDispatch/ping-16 ns/op 94.69 78.30 77.58 77.53 78.00 77.62
 BenchmarkDispatch/ping-16 B/op 80
 BenchmarkDispatch/ping-16 allocs/op 1
-BenchmarkDispatch/toggle-16 ns/op 152.8 152.3 154.4 154.5 154.9 154.1
+BenchmarkDispatch/toggle-16 ns/op 144.8 145.2 145.2 145.1 144.6 145.4
 BenchmarkDispatch/toggle-16 B/op 224
 BenchmarkDispatch/toggle-16 allocs/op 3
-BenchmarkDispatch/seek-16 ns/op 150.4 160.6 150.6 151.3 151.2 161.5
+BenchmarkDispatch/seek-16 ns/op 144.6 142.8 143.1 142.4 142.8 142.9
 BenchmarkDispatch/seek-16 B/op 224
 BenchmarkDispatch/seek-16 allocs/op 3
-BenchmarkDispatch/enqueue-remove/2000-16 ns/op 107088 105561 105861 106159 106190 113033
-BenchmarkDispatch/enqueue-remove/2000-16 B/op 279429 279412 279415 279414 279409 279409
+BenchmarkDispatch/enqueue-remove/2000-16 ns/op 99100 98422 100550 98876 99525 99878
+BenchmarkDispatch/enqueue-remove/2000-16 B/op 279395 279393 279391 279394 279392 279401
 BenchmarkDispatch/enqueue-remove/2000-16 allocs/op 12
-BenchmarkLikesDiff/added-16 ns/op 52.43 52.67 52.56 51.65 56.72 52.08
+BenchmarkLikesDiff/added-16 ns/op 49.31 49.87 49.52 49.57 50.09 50.22
 BenchmarkLikesDiff/added-16 B/op 160
 BenchmarkLikesDiff/added-16 allocs/op 2
-BenchmarkLikesDiff/removed-16 ns/op 51.89 51.79 52.09 52.15 52.41 56.58
+BenchmarkLikesDiff/removed-16 ns/op 51.52 49.46 49.63 49.06 49.46 49.17
 BenchmarkLikesDiff/removed-16 B/op 160
 BenchmarkLikesDiff/removed-16 allocs/op 2
-BenchmarkSnapshot-16 ns/op 29370 31280 35644 38779 35550 36712
-BenchmarkSnapshot-16 B/op 247850 247850 247848 247848 247848 247848
+BenchmarkSnapshot-16 ns/op 35464 36408 36623 36163 36675 36146
+BenchmarkSnapshot-16 B/op 247849 247848 247848 247848 247848 247848
 BenchmarkSnapshot-16 allocs/op 15
-BenchmarkWrite/2000-16 ns/op 6027794 5787608 6097023 5929419 6333921 6026761
-BenchmarkWrite/2000-16 B/op 2584 1398 1853 1827 1914 2345
-BenchmarkWrite/2000-16 allocs/op 25 14 15 15 15 16
-BenchmarkWrite/decoded-5000-16 ns/op 9745639 9826192 9804052 9560649 9680125 9433556
-BenchmarkWrite/decoded-5000-16 B/op 2318 2244 2321 2314 2318 2318
-BenchmarkWrite/decoded-5000-16 allocs/op 15
+BenchmarkWrite/2000-16 ns/op 5454845 5888659 6227075 5982800 6123241 6600047
+BenchmarkWrite/2000-16 B/op 2469 1827 1882 1408 1882 1993
+BenchmarkWrite/2000-16 allocs/op 24 15 15 14 15 15
+BenchmarkWrite/decoded-5000-16 ns/op 12530224 12109153 11054329 11003646 10516608 10144512
+BenchmarkWrite/decoded-5000-16 B/op 2782 2625 2472 2459 2494 2480
+BenchmarkWrite/decoded-5000-16 allocs/op 16
 
 pkg: yt-music-player/internal/duration
-BenchmarkClock/minutes-16 ns/op 17.11 15.80 16.00 15.95 15.86 15.81
+BenchmarkClock/minutes-16 ns/op 16.95 14.94 15.02 14.69 14.76 14.74
 BenchmarkClock/minutes-16 B/op 4
 BenchmarkClock/minutes-16 allocs/op 1
-BenchmarkClock/over_an_hour-16 ns/op 20.97 18.78 18.77 19.56 19.86 20.00
+BenchmarkClock/over_an_hour-16 ns/op 18.57 18.36 18.44 18.11 18.24 18.42
 BenchmarkClock/over_an_hour-16 B/op 8
 BenchmarkClock/over_an_hour-16 allocs/op 1
 
 pkg: yt-music-player/internal/fetchstate
-BenchmarkGet/loaded/20-16 ns/op 11.06 10.99 10.94 11.21 11.06 11.06
+BenchmarkGet/loaded/20-16 ns/op 14.12 10.95 11.44 11.22 11.49 10.43
 BenchmarkGet/loaded/20-16 B/op 0
 BenchmarkGet/loaded/20-16 allocs/op 0
-BenchmarkGet/idle/20-16 ns/op 10.13 10.09 9.971 9.829 10.12 9.947
+BenchmarkGet/idle/20-16 ns/op 9.092 8.986 8.975 9.015 9.152 8.956
 BenchmarkGet/idle/20-16 B/op 0
 BenchmarkGet/idle/20-16 allocs/op 0
-BenchmarkGet/loaded/2000-16 ns/op 11.73 10.95 11.55 10.91 11.11 11.40
+BenchmarkGet/loaded/2000-16 ns/op 11.59 11.33 11.24 11.66 11.51 11.34
 BenchmarkGet/loaded/2000-16 B/op 0
 BenchmarkGet/loaded/2000-16 allocs/op 0
-BenchmarkGet/idle/2000-16 ns/op 9.286 9.403 9.409 9.385 9.389 9.370
+BenchmarkGet/idle/2000-16 ns/op 9.174 9.054 9.309 9.148 9.139 9.070
 BenchmarkGet/idle/2000-16 B/op 0
 BenchmarkGet/idle/2000-16 allocs/op 0
-BenchmarkSet-16 ns/op 25.76 26.85 25.91 24.84 25.73 25.62
+BenchmarkSet-16 ns/op 27.92 28.00 26.33 26.48 27.68 26.81
 BenchmarkSet-16 B/op 0
 BenchmarkSet-16 allocs/op 0
 
 pkg: yt-music-player/internal/innertube
-BenchmarkPayload/browse-16 ns/op 547.1 518.4 535.4 529.9 522.3 547.7
-BenchmarkPayload/browse-16 MB/s 265.02 279.71 270.84 273.64 277.62 264.75
+BenchmarkPayload/browse-16 ns/op 600.7 496.5 498.8 501.6 496.2 492.7
+BenchmarkPayload/browse-16 MB/s 241.38 292.02 290.71 289.09 292.23 294.30
 BenchmarkPayload/browse-16 B/op 384
 BenchmarkPayload/browse-16 allocs/op 7
-BenchmarkPayload/continuation-16 ns/op 674.8 726.8 680.0 679.5 682.6 683.4
-BenchmarkPayload/continuation-16 MB/s 693.57 643.92 688.27 688.71 685.63 684.84
+BenchmarkPayload/continuation-16 ns/op 638.8 649.9 645.0 648.8 642.7 649.3
+BenchmarkPayload/continuation-16 MB/s 732.66 720.12 725.58 721.34 728.13 720.74
 BenchmarkPayload/continuation-16 B/op 704
 BenchmarkPayload/continuation-16 allocs/op 7
-BenchmarkPayload/like-16 ns/op 570.8 583.2 577.7 579.6 615.9 571.5
-BenchmarkPayload/like-16 MB/s 261.05 255.49 257.94 257.06 241.90 260.71
+BenchmarkPayload/like-16 ns/op 550.2 553.5 549.0 548.5 552.6 551.9
+BenchmarkPayload/like-16 MB/s 270.79 269.20 271.41 271.65 269.65 269.97
 BenchmarkPayload/like-16 B/op 376
 BenchmarkPayload/like-16 allocs/op 7
-BenchmarkContext/pinned-16 ns/op 6.350 6.398 6.319 6.316 6.372 6.327
+BenchmarkContext/pinned-16 ns/op 6.212 6.229 6.231 6.220 6.234 6.234
 BenchmarkContext/pinned-16 B/op 0
 BenchmarkContext/pinned-16 allocs/op 0
-BenchmarkContext/dated-16 ns/op 85.79 80.65 80.50 85.32 81.50 81.43
+BenchmarkContext/dated-16 ns/op 78.98 79.32 83.26 79.11 79.05 79.43
 BenchmarkContext/dated-16 B/op 24
 BenchmarkContext/dated-16 allocs/op 2
-BenchmarkNewRequest/anonymous-16 ns/op 369.3 369.4 367.5 416.0 376.2 413.2
+BenchmarkNewRequest/anonymous-16 ns/op 348.7 345.9 343.8 344.8 346.5 346.5
 BenchmarkNewRequest/anonymous-16 B/op 1072
 BenchmarkNewRequest/anonymous-16 allocs/op 13
-BenchmarkNewRequest/visitor-16 ns/op 395.9 398.8 407.2 420.9 416.5 445.5
+BenchmarkNewRequest/visitor-16 ns/op 369.9 373.8 378.5 372.3 372.7 377.6
 BenchmarkNewRequest/visitor-16 B/op 1088
 BenchmarkNewRequest/visitor-16 allocs/op 14
-BenchmarkNewRequest/signed-16 ns/op 874.9 865.8 886.1 914.0 830.2 824.1
+BenchmarkNewRequest/signed-16 ns/op 777.3 770.0 762.0 769.5 779.3 779.6
 BenchmarkNewRequest/signed-16 B/op 1960
 BenchmarkNewRequest/signed-16 allocs/op 22
-BenchmarkCall/transport-16 ns/op 1941 1923 1929 1962 1972 1954
-BenchmarkCall/transport-16 MB/s 18585.29 18756.62 18705.28 18386.75 18294.66 18462.06
-BenchmarkCall/transport-16 B/op 2860 2860 2861 2861 2860 2861
+BenchmarkCall/transport-16 ns/op 1812 1809 1810 1795 1799 1802
+BenchmarkCall/transport-16 MB/s 19912.41 19946.81 19931.03 20093.87 20050.42 20015.86
+BenchmarkCall/transport-16 B/op 2860 2861 2861 2861 2861 2860
 BenchmarkCall/transport-16 allocs/op 34
-BenchmarkCall/httptest-16 ns/op 54195 48867 53253 49026 52524 46901
-BenchmarkCall/httptest-16 MB/s 665.71 738.29 677.48 735.89 686.88 769.23
-BenchmarkCall/httptest-16 B/op 9343 9339 9389 9226 9354 9291
+BenchmarkCall/httptest-16 ns/op 56596 49415 47896 48797 47779 47928
+BenchmarkCall/httptest-16 MB/s 637.47 730.10 753.26 739.35 755.11 752.76
+BenchmarkCall/httptest-16 B/op 9380 9511 9283 9353 9287 9387
 BenchmarkCall/httptest-16 allocs/op 110
-BenchmarkCall/signed-16 ns/op 48396 50092 49993 52353 51918 52021
-BenchmarkCall/signed-16 MB/s 745.48 720.23 721.66 689.14 694.90 693.53
-BenchmarkCall/signed-16 B/op 10901 11032 10984 11016 11152 11040
+BenchmarkCall/signed-16 ns/op 50369 50412 50145 51051 50964 51316
+BenchmarkCall/signed-16 MB/s 716.28 715.67 719.48 706.70 707.91 703.06
+BenchmarkCall/signed-16 B/op 11175 11223 10901 10988 11188 10937
 BenchmarkCall/signed-16 allocs/op 126
-BenchmarkCall/retry-16 ns/op 96506 88709 84981 86856 88011 89924
-BenchmarkCall/retry-16 MB/s 373.84 406.70 424.54 415.38 409.93 401.21
-BenchmarkCall/retry-16 B/op 17689 17901 17646 17797 17918 17818
-BenchmarkCall/retry-16 allocs/op 203
-BenchmarkAuthSet-16 ns/op 5.828 5.838 5.801 6.325 5.940 6.435
+BenchmarkCall/retry-16 ns/op 87443 87049 87293 86689 86986 87043
+BenchmarkCall/retry-16 MB/s 412.59 414.45 413.30 416.18 414.76 414.49
+BenchmarkCall/retry-16 B/op 17923 17915 17677 17368 18119 17567
+BenchmarkCall/retry-16 allocs/op 204 204 203 203 204 203
+BenchmarkAuthSet-16 ns/op 5.717 5.673 5.737 5.891 5.974 5.733
 BenchmarkAuthSet-16 B/op 8
 BenchmarkAuthSet-16 allocs/op 1
-BenchmarkErrorMessage-16 ns/op 415.3 417.0 407.5 412.2 408.2 410.1
-BenchmarkErrorMessage-16 MB/s 488.81 486.77 498.16 492.48 497.25 495.04
+BenchmarkErrorMessage-16 ns/op 404.9 401.7 410.1 404.6 413.5 403.2
+BenchmarkErrorMessage-16 MB/s 501.30 505.34 495.03 501.73 490.91 503.49
 BenchmarkErrorMessage-16 B/op 16
 BenchmarkErrorMessage-16 allocs/op 1
-BenchmarkRetryAfter-16 ns/op 5.127 5.185 5.171 5.167 5.140 5.117
+BenchmarkRetryAfter-16 ns/op 4.978 5.005 4.986 4.984 4.986 4.985
 BenchmarkRetryAfter-16 B/op 0
 BenchmarkRetryAfter-16 allocs/op 0
-BenchmarkAuthSignedIn ns/op 0.5036 0.5414 0.5021 0.5182 0.5051 0.5104
+BenchmarkAuthSignedIn ns/op 0.4998 0.5006 0.4998 0.4982 0.5016 0.5004
 BenchmarkAuthSignedIn B/op 0
 BenchmarkAuthSignedIn allocs/op 0
-BenchmarkAuthSignedIn-4 ns/op 0.1382 0.1450 0.1357 0.1359 0.1319 0.1316
+BenchmarkAuthSignedIn-4 ns/op 0.1331 0.1311 0.1312 0.1315 0.1313 0.1315
 BenchmarkAuthSignedIn-4 B/op 0
 BenchmarkAuthSignedIn-4 allocs/op 0
-BenchmarkAuthSignedIn-16 ns/op 0.04211 0.04288 0.04269 0.04271 0.04265 0.04261
+BenchmarkAuthSignedIn-16 ns/op 0.04651 0.04491 0.04536 0.04532 0.04491 0.04568
 BenchmarkAuthSignedIn-16 B/op 0
 BenchmarkAuthSignedIn-16 allocs/op 0
 
 pkg: yt-music-player/internal/ipc
-BenchmarkRoundTrip/pipe-16 ns/op 3186 3133 2948 2969 2964 2949
+BenchmarkRoundTrip/pipe-16 ns/op 3317 3028 3017 3164 3092 3071
 BenchmarkRoundTrip/pipe-16 B/op 282 276 276 276 276 276
 BenchmarkRoundTrip/pipe-16 allocs/op 5
-BenchmarkRoundTrip/unix-16 ns/op 8012 7601 7676 7948 8167 7757
-BenchmarkRoundTrip/unix-16 B/op 281 281 281 282 283 281
+BenchmarkRoundTrip/unix-16 ns/op 8400 8293 7733 7830 7985 8093
+BenchmarkRoundTrip/unix-16 B/op 283 282 282 282 282 282
 BenchmarkRoundTrip/unix-16 allocs/op 5
-BenchmarkFanout/2-16 ns/op 3210 3227 3139 3188 3122 3240
+BenchmarkFanout/2-16 ns/op 3219 3196 3179 3239 3154 3221
 BenchmarkFanout/2-16 B/op 364
 BenchmarkFanout/2-16 allocs/op 8
 
 pkg: yt-music-player/internal/job
-BenchmarkRun-16 ns/op 295.8 290.4 334.8 294.5 283.1 298.1
+BenchmarkRun-16 ns/op 374.5 307.4 313.4 305.9 307.7 309.7
 BenchmarkRun-16 B/op 256
 BenchmarkRun-16 allocs/op 5
-BenchmarkRunning-16 ns/op 1.783 1.783 1.792 1.788 1.792 1.790
+BenchmarkRunning-16 ns/op 1.636 1.597 1.610 1.603 1.604 1.620
 BenchmarkRunning-16 B/op 0
 BenchmarkRunning-16 allocs/op 0
-BenchmarkStop-16 ns/op 1.794 1.807 1.796 1.865 1.802 1.782
+BenchmarkStop-16 ns/op 1.583 1.582 1.588 1.581 1.584 1.591
 BenchmarkStop-16 B/op 0
 BenchmarkStop-16 allocs/op 0
 
 pkg: yt-music-player/internal/loader
-BenchmarkShow/unchanged-16 ns/op 12.28 12.16 11.56 11.79 11.63 11.87
+BenchmarkShow/unchanged-16 ns/op 14.19 11.96 11.45 12.23 11.28 11.60
 BenchmarkShow/unchanged-16 B/op 0
 BenchmarkShow/unchanged-16 allocs/op 0
-BenchmarkShow/fetch-16 ns/op 1009 1005 1005 997.1 1047 991.2
+BenchmarkShow/fetch-16 ns/op 999.6 995.5 993.3 990.3 997.4 1000
 BenchmarkShow/fetch-16 B/op 816
 BenchmarkShow/fetch-16 allocs/op 10
-BenchmarkFound-16 ns/op 3.516 3.488 3.611 3.480 3.510 3.522
+BenchmarkFound-16 ns/op 3.430 3.434 3.427 3.405 3.425 3.407
 BenchmarkFound-16 B/op 0
 BenchmarkFound-16 allocs/op 0
-BenchmarkSearch/unchanged-16 ns/op 2.018 2.027 2.063 2.018 2.020 2.013
+BenchmarkSearch/unchanged-16 ns/op 1.998 2.056 1.991 2.005 2.002 2.001
 BenchmarkSearch/unchanged-16 B/op 0
 BenchmarkSearch/unchanged-16 allocs/op 0
-BenchmarkSearch/new-16 ns/op 1485 1470 1474 1462 1555 1466
+BenchmarkSearch/new-16 ns/op 1460 1452 1433 1434 1443 1437
 BenchmarkSearch/new-16 B/op 768
 BenchmarkSearch/new-16 allocs/op 9
-BenchmarkKeepHome/feed-16 ns/op 6784 6872 6822 6774 6739 6736
-BenchmarkKeepHome/feed-16 B/op 15089 15089 15090 15089 15089 15090
+BenchmarkKeepHome/feed-16 ns/op 6589 6666 6620 6742 6651 6633
+BenchmarkKeepHome/feed-16 B/op 15089 15090 15089 15089 15089 15089
 BenchmarkKeepHome/feed-16 allocs/op 21
-BenchmarkKeepHome/2000-16 ns/op 115988 116166 118469 114471 116058 114221
-BenchmarkKeepHome/2000-16 B/op 271233 271232 271231 271200 271259 271225
+BenchmarkKeepHome/2000-16 ns/op 106361 106419 106425 106335 106635 107390
+BenchmarkKeepHome/2000-16 B/op 271176 271195 271184 271172 271161 271203
 BenchmarkKeepHome/2000-16 allocs/op 33
-BenchmarkUnique-16 ns/op 81212 80224 78887 78877 80542 94372
+BenchmarkUnique-16 ns/op 75882 75337 75474 76292 75617 76951
 BenchmarkUnique-16 B/op 109216
 BenchmarkUnique-16 allocs/op 9
 
 pkg: yt-music-player/internal/logfile
-BenchmarkWrite/append-16 ns/op 1936 1755 2357 1844 1802 1611
-BenchmarkWrite/append-16 MB/s 65.59 72.35 53.89 68.87 70.49 78.84
+BenchmarkWrite/append-16 ns/op 1596 1366 1366 1416 1365 1347
+BenchmarkWrite/append-16 MB/s 79.56 92.94 92.94 89.71 93.07 94.30
 BenchmarkWrite/append-16 B/op 0
 BenchmarkWrite/append-16 allocs/op 0
-BenchmarkWrite/rotate-every-64-16 ns/op 4309 4650 5214 7006 4512 4102
-BenchmarkWrite/rotate-every-64-16 MB/s 29.47 27.31 24.36 18.13 28.15 30.96
+BenchmarkWrite/rotate-every-64-16 ns/op 3776 3808 3685 3678 3724 3655
+BenchmarkWrite/rotate-every-64-16 MB/s 33.64 33.35 34.46 34.53 34.10 34.75
 BenchmarkWrite/rotate-every-64-16 B/op 19
 BenchmarkWrite/rotate-every-64-16 allocs/op 0
-BenchmarkLevel-16 ns/op 19.92 18.98 18.63 18.87 19.08 19.06
+BenchmarkLevel-16 ns/op 17.74 17.56 17.88 17.58 17.68 17.64
 BenchmarkLevel-16 B/op 8
 BenchmarkLevel-16 allocs/op 1
 
 pkg: yt-music-player/internal/loop
-BenchmarkPost/queued-16 ns/op 4.436 4.594 4.517 4.537 4.474 4.559
+BenchmarkPost/queued-16 ns/op 5.442 4.344 4.352 4.355 4.355 4.349
 BenchmarkPost/queued-16 B/op 0
 BenchmarkPost/queued-16 allocs/op 0
-BenchmarkPost/round-trip-16 ns/op 190.8 188.3 186.3 194.4 185.8 184.7
+BenchmarkPost/round-trip-16 ns/op 191.8 191.3 190.9 190.9 191.1 189.3
 BenchmarkPost/round-trip-16 B/op 0
 BenchmarkPost/round-trip-16 allocs/op 0
 
 pkg: yt-music-player/internal/noticetext
-BenchmarkRender/plain-16 ns/op 22.66 22.77 22.29 22.82 22.47 22.28
+BenchmarkRender/plain-16 ns/op 25.41 21.57 21.57 21.51 21.54 21.59
 BenchmarkRender/plain-16 B/op 0
 BenchmarkRender/plain-16 allocs/op 0
-BenchmarkRender/counted-16 ns/op 514.3 489.3 533.6 554.8 548.0 525.1
+BenchmarkRender/counted-16 ns/op 484.8 469.8 463.4 467.7 463.6 464.9
 BenchmarkRender/counted-16 B/op 984
 BenchmarkRender/counted-16 allocs/op 14
-BenchmarkRender/reason-16 ns/op 189.0 166.2 176.0 174.9 184.3 172.2
+BenchmarkRender/reason-16 ns/op 154.4 155.0 159.0 152.1 151.7 150.9
 BenchmarkRender/reason-16 B/op 448
 BenchmarkRender/reason-16 allocs/op 6
-BenchmarkRender/fallback-16 ns/op 340.2 330.2 352.0 366.1 318.7 321.0
+BenchmarkRender/fallback-16 ns/op 300.4 303.8 298.6 300.6 299.1 298.2
 BenchmarkRender/fallback-16 B/op 992
 BenchmarkRender/fallback-16 allocs/op 12
 
 pkg: yt-music-player/internal/playback
-BenchmarkFollow/playing-16 ns/op 24.06 23.87 23.76 24.11 24.21 24.73
+BenchmarkFollow/playing-16 ns/op 27.69 23.40 23.27 23.33 23.26 23.04
 BenchmarkFollow/playing-16 B/op 0
 BenchmarkFollow/playing-16 allocs/op 0
-BenchmarkFollow/paused-16 ns/op 5.366 5.323 5.211 5.478 5.268 5.496
+BenchmarkFollow/paused-16 ns/op 4.978 4.967 4.978 4.985 5.018 4.979
 BenchmarkFollow/paused-16 B/op 0
 BenchmarkFollow/paused-16 allocs/op 0
-BenchmarkIdle/SongLength-16 ns/op 2.027 2.049 2.059 2.113 2.049 2.043
+BenchmarkIdle/SongLength-16 ns/op 1.990 1.989 1.993 1.991 1.988 1.994
 BenchmarkIdle/SongLength-16 B/op 0
 BenchmarkIdle/SongLength-16 allocs/op 0
-BenchmarkIdle/Waiting-16 ns/op 1.842 1.834 1.834 1.821 1.844 1.825
+BenchmarkIdle/Waiting-16 ns/op 1.766 1.767 1.769 1.778 1.765 1.769
 BenchmarkIdle/Waiting-16 B/op 0
 BenchmarkIdle/Waiting-16 allocs/op 0
-BenchmarkIdle/TakeNotice-16 ns/op 4.815 4.779 5.026 4.785 4.879 4.709
+BenchmarkIdle/TakeNotice-16 ns/op 4.632 4.627 4.615 4.747 4.661 4.633
 BenchmarkIdle/TakeNotice-16 B/op 0
 BenchmarkIdle/TakeNotice-16 allocs/op 0
-BenchmarkNext/resolved-16 ns/op 598.0 642.6 612.1 589.7 661.4 582.5
-BenchmarkNext/resolved-16 B/op 532 522 527 523 541 526
+BenchmarkNext/resolved-16 ns/op 581.7 572.7 574.5 574.6 572.5 569.3
+BenchmarkNext/resolved-16 B/op 528 523 524 523 523 539
 BenchmarkNext/resolved-16 allocs/op 7
-BenchmarkNext/prefetched-16 ns/op 87.32 81.36 81.24 80.80 80.84 80.63
+BenchmarkNext/prefetched-16 ns/op 75.73 76.20 76.10 76.37 75.48 76.11
 BenchmarkNext/prefetched-16 B/op 48
 BenchmarkNext/prefetched-16 allocs/op 1
 
 pkg: yt-music-player/internal/player
-BenchmarkNew-16 ns/op 104801 97796 104450 100182 99869 97574
-BenchmarkNew-16 B/op 49257 49248 49248 49248 49248 49248
+BenchmarkNew-16 ns/op 115902 93164 93085 92640 92956 93091
+BenchmarkNew-16 B/op 49248
 BenchmarkNew-16 allocs/op 3
-BenchmarkCurrent-16 ns/op 1.801 1.821 1.794 1.813 1.824 1.799
+BenchmarkCurrent-16 ns/op 1.724 1.737 1.717 1.730 1.736 1.707
 BenchmarkCurrent-16 B/op 0
 BenchmarkCurrent-16 allocs/op 0
-BenchmarkNext/off-16 ns/op 1.804 1.813 1.775 1.779 1.850 1.798
+BenchmarkNext/off-16 ns/op 1.681 1.699 1.686 1.691 1.674 1.684
 BenchmarkNext/off-16 B/op 0
 BenchmarkNext/off-16 allocs/op 0
-BenchmarkNext/all-16 ns/op 1.802 1.842 1.828 1.796 1.792 1.818
+BenchmarkNext/all-16 ns/op 1.698 1.682 1.678 1.704 1.698 1.693
 BenchmarkNext/all-16 B/op 0
 BenchmarkNext/all-16 allocs/op 0
-BenchmarkNext/one-16 ns/op 1.814 1.798 1.807 1.800 1.824 1.876
+BenchmarkNext/one-16 ns/op 1.693 1.686 1.681 1.681 1.706 1.699
 BenchmarkNext/one-16 B/op 0
 BenchmarkNext/one-16 allocs/op 0
-BenchmarkPrev/off-16 ns/op 1.807 1.801 1.821 1.826 1.808 1.841
+BenchmarkPrev/off-16 ns/op 1.714 1.714 1.705 1.714 1.703 1.728
 BenchmarkPrev/off-16 B/op 0
 BenchmarkPrev/off-16 allocs/op 0
-BenchmarkPrev/all-16 ns/op 1.922 1.863 1.849 2.108 1.964 2.100
+BenchmarkPrev/all-16 ns/op 1.755 1.892 1.911 1.856 1.757 1.885
 BenchmarkPrev/all-16 B/op 0
 BenchmarkPrev/all-16 allocs/op 0
-BenchmarkFinished/off-16 ns/op 1.770 1.791 1.770 1.787 1.768 1.776
+BenchmarkFinished/off-16 ns/op 1.718 1.705 1.689 1.709 1.700 1.703
 BenchmarkFinished/off-16 B/op 0
 BenchmarkFinished/off-16 allocs/op 0
-BenchmarkFinished/all-16 ns/op 1.780 1.791 1.761 1.854 1.769 1.861
+BenchmarkFinished/all-16 ns/op 1.698 1.691 1.719 1.709 1.701 1.705
 BenchmarkFinished/all-16 B/op 0
 BenchmarkFinished/all-16 allocs/op 0
-BenchmarkFinished/one-16 ns/op 1.812 1.786 1.770 1.779 1.773 1.783
+BenchmarkFinished/one-16 ns/op 1.645 1.631 1.645 1.653 1.651 1.631
 BenchmarkFinished/one-16 B/op 0
 BenchmarkFinished/one-16 allocs/op 0
-BenchmarkToggleShuffle/on-16 ns/op 10533 10514 11181 10477 10463 10514
+BenchmarkToggleShuffle/on-16 ns/op 10419 10422 10421 10417 10474 10406
 BenchmarkToggleShuffle/on-16 B/op 0
 BenchmarkToggleShuffle/on-16 allocs/op 0
-BenchmarkToggleShuffle/off-16 ns/op 524.1 522.2 525.2 528.4 527.1 571.3
+BenchmarkToggleShuffle/off-16 ns/op 529.4 518.0 518.5 523.6 517.5 516.7
 BenchmarkToggleShuffle/off-16 B/op 0
 BenchmarkToggleShuffle/off-16 allocs/op 0
-BenchmarkPlay/in_queue-16 ns/op 1038 1057 1039 1038 1039 1050
+BenchmarkPlay/in_queue-16 ns/op 1015 1021 1017 1032 1022 1024
 BenchmarkPlay/in_queue-16 B/op 0
 BenchmarkPlay/in_queue-16 allocs/op 0
-BenchmarkPlay/not_in_queue-16 ns/op 1861 1851 1850 1871 1891 1897
+BenchmarkPlay/not_in_queue-16 ns/op 1785 1787 1774 1768 1801 1806
 BenchmarkPlay/not_in_queue-16 B/op 709
 BenchmarkPlay/not_in_queue-16 allocs/op 0
-BenchmarkPlayAll/in_order-16 ns/op 92368 92938 93428 93110 93931 93302
+BenchmarkPlayAll/in_order-16 ns/op 90855 91736 92231 91236 91210 91693
 BenchmarkPlayAll/in_order-16 B/op 0
 BenchmarkPlayAll/in_order-16 allocs/op 0
-BenchmarkPlayAll/shuffled-16 ns/op 102907 103377 103054 103332 105559 103312
+BenchmarkPlayAll/shuffled-16 ns/op 101997 101388 101719 102104 101870 102172
 BenchmarkPlayAll/shuffled-16 B/op 0
 BenchmarkPlayAll/shuffled-16 allocs/op 0
-BenchmarkPlayAll/repeated-16 ns/op 89411 89091 89420 90953 88966 88155
+BenchmarkPlayAll/repeated-16 ns/op 87696 87942 87014 86765 86698 87670
 BenchmarkPlayAll/repeated-16 B/op 0
 BenchmarkPlayAll/repeated-16 allocs/op 0
-BenchmarkAppendUpNext-16 ns/op 18.55 17.15 16.94 17.62 16.64 17.60
+BenchmarkAppendUpNext-16 ns/op 16.30 18.25 18.37 18.56 18.00 16.21
 BenchmarkAppendUpNext-16 B/op 0
 BenchmarkAppendUpNext-16 allocs/op 0
-BenchmarkAppendPlayOrder-16 ns/op 862.9 864.4 863.0 861.3 866.4 863.5
+BenchmarkAppendPlayOrder-16 ns/op 855.3 856.8 856.4 857.5 853.0 857.1
 BenchmarkAppendPlayOrder-16 B/op 0
 BenchmarkAppendPlayOrder-16 allocs/op 0
-BenchmarkMove/in_order-16 ns/op 518.0 519.9 514.9 522.7 515.8 514.0
+BenchmarkMove/in_order-16 ns/op 509.7 507.3 509.0 508.8 509.1 511.5
 BenchmarkMove/in_order-16 B/op 0
 BenchmarkMove/in_order-16 allocs/op 0
-BenchmarkMove/shuffled-16 ns/op 290.0 288.4 289.7 289.7 290.4 288.7
+BenchmarkMove/shuffled-16 ns/op 285.8 284.8 285.2 284.8 285.2 284.5
 BenchmarkMove/shuffled-16 B/op 0
 BenchmarkMove/shuffled-16 allocs/op 0
-BenchmarkEnqueue/queued-16 ns/op 23238 22104 21994 21638 21582 22383
-BenchmarkEnqueue/queued-16 B/op 109216
+BenchmarkMoveSong-16 ns/op 3160 3267 3281 3394 3311 3049
+BenchmarkMoveSong-16 B/op 0
+BenchmarkMoveSong-16 allocs/op 0
+BenchmarkEnqueue/queued-16 ns/op 21381 21262 21157 21324 21385 21404
+BenchmarkEnqueue/queued-16 B/op 109217 109216 109216 109216 109216 109216
 BenchmarkEnqueue/queued-16 allocs/op 9
-BenchmarkEnqueue/queued_next-16 ns/op 54301 58432 54920 53795 60345 54402
+BenchmarkEnqueue/queued_next-16 ns/op 50553 50443 50410 50254 50038 50272
 BenchmarkEnqueue/queued_next-16 B/op 111200
 BenchmarkEnqueue/queued_next-16 allocs/op 14
-BenchmarkEnqueueRemove-16 ns/op 2316 2323 2268 2240 2263 2299
+BenchmarkEnqueueRemove-16 ns/op 2305 2197 2203 2209 2229 2185
 BenchmarkEnqueueRemove-16 B/op 0
 BenchmarkEnqueueRemove-16 allocs/op 0
 
 pkg: yt-music-player/internal/quiet
-BenchmarkNote-16 ns/op 22.20 20.45 20.40 20.18 20.35 20.19
+BenchmarkNote-16 ns/op 22.39 19.96 20.03 20.05 20.00 20.08
 BenchmarkNote-16 B/op 0
 BenchmarkNote-16 allocs/op 0
-BenchmarkDropped-16 ns/op 20.53 20.66 20.45 20.57 20.90 20.70
+BenchmarkDropped-16 ns/op 20.41 20.38 20.23 20.26 20.30 20.40
 BenchmarkDropped-16 B/op 0
 BenchmarkDropped-16 allocs/op 0
 
 pkg: yt-music-player/internal/remote
-BenchmarkApplyEvents/state-16 ns/op 44.68 40.78 40.45 40.75 40.99 40.61
+BenchmarkApplyEvents/state-16 ns/op 51.45 40.35 40.34 40.20 40.43 40.42
 BenchmarkApplyEvents/state-16 B/op 0
 BenchmarkApplyEvents/state-16 allocs/op 0
-BenchmarkApplyEvents/queue-5000-16 ns/op 66183 68106 67978 69576 69544 69298
-BenchmarkApplyEvents/queue-5000-16 B/op 585 593 586 598 625 641
+BenchmarkApplyEvents/queue-5000-16 ns/op 65920 66616 66788 66777 66312 66756
+BenchmarkApplyEvents/queue-5000-16 B/op 563 600 565 570 566 559
 BenchmarkApplyEvents/queue-5000-16 allocs/op 0
-BenchmarkApplyEvents/reconnect-5000-16 ns/op 123459 124900 124349 118985 121806 119981
-BenchmarkApplyEvents/reconnect-5000-16 B/op 2082 2123 2152 2038 2059 2016
+BenchmarkApplyEvents/reconnect-5000-16 ns/op 120458 118286 122018 122093 120390 116093
+BenchmarkApplyEvents/reconnect-5000-16 B/op 1961 2020 2050 1965 2059 1956
 BenchmarkApplyEvents/reconnect-5000-16 allocs/op 0
-BenchmarkCall/ping-16 ns/op 3657 3769 3712 3688 3614 3619
-BenchmarkCall/ping-16 B/op 862 891 913 821 868 934
+BenchmarkCall/ping-16 ns/op 3701 3686 3710 3639 3660 3694
+BenchmarkCall/ping-16 B/op 866 875 911 816 872 940
 BenchmarkCall/ping-16 allocs/op 9
 
 pkg: yt-music-player/internal/session
-BenchmarkIdle/TakeNotices-16 ns/op 1.902 1.894 1.898 1.969 1.886 1.884
+BenchmarkIdle/TakeNotices-16 ns/op 2.215 1.870 1.873 1.875 1.873 1.877
 BenchmarkIdle/TakeNotices-16 B/op 0
 BenchmarkIdle/TakeNotices-16 allocs/op 0
-BenchmarkIdle/CancelSignIn-16 ns/op 1.805 1.806 1.812 1.809 1.806 1.833
+BenchmarkIdle/CancelSignIn-16 ns/op 1.785 1.770 1.791 1.781 1.769 1.777
 BenchmarkIdle/CancelSignIn-16 B/op 0
 BenchmarkIdle/CancelSignIn-16 allocs/op 0
-BenchmarkIdle/SignedIn-16 ns/op 1.783 1.774 1.795 1.775 1.812 1.773
+BenchmarkIdle/SignedIn-16 ns/op 1.698 1.708 1.697 1.703 1.706 1.694
 BenchmarkIdle/SignedIn-16 B/op 0
 BenchmarkIdle/SignedIn-16 allocs/op 0
-BenchmarkIdle/DisplayName-16 ns/op 1.788 1.800 1.781 1.777 1.858 1.781
+BenchmarkIdle/DisplayName-16 ns/op 1.769 1.769 1.765 1.772 1.764 1.769
 BenchmarkIdle/DisplayName-16 B/op 0
 BenchmarkIdle/DisplayName-16 allocs/op 0
-BenchmarkIdle/Busy-16 ns/op 34.64 33.20 33.29 34.75 32.52 33.67
+BenchmarkIdle/Busy-16 ns/op 32.86 32.21 32.21 31.81 31.84 31.91
 BenchmarkIdle/Busy-16 B/op 0
 BenchmarkIdle/Busy-16 allocs/op 0
-BenchmarkIdle/LikesGen-16 ns/op 1.776 1.773 1.774 1.785 1.779 1.803
+BenchmarkIdle/LikesGen-16 ns/op 1.683 1.682 1.685 1.693 1.704 1.678
 BenchmarkIdle/LikesGen-16 B/op 0
 BenchmarkIdle/LikesGen-16 allocs/op 0
-BenchmarkIdle/Liked-16 ns/op 5.701 5.598 5.550 5.577 5.506 5.560
+BenchmarkIdle/Liked-16 ns/op 5.488 5.504 5.564 5.497 5.511 5.527
 BenchmarkIdle/Liked-16 B/op 0
 BenchmarkIdle/Liked-16 allocs/op 0
-BenchmarkIdle/NotLiked-16 ns/op 4.944 4.836 4.953 4.928 4.895 4.793
+BenchmarkIdle/NotLiked-16 ns/op 4.812 4.940 4.800 4.890 4.838 4.773
 BenchmarkIdle/NotLiked-16 B/op 0
 BenchmarkIdle/NotLiked-16 allocs/op 0
-BenchmarkLikedCount-16 ns/op 13476 13365 12781 14635 13168 13127
+BenchmarkLikedCount-16 ns/op 12592 13037 12512 12804 12861 12770
 BenchmarkLikedCount-16 B/op 0
 BenchmarkLikedCount-16 allocs/op 0
-BenchmarkLikedSongs-16 ns/op 57311 57301 56844 57151 57309 57743
-BenchmarkLikedSongs-16 B/op 212993 212993 212993 212993 212992 212996
+BenchmarkLikedSongs-16 ns/op 55128 54086 54660 54916 55180 54960
+BenchmarkLikedSongs-16 B/op 212993 212993 212994 212993 212993 212993
 BenchmarkLikedSongs-16 allocs/op 1
-BenchmarkApplyLike-16 ns/op 320.2 319.6 318.3 317.5 315.7 318.2
+BenchmarkApplyLike-16 ns/op 312.0 309.4 315.0 309.3 310.2 310.1
 BenchmarkApplyLike-16 B/op 0
 BenchmarkApplyLike-16 allocs/op 0
-BenchmarkSeedLikes/first-16 ns/op 35909 35897 36595 37569 38972 36811
-BenchmarkSeedLikes/first-16 B/op 109266 109265 109264 109264 109264 109264
+BenchmarkSeedLikes/first-16 ns/op 34213 33847 34021 33790 34163 34512
+BenchmarkSeedLikes/first-16 B/op 109264 109266 109264 109264 109264 109264
 BenchmarkSeedLikes/first-16 allocs/op 10
-BenchmarkSeedLikes/again-16 ns/op 26837 26913 26885 26998 27429 26480
+BenchmarkSeedLikes/again-16 ns/op 26267 26484 26139 26455 26273 26086
 BenchmarkSeedLikes/again-16 B/op 0
 BenchmarkSeedLikes/again-16 allocs/op 0
-BenchmarkSetLiked-16 ns/op 85.64 88.00 86.96 96.49 85.78 92.66
+BenchmarkSetLiked-16 ns/op 82.86 82.39 82.48 81.71 82.78 82.66
 BenchmarkSetLiked-16 B/op 104
 BenchmarkSetLiked-16 allocs/op 1
-BenchmarkRetry/placeholder-16 ns/op 1648 1625 1646 1627 1618 1620
+BenchmarkRetry/placeholder-16 ns/op 1610 1617 1611 1620 1616 1625
 BenchmarkRetry/placeholder-16 B/op 1744
 BenchmarkRetry/placeholder-16 allocs/op 13
-BenchmarkRetry/5000-16 ns/op 422528 420903 464844 424692 421388 420941
-BenchmarkRetry/5000-16 B/op 328656 328365 328383 328662 328658 328374
+BenchmarkRetry/5000-16 ns/op 413877 413160 408758 412289 406739 409237
+BenchmarkRetry/5000-16 B/op 328360 328360 328360 328645 328641 328360
 BenchmarkRetry/5000-16 allocs/op 24
-BenchmarkCacheRead-16 ns/op 606320 584685 581888 591689 596484 673138
-BenchmarkCacheRead-16 B/op 2497625 2497624 2497625 2497624 2497624 2497630
+BenchmarkCacheRead-16 ns/op 577083 575325 578133 579751 585470 575068
+BenchmarkCacheRead-16 B/op 2497625 2497628 2497627 2497627 2497630 2497631
 BenchmarkCacheRead-16 allocs/op 81
-BenchmarkSaveCache-16 ns/op 238094 223788 219294 242475 228511 225785
-BenchmarkSaveCache-16 B/op 606826 606825 606824 606824 606824 606836
+BenchmarkSaveCache-16 ns/op 216979 207241 209995 211835 209705 209977
+BenchmarkSaveCache-16 B/op 606826 606825 606825 606825 606825 606825
 BenchmarkSaveCache-16 allocs/op 11
 
 pkg: yt-music-player/internal/settings
-BenchmarkLoad-16 ns/op 11888 11872 12499 14036 12112 12054
-BenchmarkLoad-16 B/op 1148 1149 1148 1148 1146 1148
+BenchmarkLoad-16 ns/op 13705 11496 11536 11511 11529 11584
+BenchmarkLoad-16 B/op 1146 1147 1147 1148 1147 1147
 BenchmarkLoad-16 allocs/op 7
-BenchmarkSave-16 ns/op 5005924 4747736 4713094 4845619 4784616 4911387
-BenchmarkSave-16 B/op 1752 1751 1752 1752 1752 1752
+BenchmarkSave-16 ns/op 4658543 4959943 5009452 5076904 5110877 5192627
+BenchmarkSave-16 B/op 1752 1785 1752 1752 1787 1752
 BenchmarkSave-16 allocs/op 17
-BenchmarkThemes/5-16 ns/op 200786 197347 201894 197635 196988 197394
-BenchmarkThemes/5-16 B/op 36997 36992 36974 37002 37005 36991
-BenchmarkThemes/5-16 allocs/op 303
-BenchmarkThemes/100-16 ns/op 3221835 3204747 3199223 3210069 3650444 3258656
-BenchmarkThemes/100-16 B/op 319997 319772 320302 319484 319942 319817
-BenchmarkThemes/100-16 allocs/op 3068 3066 3073 3064 3068 3068
-BenchmarkResolve-16 ns/op 86.21 85.30 86.22 87.89 87.26 86.10
+BenchmarkThemes/5-16 ns/op 230957 186479 186054 183856 181138 183426
+BenchmarkThemes/5-16 B/op 35968 35976 35959 35940 35937 35948
+BenchmarkThemes/5-16 allocs/op 295 294 294 294 294 294
+BenchmarkThemes/100-16 ns/op 2985049 2926076 2907493 2909918 2915226 2907412
+BenchmarkThemes/100-16 B/op 313452 313392 313462 313414 313435 313435
+BenchmarkThemes/100-16 allocs/op 3059 3059 3061 3060 3060 3060
+BenchmarkResolve-16 ns/op 83.03 82.98 83.08 83.01 83.24 83.57
 BenchmarkResolve-16 B/op 0
 BenchmarkResolve-16 allocs/op 0
 
 pkg: yt-music-player/internal/stream
-BenchmarkParsePlayer/ok-16 ns/op 10160 10238 10112 10854 10281 10226
-BenchmarkParsePlayer/ok-16 MB/s 521.53 517.56 524.01 488.20 515.44 518.18
-BenchmarkParsePlayer/ok-16 B/op 4155 4150 4149 4147 4150 4148
+BenchmarkParsePlayer/ok-16 ns/op 11033 9397 9446 9461 9453 9495
+BenchmarkParsePlayer/ok-16 MB/s 480.31 563.93 561.01 560.07 560.57 558.06
+BenchmarkParsePlayer/ok-16 B/op 4154 4148 4149 4148 4149 4148
 BenchmarkParsePlayer/ok-16 allocs/op 19
-BenchmarkParsePlayer/cipher-16 ns/op 10136 10101 10026 10742 10116 10332
-BenchmarkParsePlayer/cipher-16 MB/s 571.14 573.14 577.41 538.92 572.24 560.32
-BenchmarkParsePlayer/cipher-16 B/op 4585 4580 4580 4580 4579 4585
+BenchmarkParsePlayer/cipher-16 ns/op 9547 9545 9648 9532 9554 9570
+BenchmarkParsePlayer/cipher-16 MB/s 606.36 606.46 600.03 607.32 605.94 604.93
+BenchmarkParsePlayer/cipher-16 B/op 4582 4581 4582 4581 4580 4581
 BenchmarkParsePlayer/cipher-16 allocs/op 17
-BenchmarkParsePlayer/login-16 ns/op 773.7 778.1 780.0 796.6 771.1 755.5
-BenchmarkParsePlayer/login-16 MB/s 505.39 502.53 501.29 490.81 507.07 517.57
+BenchmarkParsePlayer/login-16 ns/op 755.8 751.5 746.4 752.8 739.8 749.6
+BenchmarkParsePlayer/login-16 MB/s 517.31 520.28 523.87 519.42 528.49 521.62
 BenchmarkParsePlayer/login-16 B/op 160
 BenchmarkParsePlayer/login-16 allocs/op 1
-BenchmarkParsePlayer/full-16 ns/op 33273 33152 33455 33098 33236 35297
-BenchmarkParsePlayer/full-16 MB/s 453.69 455.36 451.23 456.09 454.20 427.69
-BenchmarkParsePlayer/full-16 B/op 14246 14237 14238 14242 14238 14234
+BenchmarkParsePlayer/full-16 ns/op 31321 31673 31472 31379 31337 31737
+BenchmarkParsePlayer/full-16 MB/s 481.97 476.62 479.66 481.08 481.73 475.66
+BenchmarkParsePlayer/full-16 B/op 14236 14237 14237 14237 14237 14241
 BenchmarkParsePlayer/full-16 allocs/op 39
-BenchmarkPlayerBody/VISIONOS-16 ns/op 711.2 687.8 694.6 734.9 691.5 686.0
-BenchmarkPlayerBody/VISIONOS-16 MB/s 707.24 731.31 724.19 684.46 727.37 733.27
+BenchmarkPlayerBody/VISIONOS-16 ns/op 642.7 653.4 649.6 653.6 660.5 653.1
+BenchmarkPlayerBody/VISIONOS-16 MB/s 782.64 769.80 774.29 769.53 761.50 770.17
 BenchmarkPlayerBody/VISIONOS-16 B/op 704
 BenchmarkPlayerBody/VISIONOS-16 allocs/op 2
-BenchmarkPickFormat/ok-16 ns/op 1390 1361 1399 1491 1401 1401
+BenchmarkPickFormat/ok-16 ns/op 1342 1308 1311 1323 1302 1311
 BenchmarkPickFormat/ok-16 B/op 432
 BenchmarkPickFormat/ok-16 allocs/op 3
-BenchmarkPickFormat/cipher-16 ns/op 54.56 55.15 54.67 55.04 54.97 54.82
+BenchmarkPickFormat/cipher-16 ns/op 53.39 53.22 53.06 53.37 53.13 53.06
 BenchmarkPickFormat/cipher-16 B/op 0
 BenchmarkPickFormat/cipher-16 allocs/op 0
-BenchmarkPickFormat/full-16 ns/op 1521 1520 1665 1510 1526 1527
+BenchmarkPickFormat/full-16 ns/op 1465 1451 1460 1451 1441 1457
 BenchmarkPickFormat/full-16 B/op 432
 BenchmarkPickFormat/full-16 allocs/op 3
-BenchmarkExpiry/expire-16 ns/op 262.0 259.9 262.2 265.9 258.9 257.9
+BenchmarkExpiry/expire-16 ns/op 234.0 229.8 230.5 229.4 228.3 228.0
 BenchmarkExpiry/expire-16 B/op 144
 BenchmarkExpiry/expire-16 allocs/op 1
-BenchmarkExpiry/expires_in-16 ns/op 277.1 259.3 255.4 259.4 261.6 257.4
+BenchmarkExpiry/expires_in-16 ns/op 237.7 236.2 236.1 237.4 238.2 253.5
 BenchmarkExpiry/expires_in-16 B/op 192
 BenchmarkExpiry/expires_in-16 allocs/op 2
-BenchmarkStream/ok-16 ns/op 1758 1839 1767 1787 1757 1863
+BenchmarkStream/ok-16 ns/op 1653 1645 1657 1662 1656 1654
 BenchmarkStream/ok-16 B/op 992
 BenchmarkStream/ok-16 allocs/op 7
-BenchmarkStream/full-16 ns/op 1899 1912 1916 1865 1920 1880
+BenchmarkStream/full-16 ns/op 1779 1747 1766 1755 1762 1766
 BenchmarkStream/full-16 B/op 992
 BenchmarkStream/full-16 allocs/op 7
-BenchmarkPlayability/ok-16 ns/op 1.909 1.930 1.924 1.921 1.968 1.945
+BenchmarkPlayability/ok-16 ns/op 1.950 1.919 1.906 1.893 1.977 1.906
 BenchmarkPlayability/ok-16 B/op 0
 BenchmarkPlayability/ok-16 allocs/op 0
-BenchmarkPlayability/login-16 ns/op 11.84 12.67 11.71 11.80 11.91 11.64
+BenchmarkPlayability/login-16 ns/op 11.44 11.46 11.56 11.34 11.42 11.33
 BenchmarkPlayability/login-16 B/op 48
 BenchmarkPlayability/login-16 allocs/op 1
-BenchmarkPlayability/unplayable-16 ns/op 27.54 27.47 30.58 27.83 27.80 27.65
+BenchmarkPlayability/unplayable-16 ns/op 26.82 27.35 26.49 26.52 26.39 26.50
 BenchmarkPlayability/unplayable-16 B/op 112
 BenchmarkPlayability/unplayable-16 allocs/op 2
-BenchmarkParseYTDLP-16 ns/op 1864 1847 1828 1844 1831 1830
-BenchmarkParseYTDLP-16 MB/s 396.54 400.01 404.25 400.76 403.67 403.73
-BenchmarkParseYTDLP-16 B/op 1089
+BenchmarkParseYTDLP-16 ns/op 1784 1736 1749 1720 1752 1741
+BenchmarkParseYTDLP-16 MB/s 414.14 425.61 422.51 429.63 421.92 424.39
+BenchmarkParseYTDLP-16 B/op 1089 1089 1089 1089 1089 1090
 BenchmarkParseYTDLP-16 allocs/op 12
-BenchmarkResolve/miss-16 ns/op 136431 106801 98873 105723 107952 110713
-BenchmarkResolve/miss-16 B/op 23520 23817 23899 23706 23470 23422
-BenchmarkResolve/miss-16 allocs/op 218 218 218 218 218 217
-BenchmarkResolve/cached-16 ns/op 261.6 281.0 247.7 247.4 247.7 250.8
+BenchmarkResolve/miss-16 ns/op 124429 109043 106668 106666 106243 105852
+BenchmarkResolve/miss-16 B/op 23504 23456 23344 23829 23170 22906
+BenchmarkResolve/miss-16 allocs/op 218 218 218 218 217 217
+BenchmarkResolve/cached-16 ns/op 236.1 234.1 232.2 230.5 233.8 229.0
 BenchmarkResolve/cached-16 B/op 416
 BenchmarkResolve/cached-16 allocs/op 3
-BenchmarkResolve/cached_parallel ns/op 327.9 300.4 299.7 301.7 309.3 313.8
+BenchmarkResolve/cached_parallel ns/op 282.2 285.8 285.5 286.0 282.0 282.6
 BenchmarkResolve/cached_parallel B/op 416
 BenchmarkResolve/cached_parallel allocs/op 3
-BenchmarkResolve/cached_parallel-4 ns/op 140.7 128.3 161.7 156.7 182.5 129.5
+BenchmarkResolve/cached_parallel-4 ns/op 127.0 121.8 121.7 124.3 120.0 120.5
 BenchmarkResolve/cached_parallel-4 B/op 416
 BenchmarkResolve/cached_parallel-4 allocs/op 3
-BenchmarkResolve/cached_parallel-16 ns/op 280.9 265.7 257.9 249.6 259.4 283.8
+BenchmarkResolve/cached_parallel-16 ns/op 245.4 256.0 249.2 254.5 260.6 245.8
 BenchmarkResolve/cached_parallel-16 B/op 417
 BenchmarkResolve/cached_parallel-16 allocs/op 3
 
 pkg: yt-music-player/internal/termimage
-BenchmarkEncode/fill/cover80-16 ns/op 30388 29185 29198 33941 29406 29522
-BenchmarkEncode/fill/cover80-16 MB/s 2156.66 2245.53 2244.55 1930.86 2228.68 2219.90
-BenchmarkEncode/fill/cover80-16 B/op 27328 27328 27329 27329 27328 27328
+BenchmarkEncode/fill/cover80-16 ns/op 36279 28505 28801 28685 28778 28616
+BenchmarkEncode/fill/cover80-16 MB/s 1806.43 2299.12 2275.44 2284.64 2277.30 2290.23
+BenchmarkEncode/fill/cover80-16 B/op 27329 27328 27328 27328 27328 27328
 BenchmarkEncode/fill/cover80-16 allocs/op 2
-BenchmarkEncode/blocks/cover4x2-16 ns/op 3334 3327 3319 3337 3324 3393
-BenchmarkEncode/blocks/cover4x2-16 MB/s 4914.32 4924.71 4936.18 4910.09 4929.69 4828.89
+BenchmarkEncode/blocks/cover4x2-16 ns/op 3282 3277 3304 3278 3296 3292
+BenchmarkEncode/blocks/cover4x2-16 MB/s 4991.77 5000.28 4958.74 4997.48 4971.35 4976.56
 BenchmarkEncode/blocks/cover4x2-16 B/op 504
 BenchmarkEncode/blocks/cover4x2-16 allocs/op 6
-BenchmarkEncode/kitty/cells4x2-16 ns/op 144.7 143.8 143.7 142.5 143.8 145.0
-BenchmarkEncode/kitty/cells4x2-16 MB/s 27.65 27.81 27.83 28.07 27.81 27.59
+BenchmarkEncode/kitty/cells4x2-16 ns/op 143.8 142.1 142.3 142.3 141.7 141.9
+BenchmarkEncode/kitty/cells4x2-16 MB/s 27.83 28.14 28.12 28.12 28.24 28.18
 BenchmarkEncode/kitty/cells4x2-16 B/op 184
 BenchmarkEncode/kitty/cells4x2-16 allocs/op 4
-BenchmarkEncode/kitty/cover80-16 ns/op 14858 14840 14725 16246 14982 14921
-BenchmarkEncode/kitty/cover80-16 MB/s 1723.01 1725.02 1738.55 1575.80 1708.75 1715.73
+BenchmarkEncode/kitty/cover80-16 ns/op 14497 14556 14629 14437 14478 14423
+BenchmarkEncode/kitty/cover80-16 MB/s 1765.86 1758.70 1749.93 1773.26 1768.17 1775.00
 BenchmarkEncode/kitty/cover80-16 B/op 27280
 BenchmarkEncode/kitty/cover80-16 allocs/op 2
-BenchmarkEncode/kitty/cover256-16 ns/op 152365 153719 153695 166600 153210 152572
-BenchmarkEncode/kitty/cover256-16 MB/s 1720.50 1705.35 1705.62 1573.49 1711.01 1718.17
-BenchmarkEncode/kitty/cover256-16 B/op 270352 270353 270352 270352 270352 270352
+BenchmarkEncode/kitty/cover256-16 ns/op 149059 148290 148514 148761 148259 148675
+BenchmarkEncode/kitty/cover256-16 MB/s 1758.65 1767.78 1765.12 1762.18 1768.15 1763.20
+BenchmarkEncode/kitty/cover256-16 B/op 270352
 BenchmarkEncode/kitty/cover256-16 allocs/op 2
-BenchmarkEncode/iterm2/cover80-16 ns/op 44572 44592 44439 44484 44156 44038
-BenchmarkEncode/iterm2/cover80-16 MB/s 574.35 574.10 576.07 575.49 579.76 581.31
+BenchmarkEncode/iterm2/cover80-16 ns/op 42388 42312 42330 43168 44076 42487
+BenchmarkEncode/iterm2/cover80-16 MB/s 603.94 605.03 604.77 593.04 580.82 602.54
 BenchmarkEncode/iterm2/cover80-16 B/op 4288
 BenchmarkEncode/iterm2/cover80-16 allocs/op 9
-BenchmarkEncode/iterm2/real160-16 ns/op 203005 194407 212631 193091 192691 194064
-BenchmarkEncode/iterm2/real160-16 MB/s 504.42 526.73 481.59 530.32 531.42 527.66
+BenchmarkEncode/iterm2/real160-16 ns/op 195170 187393 185165 185646 187326 184022
+BenchmarkEncode/iterm2/real160-16 MB/s 524.67 546.45 553.02 551.59 546.64 556.46
 BenchmarkEncode/iterm2/real160-16 B/op 10176
 BenchmarkEncode/iterm2/real160-16 allocs/op 9
-BenchmarkEncode/encode/kitty-real80-16 ns/op 15201 15204 15122 15158 15225 15189
-BenchmarkEncode/encode/kitty-real80-16 MB/s 1684.07 1683.74 1692.87 1688.93 1681.45 1685.46
+BenchmarkEncode/encode/kitty-real80-16 ns/op 14678 14687 14942 14773 14796 14741
+BenchmarkEncode/encode/kitty-real80-16 MB/s 1744.05 1743.03 1713.24 1732.83 1730.14 1736.64
 BenchmarkEncode/encode/kitty-real80-16 B/op 27488
 BenchmarkEncode/encode/kitty-real80-16 allocs/op 5
-BenchmarkEncode/sixel/cover80-16 ns/op 39170 36029 36433 36742 36758 36689
-BenchmarkEncode/sixel/cover80-16 MB/s 653.55 710.53 702.65 696.74 696.44 697.75
+BenchmarkEncode/sixel/cover80-16 ns/op 34836 34881 34950 34913 35126 35548
+BenchmarkEncode/sixel/cover80-16 MB/s 734.86 733.93 732.48 733.26 728.80 720.14
 BenchmarkEncode/sixel/cover80-16 B/op 20880
 BenchmarkEncode/sixel/cover80-16 allocs/op 4
-BenchmarkEncode/sixel/cover256-16 ns/op 298985 321371 302228 300098 301922 321472
-BenchmarkEncode/sixel/cover256-16 MB/s 876.78 815.71 867.37 873.53 868.25 815.45
-BenchmarkEncode/sixel/cover256-16 B/op 139280 139281 139280 139280 139280 139281
+BenchmarkEncode/sixel/cover256-16 ns/op 291992 290877 286572 288846 289111 288331
+BenchmarkEncode/sixel/cover256-16 MB/s 897.78 901.22 914.76 907.56 906.72 909.18
+BenchmarkEncode/sixel/cover256-16 B/op 139280
 BenchmarkEncode/sixel/cover256-16 allocs/op 4
-BenchmarkEncode/sixel/real160-16 ns/op 133577 132799 133141 133005 132213 131619
-BenchmarkEncode/sixel/real160-16 MB/s 766.60 771.09 769.11 769.89 774.51 778.00
+BenchmarkEncode/sixel/real160-16 ns/op 126960 126835 126678 126097 125187 126271
+BenchmarkEncode/sixel/real160-16 MB/s 806.55 807.35 808.35 812.07 817.97 810.96
 BenchmarkEncode/sixel/real160-16 B/op 60048
 BenchmarkEncode/sixel/real160-16 allocs/op 4
-BenchmarkSplice/key-16 ns/op 476.9 473.5 475.0 489.3 476.3 475.2
-BenchmarkSplice/key-16 MB/s 6657.45 6705.76 6684.36 6488.62 6666.06 6681.33
+BenchmarkSplice/key-16 ns/op 455.5 458.4 458.0 453.5 452.4 458.1
+BenchmarkSplice/key-16 MB/s 6970.41 6926.98 6933.03 7001.04 7018.46 6931.34
 BenchmarkSplice/key-16 B/op 0
 BenchmarkSplice/key-16 allocs/op 0
-BenchmarkSplice/tick-sixel-16 ns/op 576.4 566.1 559.1 564.2 574.1 560.2
-BenchmarkSplice/tick-sixel-16 MB/s 5538.15 5638.72 5709.26 5657.30 5560.20 5697.86
+BenchmarkSplice/tick-sixel-16 ns/op 540.2 537.6 548.4 557.6 550.2 553.2
+BenchmarkSplice/tick-sixel-16 MB/s 5908.48 5937.64 5820.42 5724.05 5801.52 5769.74
 BenchmarkSplice/tick-sixel-16 B/op 0
 BenchmarkSplice/tick-sixel-16 allocs/op 0
-BenchmarkSplice/repaint-200-16 ns/op 4297 4320 4360 4380 4286 4313
-BenchmarkSplice/repaint-200-16 MB/s 6184.30 6151.27 6094.76 6067.36 6200.69 6161.88
+BenchmarkSplice/repaint-200-16 ns/op 4105 4087 4080 4124 4156 4112
+BenchmarkSplice/repaint-200-16 MB/s 6474.30 6502.66 6513.22 6444.23 6395.30 6463.19
 BenchmarkSplice/repaint-200-16 B/op 0
 BenchmarkSplice/repaint-200-16 allocs/op 0
 
 pkg: yt-music-player/internal/theme
-BenchmarkDefault-16 ns/op 1880 1800 1811 1920 1808 1829
+BenchmarkDefault-16 ns/op 1151 1069 1075 1089 1069 1075
 BenchmarkDefault-16 B/op 0
 BenchmarkDefault-16 allocs/op 0
-BenchmarkHighContrast-16 ns/op 17.37 17.38 17.31 17.45 17.47 17.37
+BenchmarkHighContrast-16 ns/op 16.70 16.75 16.70 16.69 16.74 16.73
 BenchmarkHighContrast-16 B/op 0
 BenchmarkHighContrast-16 allocs/op 0
-BenchmarkSRGB-16 ns/op 77.07 77.34 77.07 81.06 78.56 77.40
+BenchmarkSRGB-16 ns/op 76.74 76.88 76.23 76.47 77.45 76.58
 BenchmarkSRGB-16 B/op 0
 BenchmarkSRGB-16 allocs/op 0
-BenchmarkNormalized/Normal-16 ns/op 2.570 2.581 2.594 2.570 2.566 2.572
+BenchmarkNormalized/Normal-16 ns/op 2.656 2.665 2.674 2.665 2.661 2.666
 BenchmarkNormalized/Normal-16 B/op 0
 BenchmarkNormalized/Normal-16 allocs/op 0
-BenchmarkNormalized/SameSide-16 ns/op 2.743 2.740 2.793 2.771 2.750 2.736
+BenchmarkNormalized/SameSide-16 ns/op 2.741 2.752 2.744 2.717 2.756 2.757
 BenchmarkNormalized/SameSide-16 B/op 0
 BenchmarkNormalized/SameSide-16 allocs/op 0
-BenchmarkSized/Comfortable-16 ns/op 1.918 1.918 1.913 1.869 1.876 1.889
+BenchmarkSized/Comfortable-16 ns/op 1.858 1.927 1.898 1.868 1.851 1.828
 BenchmarkSized/Comfortable-16 B/op 0
 BenchmarkSized/Comfortable-16 allocs/op 0
-BenchmarkSized/Compact-16 ns/op 10.25 10.16 10.12 10.06 10.04 9.908
+BenchmarkSized/Compact-16 ns/op 4.706 4.707 4.710 4.686 4.716 4.690
 BenchmarkSized/Compact-16 B/op 0
 BenchmarkSized/Compact-16 allocs/op 0
-BenchmarkDerive-16 ns/op 11635 11583 11672 11650 11585 12057
+BenchmarkDerive-16 ns/op 9907 9820 9994 9975 9848 9869
 BenchmarkDerive-16 B/op 0
 BenchmarkDerive-16 allocs/op 0
-BenchmarkParse/Full-16 ns/op 40468 39918 39873 40241 40555 39745
-BenchmarkParse/Full-16 MB/s 57.08 57.87 57.93 57.40 56.96 58.12
-BenchmarkParse/Full-16 B/op 14081 14078 14082 14086 14082 14082
-BenchmarkParse/Full-16 allocs/op 162
-BenchmarkParse/Example-16 ns/op 22546 21507 20813 20801 20599 20828
-BenchmarkParse/Example-16 MB/s 15.88 16.65 17.20 17.21 17.38 17.19
-BenchmarkParse/Example-16 B/op 2761 2759 2758 2757 2761 2760
+BenchmarkParse/Example-16 ns/op 18080 18289 18135 18312 18185 18251
+BenchmarkParse/Example-16 MB/s 19.80 19.58 19.74 19.55 19.69 19.62
+BenchmarkParse/Example-16 B/op 2693 2693 2693 2694 2694 2694
 BenchmarkParse/Example-16 allocs/op 43
-BenchmarkEncode-16 ns/op 24425 24389 24077 24276 24266 24255
-BenchmarkEncode-16 B/op 14544 14541 14538 14544 14533 14540
-BenchmarkEncode-16 allocs/op 363
-BenchmarkParseColor/Hex-16 ns/op 18.50 17.39 17.56 18.07 18.15 19.07
+BenchmarkParse/Full-16 ns/op 37171 37073 36839 37018 36819 36844
+BenchmarkParse/Full-16 MB/s 61.10 61.26 61.65 61.35 61.68 61.64
+BenchmarkParse/Full-16 B/op 13925 13925 13919 13923 13925 13919
+BenchmarkParse/Full-16 allocs/op 153
+BenchmarkEncode-16 ns/op 22504 22410 22604 22471 22486 22906
+BenchmarkEncode-16 B/op 14094 14087 14086 14089 14083 14092
+BenchmarkEncode-16 allocs/op 356
+BenchmarkParseColor/Hex-16 ns/op 17.65 17.59 16.96 17.39 17.05 17.31
 BenchmarkParseColor/Hex-16 B/op 0
 BenchmarkParseColor/Hex-16 allocs/op 0
-BenchmarkParseColor/Oklch-16 ns/op 207.3 207.9 220.6 207.0 207.6 208.5
+BenchmarkParseColor/Oklch-16 ns/op 197.7 198.9 198.0 197.7 197.0 197.8
 BenchmarkParseColor/Oklch-16 B/op 48
 BenchmarkParseColor/Oklch-16 allocs/op 1
 
 pkg: yt-music-player/internal/tui
-BenchmarkView/queue-5000-16 ns/op 6987 6658 6655 6645 7136 6683
+BenchmarkView/queue-5000-16 ns/op 7610 6474 6481 6519 6483 6477
 BenchmarkView/queue-5000-16 B/op 4168
 BenchmarkView/queue-5000-16 allocs/op 34
-BenchmarkView/queue-graphemes-16 ns/op 12010 12484 12217 12055 12051 12095
+BenchmarkView/queue-graphemes-16 ns/op 11789 11944 11829 11779 12067 11940
 BenchmarkView/queue-graphemes-16 B/op 4120
 BenchmarkView/queue-graphemes-16 allocs/op 33
-BenchmarkView/library-16 ns/op 4643 4634 4606 4971 4598 4600
+BenchmarkView/library-16 ns/op 4456 4473 4480 4447 4504 4501
 BenchmarkView/library-16 B/op 3496
 BenchmarkView/library-16 allocs/op 31
-BenchmarkView/search-16 ns/op 6054 6124 6085 6211 6091 6123
+BenchmarkView/search-16 ns/op 5991 6012 5980 5965 6030 5974
 BenchmarkView/search-16 B/op 3696
 BenchmarkView/search-16 allocs/op 30
-BenchmarkView/help-16 ns/op 5297 6081 5249 5241 5258 5358
+BenchmarkView/help-16 ns/op 5116 5121 5095 5105 5147 5098
 BenchmarkView/help-16 B/op 2608
 BenchmarkView/help-16 allocs/op 13
-BenchmarkView/queue-cover-kitty-16 ns/op 7331 8047 7288 7238 7251 7212
+BenchmarkView/queue-cover-kitty-16 ns/op 7054 7047 7087 7065 7570 7091
 BenchmarkView/queue-cover-kitty-16 B/op 4120
 BenchmarkView/queue-cover-kitty-16 allocs/op 33
-BenchmarkView/queue-cover-sixel-16 ns/op 7319 7296 7366 7278 7334 7728
+BenchmarkView/queue-cover-sixel-16 ns/op 7054 7099 7064 7105 7101 7089
 BenchmarkView/queue-cover-sixel-16 B/op 4120
 BenchmarkView/queue-cover-sixel-16 allocs/op 33
-BenchmarkUpdate/tick-16 ns/op 8028 7433 7531 7452 7511 7469
+BenchmarkUpdate/tick-16 ns/op 7251 7214 7181 7188 7274 7207
 BenchmarkUpdate/tick-16 B/op 4424
 BenchmarkUpdate/tick-16 allocs/op 39
-BenchmarkUpdate/click-16 ns/op 7386 7376 7406 7318 7797 7369
+BenchmarkUpdate/click-16 ns/op 7163 7119 7182 7182 7136 7144
 BenchmarkUpdate/click-16 B/op 4136
 BenchmarkUpdate/click-16 allocs/op 34
-BenchmarkClick/row-queue-5000-16 ns/op 12.12 12.63 12.21 12.34 12.14 12.02
+BenchmarkClick/row-queue-5000-16 ns/op 11.97 11.90 12.03 11.88 11.95 12.24
 BenchmarkClick/row-queue-5000-16 B/op 0
 BenchmarkClick/row-queue-5000-16 allocs/op 0
-BenchmarkClick/tab-16 ns/op 8.839 8.661 8.914 8.839 8.793 8.958
+BenchmarkClick/tab-16 ns/op 8.521 8.566 8.561 8.532 8.414 8.451
 BenchmarkClick/tab-16 B/op 0
 BenchmarkClick/tab-16 allocs/op 0
-BenchmarkClick/progress-16 ns/op 24.95 24.92 25.03 25.86 25.78 26.17
+BenchmarkClick/progress-16 ns/op 24.63 24.47 24.73 24.93 24.79 26.08
 BenchmarkClick/progress-16 B/op 0
 BenchmarkClick/progress-16 allocs/op 0
-BenchmarkSceneDraw/80x24-16 ns/op 3282 3338 3303 3325 3460 3480
+BenchmarkSceneDraw/80x24-16 ns/op 3240 3178 3192 3169 3176 3151
 BenchmarkSceneDraw/80x24-16 B/op 0
 BenchmarkSceneDraw/80x24-16 allocs/op 0
-BenchmarkSceneDraw/80x24-right-first-16 ns/op 3477 3510 3511 3469 3522 3580
+BenchmarkSceneDraw/80x24-right-first-16 ns/op 3288 3364 3327 3309 3345 3369
 BenchmarkSceneDraw/80x24-right-first-16 B/op 0
 BenchmarkSceneDraw/80x24-right-first-16 allocs/op 0
-BenchmarkSceneDraw/240x70-16 ns/op 9465 9487 9492 9530 9621 9099
+BenchmarkSceneDraw/240x70-16 ns/op 9189 8974 8897 8703 8791 9123
 BenchmarkSceneDraw/240x70-16 B/op 0
 BenchmarkSceneDraw/240x70-16 allocs/op 0
-BenchmarkSceneCompose/80x24-16 ns/op 520.8 517.6 526.8 516.5 557.3 526.8
+BenchmarkSceneCompose/80x24-16 ns/op 501.1 498.9 501.7 504.0 501.3 504.2
 BenchmarkSceneCompose/80x24-16 B/op 2304
 BenchmarkSceneCompose/80x24-16 allocs/op 1
-BenchmarkSceneCompose/80x24-right-first-16 ns/op 526.4 557.8 527.1 528.3 522.0 518.2
+BenchmarkSceneCompose/80x24-right-first-16 ns/op 501.0 500.5 505.4 507.1 504.2 511.4
 BenchmarkSceneCompose/80x24-right-first-16 B/op 2304
 BenchmarkSceneCompose/80x24-right-first-16 allocs/op 1
-BenchmarkSceneCompose/240x70-16 ns/op 1864 2071 1930 1909 1884 1851
+BenchmarkSceneCompose/240x70-16 ns/op 1851 1837 1849 1858 1854 1856
 BenchmarkSceneCompose/240x70-16 B/op 12288
 BenchmarkSceneCompose/240x70-16 allocs/op 1
 
 pkg: yt-music-player/internal/version
-BenchmarkOlder/release-16 ns/op 57.81 52.27 52.77 54.14 52.78 52.99
+BenchmarkOlder/release-16 ns/op 68.92 53.65 53.28 50.55 51.44 51.05
 BenchmarkOlder/release-16 B/op 0
 BenchmarkOlder/release-16 allocs/op 0
 
 pkg: yt-music-player/internal/webm
-BenchmarkOpen/tone-16 ns/op 1590 1514 1530 1667 1555 1522
+BenchmarkOpen/tone-16 ns/op 1686 1405 1405 1410 1403 1416
 BenchmarkOpen/tone-16 B/op 17440
 BenchmarkOpen/tone-16 allocs/op 12
-BenchmarkOpen/10min-16 ns/op 9284 9322 9235 10092 9431 10554
+BenchmarkOpen/10min-16 ns/op 8712 8540 8543 8526 8449 8480
 BenchmarkOpen/10min-16 B/op 30664
 BenchmarkOpen/10min-16 allocs/op 17
-BenchmarkReadFrame/tone-16 ns/op 7894 7889 7865 7868 7871 7967
-BenchmarkReadFrame/tone-16 MB/s 6988.82 6993.10 7014.00 7011.62 7008.70 6924.86
+BenchmarkReadFrame/tone-16 ns/op 7782 7791 7832 7781 7858 7777
+BenchmarkReadFrame/tone-16 MB/s 7089.06 7080.66 7043.90 7090.03 7020.17 7093.65
 BenchmarkReadFrame/tone-16 B/op 0
 BenchmarkReadFrame/tone-16 allocs/op 0
-BenchmarkReadFrame/10min-16 ns/op 1224515 1237981 1220500 1228842 1295899 1224372
-BenchmarkReadFrame/10min-16 MB/s 8168.15 8079.30 8195.02 8139.38 7718.21 8169.10
+BenchmarkReadFrame/10min-16 ns/op 1215383 1215155 1214885 1214384 1217182 1215793
+BenchmarkReadFrame/10min-16 MB/s 8229.52 8231.07 8232.90 8236.29 8217.35 8226.75
 BenchmarkReadFrame/10min-16 B/op 0
 BenchmarkReadFrame/10min-16 allocs/op 0
-BenchmarkUnlace/Xiph-16 ns/op 43.08 43.25 45.01 43.23 42.92 43.38
+BenchmarkUnlace/Xiph-16 ns/op 42.02 41.49 41.10 41.76 41.74 41.20
 BenchmarkUnlace/Xiph-16 B/op 0
 BenchmarkUnlace/Xiph-16 allocs/op 0
-BenchmarkUnlace/fixed-16 ns/op 46.25 47.12 47.12 50.36 47.53 46.41
+BenchmarkUnlace/fixed-16 ns/op 44.42 46.33 41.11 43.86 47.06 44.59
 BenchmarkUnlace/fixed-16 B/op 0
 BenchmarkUnlace/fixed-16 allocs/op 0
-BenchmarkUnlace/EBML-16 ns/op 76.59 74.90 76.63 76.53 76.20 79.21
+BenchmarkUnlace/EBML-16 ns/op 73.60 72.51 72.73 72.91 72.71 72.79
 BenchmarkUnlace/EBML-16 B/op 0
 BenchmarkUnlace/EBML-16 allocs/op 0
-BenchmarkUnlace/EBML/256-16 ns/op 894.9 924.6 896.7 905.4 919.3 895.8
+BenchmarkUnlace/EBML/256-16 ns/op 855.7 855.3 895.4 863.5 887.2 855.6
 BenchmarkUnlace/EBML/256-16 B/op 0
 BenchmarkUnlace/EBML/256-16 allocs/op 0
-BenchmarkSeek/tone-16 ns/op 8.144 7.785 7.850 7.812 7.843 7.800
+BenchmarkSeek/tone-16 ns/op 7.734 7.554 7.652 7.702 7.686 7.582
 BenchmarkSeek/tone-16 B/op 0
 BenchmarkSeek/tone-16 allocs/op 0
-BenchmarkSeek/10min-16 ns/op 7.510 7.397 7.509 7.847 7.456 7.763
+BenchmarkSeek/10min-16 ns/op 7.332 7.362 7.369 7.335 7.370 7.392
 BenchmarkSeek/10min-16 B/op 0
 BenchmarkSeek/10min-16 allocs/op 0
 
 pkg: yt-music-player/internal/ytmusic
-BenchmarkDecode/search_songs-16 ns/op 113555 108253 108416 107746 111918 119228
-BenchmarkDecode/search_songs-16 MB/s 327.86 343.92 343.40 345.53 332.65 312.26
-BenchmarkDecode/search_songs-16 B/op 41479 41364 41345 41364 41383 41367
+BenchmarkDecode/search_songs-16 ns/op 118675 106259 105254 106314 105566 105288
+BenchmarkDecode/search_songs-16 MB/s 313.71 350.37 353.71 350.19 352.67 353.60
+BenchmarkDecode/search_songs-16 B/op 41499 41364 41362 41381 41363 41363
 BenchmarkDecode/search_songs-16 allocs/op 538 537 537 537 537 537
-BenchmarkDecode/album-16 ns/op 92824 101973 93109 91994 91929 91841
-BenchmarkDecode/album-16 MB/s 364.05 331.38 362.93 367.33 367.59 367.94
-BenchmarkDecode/album-16 B/op 28343 28333 28316 28330 28316 28316
+BenchmarkDecode/album-16 ns/op 90282 89983 89755 89858 89743 90103
+BenchmarkDecode/album-16 MB/s 374.30 375.54 376.49 376.06 376.54 375.04
+BenchmarkDecode/album-16 B/op 28327 28315 28330 28315 28302 28316
 BenchmarkDecode/album-16 allocs/op 372
-BenchmarkDecode/playlist-16 ns/op 491359 491539 526941 495992 497270 489579
-BenchmarkDecode/playlist-16 MB/s 363.62 363.49 339.07 360.23 359.30 364.95
-BenchmarkDecode/playlist-16 B/op 155311 155266 155266 155268 155271 155181
+BenchmarkDecode/playlist-16 ns/op 483811 481215 483185 484582 483708 482123
+BenchmarkDecode/playlist-16 MB/s 369.30 371.29 369.78 368.71 369.38 370.59
+BenchmarkDecode/playlist-16 B/op 155307 155269 155262 155271 155270 155179
 BenchmarkDecode/playlist-16 allocs/op 2112 2111 2111 2111 2111 2111
-BenchmarkDecode/home-16 ns/op 78012 73663 73990 74024 74106 74742
-BenchmarkDecode/home-16 MB/s 420.69 445.53 443.56 443.35 442.86 439.10
-BenchmarkDecode/home-16 B/op 19172 19171 19157 19157 19157 19156
+BenchmarkDecode/home-16 ns/op 73152 72807 73165 72816 76926 72764
+BenchmarkDecode/home-16 MB/s 448.64 450.76 448.56 450.71 426.63 451.04
+BenchmarkDecode/home-16 B/op 19157 19156 19156 19170 19156 19157
 BenchmarkDecode/home-16 allocs/op 261
-BenchmarkDecode/explore-16 ns/op 314842 310282 310455 313216 327276 316089
-BenchmarkDecode/explore-16 MB/s 345.21 350.28 350.09 347.00 332.10 343.85
-BenchmarkDecode/explore-16 B/op 107257 107246 107245 107245 107306 107259
+BenchmarkDecode/explore-16 ns/op 306523 306772 305495 305383 307224 304812
+BenchmarkDecode/explore-16 MB/s 354.58 354.29 355.77 355.90 353.77 356.57
+BenchmarkDecode/explore-16 B/op 107258 107302 107243 107302 107243 107242
 BenchmarkDecode/explore-16 allocs/op 1553
-BenchmarkSearchSongs-16 ns/op 2284 2511 2296 2288 2277 2244
+BenchmarkSearchSongs-16 ns/op 2177 2186 2177 2190 2194 2164
 BenchmarkSearchSongs-16 B/op 3120
 BenchmarkSearchSongs-16 allocs/op 5
-BenchmarkSearchAlbums-16 ns/op 1735 1733 1712 1796 1723 1699
+BenchmarkSearchAlbums-16 ns/op 1650 1653 1567 1556 1553 1561
 BenchmarkSearchAlbums-16 B/op 2496
 BenchmarkSearchAlbums-16 allocs/op 2
-BenchmarkAlbumPage-16 ns/op 1126 1123 1130 1125 1123 1129
+BenchmarkAlbumPage-16 ns/op 1039 1051 1039 1073 1051 1050
 BenchmarkAlbumPage-16 B/op 3424
 BenchmarkAlbumPage-16 allocs/op 5
-BenchmarkPlaylistPage-16 ns/op 13.67 11.61 11.48 11.48 11.42 11.50
+BenchmarkPlaylistPage-16 ns/op 11.38 11.26 11.54 11.35 11.29 11.35
 BenchmarkPlaylistPage-16 B/op 0
 BenchmarkPlaylistPage-16 allocs/op 0
-BenchmarkPlaylistSongs/first_page-16 ns/op 4928 4867 5022 5413 5403 4980
+BenchmarkPlaylistSongs/first_page-16 ns/op 4993 4917 4911 4872 4869 4879
 BenchmarkPlaylistSongs/first_page-16 B/op 10880
 BenchmarkPlaylistSongs/first_page-16 allocs/op 1
-BenchmarkPlaylistSongs/continuation-16 ns/op 2415 2422 2415 2417 2430 2440
+BenchmarkPlaylistSongs/continuation-16 ns/op 2299 2313 2316 2321 2344 2321
 BenchmarkPlaylistSongs/continuation-16 B/op 5376
 BenchmarkPlaylistSongs/continuation-16 allocs/op 1
-BenchmarkPlaylistSongs/chart-16 ns/op 1150 1152 1158 1275 1227 1156
+BenchmarkPlaylistSongs/chart-16 ns/op 1099 1100 1087 1084 1094 1087
 BenchmarkPlaylistSongs/chart-16 B/op 2328
 BenchmarkPlaylistSongs/chart-16 allocs/op 2
-BenchmarkPlaylistSongs/2000_songs-16 ns/op 101527 102145 100554 108320 100298 100987
+BenchmarkPlaylistSongs/2000_songs-16 ns/op 101063 100624 100115 99627 100239 100946
 BenchmarkPlaylistSongs/2000_songs-16 B/op 212992
 BenchmarkPlaylistSongs/2000_songs-16 allocs/op 1
-BenchmarkContinuation-16 ns/op 1.776 1.773 1.755 1.768 1.762 1.754
+BenchmarkContinuation-16 ns/op 1.701 1.700 1.715 1.708 1.707 1.708
 BenchmarkContinuation-16 B/op 0
 BenchmarkContinuation-16 allocs/op 0
-BenchmarkParseSong/search-16 ns/op 98.19 98.68 95.88 99.71 98.06 97.17
+BenchmarkParseSong/search-16 ns/op 96.56 93.85 96.62 96.27 97.68 96.15
 BenchmarkParseSong/search-16 B/op 5
 BenchmarkParseSong/search-16 allocs/op 0
-BenchmarkParseSong/playlist-16 ns/op 40.29 39.26 40.70 39.89 40.78 40.00
+BenchmarkParseSong/playlist-16 ns/op 39.47 39.58 40.71 38.63 39.95 39.95
 BenchmarkParseSong/playlist-16 B/op 0
 BenchmarkParseSong/playlist-16 allocs/op 0
-BenchmarkParseSong/library-16 ns/op 29.78 30.83 31.34 30.98 31.67 30.60
+BenchmarkParseSong/library-16 ns/op 29.69 30.03 29.89 29.72 29.15 29.85
 BenchmarkParseSong/library-16 B/op 0
 BenchmarkParseSong/library-16 allocs/op 0
-BenchmarkParseAlbumRow-16 ns/op 75.10 73.23 73.18 73.52 74.61 73.24
+BenchmarkParseAlbumRow-16 ns/op 75.46 72.81 73.78 71.94 71.84 74.68
 BenchmarkParseAlbumRow-16 B/op 0
 BenchmarkParseAlbumRow-16 allocs/op 0
-BenchmarkParseShelves/home-16 ns/op 3512 3772 4125 3646 3609 3559
+BenchmarkParseShelves/home-16 ns/op 3525 3526 3496 3502 3508 3527
 BenchmarkParseShelves/home-16 B/op 17416
 BenchmarkParseShelves/home-16 allocs/op 12
-BenchmarkParseShelves/continuation_1-16 ns/op 13629 11948 11815 12987 11963 11879
+BenchmarkParseShelves/continuation_1-16 ns/op 11351 11438 11320 11436 11306 11251
 BenchmarkParseShelves/continuation_1-16 B/op 44392
 BenchmarkParseShelves/continuation_1-16 allocs/op 84
-BenchmarkParseShelves/continuation_2-16 ns/op 1583 1584 1578 1619 1570 1572
+BenchmarkParseShelves/continuation_2-16 ns/op 1494 1508 1487 1490 1495 1520
 BenchmarkParseShelves/continuation_2-16 B/op 5640
 BenchmarkParseShelves/continuation_2-16 allocs/op 7
-BenchmarkParseItem/liked_playlists-16 ns/op 69.91 73.86 72.69 70.46 70.34 71.52
+BenchmarkParseItem/liked_playlists-16 ns/op 69.04 69.56 69.36 69.01 69.40 69.26
 BenchmarkParseItem/liked_playlists-16 B/op 0
 BenchmarkParseItem/liked_playlists-16 allocs/op 0
-BenchmarkParseItem/liked_albums-16 ns/op 109.0 110.3 107.6 108.6 119.7 107.6
+BenchmarkParseItem/liked_albums-16 ns/op 107.7 109.8 106.8 108.8 106.9 107.3
 BenchmarkParseItem/liked_albums-16 B/op 0
 BenchmarkParseItem/liked_albums-16 allocs/op 0
-BenchmarkParseItem/library_artists-16 ns/op 38.84 39.03 39.60 38.83 38.89 39.12
+BenchmarkParseItem/library_artists-16 ns/op 38.50 38.46 38.67 38.30 38.54 38.46
 BenchmarkParseItem/library_artists-16 B/op 0
 BenchmarkParseItem/library_artists-16 allocs/op 0
-BenchmarkLibraryContents-16 ns/op 4.060 4.147 4.036 4.149 4.014 4.084
+BenchmarkLibraryContents-16 ns/op 3.971 3.982 3.932 3.900 3.973 3.974
 BenchmarkLibraryContents-16 B/op 0
 BenchmarkLibraryContents-16 allocs/op 0
-BenchmarkExplorePage-16 ns/op 6052 6002 6582 6101 6075 6533
+BenchmarkExplorePage-16 ns/op 5914 5909 5763 5750 5778 5799
 BenchmarkExplorePage-16 B/op 16344
 BenchmarkExplorePage-16 allocs/op 17
-BenchmarkMoodsPage-16 ns/op 4472 4490 4373 4464 4442 4908
+BenchmarkMoodsPage-16 ns/op 4070 4069 4084 4100 4084 4109
 BenchmarkMoodsPage-16 B/op 4792
 BenchmarkMoodsPage-16 allocs/op 11
-BenchmarkChartPage-16 ns/op 1207 1079 1022 1008 1015 1045
+BenchmarkChartPage-16 ns/op 909.6 904.1 904.5 909.7 915.8 923.6
 BenchmarkChartPage-16 B/op 4416
 BenchmarkChartPage-16 allocs/op 6
-BenchmarkAccountMenu-16 ns/op 7.699 7.961 9.163 8.504 8.022 8.502
+BenchmarkAccountMenu-16 ns/op 7.466 7.473 7.464 7.497 7.457 7.465
 BenchmarkAccountMenu-16 B/op 0
 BenchmarkAccountMenu-16 allocs/op 0
-BenchmarkSignedOut/tracked-16 ns/op 1.840 1.874 1.856 1.825 1.792 1.769
+BenchmarkSignedOut/tracked-16 ns/op 1.966 1.962 1.953 1.974 1.914 1.890
 BenchmarkSignedOut/tracked-16 B/op 0
 BenchmarkSignedOut/tracked-16 allocs/op 0
-BenchmarkSignedOut/sign_in_page-16 ns/op 1.815 1.794 1.816 1.853 1.828 1.929
+BenchmarkSignedOut/sign_in_page-16 ns/op 1.773 1.800 1.801 1.802 1.759 1.767
 BenchmarkSignedOut/sign_in_page-16 B/op 0
 BenchmarkSignedOut/sign_in_page-16 allocs/op 0
-BenchmarkArt/row-16 ns/op 1.796 1.904 1.982 2.054 1.785 2.110
+BenchmarkArt/row-16 ns/op 1.737 1.747 1.740 1.740 1.739 1.829
 BenchmarkArt/row-16 B/op 0
 BenchmarkArt/row-16 allocs/op 0
-BenchmarkArt/album_header-16 ns/op 2.878 2.726 2.754 2.727 2.953 2.689
+BenchmarkArt/album_header-16 ns/op 2.612 2.655 3.171 2.626 2.616 2.712
 BenchmarkArt/album_header-16 B/op 0
 BenchmarkArt/album_header-16 allocs/op 0
-BenchmarkSeconds/m:ss-16 ns/op 16.31 16.28 15.91 16.77 15.97 16.18
+BenchmarkSeconds/m:ss-16 ns/op 15.01 15.18 15.06 15.02 15.09 15.01
 BenchmarkSeconds/m:ss-16 B/op 0
 BenchmarkSeconds/m:ss-16 allocs/op 0
-BenchmarkSeconds/h:mm:ss-16 ns/op 24.04 24.22 24.44 23.18 24.10 24.08
+BenchmarkSeconds/h:mm:ss-16 ns/op 22.53 22.42 22.44 21.76 22.89 21.90
 BenchmarkSeconds/h:mm:ss-16 B/op 0
 BenchmarkSeconds/h:mm:ss-16 allocs/op 0
-BenchmarkSeconds/not_a_duration-16 ns/op 5.710 5.776 6.309 5.840 5.659 6.361
+BenchmarkSeconds/not_a_duration-16 ns/op 6.059 5.366 5.562 5.612 5.404 5.802
 BenchmarkSeconds/not_a_duration-16 B/op 0
 BenchmarkSeconds/not_a_duration-16 allocs/op 0
-BenchmarkRunsText/one-16 ns/op 1.761 1.753 1.760 1.760 1.761 1.755
+BenchmarkRunsText/one-16 ns/op 1.680 1.683 1.679 1.672 1.678 1.666
 BenchmarkRunsText/one-16 B/op 0
 BenchmarkRunsText/one-16 allocs/op 0
-BenchmarkRunsText/several-16 ns/op 27.99 31.47 27.80 27.59 28.11 27.74
+BenchmarkRunsText/several-16 ns/op 26.88 26.70 26.63 26.62 26.54 26.67
 BenchmarkRunsText/several-16 B/op 48
 BenchmarkRunsText/several-16 allocs/op 2
-BenchmarkMetaRead-16 ns/op 70.36 66.77 68.83 71.05 68.12 70.94
+BenchmarkMetaRead-16 ns/op 68.89 67.74 70.13 67.22 66.39 67.51
 BenchmarkMetaRead-16 B/op 0
 BenchmarkMetaRead-16 allocs/op 0
-BenchmarkSubtitle-16 ns/op 60.15 62.53 63.17 61.16 61.22 63.84
+BenchmarkSubtitle-16 ns/op 61.86 59.22 58.46 60.46 59.39 59.84
 BenchmarkSubtitle-16 B/op 0
 BenchmarkSubtitle-16 allocs/op 0
-BenchmarkTint-16 ns/op 113.7 119.1 113.4 114.4 114.4 114.5
+BenchmarkTint-16 ns/op 108.1 109.5 107.2 108.5 108.8 109.3
 BenchmarkTint-16 B/op 0
 BenchmarkTint-16 allocs/op 0
-BenchmarkOklch-16 ns/op 110.0 110.2 111.1 110.9 111.5 112.6
+BenchmarkOklch-16 ns/op 104.7 105.9 105.2 106.3 105.4 106.0
 BenchmarkOklch-16 B/op 0
 BenchmarkOklch-16 allocs/op 0
-BenchmarkSearch-16 ns/op 310486 257229 233423 239649 240113 254975
-BenchmarkSearch-16 MB/s 235.23 283.94 312.90 304.77 304.18 286.45
-BenchmarkSearch-16 B/op 160358 133832 140561 140783 142354 139324
-BenchmarkSearch-16 allocs/op 1405 1346 1370 1365 1373 1364
-BenchmarkAlbum-16 ns/op 168541 165725 170598 182775 203194 164224
-BenchmarkAlbum-16 MB/s 200.50 203.90 198.08 184.88 166.30 205.77
-BenchmarkAlbum-16 B/op 49837 47485 47028 47416 49225 48198
-BenchmarkAlbum-16 allocs/op 534 528 527 528 533 531
-BenchmarkPlaylist-16 ns/op 1089327 1050649 1011650 1214864 1096319 1221995
-BenchmarkPlaylist-16 MB/s 251.55 260.81 270.86 225.56 249.95 224.24
-BenchmarkPlaylist-16 B/op 345047 332968 331067 326834 331179 327406
-BenchmarkPlaylist-16 allocs/op 3701 3677 3657 3655 3667 3645
-BenchmarkHome-16 ns/op 721493 683182 680652 716839 682701 684034
-BenchmarkHome-16 MB/s 159.06 167.98 168.60 160.09 168.09 167.77
-BenchmarkHome-16 B/op 245024 230876 234706 231514 230348 230411
-BenchmarkHome-16 allocs/op 2043 2017 2019 2021 2008 2013
-BenchmarkExplore-16 ns/op 558957 519027 554771 520459 515563 521047
-BenchmarkExplore-16 MB/s 207.51 223.47 209.07 222.86 224.97 222.61
-BenchmarkExplore-16 B/op 222360 185256 187528 190101 185987 189374
-BenchmarkExplore-16 allocs/op 2143 2056 2062 2072 2065 2071
+BenchmarkSearch-16 ns/op 290615 225134 218969 225053 221468 218979
+BenchmarkSearch-16 MB/s 251.32 324.42 333.55 324.53 329.79 333.53
+BenchmarkSearch-16 B/op 153099 136148 135214 138019 137973 131777
+BenchmarkSearch-16 allocs/op 1392 1353 1352 1357 1359 1347
+BenchmarkAlbum-16 ns/op 156466 153486 152705 152364 153383 153937
+BenchmarkAlbum-16 MB/s 215.97 220.16 221.29 221.79 220.31 219.52
+BenchmarkAlbum-16 B/op 51080 48746 47872 48137 48119 48824
+BenchmarkAlbum-16 allocs/op 535 531 530 531 530 532
+BenchmarkPlaylist-16 ns/op 971244 935950 923292 994246 1031216 1034117
+BenchmarkPlaylist-16 MB/s 282.13 292.77 296.79 275.61 265.73 264.98
+BenchmarkPlaylist-16 B/op 357848 341679 331005 328110 327039 319176
+BenchmarkPlaylist-16 allocs/op 3725 3681 3659 3649 3644 3640
+BenchmarkHome-16 ns/op 661032 641003 651409 643283 645861 643337
+BenchmarkHome-16 MB/s 173.60 179.03 176.17 178.39 177.68 178.38
+BenchmarkHome-16 B/op 250340 228560 229603 233213 233567 235937
+BenchmarkHome-16 allocs/op 2060 2011 2001 2020 2019 2029
+BenchmarkExplore-16 ns/op 504795 480410 493412 478504 482692 482900
+BenchmarkExplore-16 MB/s 229.77 241.44 235.07 242.40 240.29 240.19
+BenchmarkExplore-16 B/op 207546 190398 189909 182167 182456 186901
+BenchmarkExplore-16 allocs/op 2111 2073 2066 2056 2052 2069

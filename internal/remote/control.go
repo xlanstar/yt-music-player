@@ -1,8 +1,10 @@
 package remote
 
 import (
+	"slices"
 	"yt-music-player/internal/api"
 	"yt-music-player/internal/catalog"
+	"yt-music-player/internal/notice"
 )
 
 // Controller is playback and the queue, as a front-end's UI drives them.
@@ -27,13 +29,59 @@ type Controller interface {
 	ToggleShuffle()
 	// Enqueue queues ids after the current song if next, else at the end.
 	Enqueue(ids []string, next bool, songs []catalog.Song)
-	// Remove removes the queue's song at index.
-	Remove(index int)
-	Move(from, to int)
+	// Remove takes song id out of the queue; index is where the caller saw
+	// it in play order, which daemons before IDs go by.
+	Remove(index int, id string)
+	// Move moves song id to just before song before ("" the end); from and
+	// to are where the caller saw it and sees it go in play order, which
+	// daemons before IDs go by.
+	Move(from, to int, id, before string)
 	ClearUpNext()
 }
 
 var _ Controller = (*Client)(nil)
+
+// QueuedNotice says what Enqueue of s alone at the end does to queue:
+// adds it, or nothing if queued.
+func QueuedNotice(queue []string, s catalog.Song) notice.Notice {
+	n := notice.Notice{Kind: notice.KindInfo, Title: notice.Queued, Args: []string{s.Title}, Topic: notice.TopicQueue}
+	if slices.Contains(queue, s.ID) {
+		n.Title = notice.AlreadyQueued
+	}
+	return n
+}
+
+// QueuedSongsNotice says how many of a collection's songs Enqueue at the
+// end adds to queue.
+func QueuedSongsNotice(queue []string, songs []catalog.Song) notice.Notice {
+	n := notice.Notice{Kind: notice.KindInfo, Title: notice.AllQueued, Topic: notice.TopicQueue}
+	if n.N = unqueued(queue, songs); n.N > 0 {
+		n.Title = notice.QueuedSongs
+	}
+	return n
+}
+
+// RemovedNotice says that Remove took s out of the queue.
+func RemovedNotice(s catalog.Song) notice.Notice {
+	return notice.Notice{Kind: notice.KindInfo, Title: notice.Removed, Args: []string{s.Title}, Topic: notice.TopicQueue}
+}
+
+// unqueued counts the songs, each once, not in queue: those the daemon
+// adds, as the queue holds each song once.
+func unqueued(queue []string, songs []catalog.Song) int {
+	seen := make(map[string]struct{}, len(queue)+len(songs))
+	for _, id := range queue {
+		seen[id] = struct{}{}
+	}
+	n := 0
+	for _, s := range songs {
+		if _, ok := seen[s.ID]; !ok {
+			seen[s.ID] = struct{}{}
+			n++
+		}
+	}
+	return n
+}
 
 // Play implements Controller.
 func (c *Client) Play(ids []string, start int, songs []catalog.Song) {
@@ -85,13 +133,13 @@ func (c *Client) Enqueue(ids []string, next bool, songs []catalog.Song) {
 }
 
 // Remove implements Controller.
-func (c *Client) Remove(index int) {
-	c.control(&api.Call{Method: api.MethodRemove, Index: &api.IndexArgs{Index: index}})
+func (c *Client) Remove(index int, id string) {
+	c.control(&api.Call{Method: api.MethodRemove, Index: &api.IndexArgs{Index: index, ID: id}})
 }
 
 // Move implements Controller.
-func (c *Client) Move(from, to int) {
-	c.control(&api.Call{Method: api.MethodMove, Move: &api.MoveArgs{From: from, To: to}})
+func (c *Client) Move(from, to int, id, before string) {
+	c.control(&api.Call{Method: api.MethodMove, Move: &api.MoveArgs{From: from, To: to, ID: id, Before: before}})
 }
 
 // ClearUpNext implements Controller.

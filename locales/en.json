@@ -122,6 +122,19 @@
     "placeholders": { "elapsed": { "type": "String", "example": "1:24" }, "length": { "type": "String", "example": "3:47" } }
   },
   "queue": "Queue",
+  "queueEmpty": "The queue is empty",
+  "queueEmptyHint": "Find songs in Search or your Library, then play them or add them to the queue.",
+  "@queueEmptyHint": { "description": "The Queue page while nothing is queued." },
+  "queueLength": "{count, plural, one {# song} other {# songs}} · {minutes, plural, one {# min} other {# min}}",
+  "@queueLength": {
+    "description": "Under the Queue page's title: how many songs the queue holds, and how long they play.",
+    "placeholders": { "count": { "type": "int" }, "minutes": { "type": "int" } }
+  },
+  "addToQueue": "Add to queue",
+  "@addToQueue": { "description": "A button that adds a song, or an album's or playlist's songs, to the end of the queue." },
+  "removeFromQueue": "Remove from queue",
+  "clearUpNext": "Clear up next",
+  "@clearUpNext": { "description": "A button on the Queue page: removes the songs after the one playing." },
   "mute": "Mute",
   "unmute": "Unmute",
   "volume": "Volume",
@@ -262,6 +275,22 @@
   "noticeSkipped": "Skipped to the next song.",
   "noticeControlFailed": "Couldn’t change playback",
   "@noticeControlFailed": { "description": "A play, pause, seek, volume or queue command the background player failed or did not answer." },
+  "noticeQueued": "Added “{title}” to the queue",
+  "@noticeQueued": { "placeholders": { "title": { "type": "String" } } },
+  "noticeQueuedSongs": "Added {count, plural, one {# song} other {# songs}} to the queue",
+  "@noticeQueuedSongs": { "placeholders": { "count": { "type": "int" } } },
+  "noticeAlreadyQueued": "“{title}” is already in the queue",
+  "@noticeAlreadyQueued": {
+    "description": "After adding a song to the queue: it was queued already, so nothing was added.",
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "noticeAllQueued": "These songs are already in the queue",
+  "@noticeAllQueued": { "description": "After adding an album's or playlist's songs to the queue: all were queued already, so nothing was added." },
+  "noticeRemoved": "Removed “{title}” from the queue",
+  "@noticeRemoved": {
+    "description": "A song was taken out of the queue.",
+    "placeholders": { "title": { "type": "String" } }
+  },
 
   "quitAndStop": "Quit and Stop Playback",
   "@quitAndStop": { "description": "An item of the app menu, after Quit: quits and stops the background player too, so the music stops. Quit alone leaves it playing." },
@@ -387,27 +416,10 @@
   "cliAutostartOff": "The background player doesn’t start when you log in.",
   "tuiNothingPlaying": "Nothing playing",
   "@tuiNothingPlaying": { "description": "The terminal player's player bar while the queue is empty." },
-  "tuiQueueEmpty": "The queue is empty",
   "tuiQueueEmptyHint": "Find songs in Search or Library, then press enter to play them or a to add them.",
   "@tuiQueueEmptyHint": { "description": "The terminal player's empty queue. enter and a are keys, untranslated." },
   "tuiSearchHint": "Press / and type a song, album or artist.",
   "@tuiSearchHint": { "description": "The terminal player's search page before anything is typed. / is a key, untranslated." },
-  "tuiQueued": "Added “{title}” to the queue",
-  "@tuiQueued": { "placeholders": { "title": { "type": "String" } } },
-  "tuiQueuedSongs": "Added {count, plural, one {# song} other {# songs}} to the queue",
-  "@tuiQueuedSongs": { "placeholders": { "count": { "type": "int" } } },
-  "tuiAlreadyQueued": "“{title}” is already in the queue",
-  "@tuiAlreadyQueued": {
-    "description": "The terminal player after a: the song was queued already, so nothing was added.",
-    "placeholders": { "title": { "type": "String" } }
-  },
-  "tuiRemoved": "Removed “{title}” from the queue",
-  "@tuiRemoved": {
-    "description": "The terminal player after backspace on the queue: the selected song was taken out of it.",
-    "placeholders": { "title": { "type": "String" } }
-  },
-  "tuiAllQueued": "These songs are already in the queue",
-  "@tuiAllQueued": { "description": "The terminal player after a on a collection whose songs were all queued already, so nothing was added." },
   "tuiSignedOutTitle": "You’re not signed in",
   "tuiSignedOutDetail": "Sign in from the Desktop app, or run “ytm login” in a terminal.",
   "@tuiSignedOutDetail": { "description": "The terminal player without an account. “ytm login” is a command, untranslated." },

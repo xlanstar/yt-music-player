@@ -161,9 +161,17 @@ func (s *Service) control(cl *api.Call) error {
 	case api.MethodToggleShuffle:
 		p.ToggleShuffle()
 	case api.MethodRemove:
-		p.Remove(cl.Index.Index)
+		if id := cl.Index.ID; id != "" {
+			p.RemoveSong(id)
+		} else {
+			p.Remove(cl.Index.Index)
+		}
 	case api.MethodMove:
-		p.Move(cl.Move.From, cl.Move.To)
+		if m := cl.Move; m.ID != "" {
+			p.MoveSong(m.ID, m.Before)
+		} else {
+			p.Move(m.From, m.To)
+		}
 	case api.MethodClearUpNext:
 		p.ClearUpNext()
 	default:

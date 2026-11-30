@@ -48,16 +48,11 @@ func (a *app) songZone(c *ui.Context, song catalog.Song, onTop bool) {
 		zone.Padding(0, 0, 0, c.TitleBar().Left)
 	}
 	zone.Children(func() {
-		if th.Layout.PanelSide == theme.Hidden {
-			// No panel to show the queue in.
-			barArt(c, song.Art)
-		} else {
-			art := ui.ButtonBase(c.Key("np-art")).Radius(th.Radius.Small).Label(locales.NowPlaying()).Tooltip(locales.ShowQueue()).
-				Cursor(ui.CursorPointer).KeepFocus()
-			art.Children(func() { barArt(c, song.Art) })
-			if art.Clicked() {
-				a.panel.isShown, a.panel.tab = true, tabQueue
-			}
+		art := ui.ButtonBase(c.Key("np-art")).Radius(th.Radius.Small).Label(locales.NowPlaying()).Tooltip(locales.ShowQueue()).
+			Cursor(ui.CursorPointer).KeepFocus()
+		art.Children(func() { barArt(c, song.Art) })
+		if art.Clicked() {
+			a.showQueue()
 		}
 		ui.Column(c).Shrink(1).MinWidth(0).Gap(th.Space(1)).Children(func() {
 			ui.Text(c, song.Title).FontSize(th.Type.Title).FontWeight(600).SingleLine()
@@ -96,9 +91,12 @@ func (a *app) volumeZone(c *ui.Context, onTop bool) {
 		// The volume slider stays out of the focus group, which would take
 		// its arrow keys.
 		ui.Row(c).Gap(th.Space(1)).AlignItems(ui.Center).FocusGroup(ui.Horizontal).Children(func() {
+			// Show queue, not Queue, which names the sidebar's page.
 			if th.Layout.PanelSide != theme.Hidden {
 				a.panelButton(c, "lyrics", icLyrics, locales.Lyrics(), tabLyrics)
-				a.panelButton(c, "queue", icQueue, locales.Queue(), tabQueue)
+				a.panelButton(c, "queue", icQueue, locales.ShowQueue(), tabQueue)
+			} else if iconButton(c, "queue", icQueue, locales.ShowQueue(), btnChrome, iconOpts{isOn: a.onPath(pathQueue)}).Clicked() {
+				a.showQueue()
 			}
 			st := a.mirror.State()
 			silent := st.Muted || st.Volume == 0
@@ -132,6 +130,18 @@ func (a *app) panelButton(c *ui.Context, key any, icon *ui.SVG, label string, ta
 	if iconButton(c, key, icon, label, btnChrome, iconOpts{isOn: open, isToggle: true, isChecked: open}).Clicked() {
 		a.panel.isShown, a.panel.tab = !open, tab
 	}
+}
+
+// showQueue shows the queue in the panel, or on its page in a layout
+// without the panel.
+func (a *app) showQueue() {
+	if th.Layout.PanelSide == theme.Hidden {
+		if !a.onPath(pathQueue) {
+			a.router.Push(pathQueue)
+		}
+		return
+	}
+	a.panel.isShown, a.panel.tab = true, tabQueue
 }
 
 func barArt(c *ui.Context, art catalog.Art) {

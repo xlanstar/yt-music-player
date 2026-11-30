@@ -109,7 +109,7 @@ func (m *model) page() page {
 func (m *model) queuePage() page {
 	queue := m.mirror.Queue()
 	if len(queue) == 0 {
-		return page{title: locales.TuiQueueEmpty(), detail: locales.TuiQueueEmptyHint()}
+		return page{title: locales.QueueEmpty(), detail: locales.TuiQueueEmptyHint()}
 	}
 	st := m.mirror.State()
 	return page{list: &m.queue, n: len(queue), at: func(i int) item {

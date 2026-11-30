@@ -66,9 +66,11 @@ func (c *fakeCtl) ToggleShuffle()           { c.call("ToggleShuffle") }
 func (c *fakeCtl) Enqueue(ids []string, next bool, _ []catalog.Song) {
 	c.call("Enqueue %s %t", strings.Join(ids, ","), next)
 }
-func (c *fakeCtl) Remove(index int)  { c.call("Remove %d", index) }
-func (c *fakeCtl) Move(from, to int) { c.call("Move %d %d", from, to) }
-func (c *fakeCtl) ClearUpNext()      { c.call("ClearUpNext") }
+func (c *fakeCtl) Remove(index int, id string) { c.call("Remove %d %s", index, id) }
+func (c *fakeCtl) Move(from, to int, id, before string) {
+	c.call("Move %d %d %s %s", from, to, id, before)
+}
+func (c *fakeCtl) ClearUpNext() { c.call("ClearUpNext") }
 
 func (c *fakeCtl) take() []string {
 	calls := c.calls

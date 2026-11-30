@@ -4,6 +4,11 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Added
+
+- A Queue page (⌘4 / Ctrl+4) lists the whole queue: click a song to play it, drag one to another place, take one out with its × or Backspace, or clear what plays next. Without the side panel, the player bar's queue button opens it.
+- Song rows, albums and playlists add their songs to the end of the queue, as `a` does in `ytm`.
+
 ### Changed
 
 - A new app icon and mark: five queue rows that draw a play button, the song playing in the accent.
@@ -24,6 +29,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Fixed
 
+- Removing a song from the queue, or moving one, in `ytm` or the app always acts on the song you chose, even while the queue is still changing from another window or from a change made a moment before.
 - A page opened before the background player first answers, such as Home at launch, loads once it does, rather than showing Retry.
 - A song row that scrolls under the pointer highlights at once, without moving the pointer.
 - On macOS, the window no longer shakes while you drag it by its top bar, and the app no longer starts the AutoFill helper, which used CPU and could stall scrolling.
