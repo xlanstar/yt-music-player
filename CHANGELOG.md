@@ -4,8 +4,6 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-02
-
 ### Added
 
 - A Queue page (⌘4 / Ctrl+4) lists the whole queue: click a song to play it, drag one to another place, take one out with its × or Backspace, or clear what plays next. Rows glide to their places as the queue changes, and the page glides along with the song playing. Without the side panel, the player bar's queue button opens it.
@@ -46,6 +44,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - On Windows, the window shows its background, not black, along its edges while it is resized; on Windows 11 at high scaling, menus no longer cut off their longest label.
 - A right-button drag no longer moves the seek or volume slider or a song in the queue, and a quick drag ends where you let go.
 - On Windows, the window reopens where it was on displays of different scales; on macOS, a closing window fades out with its content rather than as a blank frame.
+- The app, the background player and `ytm` are built with Go 1.27.4, which fixes a flaw in Go's HTTP code (GO-2026-6859).
 
 ## [0.3.0] - 2026-10-23
 

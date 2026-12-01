@@ -25,7 +25,7 @@ Tests show English; `inLanguage(t, "zh-Hant")` switches.
 
 ## Race detector
 
-Under `-race` the Desktop's tests run on two Ps (`TestMain`): every frame is rasterized, and MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on. Two keep the goroutines parallel at under half the time.
+Under `-race` the Desktop's tests run on two Ps (`TestMain`): every frame is rasterized, and MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on. Two keep the goroutines parallel at under half the time: about 4 min on 16 cores, over 10 on CI's runner, hence the hook's 30 min timeout.
 
 ## Golden files
 

@@ -276,6 +276,11 @@ var idleCases = []struct {
 }
 
 func TestBudgetIdleFrames(t *testing.T) {
+	if budget.Race {
+		// Its screens load thumbnails against the wall clock, which -race
+		// slows past settleLoads' wait; the budgets hook runs it without.
+		t.Skip("the race detector slows the loads it waits for")
+	}
 	for _, tc := range idleCases {
 		t.Run(tc.name, func(t *testing.T) {
 			s := tc.screen(t)
