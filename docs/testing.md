@@ -21,6 +21,11 @@ Tests show English; `inLanguage(t, "zh-Hant")` switches.
 - `settleLoads` and `busy` wait for fetches, thumbnails, the session and ytmd's round trips (`syncDaemon`, `settled`).
 - `answer` waits until ytmd took the reply and the app has it.
 - Scripted sources wait drawing frames: `src.Next(t, tt.Frame, …)`, `Take`, `None`. `catalogtest.New(t)` fails the requests still unanswered when `t` ends.
+- Motions stand still on a Tester's clock: while one is unfinished, every input and `Frame` draws 20 frames, so `queueApp` lets the page change's motions end first (`settle`).
+
+## Race detector
+
+Under `-race` the Desktop's tests run on two Ps (`TestMain`): every frame is rasterized, and MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on. Two keep the goroutines parallel at under half the time.
 
 ## Golden files
 

@@ -20,6 +20,9 @@ func queueApp(t *testing.T) (*app, *ui.Tester) {
 	tt.Key(ui.Cmd, ui.Key4)
 	frames(tt, 2)
 	wantPath(t, a, pathQueue)
+	// Motions stand still on the Tester's clock: unfinished, the page
+	// change's would have every input draw 20 frames.
+	settle(t, tt, "the page change's motions", func() bool { return !tt.FramePending() })
 	return a, tt
 }
 

@@ -9,12 +9,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 	"yt-music-player/internal/artwork"
+	"yt-music-player/internal/budget"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/leakcheck"
 
@@ -31,6 +33,11 @@ func TestMain(m *testing.M) {
 	// English whatever the machine's languages, read as cheaply as the
 	// running app reads its own; inLanguage switches it.
 	i18n.SetLocaleFunc(func() string { return testLocale })
+	// MyGo's rasterizer workers, one per P, contend under -race on a
+	// sync.Once checked per gradient pixel (docs/testing.md#race-detector).
+	if budget.Race {
+		runtime.GOMAXPROCS(min(2, runtime.GOMAXPROCS(0)))
+	}
 	os.Exit(leakcheck.Run(m))
 }
 

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"yt-music-player/internal/budget"
 	"yt-music-player/internal/notice"
 	"yt-music-player/internal/settings"
 	"yt-music-player/internal/theme"
@@ -308,7 +309,10 @@ func TestAppearanceKeepsNothingWithoutDir(t *testing.T) {
 
 // A steady frame costs no more allocations with any theme than with
 // Default: frames read the chosen theme's tokens in place.
-func TestThemeFrameAllocations(t *testing.T) {
+func TestBudgetThemeFrames(t *testing.T) {
+	if budget.Race {
+		t.Skip("the race detector allocates on its own")
+	}
 	allocs := func(id string) float64 {
 		s := newScreen(t, func(a *app) { a.chooseTheme(id) })
 		s.steady()
