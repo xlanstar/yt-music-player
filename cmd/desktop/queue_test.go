@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/theme"
 
@@ -129,7 +130,9 @@ func TestQueueBackspaceRemovesTheFocusedSong(t *testing.T) {
 	if !tt.Focused(rowLabel(songs[5])) {
 		t.Errorf("the next row has no focus")
 	}
-	// The last row gives the focus back to the one before.
+	// The last row gives the focus back to the one before, once the rows
+	// glided into place.
+	tt.Advance(time.Second)
 	last := len(want) - 1
 	a.page.queue.list.ScrollToEnd()
 	frames(tt, 2)
@@ -306,6 +309,43 @@ func TestQueueFollowsTheCurrentSong(t *testing.T) {
 	play(16)
 	if shows(16) {
 		t.Error("the list scrolled away followed the current song")
+	}
+}
+
+// Rows glide to their places as the queue changes, and the list to the
+// current song's row as it follows it; then nothing draws. With less
+// motion, they jump.
+func TestQueueRowsGlideThenStop(t *testing.T) {
+	for _, reduce := range []bool{false, true} {
+		a, tt := queueApp(t)
+		tt.SetPreferences(ui.Preferences{ReduceMotion: reduce})
+		// The page fades in, with less motion too.
+		tt.Advance(time.Second)
+		songs := queued(t, a)
+		a.client.Remove(1, songs[1].ID)
+		settled(t, a)
+		tt.Frame()
+		if tt.FramePending() == reduce {
+			t.Errorf("reduce motion %v: rows glide %v", reduce, tt.FramePending())
+		}
+		tt.Advance(time.Second)
+		if tt.FramePending() {
+			t.Errorf("reduce motion %v: rows still glide", reduce)
+		}
+		// The song below the last row shown plays: the list follows it,
+		// which shows once it arrives.
+		_, last := a.page.queue.list.Visible()
+		a.client.Play([]string{a.mirror.Queue()[last]}, 0, nil)
+		settled(t, a)
+		tt.Frame()
+		row := a.mirror.State().Index + 1
+		if _, last := a.page.queue.list.Visible(); (row <= last) != reduce {
+			t.Errorf("reduce motion %v: row %d shown at once %v", reduce, row, row <= last)
+		}
+		tt.Advance(time.Second)
+		if _, last := a.page.queue.list.Visible(); row > last || tt.FramePending() {
+			t.Errorf("reduce motion %v: row %d shown %v, drawing %v", reduce, row, row <= last, tt.FramePending())
+		}
 	}
 }
 

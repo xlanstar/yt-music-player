@@ -115,7 +115,8 @@ func (a *app) collectionPage(c *ui.Context, w float32, col collection) {
 	artSize := collectionArt(w)
 	ty := &th.Type
 	// An album's art and title would repeat on every row.
-	a.songList(c, nil, col.songs, col.kind != albumCollection, w, th.Space(2), func() {
+	t := songTable{songs: col.songs, showAlbum: col.kind != albumCollection, name: col.title}
+	a.songTable(c, nil, &t, w, th.Space(2), func() {
 		ui.Column(c).Padding(0, rowBleed).Children(func() {
 			ui.Row(c).Gap(th.Space(7)).AlignItems(ui.End).Children(func() {
 				coverArt(c, col.art, artSize, th.Radius.Large).Shadow(0, 24, 60, -8, th.Color.Shadow.Alpha(0.6))
@@ -232,7 +233,7 @@ const pageHeaderKey int64 = -1
 
 // pageList is a page as one list, the header then count rows, building only
 // those in view. Rows follow their items by key when key is set. The router
-// keeps the scroll position unless state does.
+// keeps the scroll position unless state does. It returns the list, to name.
 func pageList(
 	c *ui.Context,
 	state *ui.ListState,
@@ -241,7 +242,7 @@ func pageList(
 	key func(i int) any,
 	header func(),
 	row func(i int),
-) {
+) ui.Element {
 	list := ui.List(c, state, count+1).Grow(1).Padding(top, th.Layout.Page-rowBleed, th.Space(12)).
 		ScrollbarInsets(0, 0, th.Layout.PanelRadius)
 	if key != nil {
@@ -252,7 +253,7 @@ func pageList(
 			return key(i - 1)
 		})
 	}
-	list.Rows(func(r ui.ListRow) {
+	return list.Rows(func(r ui.ListRow) {
 		if r.Index == 0 {
 			ui.Column(c).Children(header)
 			return
@@ -280,6 +281,8 @@ type songTable struct {
 	// focus is the song whose row takes the keyboard focus, "" none.
 	focus     string
 	showAlbum bool
+	// name names the list for assistive technology, "" none.
+	name string
 }
 
 func (t *songTable) len() int {
@@ -317,7 +320,7 @@ func (a *app) songTable(c *ui.Context, state *ui.ListState, t *songTable, w, top
 		s := a.tableSong(&r.t, i)
 		return a.rowText(&s).key
 	}
-	pageList(c, state, top, n, key, func() {
+	list := pageList(c, state, top, n, key, func() {
 		head := ui.Column(c)
 		if state != nil && state.Reorder != nil {
 			// The header is row 0, which drags as rows do: taking the
@@ -339,6 +342,7 @@ func (a *app) songTable(c *ui.Context, state *ui.ListState, t *songTable, w, top
 			r.focused = s.ID
 		}
 	})
+	list.Label(r.t.name)
 	return r.focused
 }
 

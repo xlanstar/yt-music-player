@@ -477,13 +477,10 @@ func TestRowActionsDoNotPlayTheRow(t *testing.T) {
 	a := idleApp(t)
 	tt := newTester(a)
 	before := a.currentID()
-	r, ok := tt.Find("Paper Moons by Ivy Calder")
-	if !ok {
-		t.Fatal("no Paper Moons row")
-	}
+	r := songButton(t, tt, "Paper Moons by Ivy Calder")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
 	// Hovering shows the row's actions and narrows the song's button.
-	r, _ = tt.Find("Paper Moons by Ivy Calder")
+	r = songButton(t, tt, "Paper Moons by Ivy Calder")
 	// Like follows the song's button, past the row's gap of 14.
 	tt.ClickAt(r.X+r.W+14+16, r.Y+r.H/2)
 	if !a.session.IsLiked("paper-moons") {

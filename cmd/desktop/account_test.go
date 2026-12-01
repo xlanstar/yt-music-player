@@ -354,12 +354,9 @@ func TestLikeRevertsOnError(t *testing.T) {
 	a.router.Push(pathLiked)
 	tt.Frame()
 	// Unliking removes the song from Liked music before the source answers.
-	r, ok := tt.Find("Dead Air by Nova Static")
-	if !ok {
-		t.Fatalf("no Dead Air, texts %q", tt.Texts())
-	}
+	r := songButton(t, tt, "Dead Air by Nova Static")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
-	r, _ = tt.Find("Dead Air by Nova Static")
+	r = songButton(t, tt, "Dead Air by Nova Static")
 	tt.ClickAt(r.X+r.W+16+18, r.Y+r.H/2)
 	c := src.Next(t, tt.Frame, "like", "-far-2")
 	if a.session.IsLiked("far-2") || tt.HasText("Dead Air by Nova Static") {

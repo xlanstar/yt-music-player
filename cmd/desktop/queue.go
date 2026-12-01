@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"time"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/duration"
 	"yt-music-player/internal/remote"
@@ -26,7 +27,14 @@ type queueState struct {
 	// row played, until the list is scrolled away or the focus moves.
 	follows bool
 	isShown bool
+	// playing is the current song's row as the list last built it, which
+	// followCurrent glides into view.
+	playing ui.Handle
 }
+
+// queueMotion glides the Queue's rows to their places and the list to the
+// current song; short, as each of its frames builds the page.
+var queueMotion = ui.Animation{Duration: 220 * time.Millisecond}
 
 // queueKey is the Mirror's QueueGen and the catalog's Gen, for songs the
 // daemon did not describe.
@@ -48,7 +56,7 @@ func (a *app) queuePage(c *ui.Context, w float32) {
 		st.focus = ""
 	}
 	meta := a.queueMeta()
-	t := songTable{queue: queue, focus: st.focus, showAlbum: true}
+	t := songTable{queue: queue, focus: st.focus, showAlbum: true, name: locales.Queue()}
 	focused := a.songTable(c, &st.list, &t, w, th.Space(1), func() { a.queueHeader(c, meta) })
 	if focused != "" && focused == st.focus {
 		// Taken: Focus keeps it there while asked.
@@ -56,7 +64,7 @@ func (a *app) queuePage(c *ui.Context, w float32) {
 	}
 	// After the list, whose rows say where the focus is; it scrolls as
 	// the frame lays out.
-	a.followCurrent(focused)
+	a.followCurrent(c, focused)
 }
 
 func (a *app) queueHeader(c *ui.Context, meta string) {
@@ -126,7 +134,7 @@ func (a *app) syncQueue() {
 // changes, as ytm's cursor follows it: from the page opening or the user
 // playing a row, until they scroll it away or move the focus to another
 // row. focused is the song whose row has the focus, "" for none.
-func (a *app) followCurrent(focused string) {
+func (a *app) followCurrent(c *ui.Context, focused string) {
 	st := &a.page.queue
 	s := a.mirror.State()
 	if focused != st.focused {
@@ -147,16 +155,34 @@ func (a *app) followCurrent(focused string) {
 	case focused != "" && focused == s.Current:
 		// The row focused, played.
 		st.follows = true
-		st.list.ScrollIntoView(row)
+		st.reveal(c, row)
 	case st.follows && st.focus == "":
 		// Only as the current song changes: Visible asks for a build
 		// whenever the rows shown change.
 		first, last := st.list.Visible()
 		if st.follows = st.at >= first && st.at <= last; st.follows {
-			st.list.ScrollIntoView(row)
+			st.reveal(c, row)
 		}
 	}
 	st.current, st.at = s.Current, row
+}
+
+// reveal glides the list as little as shows the current song's row, at
+// once when the list did not build it, as from far away.
+func (st *queueState) reveal(c *ui.Context, row int) {
+	if e := c.Resolve(st.playing); e.Valid() {
+		e.ScrollIntoView(ui.ScrollIntoViewOptions{Animation: &queueMotion})
+		return
+	}
+	st.list.ScrollIntoView(row)
+}
+
+// bindPlaying binds the Queue page's row of the current song, at the
+// place followCurrent reveals.
+func (a *app) bindPlaying(row ui.Element, opts songRowOpts) {
+	if opts.isQueued && opts.index == a.mirror.State().Index {
+		row.Bind(&a.page.queue.playing)
+	}
 }
 
 // reorder moves the song of the row dragged before row to, as

@@ -435,6 +435,9 @@ var interactionCases = []struct {
 	// As remote-event, on the Queue page of a long queue: the event's
 	// 2000 IDs decode, and the page remakes what it derives from the queue.
 	{"QueueEvent", useBigQueue, func(tb testing.TB, s *screen) func(int) {
+		// The rows jump: the op measures the event, not their glide
+		// (TestQueueRowsGlideThenStop).
+		s.tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 		other := peer(tb, s.q)
 		return func(int) {
 			// The first song goes after the second: they swap.

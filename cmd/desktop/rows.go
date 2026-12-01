@@ -97,6 +97,8 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 				ui.Text(c, s.Album).FontSize(th.Type.Detail).TextColor(th.Color.Muted).Width(opts.albumWidth).SingleLine()
 			}
 		})
+		songAccess(row, songButton, text, isCurrent)
+		a.bindPlaying(row, opts)
 		if opts.takesFocus {
 			songButton.Focus()
 		}

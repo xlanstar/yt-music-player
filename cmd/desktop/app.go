@@ -161,6 +161,7 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 		a.goTo[i] = func() { a.router.Push(path) }
 	}
 	a.page.queue.list.Reorder = a.reorder
+	a.page.queue.list.MoveAnimation = &queueMotion
 	a.showLook = a.openLook
 	ctl := a.client
 	a.actions = actions{

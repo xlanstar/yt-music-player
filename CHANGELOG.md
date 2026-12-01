@@ -6,7 +6,8 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Added
 
-- A Queue page (⌘4 / Ctrl+4) lists the whole queue: click a song to play it, drag one to another place, take one out with its × or Backspace, or clear what plays next. Without the side panel, the player bar's queue button opens it.
+- A Queue page (⌘4 / Ctrl+4) lists the whole queue: click a song to play it, drag one to another place, take one out with its × or Backspace, or clear what plays next. Rows glide to their places as the queue changes, and the page glides along with the song playing. Without the side panel, the player bar's queue button opens it.
+- Screen readers name the lists of the Queue, playlists and albums, read each song row as its title and artist, and say which song is playing.
 - Song rows, albums and playlists add their songs to the end of the queue, as `a` does in `ytm`.
 
 ### Changed
