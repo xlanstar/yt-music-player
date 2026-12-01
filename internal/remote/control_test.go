@@ -107,6 +107,9 @@ func TestQueueNotices(t *testing.T) {
 		{"next current", QueuedNextNotice("a", songs[0]), info(notice.AlreadyQueued, []string{"Title a"}, 0)},
 		{"next songs", QueuedNextSongsNotice("a", songs), info(notice.QueuedNextSongs, nil, 2)},
 		{"next songs current", QueuedNextSongsNotice("a", songs[:1]), info(notice.AllQueued, nil, 0)},
+		// Into an empty queue, the first becomes current, paused: queued.
+		{"next none current", QueuedNextNotice("", songs[1]), info(notice.Queued, []string{"Title c"}, 0)},
+		{"next songs none current", QueuedNextSongsNotice("", songs), info(notice.QueuedSongs, nil, 3)},
 	} {
 		if !reflect.DeepEqual(tc.got, tc.want) {
 			t.Errorf("%s: %+v, want %+v", tc.name, tc.got, tc.want)

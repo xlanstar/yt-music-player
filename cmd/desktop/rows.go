@@ -64,7 +64,12 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 	// Focus inside counts as hover, so the actions built only then stay
 	// reachable with Tab; their menu too, which goes with them.
 	isFocused = row.FocusWithin()
-	hovered := row.Hovered() || isFocused || a.rowMenuShows(text.key)
+	// Only rows with More keep a menu open; by row, as a song may show twice.
+	var rowID uint64
+	if opts.hasActions && !opts.isInTable {
+		rowID = row.ID()
+	}
+	hovered := row.Hovered() || isFocused || a.rowMenuShows(rowID)
 	switch {
 	case hovered:
 		row.Background(th.Color.RowHover)
@@ -72,7 +77,7 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 		row.Background(th.Color.RowCurrent)
 	}
 	// One menu for More and a right-click, built only while it shows.
-	menu := func(m *ui.Menu) { a.songMenu(c, m, &s, opts) }
+	menu := func(m *ui.Menu) { a.songMenu(c, m, &s, opts, isFocused) }
 	row.Children(func() {
 		songButton := ui.ButtonBase(c.Key("song")).Grow(1).Shrink(1).MinWidth(0).AlignSelf(ui.Stretch).
 			Gap(gap).Justify(ui.Start).Label(text.label)
@@ -107,7 +112,7 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 		if songButton.Clicked() {
 			a.playSong(&s)
 		}
-		a.songActions(c, &s, opts, hovered, text.key, menu)
+		a.songActions(c, &s, opts, hovered, rowID, menu)
 	})
 	if opts.hasActions {
 		row.PopoverMenu(menu)
@@ -143,8 +148,8 @@ func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songR
 
 // songActions builds what follows the song button: Like, Add to queue (or
 // Remove) and More where enabled, then the duration, which More replaces
-// on hover outside tables. key is the row's.
-func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hovered bool, key any, menu func(*ui.Menu)) {
+// on hover outside tables. rowID is the row's Element.ID.
+func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hovered bool, rowID uint64, menu func(*ui.Menu)) {
 	like := func() {
 		if opts.hasActions && (hovered || a.session.IsLiked(s.ID)) {
 			a.likeButton(c, s.ID, btnCompact)
@@ -167,7 +172,7 @@ func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hove
 	like()
 	if opts.hasActions && hovered {
 		a.queueButton(c, s, opts)
-		a.rowMoreButton(c, key, menu)
+		a.rowMoreButton(c, rowID, menu)
 		return
 	}
 	size := th.Type.Sub
@@ -192,24 +197,27 @@ func (a *app) queueButton(c *ui.Context, s *catalog.Song, opts songRowOpts) {
 	}
 }
 
-// rowMenu is the song row whose More menu shows, by its key on the page
-// at loc. The pointer on the menu leaves the row, whose hover-only actions
-// would go, More among them, taking the menu with them.
+// rowMenu is the row whose More menu shows, by Element.ID at loc: the
+// pointer on the menu leaves the row, whose hover-only More would go.
 type rowMenu struct {
 	loc string
-	key any
+	row uint64
+	// built: the row was built this pass; one gone, as by a reload, forgets
+	// the menu.
+	built bool
 	// open is each More button's PopoverMenuButtonOptions.Open in turn: a
 	// bool of the button's own would move to the heap.
 	open bool
 }
 
-func (a *app) rowMenuShows(key any) bool {
-	return a.rowMenu.key == key && a.rowMenu.loc == a.router.Location()
+func (a *app) rowMenuShows(rowID uint64) bool {
+	return rowID != 0 && a.rowMenu.row == rowID && a.rowMenu.loc == a.router.Location()
 }
 
-// rowMoreButton opens menu, of the row keyed key, below it.
-func (a *app) rowMoreButton(c *ui.Context, key any, menu func(*ui.Menu)) {
-	wasOpen := a.rowMenuShows(key)
+// rowMoreButton opens menu, of the row rowID, below it.
+func (a *app) rowMoreButton(c *ui.Context, rowID uint64, menu func(*ui.Menu)) {
+	wasOpen := a.rowMenuShows(rowID)
+	a.rowMenu.built = a.rowMenu.built || wasOpen
 	a.rowMenu.open = wasOpen
 	more := iconButton(c, "more", icMore, locales.More(), btnCompact, iconOpts{})
 	place := endMenu
@@ -221,14 +229,24 @@ func (a *app) rowMoreButton(c *ui.Context, key any, menu func(*ui.Menu)) {
 	more.PopoverMenuButton(menu, place)
 	switch isOpen := a.rowMenu.open; {
 	case isOpen && !wasOpen:
-		a.rowMenu = rowMenu{loc: a.router.Location(), key: key}
+		a.rowMenu = rowMenu{loc: a.router.Location(), row: rowID, built: true}
 	case !isOpen && wasOpen:
 		a.rowMenu = rowMenu{}
 	}
 }
 
+// endRowMenu forgets the row menu if no row built it this pass.
+func (a *app) endRowMenu() {
+	if !a.rowMenu.built {
+		a.rowMenu = rowMenu{}
+	}
+	a.rowMenu.built = false
+}
+
 // songMenu is a song row's menu, its More button's and its right-click's.
-func (a *app) songMenu(c *ui.Context, m *ui.Menu, s *catalog.Song, opts songRowOpts) {
+// isFocused is the row's: Remove hands the focus on, as Backspace does,
+// if the row had it as the menu opened.
+func (a *app) songMenu(c *ui.Context, m *ui.Menu, s *catalog.Song, opts songRowOpts, isFocused bool) {
 	icons := menuIcons()
 	if m.Item(locales.PlayNext()).ID("next").Icon(icons.playNext).Chosen() {
 		a.enqueueNext(c, s)
@@ -240,9 +258,19 @@ func (a *app) songMenu(c *ui.Context, m *ui.Menu, s *catalog.Song, opts songRowO
 	a.albumItem(m, s)
 	a.likeItem(m, s.ID)
 	if opts.isQueued {
+		st := &a.page.queue
+		st.menuShown = true
+		if isFocused {
+			// The pass the menu opens, before it takes the focus.
+			st.menuFrom = s.ID
+		}
 		m.Separator()
 		if m.Item(locales.RemoveFromQueue()).ID("dequeue").Icon(icons.remove).Danger().Chosen() {
-			a.dequeue(c, opts.index, s)
+			if st.menuFrom == s.ID {
+				a.dequeueFocused(c, opts.index, s)
+			} else {
+				a.dequeue(c, opts.index, s)
+			}
 		}
 	}
 }

@@ -64,6 +64,72 @@ func TestSongRowMenuPlaysNext(t *testing.T) {
 	}
 }
 
+// moreButtons counts the More buttons built, one per row showing its
+// actions.
+func moreButtons(tt *ui.Tester) int {
+	n := 0
+	for _, info := range tt.AccessAll() {
+		if info.Name == "More" {
+			n++
+		}
+	}
+	return n
+}
+
+// A song in two shelves is two rows: the menu of one leaves the other's
+// actions hidden, and stays as the pointer moves onto it.
+func TestSongRowMenuKeepsToItsRow(t *testing.T) {
+	a := idleApp(t)
+	a.panel.isShown = false
+	h := *a.loader.Home()
+	again := h.Shelves[0]
+	again.Title = "Again"
+	h.Shelves = append([]catalog.Shelf{h.Shelves[0], again}, h.Shelves[1:]...)
+	a.loader.KeepHome(h)
+	tt := newTester(a)
+	frames(tt, 2)
+	s := h.Shelves[0].Items[4].Song
+	hover(t, tt, rowLabel(s))
+	click(t, tt, "More")
+	frames(tt, 2)
+	if n := moreButtons(tt); n != 1 {
+		t.Fatalf("%d More buttons, want the row's alone", n)
+	}
+	item := find(t, tt, "Play next")
+	tt.Move(item.X+item.W/2, item.Y+item.H/2)
+	frames(tt, 3)
+	if got := tt.Menu(); len(got) == 0 || got[0] != "Play next" {
+		t.Fatalf("menu %q with the pointer on it", got)
+	}
+	if n := moreButtons(tt); n != 1 {
+		t.Errorf("%d More buttons with the pointer on the menu, want 1", n)
+	}
+}
+
+// A menu whose row a reload took away is forgotten: the row back does
+// not open it again.
+func TestSongRowMenuGoesWithItsRow(t *testing.T) {
+	a, tt, s := quickPick(t, 4)
+	home := *a.loader.Home()
+	hover(t, tt, rowLabel(s))
+	click(t, tt, "More")
+	frames(tt, 2)
+	if tt.Menu() == nil {
+		t.Fatal("More opened no menu")
+	}
+	a.loader.KeepHome(catalog.Home{Shelves: home.Shelves[1:]})
+	frames(tt, 2)
+	if a.rowMenu != (rowMenu{}) {
+		t.Errorf("the row gone, rowMenu %+v", a.rowMenu)
+	}
+	tt.Move(0, 0)
+	a.loader.KeepHome(home)
+	frames(tt, 2)
+	if got := tt.Menu(); got != nil {
+		t.Errorf("menu %q back with its row", got)
+	}
+}
+
 // Go to album opens the song's album, whose own rows go to no album.
 func TestSongRowMenuGoesToAlbum(t *testing.T) {
 	a, tt, s := quickPick(t, 2)
@@ -82,7 +148,8 @@ func TestSongRowMenuGoesToAlbum(t *testing.T) {
 }
 
 // A row on the Queue page offers Remove, not Add to queue; Shift+F10 opens
-// the menu of the row with the focus.
+// the menu of the row with the focus, which goes to the next row, as
+// Backspace gives it.
 func TestQueueRowMenuRemoves(t *testing.T) {
 	a, tt := queueApp(t)
 	songs := queued(t, a)
@@ -99,6 +166,29 @@ func TestQueueRowMenuRemoves(t *testing.T) {
 	frames(tt, 2)
 	if !toasted(tt, "Removed “"+songs[2].Title+"” from the queue") {
 		t.Errorf("announced %q", tt.Announcements())
+	}
+	if !tt.Focused(rowLabel(songs[3])) {
+		t.Error("the next row has no focus")
+	}
+}
+
+// Remove in the menu of a row right-clicked leaves the focus where it was.
+func TestQueueRowMenuRemovesKeepingTheFocus(t *testing.T) {
+	a, tt := queueApp(t)
+	songs := queued(t, a)
+	tt.Key(ui.Cmd, ui.KeyK)
+	frames(tt, 2)
+	if err := tt.RightClick(rowLabel(songs[2])); err != nil {
+		t.Fatal(err)
+	}
+	frames(tt, 2)
+	chooseMenuItem(t, tt, "Remove from queue")
+	if got := queued(t, a); len(got) != len(songs)-1 {
+		t.Fatalf("%d songs queued, want %d", len(got), len(songs)-1)
+	}
+	frames(tt, 2)
+	if !tt.Focused("Search") {
+		t.Error("Search lost the focus")
 	}
 }
 

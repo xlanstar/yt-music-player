@@ -23,6 +23,10 @@ type queueState struct {
 	// focus is the song whose row takes the focus once Backspace or
 	// Delete took the focused one out: the next, else the one before.
 	focus string
+	// menuFrom is the song whose row had the focus as its menu opened;
+	// menuShown, whether a row's menu showed this pass.
+	menuFrom  string
+	menuShown bool
 	// follows keeps the current song in view: from the page opening or a
 	// row played, until the list is scrolled away or the focus moves.
 	follows bool
@@ -62,6 +66,10 @@ func (a *app) queuePage(c *ui.Context, w float32) {
 		// Taken: Focus keeps it there while asked.
 		st.focus = ""
 	}
+	if !st.menuShown {
+		st.menuFrom = ""
+	}
+	st.menuShown = false
 	// After the list, whose rows say where the focus is; it scrolls as
 	// the frame lays out.
 	a.followCurrent(c, focused)

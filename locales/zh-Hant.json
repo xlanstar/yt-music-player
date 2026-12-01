@@ -202,7 +202,7 @@
   "noticeAlreadyQueued": "〈{title}〉已在待播清單中",
   "noticeAllQueued": "這些歌曲都已在待播清單中",
   "noticeRemoved": "已將〈{title}〉移出待播清單",
-  "noticeQueuedNext": "〈{title}〉將在下一首播放",
+  "noticeQueuedNext": "〈{title}〉將接著播放",
   "noticeQueuedNextSongs": "{count, plural, other {# 首歌曲}}將接著播放",
 
   "quitAndStop": "結束並停止播放",

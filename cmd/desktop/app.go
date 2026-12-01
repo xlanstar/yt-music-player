@@ -48,11 +48,10 @@ type app struct {
 	// art is nil until the first build.
 	art *artwork.Loader
 
-	search searchState
-	panel  panelState
-	page   pageState
-	seen   seenState
-	// rowMenu is the song row whose More menu shows.
+	search  searchState
+	panel   panelState
+	page    pageState
+	seen    seenState
 	rowMenu rowMenu
 
 	// goTo, showLook and actions are made once: a func made per build
@@ -213,6 +212,7 @@ func (a *app) view(c *ui.Context) {
 	a.banner(c)
 	a.signInSheet(c)
 	a.appearanceSheet(c)
+	a.endRowMenu()
 }
 
 // reconcile catches up with changes since the last pass, before anything

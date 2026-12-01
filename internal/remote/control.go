@@ -62,8 +62,12 @@ func QueuedSongsNotice(queue []string, songs []catalog.Song) notice.Notice {
 }
 
 // QueuedNextNotice says what Enqueue of s alone next does: plays it next,
-// queued or not, unless it is current, the song playing.
+// queued or not, unless it is current, the song playing. With none
+// current, the queue is empty and s becomes current, so it is queued.
 func QueuedNextNotice(current string, s catalog.Song) notice.Notice {
+	if current == "" {
+		return QueuedNotice(nil, s)
+	}
 	n := notice.Notice{Kind: notice.KindInfo, Title: notice.QueuedNext, Args: []string{s.Title}, Topic: notice.TopicQueue}
 	if s.ID == current {
 		n.Title = notice.AlreadyQueued
@@ -72,8 +76,12 @@ func QueuedNextNotice(current string, s catalog.Song) notice.Notice {
 }
 
 // QueuedNextSongsNotice says how many of a collection's songs Enqueue
-// next plays next: each once, queued or not, but current.
+// next plays next: each once, queued or not, but current. With none
+// current, the first becomes current, so they are queued.
 func QueuedNextSongsNotice(current string, songs []catalog.Song) notice.Notice {
+	if current == "" {
+		return QueuedSongsNotice(nil, songs)
+	}
 	n := notice.Notice{Kind: notice.KindInfo, Title: notice.AllQueued, Topic: notice.TopicQueue}
 	if n.N = unqueued([]string{current}, songs); n.N > 0 {
 		n.Title = notice.QueuedNextSongs
