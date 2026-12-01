@@ -19,6 +19,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - On Linux, the `.deb` no longer depends on WebKitGTK, and `install.sh` no longer warns about it: the app never used it.
 - On Windows 11, the menus look like the system's own.
 - On Windows, Settings > Apps names xlanstar as the app's publisher.
+- On Windows, the app leaves out the WebView2 code it never used, which antivirus software could mistake for a warning sign, and is a little smaller.
 - On macOS, swiping between pages on a touchpad, or with a mouse that sends swipes, goes back and forward.
 - The background player keeps a quarter of a second of sound ready rather than 40 ms, so a song plays on while the system briefly holds it up; pausing and seeking are heard that much later.
 - The app, the background player and `ytm` reach YouTube through the proxy set in the system's settings, setup scripts (PAC files) included, as browsers do; `HTTPS_PROXY` and the other proxy variables still win when set.

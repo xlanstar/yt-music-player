@@ -106,6 +106,19 @@ helpers() {
 	esac
 }
 
+# Every window is native UI, so the Windows app leaves WebView2 out;
+# mygo build adds GOFLAGS' tags to its own, and Go keeps the last -tags.
+flags=
+tags=mygo_nowebview
+for f in ${GOFLAGS-}; do
+	case $f in
+	-tags=* | --tags=*) tags=${f#*=},$tags ;;
+	*) flags="$flags $f" ;;
+	esac
+done
+flags=${flags# }
+export GOFLAGS="${flags:+$flags }-tags=$tags"
+
 if [ -z "$platforms" ]; then
 	platforms=$(go env GOOS)/$(go env GOARCH)
 	set -- -platform "$platforms" "$@"

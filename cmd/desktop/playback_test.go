@@ -200,3 +200,31 @@ func TestDraggedSliderHolds(t *testing.T) {
 		t.Errorf("let go, the bar at %v, the daemon at %v", a.bar.pos.v, st.Position)
 	}
 }
+
+// A press the system cancels lets go of the seek bar as a release does:
+// the drag already seeked as it moved, so there is nothing to roll back.
+func TestCanceledDragLetsGo(t *testing.T) {
+	a := idleApp(t)
+	q := ytmdOf(a).q
+	tt := newTester(a)
+	r := find(t, tt, "Seek")
+	y := r.Y + r.H/2
+	tt.Press(r.X+r.W*0.25, y)
+	tt.Move(r.X+r.W*0.5, y)
+	tt.Frame()
+	dragged := a.bar.pos.v
+	if st := state(t, a); dragged <= 0 || st.Position != dragged {
+		t.Fatalf("dragged to %v, the daemon at %v", dragged, st.Position)
+	}
+	tt.CancelPress()
+	frames(tt, 2)
+	if st := state(t, a); a.bar.pos.v != dragged || st.Position != dragged {
+		t.Fatalf("canceled, the bar at %v, the daemon at %v, want both at %v", a.bar.pos.v, st.Position, dragged)
+	}
+	// Another front-end seeks: the bar, no longer held, follows.
+	call(t, peer(t, q), api.Call{Method: api.MethodSeek, Seek: &api.SeekArgs{Seconds: 10}})
+	frames(tt, 2)
+	if a.bar.pos.v != 10 {
+		t.Errorf("after a canceled drag, a seek to 10 left the bar at %v", a.bar.pos.v)
+	}
+}

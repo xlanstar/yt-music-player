@@ -4,6 +4,7 @@
   "publisher": "xlanstar",
   "identifier": "dev.lanstar.ytmusicplayer",
   "version": "0.3.0",
+  "license": "MIT",
   "out": "build",
   "main": "./cmd/desktop",
   "resources": [
@@ -28,6 +29,9 @@
       "libpulse0 | libasound2t64 | libasound2"
     ],
     "webview": false,
+    "formats": [
+      "deb"
+    ],
     "command": "ytm"
   }
 }

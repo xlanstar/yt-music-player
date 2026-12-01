@@ -37,7 +37,7 @@ jobs:
   macos:
     needs: checks
     runs-on: macos-latest
-    timeout-minutes: 45 # notarization: usually minutes, sometimes far longer
+    timeout-minutes: 90 # two notarizations, the app and the disk image: usually minutes, sometimes far longer
     environment: release
     permissions:
       contents: read

@@ -128,7 +128,8 @@ sizes() {
 		for prog in desktop ytmd ytm; do
 			out=$tmp/$prog-$goos-$goarch
 			case $prog in
-			desktop) set -- -tags mygo_noinspector -ldflags "-s -w$ldflags" ;;
+			# The tags of build.sh's GOFLAGS, then mygo build's own.
+			desktop) set -- -tags mygo_nowebview,mygo_nodownload,mygo_noinspector -ldflags "-s -w$ldflags" ;;
 			ytmd) set -- -ldflags "-s -w -X yt-music-player/internal/version.Version=$version${helper:+ $helper}" ;;
 			ytm) set -- -ldflags "-s -w -X yt-music-player/internal/version.Version=$version" ;;
 			esac

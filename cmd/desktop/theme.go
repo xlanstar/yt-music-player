@@ -54,6 +54,9 @@ func (a *app) applyTheme(c *ui.Context) {
 	t.Text = col.Text
 	t.TextMuted = col.Muted
 	t.Accent = col.Accent
+	// Our own views draw the accent in every window, so MyGo's widgets
+	// keep it too rather than gray out in an inactive one.
+	t.InactiveAccent = col.Accent
 	t.AccentHover = col.AccentHover
 	t.AccentPressed = col.AccentPressed
 	t.AccentText = col.AccentText

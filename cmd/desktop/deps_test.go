@@ -8,7 +8,7 @@ import (
 )
 
 // forbidden are what the Desktop must not link (docs/daemon.md, Programs):
-// everything that plays or signs in, which only ytmd does.
+// everything that plays or signs in, which only ytmd does, and WebView2.
 var forbidden = []string{
 	"yt-music-player/internal/audio",
 	"yt-music-player/internal/auth",
@@ -16,11 +16,13 @@ var forbidden = []string{
 	"yt-music-player/internal/stream",
 	"yt-music-player/internal/innertube",
 	"yt-music-player/internal/ytmusic",
+	// Left out by release builds' mygo_nowebview (docs/release.md#the-helpers).
+	"github.com/egoist/mygo/internal/webview2",
 }
 
 // TestDeps checks what the Desktop binary links, not its tests, which run
-// a daemon in process, on every OS it ships for, the placeholder build
-// too.
+// a daemon in process, on every OS it ships for with the release's tags,
+// the placeholder build too.
 func TestDeps(t *testing.T) {
 	if testing.Short() {
 		t.Skip("runs go list")
@@ -33,7 +35,7 @@ func TestDeps(t *testing.T) {
 		for _, tags := range []string{"", "placeholder"} {
 			t.Run(goos+"/"+tags, func(t *testing.T) {
 				t.Parallel()
-				cmd := exec.CommandContext(t.Context(), gobin, "list", "-deps", "-tags", tags, "-f", "{{.ImportPath}}", ".")
+				cmd := exec.CommandContext(t.Context(), gobin, "list", "-deps", "-tags", "mygo_nowebview,"+tags, "-f", "{{.ImportPath}}", ".")
 				cmd.Env = append(os.Environ(), "GOOS="+goos)
 				out, err := cmd.Output()
 				if err != nil {
