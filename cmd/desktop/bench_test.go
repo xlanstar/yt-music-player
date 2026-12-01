@@ -243,6 +243,9 @@ func (s *screen) steady() {
 	for end := s.tt.Now().Add(5 * time.Second); s.tt.FramePending() && s.tt.Now().Before(end); {
 		s.tt.Advance(100 * time.Millisecond)
 	}
+	// MyGo releases a text's typesetter 8 frames after its last use (on
+	// macOS), once: past that, frames are steady.
+	frames(s.tt, 10)
 }
 
 // retainedKB drops *s and returns the heap it kept reachable: the heap with
@@ -339,7 +342,9 @@ var interactionCases = []struct {
 		}
 		return func(i int) { s.tt.Move(xs[i%len(xs)], y) }
 	}},
-	// The pointer goes onto the play button of the player bar and off it.
+	// The pointer goes onto the play button of the player bar and off it,
+	// once first: the first hovers grow MyGo's journal of what transitions
+	// move (journal.keepNode) once, by some 160 KB.
 	{"HoverPlay", func(*app) {}, func(tb testing.TB, s *screen) func(int) {
 		prev, ok1 := s.tt.Find("Previous")
 		next, ok2 := s.tt.Find("Next")
@@ -347,7 +352,10 @@ var interactionCases = []struct {
 			tb.Fatalf("no transport in %q", s.tt.Texts())
 		}
 		x, y := (prev.X+prev.W+next.X)/2, prev.Y+prev.H/2
-		return func(i int) { s.tt.Move(x, y-float32(i%2)*60) }
+		op := func(i int) { s.tt.Move(x, y-float32(i%2)*60) }
+		op(0)
+		op(1)
+		return op
 	}},
 	// The pointer goes on and off the hero's thumbnail sleeves, which fan.
 	{"HoverHero", useFeed, hoverHero},
@@ -365,7 +373,7 @@ var interactionCases = []struct {
 		if first, _ := list.Visible(); first == 0 {
 			dy = -dy
 		}
-		// MyGo's text cache is the process's: sweeping past the budget's rows
+		// MyGo's text cache is the Tester's: sweeping past the budget's rows
 		// holds their glyphs, then 241 frames drop their layouts (kept 240).
 		for _, step := range [2]float32{dy, -dy} {
 			for range 12 {

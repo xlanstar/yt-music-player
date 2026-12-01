@@ -26,6 +26,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - The Edit menu's Undo, Cut, Copy, Paste and Select All are enabled only when the focused field can do them.
 - On macOS, an idle window no longer wakes the app over a hundred times a second, using less power.
 - On Windows, the window opens fully drawn, without a white flash.
+- On Linux, the window draws at the display's refresh rate rather than 60 Hz.
 
 ### Fixed
 
@@ -38,6 +39,8 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - On Windows, a hidden or minimized window no longer stalls the app for a second each frame, and with accent colors on title bars no colored strip shows at the window's top.
 - On Linux, a quick touchpad tap no longer leaves the pointer stuck pressed.
 - On Windows, the window shows its background, not black, along its edges while it is resized; on Windows 11 at high scaling, menus no longer cut off their longest label.
+- A right-button drag no longer moves the seek or volume slider or a song in the queue, and a quick drag ends where you let go.
+- On Windows, the window reopens where it was on displays of different scales; on macOS, a closing window fades out with its content rather than as a blank frame.
 
 ## [0.3.0] - 2026-10-23
 

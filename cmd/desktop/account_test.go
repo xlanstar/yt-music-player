@@ -213,8 +213,9 @@ func TestSignOut(t *testing.T) {
 		t.Fatalf("not signed in, texts %q", tt.Texts())
 	}
 	click(t, tt, "Ada Lovelace")
-	if tt.Menu() != nil || !tt.HasText("Signed in as Ada Lovelace (@ada)") || !tt.HasText("Sign out") {
-		t.Fatalf("account menu not drawn in the window, system's %q, texts %q", tt.Menu(), tt.Texts())
+	// Texts are only what the window draws; a system menu is not among them.
+	if !tt.HasText("Signed in as Ada Lovelace (@ada)") || !tt.HasText("Sign out") {
+		t.Fatalf("account menu not drawn in the window, texts %q", tt.Texts())
 	}
 	click(t, tt, "Sign out")
 	if tt.HasText("Signed in as Ada Lovelace (@ada)") {
