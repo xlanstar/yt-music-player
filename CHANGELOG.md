@@ -4,6 +4,8 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
 ### Added
 
 - A Queue page (⌘4 / Ctrl+4) lists the whole queue: click a song to play it, drag one to another place, take one out with its × or Backspace, or clear what plays next. Rows glide to their places as the queue changes, and the page glides along with the song playing. Without the side panel, the player bar's queue button opens it.
