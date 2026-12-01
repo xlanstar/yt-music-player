@@ -14,6 +14,10 @@ import (
 
 const musicURL = "https://music.youtube.com"
 
+// maxCookieLength holds a whole pasted Cookie header, a few KiB, many
+// times over, and keeps a stray paste of a file out.
+const maxCookieLength = 64 << 10
+
 // accountButton shows nothing while the account loads or after it
 // failed: the library page reports that.
 func (a *app) accountButton(c *ui.Context) {
@@ -43,10 +47,10 @@ func (a *app) accountButton(c *ui.Context) {
 	button.PopoverMenuButton(func(m *ui.Menu) {
 		m.Item(locales.SignedInAs(name)).Disabled(true)
 		m.Separator()
-		if m.Item(locales.SignOut()).Disabled(a.session.IsSigningOut()).Chosen() {
+		if m.Item(locales.SignOut()).Disabled(a.session.IsSigningOut()).Danger().Chosen() {
 			a.session.SignOut()
 		}
-	})
+	}, endMenu)
 }
 
 var devtoolsKeys = func() string {
@@ -84,7 +88,8 @@ func (a *app) signInSheet(c *ui.Context) {
 			step(c, 4, locales.SignInPaste(), nil)
 		})
 		field := ui.TextArea(c.Key(a.sheet.attempt), &a.sheet.credentials).Lines(3, 6).FontSize(ty.Sub).
-			Label(locales.CookieHeader()).Placeholder(locales.CookiePlaceholder()).AutoFocus().ReadOnly(busy)
+			Label(locales.CookieHeader()).Placeholder(locales.CookiePlaceholder()).AutoFocus().ReadOnly(busy).
+			MaxLength(maxCookieLength)
 		submit := field.Shortcut(ui.Cmd, ui.KeyEnter)
 		if a.sheet.failure != "" {
 			ui.Text(c, locales.SignInFailedReason(a.sheet.failure)).FontSize(ty.Detail).TextColor(col.Error).MaxLines(4)

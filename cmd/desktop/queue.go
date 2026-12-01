@@ -226,6 +226,26 @@ func (a *app) enqueueAll(c *ui.Context, songs []catalog.Song) {
 	a.client.Enqueue(ids, false, songs)
 }
 
+// enqueueNext plays s after the current song, moving it there if queued.
+func (a *app) enqueueNext(c *ui.Context, s *catalog.Song) {
+	a.tell(c, remote.QueuedNextNotice(a.currentID(), *s))
+	a.client.Enqueue([]string{s.ID}, true, []catalog.Song{*s})
+}
+
+// enqueueAllNext plays a collection's songs after the current song, in
+// their order, moving those queued.
+func (a *app) enqueueAllNext(c *ui.Context, songs []catalog.Song) {
+	if len(songs) == 0 {
+		return
+	}
+	a.tell(c, remote.QueuedNextSongsNotice(a.currentID(), songs))
+	ids := make([]string, len(songs))
+	for i := range songs {
+		ids[i] = songs[i].ID
+	}
+	a.client.Enqueue(ids, true, songs)
+}
+
 // dequeue takes s, at index in play order as the page shows it, out of
 // the queue. ytmd goes by its ID: the queue may have changed since.
 func (a *app) dequeue(c *ui.Context, index int, s *catalog.Song) {

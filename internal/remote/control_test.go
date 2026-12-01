@@ -2,6 +2,7 @@ package remote
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/notice"
@@ -45,6 +46,47 @@ func TestUnqueuedAsEnqueue(t *testing.T) {
 	}
 }
 
+// QueuedNextSongsNotice counts what the player's Enqueue next plays next:
+// the run of songs after the current one.
+func TestQueuedNextAsEnqueue(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		queue []string
+		songs []catalog.Song
+	}{
+		{"empty queue", nil, songsOf("a", "b")},
+		{"some queued", []string{"a", "b", "c"}, songsOf("c", "d", "a")},
+		{"current alone", []string{"a", "b"}, songsOf("a")},
+		{"repeated", []string{"a"}, songsOf("b", "b", "a", "c", "c")},
+		{"none", []string{"a"}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := player.New(tc.queue)
+			ids := make([]string, len(tc.songs))
+			for i, s := range tc.songs {
+				ids[i] = s.ID
+			}
+			current := p.Current()
+			p.Enqueue(ids, true)
+			order := p.AppendPlayOrder(nil)
+			start := 0 // an empty queue's songs follow none
+			if current != "" {
+				start = p.Index() + 1
+			}
+			want := 0
+			for _, id := range order[start:] {
+				if !slices.Contains(ids, id) {
+					break
+				}
+				want++
+			}
+			if got := QueuedNextSongsNotice(current, tc.songs).N; got != want {
+				t.Errorf("%d play next, the player put %d next in %v", got, want, order)
+			}
+		})
+	}
+}
+
 func TestQueueNotices(t *testing.T) {
 	queue := []string{"a", "b"}
 	songs := songsOf("a", "c", "d")
@@ -61,6 +103,10 @@ func TestQueueNotices(t *testing.T) {
 		{"songs", QueuedSongsNotice(queue, songs), info(notice.QueuedSongs, nil, 2)},
 		{"songs queued", QueuedSongsNotice(queue, songs[:1]), info(notice.AllQueued, nil, 0)},
 		{"removed", RemovedNotice(songs[0]), info(notice.Removed, []string{"Title a"}, 0)},
+		{"next", QueuedNextNotice("b", songs[0]), info(notice.QueuedNext, []string{"Title a"}, 0)},
+		{"next current", QueuedNextNotice("a", songs[0]), info(notice.AlreadyQueued, []string{"Title a"}, 0)},
+		{"next songs", QueuedNextSongsNotice("a", songs), info(notice.QueuedNextSongs, nil, 2)},
+		{"next songs current", QueuedNextSongsNotice("a", songs[:1]), info(notice.AllQueued, nil, 0)},
 	} {
 		if !reflect.DeepEqual(tc.got, tc.want) {
 			t.Errorf("%s: %+v, want %+v", tc.name, tc.got, tc.want)

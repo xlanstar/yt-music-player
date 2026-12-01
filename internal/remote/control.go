@@ -61,6 +61,26 @@ func QueuedSongsNotice(queue []string, songs []catalog.Song) notice.Notice {
 	return n
 }
 
+// QueuedNextNotice says what Enqueue of s alone next does: plays it next,
+// queued or not, unless it is current, the song playing.
+func QueuedNextNotice(current string, s catalog.Song) notice.Notice {
+	n := notice.Notice{Kind: notice.KindInfo, Title: notice.QueuedNext, Args: []string{s.Title}, Topic: notice.TopicQueue}
+	if s.ID == current {
+		n.Title = notice.AlreadyQueued
+	}
+	return n
+}
+
+// QueuedNextSongsNotice says how many of a collection's songs Enqueue
+// next plays next: each once, queued or not, but current.
+func QueuedNextSongsNotice(current string, songs []catalog.Song) notice.Notice {
+	n := notice.Notice{Kind: notice.KindInfo, Title: notice.AllQueued, Topic: notice.TopicQueue}
+	if n.N = unqueued([]string{current}, songs); n.N > 0 {
+		n.Title = notice.QueuedNextSongs
+	}
+	return n
+}
+
 // RemovedNotice says that Remove took s out of the queue.
 func RemovedNotice(s catalog.Song) notice.Notice {
 	return notice.Notice{Kind: notice.KindInfo, Title: notice.Removed, Args: []string{s.Title}, Topic: notice.TopicQueue}

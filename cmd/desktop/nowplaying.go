@@ -1,6 +1,7 @@
 package main
 
 import (
+	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/theme"
 	"yt-music-player/locales"
 
@@ -88,7 +89,8 @@ func (a *app) queueView(c *ui.Context) {
 				ui.Text(c, s.Artist).FontSize(th.Type.Lead).TextColor(th.Color.Muted).SingleLine()
 			})
 			a.likeButton(c, s.ID, btnChrome)
-			iconButton(c, "more", icMore, locales.More(), btnChrome, iconOpts{})
+			more := iconButton(c, "more", icMore, locales.More(), btnChrome, iconOpts{isDisabled: s.ID == ""})
+			more.PopoverMenuButton(func(m *ui.Menu) { a.nowPlayingMenu(m, &s) }, endMenu)
 		})
 		ui.Column(c).Gap(th.Space(1)).Margin(th.Space(1.5), 0, 0, 0).Children(func() {
 			ui.Row(c).AlignItems(ui.Center).Margin(0, 0, th.Space(2), 0).Children(func() {
@@ -105,6 +107,12 @@ func (a *app) queueView(c *ui.Context) {
 			})
 		})
 	})
+}
+
+// nowPlayingMenu is the current song's More menu.
+func (a *app) nowPlayingMenu(m *ui.Menu, s *catalog.Song) {
+	a.albumItem(m, s)
+	a.likeItem(m, s.ID)
 }
 
 func (a *app) lyricsView(c *ui.Context) {

@@ -59,6 +59,8 @@ const (
 	AlreadyQueued             // “{title}” is already in the queue
 	AllQueued                 // These songs are already in the queue
 	Removed                   // Removed “{title}” from the queue
+	QueuedNext                // “{title}” plays next
+	QueuedNextSongs           // {N} songs play next
 
 	// NumCodes is the length of a table indexed by Code.
 	NumCodes

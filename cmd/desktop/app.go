@@ -52,6 +52,8 @@ type app struct {
 	panel  panelState
 	page   pageState
 	seen   seenState
+	// rowMenu is the song row whose More menu shows.
+	rowMenu rowMenu
 
 	// goTo, showLook and actions are made once: a func made per build
 	// allocates.

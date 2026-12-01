@@ -974,6 +974,36 @@ func (msgs Messages) RemoveFromQueue() string {
 	return Catalog.Format(msgs.locale, "removeFromQueue", nil)
 }
 
+// PlayNext says "Play next"
+// in the language the app shows.
+//
+// A menu item: queues a song, or an album's or playlist's songs, right
+// after the one playing.
+func PlayNext() string { return In(i18n.Locale()).PlayNext() }
+
+// PlayNext says "Play next"
+// in the language of msgs.
+//
+// A menu item: queues a song, or an album's or playlist's songs, right
+// after the one playing.
+func (msgs Messages) PlayNext() string {
+	return Catalog.Format(msgs.locale, "playNext", nil)
+}
+
+// GoToAlbum says "Go to album"
+// in the language the app shows.
+//
+// A song's menu item: opens the page of the album the song is on.
+func GoToAlbum() string { return In(i18n.Locale()).GoToAlbum() }
+
+// GoToAlbum says "Go to album"
+// in the language of msgs.
+//
+// A song's menu item: opens the page of the album the song is on.
+func (msgs Messages) GoToAlbum() string {
+	return Catalog.Format(msgs.locale, "goToAlbum", nil)
+}
+
 // ClearUpNext says "Clear up next"
 // in the language the app shows.
 //
@@ -2104,6 +2134,36 @@ func NoticeRemoved(title string) string { return In(i18n.Locale()).NoticeRemoved
 // A song was taken out of the queue.
 func (msgs Messages) NoticeRemoved(title string) string {
 	return Catalog.Format(msgs.locale, "noticeRemoved", map[string]any{"title": title})
+}
+
+// NoticeQueuedNext says "“{title}” plays next"
+// in the language the app shows.
+//
+// After Play next: the song plays right after the one playing.
+func NoticeQueuedNext(title string) string { return In(i18n.Locale()).NoticeQueuedNext(title) }
+
+// NoticeQueuedNext says "“{title}” plays next"
+// in the language of msgs.
+//
+// After Play next: the song plays right after the one playing.
+func (msgs Messages) NoticeQueuedNext(title string) string {
+	return Catalog.Format(msgs.locale, "noticeQueuedNext", map[string]any{"title": title})
+}
+
+// NoticeQueuedNextSongs says "{count, plural, one {# song plays} other {# songs play}} next"
+// in the language the app shows.
+//
+// After Play next on an album or playlist: its songs play right after the
+// one playing.
+func NoticeQueuedNextSongs(count int) string { return In(i18n.Locale()).NoticeQueuedNextSongs(count) }
+
+// NoticeQueuedNextSongs says "{count, plural, one {# song plays} other {# songs play}} next"
+// in the language of msgs.
+//
+// After Play next on an album or playlist: its songs play right after the
+// one playing.
+func (msgs Messages) NoticeQueuedNextSongs(count int) string {
+	return Catalog.Format(msgs.locale, "noticeQueuedNextSongs", map[string]any{"count": count})
 }
 
 // QuitAndStop says "Quit and Stop Playback"

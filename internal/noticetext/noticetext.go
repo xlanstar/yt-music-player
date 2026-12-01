@@ -70,6 +70,8 @@ var messages = [notice.NumCodes]message{
 	notice.AlreadyQueued:        named(locales.Messages.NoticeAlreadyQueued),
 	notice.AllQueued:            plain(locales.Messages.NoticeAllQueued),
 	notice.Removed:              named(locales.Messages.NoticeRemoved),
+	notice.QueuedNext:           named(locales.Messages.NoticeQueuedNext),
+	notice.QueuedNextSongs:      counted(locales.Messages.NoticeQueuedNextSongs),
 	// An error's text is in no language of ours.
 	notice.Reason: {args: 1, say: func(_ locales.Messages, args []string, _ int) string { return args[0] }},
 }

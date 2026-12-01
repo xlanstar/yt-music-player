@@ -93,6 +93,8 @@
   "queueLength": "{count, plural, other {# 首歌曲}} · {minutes, plural, other {# 分鐘}}",
   "addToQueue": "加入待播清單",
   "removeFromQueue": "移出待播清單",
+  "playNext": "下一首播放",
+  "goToAlbum": "前往專輯",
   "clearUpNext": "清除接下來的歌曲",
   "mute": "靜音",
   "unmute": "取消靜音",
@@ -200,6 +202,8 @@
   "noticeAlreadyQueued": "〈{title}〉已在待播清單中",
   "noticeAllQueued": "這些歌曲都已在待播清單中",
   "noticeRemoved": "已將〈{title}〉移出待播清單",
+  "noticeQueuedNext": "〈{title}〉將在下一首播放",
+  "noticeQueuedNextSongs": "{count, plural, other {# 首歌曲}}將接著播放",
 
   "quitAndStop": "結束並停止播放",
   "daemonReconnecting": "正在重新連線到背景播放器…",

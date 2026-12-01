@@ -62,15 +62,17 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 	}
 	row.Gap(gap)
 	// Focus inside counts as hover, so the actions built only then stay
-	// reachable with Tab.
+	// reachable with Tab; their menu too, which goes with them.
 	isFocused = row.FocusWithin()
-	hovered := row.Hovered() || isFocused
+	hovered := row.Hovered() || isFocused || a.rowMenuShows(text.key)
 	switch {
 	case hovered:
 		row.Background(th.Color.RowHover)
 	case isCurrent && opts.isInTable:
 		row.Background(th.Color.RowCurrent)
 	}
+	// One menu for More and a right-click, built only while it shows.
+	menu := func(m *ui.Menu) { a.songMenu(c, m, &s, opts) }
 	row.Children(func() {
 		songButton := ui.ButtonBase(c.Key("song")).Grow(1).Shrink(1).MinWidth(0).AlignSelf(ui.Stretch).
 			Gap(gap).Justify(ui.Start).Label(text.label)
@@ -105,8 +107,11 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 		if songButton.Clicked() {
 			a.playSong(&s)
 		}
-		a.songActions(c, &s, opts, hovered)
+		a.songActions(c, &s, opts, hovered, text.key, menu)
 	})
+	if opts.hasActions {
+		row.PopoverMenu(menu)
+	}
 	// Clicks on the row's padding and duration miss the button.
 	if row.Clicked() {
 		a.playSong(&s)
@@ -138,8 +143,8 @@ func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songR
 
 // songActions builds what follows the song button: Like, Add to queue (or
 // Remove) and More where enabled, then the duration, which More replaces
-// on hover outside tables.
-func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hovered bool) {
+// on hover outside tables. key is the row's.
+func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hovered bool, key any, menu func(*ui.Menu)) {
 	like := func() {
 		if opts.hasActions && (hovered || a.session.IsLiked(s.ID)) {
 			a.likeButton(c, s.ID, btnCompact)
@@ -162,7 +167,7 @@ func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hove
 	like()
 	if opts.hasActions && hovered {
 		a.queueButton(c, s, opts)
-		iconButton(c, "more", icMore, locales.More(), btnCompact, iconOpts{})
+		a.rowMoreButton(c, key, menu)
 		return
 	}
 	size := th.Type.Sub
@@ -184,6 +189,61 @@ func (a *app) queueButton(c *ui.Context, s *catalog.Song, opts songRowOpts) {
 	}
 	if iconButton(c, "enqueue", icListPlus, locales.AddToQueue(), btnCompact, iconOpts{}).Clicked() {
 		a.enqueue(c, s)
+	}
+}
+
+// rowMenu is the song row whose More menu shows, by its key on the page
+// at loc. The pointer on the menu leaves the row, whose hover-only actions
+// would go, More among them, taking the menu with them.
+type rowMenu struct {
+	loc string
+	key any
+	// open is each More button's PopoverMenuButtonOptions.Open in turn: a
+	// bool of the button's own would move to the heap.
+	open bool
+}
+
+func (a *app) rowMenuShows(key any) bool {
+	return a.rowMenu.key == key && a.rowMenu.loc == a.router.Location()
+}
+
+// rowMoreButton opens menu, of the row keyed key, below it.
+func (a *app) rowMoreButton(c *ui.Context, key any, menu func(*ui.Menu)) {
+	wasOpen := a.rowMenuShows(key)
+	a.rowMenu.open = wasOpen
+	more := iconButton(c, "more", icMore, locales.More(), btnCompact, iconOpts{})
+	place := endMenu
+	// Only the pointer or the keys on it open the menu: Open costs the
+	// button state, which every row hovered would make.
+	if wasOpen || more.Hovered() || more.Focused() {
+		place.Open = &a.rowMenu.open
+	}
+	more.PopoverMenuButton(menu, place)
+	switch isOpen := a.rowMenu.open; {
+	case isOpen && !wasOpen:
+		a.rowMenu = rowMenu{loc: a.router.Location(), key: key}
+	case !isOpen && wasOpen:
+		a.rowMenu = rowMenu{}
+	}
+}
+
+// songMenu is a song row's menu, its More button's and its right-click's.
+func (a *app) songMenu(c *ui.Context, m *ui.Menu, s *catalog.Song, opts songRowOpts) {
+	icons := menuIcons()
+	if m.Item(locales.PlayNext()).ID("next").Icon(icons.playNext).Chosen() {
+		a.enqueueNext(c, s)
+	}
+	if !opts.isQueued && m.Item(locales.AddToQueue()).ID("enqueue").Icon(icons.enqueue).Chosen() {
+		a.enqueue(c, s)
+	}
+	m.Separator()
+	a.albumItem(m, s)
+	a.likeItem(m, s.ID)
+	if opts.isQueued {
+		m.Separator()
+		if m.Item(locales.RemoveFromQueue()).ID("dequeue").Icon(icons.remove).Danger().Chosen() {
+			a.dequeue(c, opts.index, s)
+		}
 	}
 }
 

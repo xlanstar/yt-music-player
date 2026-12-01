@@ -109,6 +109,32 @@ func (a *app) likeButton(c *ui.Context, id string, size btnSize) {
 	}
 }
 
+// endMenu lines a menu up with its button's end, as the buttons that
+// end a row or the window are.
+var endMenu = ui.PopoverMenuButtonOptions{At: ui.AnchorBottomEnd, Self: ui.AnchorTopEnd}
+
+// albumItem goes to s's album, but from the album's own page.
+func (a *app) albumItem(m *ui.Menu, s *catalog.Song) {
+	if s.AlbumID == "" || a.path() == albumPath(s.AlbumID) {
+		return
+	}
+	if m.Item(locales.GoToAlbum()).ID("album").Subtitle(s.Album).Icon(menuIcons().album).Chosen() {
+		a.router.Push(albumPath(s.AlbumID))
+	}
+}
+
+// likeItem is likeButton in a menu: Like, or Unlike while liked.
+func (a *app) likeItem(m *ui.Menu, id string) {
+	liked := a.session.IsLiked(id)
+	label, icon := locales.Like(), menuIcons().like
+	if liked {
+		label, icon = locales.Unlike(), menuIcons().liked
+	}
+	if m.Item(label).ID("like").Icon(icon).Chosen() {
+		a.session.SetLiked(id, !liked)
+	}
+}
+
 func (a *app) shuffleButton(c *ui.Context, size btnSize) ui.Element {
 	isShuffled := a.mirror.State().Shuffled
 	opts := iconOpts{isOn: isShuffled, isToggle: true, isChecked: isShuffled}

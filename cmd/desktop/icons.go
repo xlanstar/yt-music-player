@@ -3,7 +3,9 @@ package main
 import (
 	"bytes"
 	"embed"
+	"sync"
 
+	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -53,6 +55,7 @@ var (
 	icVolumeMuted  = mustIcon("volume-x")
 	icQueue        = mustIcon("list-music")
 	icListPlus     = mustIcon("list-plus")
+	icListStart    = mustIcon("list-start")
 	icListX        = mustIcon("list-x")
 	icLyrics       = mustIcon("message-circle-text")
 	icChevronLeft  = mustIcon("chevron-left")
@@ -74,3 +77,25 @@ var (
 	icAlert        = mustIcon("triangle-alert")
 	icUnplug       = mustIcon("unplug")
 )
+
+// menuIconSet is the drawn menus' icons, as templates: an item's text
+// color tints them, Danger's too.
+type menuIconSet struct {
+	playNext, enqueue, album, like, liked, remove ui.MenuIcon
+}
+
+// menuIcons draws them once, as the first menu opens: drawing them at
+// start would slow every launch for a menu that may never open.
+var menuIcons = sync.OnceValue(func() *menuIconSet {
+	icon := func(s *ui.SVG) ui.MenuIcon {
+		ic, err := mygo.NewMenuIconSVG(s, true)
+		if err != nil {
+			panic(err)
+		}
+		return ic
+	}
+	return &menuIconSet{
+		playNext: icon(icListStart), enqueue: icon(icListPlus), album: icon(icDisc),
+		like: icon(icHeart), liked: icon(icHeartFilled), remove: icon(icClose),
+	}
+})

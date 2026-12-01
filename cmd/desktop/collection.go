@@ -204,8 +204,21 @@ func (a *app) collectionActions(c *ui.Context, songs []catalog.Song) {
 		}
 		iconButton(c, "save", icPlus, locales.SaveToLibrary(), btnAction, iconOpts{})
 		iconButton(c, "download", icDownload, locales.Download(), btnAction, iconOpts{})
-		iconButton(c, "more", icMore, locales.More(), btnAction, iconOpts{})
+		more := iconButton(c, "more", icMore, locales.More(), btnAction, enqueue)
+		more.PopoverMenuButton(func(m *ui.Menu) { a.collectionMenu(c, m, songs) })
 	})
+}
+
+// collectionMenu is an album's or playlist's More menu: its songs, all at
+// once.
+func (a *app) collectionMenu(c *ui.Context, m *ui.Menu, songs []catalog.Song) {
+	icons := menuIcons()
+	if m.Item(locales.PlayNext()).ID("next").Icon(icons.playNext).Chosen() {
+		a.enqueueAllNext(c, songs)
+	}
+	if m.Item(locales.AddToQueue()).ID("enqueue").Icon(icons.enqueue).Chosen() {
+		a.enqueueAll(c, songs)
+	}
 }
 
 // holdsCurrent is memoized, as a scan of thousands of songs would run
