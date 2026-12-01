@@ -296,7 +296,21 @@ func TestQueueFollowsTheCurrentSong(t *testing.T) {
 	if !shows(15) {
 		t.Fatal("the list stopped following after a row played")
 	}
-	// The current song's row moves as the queue shuffles.
+	// The current song's row moves to a row the list builds above those
+	// shown, gliding from where it showed: the list goes to its place.
+	a.client.Move(15, 3, songs[15].ID, songs[3].ID)
+	settled(t, a)
+	frames(tt, 3)
+	if !shows(3) {
+		t.Fatal("moved, the current song's row 4 is out of view")
+	}
+	a.client.Move(3, 15, songs[15].ID, songs[16].ID)
+	settled(t, a)
+	frames(tt, 3)
+	if !shows(15) {
+		t.Fatal("moved back, the current song's row 16 is out of view")
+	}
+	// And as the queue shuffles.
 	a.client.ToggleShuffle()
 	settled(t, a)
 	frames(tt, 3)

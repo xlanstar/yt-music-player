@@ -34,6 +34,9 @@ type queueState struct {
 	// playing is the current song's row as the list last built it, which
 	// followCurrent glides into view.
 	playing ui.Handle
+	// queue is the Mirror's queue as followCurrent last saw it, to tell
+	// whether the current song's row moved.
+	queue []string
 }
 
 // queueMotion glides the Queue's rows to their places and the list to the
@@ -153,6 +156,8 @@ func (a *app) followCurrent(c *ui.Context, focused string) {
 	}
 	// The header is row 0.
 	row := s.Index + 1
+	moved := s.Index >= len(st.queue) || st.queue[s.Index] != s.Current
+	st.queue = a.mirror.Queue()
 	if s.Current == st.current && row == st.at {
 		return
 	}
@@ -163,22 +168,23 @@ func (a *app) followCurrent(c *ui.Context, focused string) {
 	case focused != "" && focused == s.Current:
 		// The row focused, played.
 		st.follows = true
-		st.reveal(c, row)
+		st.reveal(c, row, moved)
 	case st.follows && st.focus == "":
 		// Only as the current song changes: Visible asks for a build
 		// whenever the rows shown change.
 		first, last := st.list.Visible()
 		if st.follows = st.at >= first && st.at <= last; st.follows {
-			st.reveal(c, row)
+			st.reveal(c, row, moved)
 		}
 	}
 	st.current, st.at = s.Current, row
 }
 
 // reveal glides the list as little as shows the current song's row, at
-// once when the list did not build it, as from far away.
-func (st *queueState) reveal(c *ui.Context, row int) {
-	if e := c.Resolve(st.playing); e.Valid() {
+// once when the list did not build it, as from far away, or when the row
+// moved: gliding from its old place (MoveAnimation), it shows away from it.
+func (st *queueState) reveal(c *ui.Context, row int, moved bool) {
+	if e := c.Resolve(st.playing); e.Valid() && !moved {
 		e.ScrollIntoView(ui.ScrollIntoViewOptions{Animation: &queueMotion})
 		return
 	}
