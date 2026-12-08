@@ -4,6 +4,8 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-08
+
 ### Added
 
 - On Linux, the desktop's player controls, notifications and lock screens show the playing song's cover (MPRIS `mpris:artUrl`).
