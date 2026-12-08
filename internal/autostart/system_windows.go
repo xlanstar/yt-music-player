@@ -2,7 +2,6 @@ package autostart
 
 import (
 	"errors"
-	"fmt"
 	"unsafe"
 
 	"github.com/rs/zerolog/log"
@@ -78,6 +77,6 @@ func broadcastEnvironment() {
 		uintptr(unsafe.Pointer(&result)), //nolint:gosec // G103: the call writes the result there
 	)
 	if ok == 0 {
-		log.Debug().Err(fmt.Errorf("autostart: broadcast WM_SETTINGCHANGE: %w", err)).Msg("path change not announced")
+		log.Debug().Err(err).Msg("autostart: broadcast WM_SETTINGCHANGE: path change not announced")
 	}
 }

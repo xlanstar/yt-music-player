@@ -132,7 +132,7 @@ func (d *Dialer) Wait(ctx context.Context) (net.Conn, error) {
 	}
 	ctx, cancel := context.WithTimeoutCause(ctx, timeout, api.ErrDaemonUnavailable)
 	defer cancel()
-	tick := time.NewTicker(every)
+	tick := time.NewTicker(every) //nolint:forbidigo // bounded by timeout, only while ytmd starts
 	defer tick.Stop()
 	for {
 		c, err := Dial(ctx, d.Socket)

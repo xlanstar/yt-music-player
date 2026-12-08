@@ -386,7 +386,7 @@ func (s *Supervisor) restartOn(l *link) {
 		return
 	}
 	// The daemon closes the connection before it exits: wait for that.
-	t := time.NewTicker(exitPoll)
+	t := time.NewTicker(exitPoll) //nolint:forbidigo // bounded by ctx, only while ytmd exits
 	defer t.Stop()
 	isAlive := s.opts.isAlive(pid)
 	for isAlive && ctx.Err() == nil {

@@ -1,6 +1,13 @@
 # Testing
 
-The rules are in `AGENTS.md` (Tests); this is how the Desktop's tests run. `prek` runs every test under the race detector, then the allocation budgets without it ([benchmarks.md](benchmarks.md#budgets)).
+The rules every test keeps, and how the Desktop's tests run. `prek` runs every test under the race detector, then the allocation budgets without it ([benchmarks.md](benchmarks.md#budgets)).
+
+## Rules
+
+- No window, no network, no disk cache, no config dir.
+- Desktop tests sit on ytmd in the test's process ([Apps on ytmd](#apps-on-ytmd)) and show English; they wait for fetches and ytmd's round trips with `settleLoads`, `answer` or `src.Next` ([Waiting](#waiting)).
+- Loader, account, session, playback, job and settings logic is tested in their packages.
+- A package whose tests start goroutines checks for leaks ([Goroutine leaks](#goroutine-leaks)).
 
 ## Apps on ytmd
 

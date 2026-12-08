@@ -64,6 +64,10 @@ linters:
         - pattern: ^ui\.Router\.(Path|Query)$
           pkg: ^github\.com/egoist/mygo/ui$
           msg: it parses the URL each call; use a.path() or a.searchQuery()
+        # Idle means nothing: a ticker wakes the process forever.
+        - pattern: ^time\.(NewTicker|Tick)$
+          pkg: ^time$
+          msg: a ticker wakes even when idle; wait on an event, or arm a one-shot timer only while needed
         # Logging goes only through zerolog's global logger: nothing makes,
         # injects or configures another Logger.
         - pattern: ^zerolog\.(New|Nop|Ctx|Logger)$
@@ -74,11 +78,11 @@ linters:
           msg: log through zerolog's global logger as it is; don't derive or replace it
   exclusions:
     rules:
-      # Tests make wide colors and read the router on purpose.
+      # Tests make wide colors, read the router and tick on purpose.
       - path: _test\.go$
         linters:
           - forbidigo
-        text: "`ui\\.(Oklch|Router\\.)"
+        text: "`(ui\\.(Oklch|Router\\.)|time\\.(NewTicker|Tick))"
       # Tests read testdata and write into TempDir, never user input; there
       # gosec flags only paths, file modes and table indexes.
       - path: _test\.go$

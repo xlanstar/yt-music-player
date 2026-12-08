@@ -1,5 +1,11 @@
 # Benchmarks and budgets
 
+## Rules
+
+- Each package has `bench_test.go` (`Benchmark<Function>/<case>`, deterministic inputs, one scaled case) and `budget_test.go` (`TestBudget<Function>`).
+- Budgets hold allocations at about 1.15× today's count (0–2 exactly), with a `// N allocs today.` comment. Raising one needs its reason in the same change.
+- A new `pageCases`/`interactionCases` case needs its budget.
+
 ## Benchmarks
 
 - Each package has `bench_test.go` and `budget_test.go`. Benchmarks are `Benchmark<Function>/<case>`, `for b.Loop()` with `b.ReportAllocs()`, results in package-level sinks, `b.SetBytes` for byte parsers and decoders.

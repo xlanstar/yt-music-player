@@ -1,4 +1,6 @@
-default_install_hook_types = ["pre-commit"]
+default_install_hook_types = ["pre-commit", "commit-msg"]
+# Else every hook would run on the commit message too.
+default_stages = ["pre-commit"]
 
 [[repos]]
 repo = "builtin"
@@ -106,7 +108,7 @@ entry = "go test -run '^$' -bench . -benchtime 1x ./..."
 files = '(\.go|^go\.(mod|sum)|/testdata/.+|^cmd/desktop/icons/.+\.svg|^locales/.+\.json)$'
 pass_filenames = false
 
-# Comments and docs stay short (AGENTS.md): only what a change touches.
+# Comments and docs stay short: only what a change touches.
 [[repos.hooks]]
 id = "short-prose"
 name = "Comments and docs stay short"
@@ -124,6 +126,33 @@ language = "system"
 entry = "scripts/check-docs.sh"
 files = '(\.(go|md|sh|toml|ya?ml)$|^scripts/)'
 pass_filenames = false
+
+# A version's changes only under Added, Changed or Fixed.
+[[repos.hooks]]
+id = "changelog-sections"
+name = "CHANGELOG.md's sections"
+language = "system"
+entry = "scripts/check-changelog.sh"
+files = '^CHANGELOG\.md$'
+pass_filenames = false
+
+# Packages that log silence zerolog in their tests, and log events take
+# typed fields, never a string built before the level check.
+[[repos.hooks]]
+id = "logging"
+name = "Logging (typed fields, silent tests)"
+language = "system"
+entry = "go run scripts/check-logs.go"
+files = '\.go$'
+pass_filenames = false
+
+# The subject: Conventional Commits, under 72 characters.
+[[repos.hooks]]
+id = "commit-msg"
+name = "Commit message"
+language = "system"
+entry = "scripts/check-commit-msg.sh"
+stages = ["commit-msg"]
 
 # Only the staged SVGs, as every hook takes; scripts/fetch-lucide-icons.sh
 # runs this hook on the icons it fetches. Pinned like golangci-lint.

@@ -45,7 +45,7 @@ func harness(a *app, w *mygo.Window) {
 }
 
 func logMemStats() {
-	for range time.Tick(2 * time.Second) {
+	for range time.Tick(2 * time.Second) { //nolint:forbidigo // the memprof harness logs while it measures
 		var m runtime.MemStats
 		runtime.ReadMemStats(&m)
 		fmt.Fprintf(

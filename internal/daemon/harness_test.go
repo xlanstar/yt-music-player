@@ -37,10 +37,12 @@ func (instantResolver) Resolve(_ context.Context, id string) (stream.Stream, err
 
 func (instantResolver) Forget(string) {}
 
-// clock is a Service's clock that the test moves.
+// clock is a Service's clock that the test moves; reads counts Now's
+// calls, one at least each time the loop runs.
 type clock struct {
-	mu  sync.Mutex
-	now time.Time
+	mu    sync.Mutex
+	now   time.Time
+	reads int
 }
 
 func newClock() *clock { return &clock{now: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)} }
@@ -48,7 +50,14 @@ func newClock() *clock { return &clock{now: time.Date(2026, 1, 2, 3, 4, 5, 0, ti
 func (c *clock) Now() time.Time {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.reads++
 	return c.now
+}
+
+func (c *clock) nowReads() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.reads
 }
 
 func (c *clock) set(t time.Time) {

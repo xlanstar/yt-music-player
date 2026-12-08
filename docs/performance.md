@@ -1,6 +1,18 @@
 # Performance
 
-Why the rules in `AGENTS.md` are what they are, and how to measure.
+The rules, why they are what they are, and how to measure.
+
+## Rules
+
+- Idle means no frames: no endless animations; animations while playing stop when unfocused or hidden ([Memory on macOS](#memory-on-macos)).
+- No tickers (`time.NewTicker`, `time.Tick`; golangci's forbidigo): wait on an event, or arm a one-shot timer only while needed.
+- Round images with `ui.Image(...).Radius()` ([Drawing](#drawing)).
+- Hover motion is an `AnimatePose`, whose frames only paint, where nothing inside clips: no `Transform`/`Scale`/`AnimatePose` on, or inside a rounded `Clip` around, anything that clips (painted covers but dots and stripes: `cover.clips`).
+- Key elements by string or int; box keys used every build once.
+- Don't remake per build what changes rarely: memoize it in `a.memo`; never copy a playlist's songs per build.
+- JSON keeps encoding/json/v2's defaults; an option only for a need a test or file format shows ([JSON](#json)).
+- Run `scripts/bench.sh` before and after performance-sensitive changes (`-against <rev>` does both: [benchmarks.md](benchmarks.md#comparing-time)).
+- Analyze binary size with `gsa` first: text or filtered JSON, not full symbol dumps or custom parsers ([benchmarks.md](benchmarks.md#attribution-with-gsa)).
 
 ## Measuring
 
@@ -46,7 +58,7 @@ Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt
 - gob keeps a connection's buffer as large as the largest frame it sent, as long as the front-end stays, so lists go in frames of 256 items at most ([docs/daemon.md](daemon.md#protocol)): a connection keeps 127 KB, not 1.42 MB, after a snapshot of 5000 queued or a reply of 5000 songs (`TestBudgetLiveConn`, `TestBudgetLiveReply`).
 - A call's songs go in parts too, gob's reader keeping the last frame it read until the next: after 5000 songs played, ytmd keeps 117 KB, not 1214, and the front-end 130, not 1427 (`TestBudgetLiveCall`).
 - Idle, a connection's two ends keep about 145 KB, each gob decoder, which compiles the whole Frame, about 48 of it: socket buffers are 512 B (a State event is 39), and the frame queues grow with bursts rather than to their 128 up front, which took 185 (`TestBudgetLiveIdle`).
-- Paused, ytmd wakes nothing (0 idle wake-ups over 10 s, a TUI connected): state goes out on changes; the save 2 s after a change, the stream's release a minute into a pause (`internal/playback`) and the heap's release 3 s after the last batch or that release are one-shot timers. Only Go's sysmon wakes it, about once a minute.
+- Paused, ytmd wakes nothing (0 idle wake-ups over 10 s, a TUI connected): state goes out on changes; the save 2 s after a change, the stream's release a minute paused (`internal/playback`) and the heap's release 3 s after the last batch or that release are one-shot timers (`TestPausedWakesNothing`). Only Go's sysmon wakes it, about once a minute.
 - ytmd's GOGC is 50 (`cmd/ytmd/main.go`): MyGo's audio output allocates 25–35 KB/s while a song plays, which `internal/quiet`, the loop asleep, never frees, so the heap stays at its goal, the live heap plus GOGC percent. 50 keeps ~2 MB less of ~25, for no measurable CPU; a memory limit would not help, the live heap growing with the song.
 - ytmd's GOMAXPROCS is at most 4 (`cmd/ytmd/main.go`), lowered only, the environment's winning. On an M4 Max's 16 cores it keeps ~0.7 MB less playing and paused (~17.9 → 17.2 MB) and 4 threads fewer, for the same CPU. Eight goroutines decoding JSON at once still never starve the audio (longest gap 33 ms of 43); 2 Ps would.
 - System frameworks stay: CoreFoundation's run loop serves Now Playing from start, and Security (the Keychain, read at start) links it anyway; MediaPlayer and AudioToolbox load as the first song plays, and Objective-C images never unload. Most of their pages are shared and clean (RSS, not footprint): CoreFoundation and MediaPlayer cost about 1 MB of footprint each.

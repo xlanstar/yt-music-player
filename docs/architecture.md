@@ -74,6 +74,16 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `rows.go` (the one song row), `access.go` (what screen readers read of a song row), `widgets.go`, `theme.go` (`th`), `art.go`, `phrase.go` (messages of string arguments in one allocation).
 - `icons.go` + `icons/`: Lucide SVGs, embedded; `mygo.json` ships them too.
 
+### Rules
+
+- Never call a `Source` or touch `a.cat` from a goroutine: fetch off-thread with `job.Job.Run`, whose `done` runs on the UI thread through `post`, dropped when stale, and merges.
+- Goroutines return plain values; loader, account, playback, artwork and settings change shared state only in posted funcs.
+- Every color, font size, spacing and radius comes from `th`, never literals (circles' and skeletons' geometry aside).
+- Pages read `a.fetches.Get`; failures show Retry, `Missing` shows `notFound`. Loading states are static (no shimmer).
+- Every word the user reads comes from `locales` (`locales.Play()`); names from YouTube and keys stay as they are. Text kept between builds is dropped when the language changes (`syncLanguage`); a message of string arguments said often is a `phrase`.
+- Icons only from Lucide, under Lucide's names, through `scripts/fetch-lucide-icons.sh`; a filled one is `mustFilledIcon`, never drawn by hand.
+- Long lists are one `ui.List` with the header as row 0.
+
 ## ytm and the TUI
 
 - `cmd/ytm`: the TUI without arguments, else one command to ytmd (`ytm help`; `commands.go`: one table dispatches, lists and says them), run against a fake daemon in tests; `testdata/status.json` holds `status --json`.

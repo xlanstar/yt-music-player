@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/ebitengine/purego"
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
@@ -15,7 +16,7 @@ func systemLanguages() (langs []string) {
 	// RegisterLibFunc panics on a missing symbol; the variables decide.
 	defer func() {
 		if r := recover(); r != nil {
-			log.Debug().Str("panic", fmt.Sprint(r)).Msg("ytm: preferred languages")
+			log.Debug().Func(func(e *zerolog.Event) { e.Str("panic", fmt.Sprint(r)) }).Msg("ytm: preferred languages")
 			langs = nil
 		}
 	}()

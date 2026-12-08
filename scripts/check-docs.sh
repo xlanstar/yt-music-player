@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Checks the docs' links (AGENTS.md, Conventions): every relative link and
 # anchor in the Markdown, every docs/<name>.md#anchor that code cites, page
-# names in kebab-case, docs/ never linking to roadmap/, and AGENTS.md
-# listing every page of docs/ and roadmap/ and every package of internal/.
+# names in kebab-case, docs/ never linking to roadmap/ nor code citing it,
+# roadmap/ pages under their docs/ page's headings, AGENTS.md listing every
+# page of docs/ and roadmap/, and docs/architecture.md every package.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -63,8 +64,21 @@ for f in $(files 'docs/*.md' 'roadmap/*.md'); do
 	grep -qF -- "\`$f\`" AGENTS.md || fail "AGENTS.md: $f missing from Documentation"
 done
 
+# A roadmap/ page's headings, its title aside, are its docs/ page's.
+headings() { awk '/^```/ { fence = !fence; next } !fence && /^##+ /' "$1"; }
+for f in $(files 'roadmap/*.md'); do
+	page=docs/${f#roadmap/}
+	if [ ! -e "$page" ]; then
+		fail "$f: no $page whose headings it follows"
+		continue
+	fi
+	while IFS= read -r h; do
+		grep -qxF -- "$h" < <(headings "$page") || fail "$f: \"$h\" is no heading of $page"
+	done < <(headings "$f")
+done
+
 for pkg in $(files 'internal/*.go' ':!:**/testdata/**' | xargs -n1 dirname | sort -u); do
-	grep -qF -- "\`${pkg##*/}\`" AGENTS.md || fail "AGENTS.md: $pkg missing from Architecture"
+	grep -qF -- "\`${pkg##*/}\`" docs/architecture.md || fail "docs/architecture.md: $pkg missing"
 done
 
 # Relative links in Markdown outside code fences: [text](path#anchor).
@@ -97,5 +111,10 @@ while IFS=: read -r f line ref; do
 	target "$f:$line" "${ref#?}"
 done < <(git grep -nIoE '(^|[^/[:alnum:].])docs/[a-z0-9-]+\.md(#[a-z0-9_-]+)?' -- \
 	':!:docs/' ':!:roadmap/' ':!:CHANGELOG.md' ':!:.agents/' | sed -E 's/^([^:]+:[0-9]+:)(docs\/)/\1 \2/')
+
+# Code cites only docs/, never roadmap/.
+while IFS= read -r hit; do
+	fail "$hit: code cites roadmap/; cite only docs/"
+done < <(git grep -nIoE '(^|[^/[:alnum:].])roadmap/[a-z0-9-]+\.md' -- ':!:*.md' ':!:.agents/' || true)
 
 exit "$status"
