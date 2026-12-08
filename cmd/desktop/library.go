@@ -48,7 +48,7 @@ func libraryPath(tab libraryTab) string {
 }
 
 func (a *app) libraryHeader(c *ui.Context, tab libraryTab) {
-	ui.Column(c).Padding(0, rowBleed).Gap(th.Space(6)).Margin(0, 0, th.Space(6), 0).Children(func() {
+	ui.Column(c).Padding(0, rowBleed).Gap(th.Space(6)).MarginBottom(th.Space(6)).Children(func() {
 		ui.Row(c).Gap(th.Space(4)).AlignItems(ui.Center).Children(func() {
 			heading(c, locales.NavLibrary(), th.Type.Page, 1).Grow(1)
 			pill(c, "sort", nil, locales.RecentlyAdded(), pillOpts{style: pillGhost, size: pillMedium})
@@ -186,7 +186,7 @@ func cardGrid(c *ui.Context, state *ui.ListState, w float32, count int, header f
 	pageList(c, state, th.Space(1), (count+cols-1)/cols, nil, header, func(row int) {
 		grid := ui.Grid(c).Columns(cols).GapX(libraryGap()).Padding(0, rowBleed)
 		if row > 0 {
-			grid.Margin(th.Space(7), 0, 0, 0)
+			grid.MarginTop(th.Space(7))
 		}
 		grid.Children(func() {
 			for i := row * cols; i < min(count, (row+1)*cols); i++ {

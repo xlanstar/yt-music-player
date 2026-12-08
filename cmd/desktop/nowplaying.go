@@ -18,7 +18,7 @@ func (a *app) nowPlaying(c *ui.Context, offset float32) {
 	panel := ui.Column(c).Width(th.Layout.Panel).Shrink(0).Radius(th.Layout.PanelRadius).Clip().
 		Background(th.Color.Panel)
 	if offset != 0 {
-		panel.Margin(0, 0, 0, offset)
+		panel.MarginLeft(offset)
 	}
 	b := &a.bar
 	b.tint = panel.AnimateColor("tint", cv.to, ui.Smooth)
@@ -92,8 +92,8 @@ func (a *app) queueView(c *ui.Context) {
 			more := iconButton(c, "more", icMore, locales.More(), btnChrome, iconOpts{isDisabled: s.ID == ""})
 			more.PopoverMenuButton(func(m *ui.Menu) { a.nowPlayingMenu(m, &s) }, endMenu)
 		})
-		ui.Column(c).Gap(th.Space(1)).Margin(th.Space(1.5), 0, 0, 0).Children(func() {
-			ui.Row(c).AlignItems(ui.Center).Margin(0, 0, th.Space(2), 0).Children(func() {
+		ui.Column(c).Gap(th.Space(1)).MarginTop(th.Space(1.5)).Children(func() {
+			ui.Row(c).AlignItems(ui.Center).MarginBottom(th.Space(2)).Children(func() {
 				eyebrow(c, locales.UpNext()).Grow(1)
 				ui.Row(c).Gap(th.Space(1.5)).AlignItems(ui.Center).Children(func() {
 					ui.Icon(c, icRadio).Size(13, 13).TextColor(th.Color.Faint)

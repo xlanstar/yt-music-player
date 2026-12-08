@@ -12,7 +12,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/ebitengine/purego v0.11.3
-	github.com/egoist/mygo v0.10.0
+	github.com/egoist/mygo v0.11.1
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/pion/opus v0.1.0
 	github.com/rs/zerolog v1.35.1

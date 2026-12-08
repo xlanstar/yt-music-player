@@ -134,7 +134,7 @@ func scrollPage(c *ui.Context, page func()) {
 func message(c *ui.Context, icon *ui.SVG, title, body string, level int, more func()) {
 	ui.Column(c).Padding(th.Space(24), th.Layout.Page).Gap(th.Space(2.5)).AlignItems(ui.Center).Children(func() {
 		if icon != nil {
-			badge := ui.Box(c).Size(72, 72).Radius(36).Center().Background(th.Color.Raised).Margin(0, 0, th.Space(2), 0)
+			badge := ui.Box(c).Size(72, 72).Radius(36).Center().Background(th.Color.Raised).MarginBottom(th.Space(2))
 			badge.Children(func() { ui.Icon(c, icon).Size(28, 28).TextColor(th.Color.Muted) })
 		}
 		heading(c, title, th.Type.Message, level).TextAlign(ui.Center)
@@ -153,7 +153,7 @@ func notFound(c *ui.Context) {
 
 func loadFailed(c *ui.Context, title string, err error, retry func()) {
 	message(c, nil, title, err.Error(), 1, func() {
-		if pill(c, "retry", nil, locales.Retry(), pillOpts{style: pillLight}).Margin(th.Space(3), 0, 0, 0).Clicked() {
+		if pill(c, "retry", nil, locales.Retry(), pillOpts{style: pillLight}).MarginTop(th.Space(3)).Clicked() {
 			retry()
 		}
 	})

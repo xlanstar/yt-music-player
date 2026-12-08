@@ -107,7 +107,7 @@ func trendingColumns(w float32) int { return columnsFor(w, 380, 1, 2) }
 
 func exploreSkeleton(c *ui.Context, w float32) {
 	size := th.Layout.Sized()
-	loadingStatus(c).Margin(0, 0, -th.Space(6), 0)
+	loadingStatus(c).MarginBottom(-th.Space(6))
 	ui.Column(c).Gap(th.Space(4)).Children(func() {
 		bone(c, 200, 22, 8)
 		cols := moodColumns(w)

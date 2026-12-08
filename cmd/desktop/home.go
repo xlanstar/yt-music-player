@@ -245,7 +245,7 @@ func (a *app) hero(c *ui.Context, w float32, sh *catalog.Shelf, itemIndex int) {
 				ui.Text(c, playlist.Owner).FontSize(th.Type.Title).LineHeight(1.45).TextColor(col.Light.Alpha(0.78)).
 					MaxWidth(420).MaxLines(2)
 			}
-			ui.Row(c).Gap(th.Space(2.5)).Margin(th.Space(2.5), 0, 0, 0).Children(func() {
+			ui.Row(c).Gap(th.Space(2.5)).MarginTop(th.Space(2.5)).Children(func() {
 				if pill(c, "hero-play", icPlay, locales.Play(), pillOpts{style: pillLight}).Clicked() {
 					a.playPlaylist(playlist.ID)
 				}
@@ -316,7 +316,7 @@ func artOf(it catalog.Item) catalog.Art {
 // homeSkeleton mirrors the feed's shape: the hero, a song shelf, a card shelf.
 func homeSkeleton(c *ui.Context, w float32) {
 	size := th.Layout.Sized()
-	loadingStatus(c).Margin(0, 0, -th.Space(6), 0)
+	loadingStatus(c).MarginBottom(-th.Space(6))
 	bone(c, 0, heroHeight, th.Radius.Hero)
 	ui.Column(c).Gap(th.Space(4)).Children(func() {
 		bone(c, 120, 11, 5)
@@ -324,7 +324,7 @@ func homeSkeleton(c *ui.Context, w float32) {
 		cols := songShelfColumns(w)
 		ui.Grid(c).Columns(cols).GapX(th.Space(4)).GapY(th.Space(0.5)).Children(func() {
 			for range cols * 4 {
-				ui.Row(c).Padding(0, 0, th.Space(4.5), 0).Gap(th.Space(3.5)).AlignItems(ui.Center).Children(func() {
+				ui.Row(c).PaddingBottom(th.Space(4.5)).Gap(th.Space(3.5)).AlignItems(ui.Center).Children(func() {
 					bone(c, size.RowArt, size.RowArt, th.Radius.Thumb)
 					boneLines(c, 160, 110)
 				})

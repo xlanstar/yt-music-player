@@ -33,7 +33,7 @@ func (a *app) accountButton(c *ui.Context) {
 		return
 	}
 	user, name := a.session.Account(), a.session.DisplayName()
-	button := ui.ButtonBase(c.Key("account")).Size(34, 34).Radius(17).Center().Margin(0, 0, 0, th.Space(1.5)).
+	button := ui.ButtonBase(c.Key("account")).Size(34, 34).Radius(17).Center().MarginLeft(th.Space(1.5)).
 		Label(user.Name).Cursor(ui.CursorPointer).KeepFocus()
 	tip(c, button, name, "")
 	button.Children(func() {
@@ -144,7 +144,7 @@ func step(c *ui.Context, number int, text string, runs func()) {
 
 func (a *app) signedOutPage(c *ui.Context, icon *ui.SVG, title, body string) {
 	signIn := func() {
-		if pill(c, "sign-in-page", nil, locales.SignIn(), pillOpts{style: pillLight}).Margin(th.Space(3), 0, 0, 0).Clicked() {
+		if pill(c, "sign-in-page", nil, locales.SignIn(), pillOpts{style: pillLight}).MarginTop(th.Space(3)).Clicked() {
 			a.openSignIn()
 		}
 	}
@@ -219,7 +219,7 @@ func toasts(c *ui.Context) {
 		bottom = th.Space(6)
 	}
 	ui.ToastViewportBase(c, func(viewport ui.Element, list []ui.Toast) {
-		viewport.Padding(0, 0, bottom, 0).AlignItems(ui.Center).Gap(th.Space(2))
+		viewport.PaddingBottom(bottom).AlignItems(ui.Center).Gap(th.Space(2))
 		for _, item := range list {
 			toast := ui.ToastBase(c, item)
 			toast.Root.Row().AlignItems(ui.Center).Gap(th.Space(4)).

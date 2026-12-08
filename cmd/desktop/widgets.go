@@ -387,7 +387,7 @@ func pageTitle(c *ui.Context, eyebrowText, title string) {
 // sectionHeader reports whether its action was clicked.
 func sectionHeader(c *ui.Context, key any, eyebrowText, title, action string) bool {
 	clicked := false
-	ui.Row(c).AlignItems(ui.End).Gap(th.Space(4)).Margin(0, 0, th.Space(4), 0).Children(func() {
+	ui.Row(c).AlignItems(ui.End).Gap(th.Space(4)).MarginBottom(th.Space(4)).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(1)).Children(func() {
 			if eyebrowText != "" {
 				eyebrow(c, eyebrowText)

@@ -79,7 +79,7 @@ func (a *app) queuePage(c *ui.Context, w float32) {
 }
 
 func (a *app) queueHeader(c *ui.Context, meta string) {
-	ui.Row(c).Padding(0, rowBleed).Gap(th.Space(4)).AlignItems(ui.End).Margin(0, 0, th.Space(6), 0).Children(func() {
+	ui.Row(c).Padding(0, rowBleed).Gap(th.Space(4)).AlignItems(ui.End).MarginBottom(th.Space(6)).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(2)).Children(func() {
 			heading(c, locales.Queue(), th.Type.Page, 1).SingleLine()
 			ui.Text(c, meta).FontSize(th.Type.Label).TextColor(th.Color.Muted).SingleLine()

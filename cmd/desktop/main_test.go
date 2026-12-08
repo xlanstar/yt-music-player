@@ -226,6 +226,20 @@ func TestHistoryKeys(t *testing.T) {
 	wantPath(t, a, pathHome)
 }
 
+// Back with nowhere to go is disabled, yet its tip still names its keys.
+func TestDisabledBackShowsItsTip(t *testing.T) {
+	a := idleApp(t)
+	tt := newTester(a)
+	r := find(t, tt, "Back")
+	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	for range 20 {
+		tt.Advance(100 * time.Millisecond)
+	}
+	if want := "Back (" + hints.back + ")"; !tt.HasText(want) {
+		t.Errorf("no %q, texts %q", want, tt.Texts())
+	}
+}
+
 func TestAlbumPage(t *testing.T) {
 	a, q := testApp(t)
 	tt := newTester(a)

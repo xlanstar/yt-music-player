@@ -7,6 +7,17 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Added
 
 - On Linux, the desktop's player controls, notifications and lock screens show the playing song's cover (MPRIS `mpris:artUrl`).
+- When the app closes on a crash, it writes why to `crash.log`: on macOS in `~/Library/Logs/YT Music Player/`, elsewhere in `YT Music Player/logs/` of the user's settings folder.
+
+### Changed
+
+- Disabled buttons show their tooltips too, as Back and Forward with nowhere to go.
+- Space clicks a focused button as the key comes up, as the system's buttons do, rather than as it goes down.
+- On Windows and Linux, tooltips write arrow keys as the menus do: Ctrl+Right rather than Ctrl+→.
+
+### Fixed
+
+- On Windows, Settings > Apps shows the version the app updated itself to, not the one first installed.
 
 ## [0.4.1] - 2026-12-02
 

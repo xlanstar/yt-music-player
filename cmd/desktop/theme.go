@@ -114,7 +114,7 @@ func tip(c *ui.Context, e ui.Element, text, keys string) {
 		bubble.MaxWidth(t.Space(80)).Padding(t.Space(1.25), t.Space(2)).Radius(t.Space(1.25)).
 			Background(t.Inverse).TextColor(t.InverseText).FontSize(t.FontSize-1).
 			Shadow(0, 2, 8, 0, th.Color.Shadow.Alpha(0.2)).
-			AttachTo(e, ui.AnchorTop, ui.AnchorBottom).Margin(0, 0, t.Space(1.5), 0)
+			AttachTo(e, ui.AnchorTop, ui.AnchorBottom).MarginBottom(t.Space(1.5))
 		bubble.Children(func() {
 			if keys != "" {
 				text = locales.ShortcutHint(text, keys)
@@ -127,15 +127,14 @@ func tip(c *ui.Context, e ui.Element, text, keys string) {
 // hints names the shortcuts as the platform's menus write them; Play's,
 // the space bar, is a word: locales.KeySpace.
 var hints = func() (h struct{ next, prev, search, back, forward, appearance, remove string }) {
+	h.next, h.prev = ui.ShortcutText(ui.Cmd, ui.KeyRight), ui.ShortcutText(ui.Cmd, ui.KeyLeft)
+	h.search, h.appearance = ui.ShortcutText(ui.Cmd, ui.KeyK), ui.ShortcutText(ui.Cmd, ui.KeyComma)
+	h.remove = ui.ShortcutText(0, ui.KeyBackspace)
+	// The router's own keys (ui.Router).
+	h.back, h.forward = ui.ShortcutText(ui.Alt, ui.KeyLeft), ui.ShortcutText(ui.Alt, ui.KeyRight)
 	if runtime.GOOS == "darwin" {
-		h.next, h.prev, h.search = "⌘→", "⌘←", "⌘K"
-		h.back, h.forward, h.appearance = "⌘[", "⌘]", "⌘,"
-		h.remove = "⌫"
-		return h
+		h.back, h.forward = ui.ShortcutText(ui.Super, ui.KeyBracketLeft), ui.ShortcutText(ui.Super, ui.KeyBracketRight)
 	}
-	h.next, h.prev, h.search = "Ctrl+→", "Ctrl+←", "Ctrl+K"
-	h.back, h.forward, h.appearance = "Alt+←", "Alt+→", "Ctrl+,"
-	h.remove = "Backspace"
 	return h
 }()
 

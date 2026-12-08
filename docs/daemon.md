@@ -93,6 +93,8 @@ AF_UNIX stream sockets on every OS (Windows 10 1803+), one gob stream per direct
 
 ytmd and ytm log to `<cache>/logs/` (ytm's TUI owns the terminal): 1 MiB a file, then it becomes `<name>.1.log`, replacing the one before. `YT_LOG` sets the level (default `warn`); a front-end passes its own to the ytmd it starts, while one started at login logs at `warn`: `YT_LOG=debug ytm daemon restart` changes it.
 
+The Desktop logs to its standard error. MyGo writes a packaged Desktop's crash, the panic that ends it, to `crash.log` in its logs directory (`mygo.PathLogs`): `~/Library/Logs/YT Music Player/` on macOS, `os.UserConfigDir()/YT Music Player/logs/` elsewhere.
+
 ## Start at login
 
 Off by default; Desktop's settings (*Start background player at login*) or `ytm autostart on|off|status`. Switching decides only the next login, never starts or stops ytmd now. Desktop and ytm repair the entry's path at start, as the app may move.

@@ -81,7 +81,7 @@ func (a *app) searchBox(c *ui.Context, roomy bool) {
 			return
 		}
 		ui.Text(c, hints.search).FontSize(th.Type.Caption).FontWeight(600).TextColor(th.Color.Faint).
-			Padding(th.Space(0.75), th.Space(1.75)).Margin(0, th.Space(1.5), 0, 0).
+			Padding(th.Space(0.75), th.Space(1.75)).MarginRight(th.Space(1.5)).
 			Radius(th.Radius.Thumb).Border(1, th.Color.Line)
 	})
 }

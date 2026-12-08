@@ -77,7 +77,7 @@ func (a *app) foundSongs(c *ui.Context, w float32, songs []catalog.Song) {
 			a.topResult(c, songs[0])
 		})
 		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(1.5)).Children(func() {
-			heading(c, locales.Songs(), th.Type.Minor, 2).Margin(0, 0, th.Space(2), 0)
+			heading(c, locales.Songs(), th.Type.Minor, 2).MarginBottom(th.Space(2))
 			ui.Column(c).Margin(0, -th.Space(2)).FocusGroup(ui.Vertical).Children(func() {
 				for _, s := range songs[:min(4, len(songs))] {
 					a.songRow(c, s, songRowOpts{art: th.Layout.Sized().RowArt, showsAlbum: true, hasActions: true})

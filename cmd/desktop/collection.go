@@ -123,7 +123,7 @@ func (a *app) collectionPage(c *ui.Context, w float32, col collection) {
 				ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(2.5)).Children(func() {
 					eyebrow(c, col.eyebrow)
 					heading(c, col.title, ty.Display, 1).MaxLines(2).LineHeight(1.05)
-					ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Center).Margin(th.Space(1), 0, 0, 0).Children(func() {
+					ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Center).MarginTop(th.Space(1)).Children(func() {
 						ui.Avatar(c, col.owner, nil).Size(22, 22)
 						ui.Text(c, col.owner).FontSize(ty.Label).FontWeight(600).SingleLine()
 						ui.Text(c, col.meta).FontSize(ty.Label).TextColor(th.Color.Muted).SingleLine()
@@ -361,7 +361,7 @@ func (a *app) songTable(c *ui.Context, state *ui.ListState, t *songTable, w, top
 
 func tableHead(c *ui.Context, showAlbum bool, albumWidth float32) {
 	ui.Row(c).Height(36).Padding(0, th.Space(3)).Gap(th.Space(4)).AlignItems(ui.Center).
-		BorderWidth(0, 0, 1, 0).BorderColor(th.Color.Line).Margin(0, 0, th.Space(2), 0).
+		BorderWidth(0, 0, 1, 0).BorderColor(th.Color.Line).MarginBottom(th.Space(2)).
 		TextColor(th.Color.Faint).FontSize(th.Type.Small).FontWeight(600).Children(func() {
 		ui.Text(c, "#").Width(numberColumn).TextAlign(ui.Center)
 		ui.Text(c, locales.ColumnTitle()).LetterSpacing(1).Grow(1)
