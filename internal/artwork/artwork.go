@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"yt-music-player/internal/arturl"
 	"yt-music-player/internal/httpclient"
 )
 
@@ -255,7 +256,7 @@ func (l *Loader) work() {
 }
 
 func (l *Loader) load(k key) (*Image, error) {
-	u := SizedURL(k.url, k.px)
+	u := arturl.Sized(k.url, k.px, arturl.WebP)
 	data, err := l.fetch(u)
 	if err != nil {
 		return nil, err

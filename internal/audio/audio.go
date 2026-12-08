@@ -55,6 +55,8 @@ type Info struct {
 	Title, Artist, Album string
 	// Seconds is the catalog's length, used until the stream reports one.
 	Seconds float64
+	// ArtURL is the cover's, for MPRIS; empty without one.
+	ArtURL string
 }
 
 // Kind is the kind of an Event.

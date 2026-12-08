@@ -24,7 +24,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `auth`: browser-cookie credentials and their store (Keychain on macOS).
 - `stream`: resolves a song's Opus stream; `webm`: an audio track's frames out of WebM.
 - `audio`: the engine (fetches, decodes Opus in Go, plays through MyGo's `audio`; Now Playing on macOS, MPRIS on Linux) and `Fake`.
-- `artwork`: thumbnail loader with memory and disk caches.
+- `artwork`: thumbnail loader with memory and disk caches; `arturl`: cover URLs sized where the host allows, apart so ytmd sizes MPRIS's cover without image decoders.
 - `httpclient`: a process's HTTP client, tuned for YouTube's hosts, through the system's proxy (MyGo's `netproxy`).
 
 ## The background player

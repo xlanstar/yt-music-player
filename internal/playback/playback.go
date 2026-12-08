@@ -17,6 +17,7 @@ import (
 	"context"
 	"errors"
 	"time"
+	"yt-music-player/internal/arturl"
 	"yt-music-player/internal/audio"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/job"
@@ -228,6 +229,19 @@ func expiring(s stream.Stream) bool {
 	return !s.Expires.IsZero() && time.Until(s.Expires) < expirySlack
 }
 
+// artPx is the size of the cover given the system's media controls:
+// YouTube Music's largest, as sharp as their widgets show.
+const artPx = 544
+
+// artURL is a's for the system's media controls, in JPEG, which they all
+// decode; empty for a generated cover.
+func artURL(a catalog.Art) string {
+	if !a.IsURL() {
+		return ""
+	}
+	return arturl.Sized(string(a), artPx, arturl.JPEG)
+}
+
 // currentSong is the zero Song when the queue is empty.
 func (pb *Playback) currentSong() catalog.Song {
 	s, _ := pb.cat.Song(pb.player.Current())
@@ -282,7 +296,7 @@ func (pb *Playback) resolved(s stream.Stream, err error) {
 	pb.loads++
 	pb.engine.SetInfo(audio.Info{
 		Title: song.Title, Artist: song.Artist, Album: song.Album,
-		Seconds: float64(song.Seconds),
+		Seconds: float64(song.Seconds), ArtURL: artURL(song.Art),
 	})
 	pb.engine.Load(audio.Media{URL: s.URL, Seconds: s.Seconds, Header: s.Header}, p.Position())
 	pb.pos, pb.release.holds = p.Position(), true

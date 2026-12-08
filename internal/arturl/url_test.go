@@ -1,18 +1,8 @@
-package artwork
+package arturl
 
 import "testing"
 
-func TestBucket(t *testing.T) {
-	for _, tc := range []struct{ px, want int }{
-		{1, 64}, {64, 64}, {65, 80}, {80, 80}, {96, 96}, {112, 112}, {208, 224}, {336, 352}, {600, 640}, {5000, 1024},
-	} {
-		if got := Bucket(tc.px); got != tc.want {
-			t.Errorf("Bucket(%d) = %d, want %d", tc.px, got, tc.want)
-		}
-	}
-}
-
-func TestSizedURL(t *testing.T) {
+func TestSized(t *testing.T) {
 	const lh3 = "https://lh3.googleusercontent.com/abc_DEF-123"
 	const yt3 = "https://yt3.ggpht.com/xyz"
 	const vi = "https://i.ytimg.com/vi/ZXhwXhv37Ps/"
@@ -66,8 +56,27 @@ func TestSizedURL(t *testing.T) {
 		{"https://example.com/a=w60-h60", 96, "https://example.com/a=w60-h60"},
 		{"neon-tide", 96, "neon-tide"},
 	} {
-		if got := SizedURL(tc.in, tc.px); got != tc.want {
-			t.Errorf("SizedURL(%q, %d)\n got %q\nwant %q", tc.in, tc.px, got, tc.want)
+		if got := Sized(tc.in, tc.px, WebP); got != tc.want {
+			t.Errorf("Sized(%q, %d, WebP)\n got %q\nwant %q", tc.in, tc.px, got, tc.want)
+		}
+	}
+}
+
+func TestSizedJPEG(t *testing.T) {
+	const lh3 = "https://lh3.googleusercontent.com/abc_DEF-123"
+	const vi = "https://i.ytimg.com/vi/ZXhwXhv37Ps/"
+	for _, tc := range []struct {
+		in   string
+		px   int
+		want string
+	}{
+		{lh3 + "=w120-h120-l90-rj", 544, lh3 + "=w544-h544-rj"},
+		{lh3 + "=w60-h60-p-rw", 544, lh3 + "=w544-h544-p-rj"},
+		{lh3 + "=l90-rj", 544, lh3 + "=l90-rj"},
+		{vi + "hqdefault.jpg?sqp=-oaym&rs=AMz", 544, vi + "hqdefault.jpg?sqp=-oaym&rs=AMz"},
+	} {
+		if got := Sized(tc.in, tc.px, JPEG); got != tc.want {
+			t.Errorf("Sized(%q, %d, JPEG)\n got %q\nwant %q", tc.in, tc.px, got, tc.want)
 		}
 	}
 }

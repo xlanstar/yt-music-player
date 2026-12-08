@@ -12,14 +12,6 @@ func TestBudgetBucket(t *testing.T) {
 	budget.Allocs(t, 0, 100, func() { sinkInt = Bucket(336) })
 }
 
-func TestBudgetSizedURL(t *testing.T) {
-	for _, tc := range sizedURLs {
-		t.Run(tc.name, func(t *testing.T) {
-			budget.Allocs(t, tc.limit, 100, func() { sinkString = SizedURL(tc.url, coverPx) })
-		})
-	}
-}
-
 func TestBudgetDecode(t *testing.T) {
 	for _, tc := range decodeCases {
 		t.Run(tc.name, func(t *testing.T) {

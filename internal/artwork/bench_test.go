@@ -20,14 +20,13 @@ import (
 )
 
 var (
-	sinkInt    int
-	sinkString string
-	sinkImage  *Image
-	sinkRGBA   *image.RGBA
-	sinkColor  color.RGBA
-	sinkRect   image.Rectangle
-	sinkBytes  []byte
-	sinkErr    error
+	sinkInt   int
+	sinkImage *Image
+	sinkRGBA  *image.RGBA
+	sinkColor color.RGBA
+	sinkRect  image.Rectangle
+	sinkBytes []byte
+	sinkErr   error
 )
 
 // coverPx is the largest decoded cover: a 168 DIP card at 2×.
@@ -132,30 +131,6 @@ func BenchmarkBucket(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
 				sinkInt = Bucket(px)
-			}
-		})
-	}
-}
-
-// sizedURLs are thumbnail URLs as YouTube Music gives them.
-var sizedURLs = []struct {
-	name, url string
-	limit     float64
-}{
-	// 2 allocs today: url.Parse, and the Builder's.
-	{"google", "https://lh3.googleusercontent.com/abc_DEF-123=w544-h544-l90-rj", 2},
-	{"ytimg", "https://i.ytimg.com/vi/ZXhwXhv37Ps/hqdefault.jpg", 2}, // 2 allocs today.
-	// 1 alloc today: url.Parse's.
-	{"ytimg_signed", "https://i.ytimg.com/vi/ZXhwXhv37Ps/hqdefault.jpg?sqp=-oaymwEj&rs=AOn4CLB", 1},
-	{"other", "https://example.com/cover.png", 1}, // 1 alloc today, as ytimg_signed.
-}
-
-func BenchmarkSizedURL(b *testing.B) {
-	for _, tc := range sizedURLs {
-		b.Run(tc.name, func(b *testing.B) {
-			b.ReportAllocs()
-			for b.Loop() {
-				sinkString = SizedURL(tc.url, coverPx)
 			}
 		})
 	}

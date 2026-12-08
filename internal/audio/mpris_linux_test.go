@@ -24,7 +24,7 @@ func TestMPRIS(t *testing.T) {
 	}
 	t.Cleanup(c.close)
 	c.publish(nowPlaying{
-		Title: "Tone", Artist: "ffmpeg", Album: "Tests",
+		Title: "Tone", Artist: "ffmpeg", Album: "Tests", ArtURL: "https://example.com/tone.jpg",
 		duration: 6, elapsed: 2, state: statePlaying, isAdvancing: true,
 	})
 	obj := client.Object(mprisName, mprisPath)
@@ -37,7 +37,7 @@ func TestMPRIS(t *testing.T) {
 		t.Errorf("PlaybackStatus %v", s)
 	}
 	md, _ := props["Metadata"].Value().(map[string]dbus.Variant)
-	if md["xesam:title"].Value() != "Tone" || md["mpris:length"].Value() != int64(6e6) {
+	if md["xesam:title"].Value() != "Tone" || md["mpris:length"].Value() != int64(6e6) || md["mpris:artUrl"].Value() != "https://example.com/tone.jpg" {
 		t.Errorf("Metadata %v", md)
 	}
 	if pos, _ := props["Position"].Value().(int64); pos < 2e6 || pos > 3e6 {

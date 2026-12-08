@@ -149,7 +149,8 @@ func TestLoadsAndPlays(t *testing.T) {
 	x.run(t)
 	// The mock starts part-way into the song.
 	x.wantCalls(t, "volume 0.7", "load https://audio/"+first+" at 84", "play")
-	if x.f.Info.Title == "" || x.f.Info.Seconds == 0 {
+	// The placeholder's covers are generated, so it gives none.
+	if x.f.Info.Title == "" || x.f.Info.Seconds == 0 || x.f.Info.ArtURL != "" {
 		t.Errorf("info %+v", x.f.Info)
 	}
 	x.turn(90)
@@ -178,6 +179,19 @@ func TestLoadsAndPlays(t *testing.T) {
 	// The song left is as long as the catalog says.
 	if got := x.pb.SongLength(song); got != float64(song.Seconds) {
 		t.Errorf("length of the song left %v, want the catalog's %d", got, song.Seconds)
+	}
+}
+
+func TestGivesTheCover(t *testing.T) {
+	x := newFixture(&instantResolver{})
+	song, _ := x.cat.Song(x.player.Current())
+	song.Art = "https://lh3.googleusercontent.com/cover=w120-h120-l90-rj"
+	x.cat.Add([]catalog.Song{song}, nil, nil)
+	x.player.Resume()
+	x.pb.Follow()
+	x.run(t)
+	if want := "https://lh3.googleusercontent.com/cover=w544-h544-rj"; x.f.Info.ArtURL != want {
+		t.Errorf("cover %q, want %q", x.f.Info.ArtURL, want)
 	}
 }
 

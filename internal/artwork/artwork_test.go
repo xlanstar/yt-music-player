@@ -163,7 +163,7 @@ func TestKeysOfOneURLShareADownload(t *testing.T) {
 		s.mu.Lock()
 		s.gate = make(chan struct{})
 		s.mu.Unlock()
-		// Two sizes of a URL that SizedURL leaves unchanged.
+		// Two sizes of a URL that arturl.Sized leaves unchanged.
 		l.Get(u, 96)
 		l.Get(u, 576)
 		synctest.Wait()

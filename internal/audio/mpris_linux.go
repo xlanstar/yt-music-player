@@ -146,6 +146,9 @@ func (m *mpris) metadataLocked() map[string]dbus.Variant {
 	if m.np.Album != "" {
 		md["xesam:album"] = dbus.MakeVariant(m.np.Album)
 	}
+	if m.np.ArtURL != "" {
+		md["mpris:artUrl"] = dbus.MakeVariant(m.np.ArtURL)
+	}
 	if m.np.duration > 0 {
 		md["mpris:length"] = dbus.MakeVariant(micros(m.np.duration))
 	}
