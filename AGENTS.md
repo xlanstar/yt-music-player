@@ -47,7 +47,7 @@ The data flow, the Desktop's files and each package in full: `docs/architecture.
   - `innertube`: InnerTube transport, knowing nothing about music; `ytmusic`: `catalog.Source` over it, tested offline against `testdata/`.
   - `auth`: browser-cookie credentials and their store (Keychain on macOS).
   - `stream`: a song's Opus stream; `webm`: its frames out of WebM; `audio`: the engine, Now Playing, MPRIS, and `Fake`.
-  - `artwork`: thumbnails, with memory and disk caches; `httpclient`: a process's HTTP client, through the system's proxy.
+  - `artwork`: thumbnails, with memory and disk caches; `arturl`: their URLs, sized where the host allows; `httpclient`: a process's HTTP client, through the system's proxy.
 - The background player:
   - `loop`: ytmd's run queue; `daemon`: ytmd's service on it, serving `api` over `ipc`.
   - `player`: queue, shuffle, repeat, volume; `playback`: drives the engine from the player.

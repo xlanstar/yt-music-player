@@ -1,4 +1,8 @@
-package artwork
+// Package arturl sizes cover URLs where the host allows: Google's image
+// hosts scale to any size, YouTube's video thumbnails come in a few. Apart
+// from artwork, so ytmd sizes the cover it gives the system's media
+// controls without linking image decoders.
+package arturl
 
 import (
 	"net/url"
@@ -6,34 +10,26 @@ import (
 	"strings"
 )
 
-// buckets are the pixel sizes images are fetched and kept at, so a grid
-// resized by a pixel, or one cover at slightly different sizes, shares an
-// image. Steps of at most an eighth keep images at most a quarter larger
-// than shown.
-var buckets = [...]int{64, 80, 96, 112, 128, 160, 192, 224, 256, 288, 320, 352, 384, 448, 512, 576, 640, 768, 896, 1024}
+// Format is the encoding asked of Google's image hosts.
+type Format uint8
 
-// Bucket returns the size in pixels to fetch an image shown px pixels
-// wide at: the next bucket up, or the largest.
-func Bucket(px int) int {
-	for _, b := range buckets {
-		if px <= b {
-			return b
-		}
-	}
-	return buckets[len(buckets)-1]
-}
+const (
+	// WebP is sharper and smaller than their JPEG, for those who decode it.
+	WebP Format = iota
+	// JPEG is for others, such as the system's media controls.
+	JPEG
+)
 
-// SizedURL returns u resized for px pixels where the host allows: Google's
-// image hosts scale to any size, YouTube's video thumbnails come in a few.
+// Sized returns u resized for px pixels, in f where the host chooses.
 // Other URLs come back unchanged.
-func SizedURL(u string, px int) string {
+func Sized(u string, px int, f Format) string {
 	parsed, err := url.Parse(u)
 	if err != nil {
 		return u
 	}
 	switch host := parsed.Hostname(); {
 	case strings.HasSuffix(host, ".googleusercontent.com") || strings.HasSuffix(host, ".ggpht.com"):
-		return googleSized(u, px)
+		return googleSized(u, px, f)
 	case host == "i.ytimg.com" || strings.HasSuffix(host, ".ytimg.com") || host == "img.youtube.com":
 		end := len(u)
 		if i := strings.IndexAny(u, "?#"); i >= 0 {
@@ -48,9 +44,9 @@ func SizedURL(u string, px int) string {
 
 // googleSized rewrites the size options after the last '=' of a Google
 // image URL, as "=w544-h544-l90-rj" or "=s120", keeping the others (l90 is
-// the JPEG quality, rj the format), but those two, which become "rw": WebP
-// at the host's default quality, sharper than "l90-rj" and smaller.
-func googleSized(u string, px int) string {
+// the JPEG quality, rj the format), but those two, which become f's at the
+// host's default quality.
+func googleSized(u string, px int, f Format) string {
 	end := len(u)
 	if i := strings.IndexAny(u, "?#"); i >= 0 {
 		end = i
@@ -64,6 +60,10 @@ func googleSized(u string, px int) string {
 	n := strconv.AppendInt(num[:0], int64(px), 10)
 	var b strings.Builder
 	b.Grow(len(u) + len("w-h-rw") + 2*len(n))
+	format := "-rw"
+	if f == JPEG {
+		format = "-rj"
+	}
 	b.WriteString(base)
 	b.WriteString("=w")
 	b.Write(n)
@@ -82,7 +82,7 @@ func googleSized(u string, px int) string {
 		b.WriteByte('-')
 		b.WriteString(opt)
 	}
-	b.WriteString("-rw")
+	b.WriteString(format)
 	b.WriteString(u[end:])
 	return b.String()
 }

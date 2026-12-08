@@ -335,6 +335,20 @@ BenchmarkJoin/library-2000-16 ns/op 100279 100029 112766 105889 99513 104085
 BenchmarkJoin/library-2000-16 B/op 671745 671747 671745 671745 671746 671746
 BenchmarkJoin/library-2000-16 allocs/op 4
 
+pkg: yt-music-player/internal/arturl
+BenchmarkSized/google-16 ns/op 255.2 255.6 253.0 255.0 251.2 250.4
+BenchmarkSized/google-16 B/op 224
+BenchmarkSized/google-16 allocs/op 2
+BenchmarkSized/ytimg-16 ns/op 198.6 192.3 191.4 193.0 198.4 194.7
+BenchmarkSized/ytimg-16 B/op 192
+BenchmarkSized/ytimg-16 allocs/op 2
+BenchmarkSized/ytimg_signed-16 ns/op 178.1 180.8 177.1 177.3 177.2 175.8
+BenchmarkSized/ytimg_signed-16 B/op 144
+BenchmarkSized/ytimg_signed-16 allocs/op 1
+BenchmarkSized/other-16 ns/op 106.4 98.94 97.63 96.92 97.72 97.28
+BenchmarkSized/other-16 B/op 144
+BenchmarkSized/other-16 allocs/op 1
+
 pkg: yt-music-player/internal/artwork
 BenchmarkBucket/96-16 ns/op 3.230 2.622 2.635 2.622 2.639 2.617
 BenchmarkBucket/96-16 B/op 0
@@ -345,18 +359,6 @@ BenchmarkBucket/336-16 allocs/op 0
 BenchmarkBucket/2000-16 ns/op 6.777 6.661 6.711 7.079 6.980 6.559
 BenchmarkBucket/2000-16 B/op 0
 BenchmarkBucket/2000-16 allocs/op 0
-BenchmarkSizedURL/google-16 ns/op 255.2 255.6 253.0 255.0 251.2 250.4
-BenchmarkSizedURL/google-16 B/op 224
-BenchmarkSizedURL/google-16 allocs/op 2
-BenchmarkSizedURL/ytimg-16 ns/op 198.6 192.3 191.4 193.0 198.4 194.7
-BenchmarkSizedURL/ytimg-16 B/op 192
-BenchmarkSizedURL/ytimg-16 allocs/op 2
-BenchmarkSizedURL/ytimg_signed-16 ns/op 178.1 180.8 177.1 177.3 177.2 175.8
-BenchmarkSizedURL/ytimg_signed-16 B/op 144
-BenchmarkSizedURL/ytimg_signed-16 allocs/op 1
-BenchmarkSizedURL/other-16 ns/op 106.4 98.94 97.63 96.92 97.72 97.28
-BenchmarkSizedURL/other-16 B/op 144
-BenchmarkSizedURL/other-16 allocs/op 1
 BenchmarkDecode/jpeg/544-16 ns/op 4034353 4006504 4026689 4004497 3992093 3987743
 BenchmarkDecode/jpeg/544-16 MB/s 21.55 21.70 21.59 21.71 21.78 21.80
 BenchmarkDecode/jpeg/544-16 B/op 1008072 1008073 1008073 1008072 1008072 1008072

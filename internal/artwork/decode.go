@@ -10,7 +10,7 @@ import (
 	_ "image/png"  // Decode
 	"io"
 
-	_ "golang.org/x/image/webp" // Decode: SizedURL asks Google's hosts for it
+	_ "golang.org/x/image/webp" // Decode: arturl.WebP asks Google's hosts for it
 )
 
 // maxPixels keeps a corrupt or hostile header from allocating gigabytes.
