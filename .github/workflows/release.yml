@@ -203,8 +203,8 @@ jobs:
             else
               for f in "YT Music Player.exe" ytmd.exe ytm.exe; do code "$out/$f" "$arch"; done
               # ytmd runs without a console window, ytm in the terminal.
-              file -b "$out/ytmd.exe" | grep -q '(GUI)' || { echo "::error::$out/ytmd.exe opens a console"; exit 1; }
-              file -b "$out/ytm.exe" | grep -q '(console)' || { echo "::error::$out/ytm.exe has no console"; exit 1; }
+              grep -q '(GUI)' <<< "$(file -b "$out/ytmd.exe")" || { echo "::error::$out/ytmd.exe opens a console"; exit 1; }
+              grep -q '(console)' <<< "$(file -b "$out/ytm.exe")" || { echo "::error::$out/ytm.exe has no console"; exit 1; }
               cp "$out/yt-music-player-setup-$version-$arch.exe" "dist/YT-Music-Player-$version-$target-setup.exe"
             fi
             cp "$archive" "$manifest" dist/
