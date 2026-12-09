@@ -3,6 +3,8 @@ package tui
 import (
 	"testing"
 	"yt-music-player/internal/budget"
+
+	"github.com/charmbracelet/x/ansi"
 )
 
 // TestBudgetView holds a screen's render, the work of every message that
@@ -13,6 +15,17 @@ func TestBudgetView(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			h := viewing(t, tc.prepare)
 			budget.Allocs(t, tc.allocs, 100, h.m.render)
+		})
+	}
+}
+
+// TestBudgetCells holds measuring and fitting a row's text, which every
+// row a frame shows does.
+func TestBudgetCells(t *testing.T) {
+	c := newCells(ansi.WcWidth)
+	for _, tc := range widthCases {
+		t.Run(tc.name, func(t *testing.T) {
+			budget.Allocs(t, tc.allocs, 100, func() { sinkContent, sinkWidth = c.fitted(tc.text, fitCells) })
 		})
 	}
 }

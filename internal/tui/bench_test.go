@@ -8,6 +8,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/mattn/go-runewidth"
 )
 
 // viewCases are screens as Update renders them: a long queue playing
@@ -244,6 +245,56 @@ func BenchmarkSceneCompose(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
 				sinkContent = s.compose(&coverLines)
+			}
+		})
+	}
+}
+
+// widthCases are a row's text, in ASCII, Japanese and with emoji, fitted
+// to fitCells. allocs is each one's budget (TestBudgetCells).
+var widthCases = []struct {
+	name, text string
+	allocs     float64
+}{
+	// 3 allocs today: the cut, its padding and its ellipsis.
+	{"ascii", "Midnight Arcade · Lumen Drive · Neon Tide (Deluxe Edition)", 4},
+	// 4 allocs today.
+	{"cjk", "夜に駆ける · YOASOBI · THE BOOK 完全生産限定盤", 5},
+	// 3 allocs today.
+	{"emoji", "🌙 Late Night Drive 🚗💨 · Lan ❤️ · Mix 🎧", 4},
+}
+
+const fitCells = 24
+
+var sinkWidth int
+
+// BenchmarkCells measures and fits a row's text by rune, as rows do:
+// x/ansi's StringWidth and Truncate, go-runewidth's widths.
+func BenchmarkCells(b *testing.B) {
+	c := newCells(ansi.WcWidth)
+	for _, tc := range widthCases {
+		b.Run(tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				sinkContent, sinkWidth = c.fitted(tc.text, fitCells)
+			}
+		})
+	}
+}
+
+// BenchmarkRuneWidth is go-runewidth's width of each rune, which x/ansi
+// asks for every rune beyond ASCII.
+func BenchmarkRuneWidth(b *testing.B) {
+	wc := runewidth.Condition{StrictEmojiNeutral: true} // x/ansi's
+	for _, tc := range widthCases {
+		b.Run(tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				n := 0
+				for _, r := range tc.text {
+					n += wc.RuneWidth(r)
+				}
+				sinkWidth = n
 			}
 		})
 	}
