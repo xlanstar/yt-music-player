@@ -1,9 +1,10 @@
 #!/bin/sh
 # Adds the package repository's source to Debian and RPM packages, in
 # place, so that installing one subscribes to its updates and removing it
-# unsubscribes (docs/release.md#the-package-repository). MyGo's packages
-# take no files outside /opt nor scripts, so this repacks them, as plain
-# files: no maintainer scripts. Linux only: dpkg-deb, rpmbuild, rpm2cpio.
+# unsubscribes (docs/release.md#the-package-repository). mygo.json can
+# add neither files outside /opt nor scripts, so this repacks them, as
+# plain files: no maintainer scripts. Linux only: dpkg-deb, rpmbuild,
+# rpm2cpio.
 #
 #   scripts/subscribe-packages.sh <file.deb|file.rpm>…
 set -eu
@@ -37,8 +38,9 @@ subscribe_deb() {
 	dpkg-deb --root-owner-group -Zxz -b "$root" "$1" >/dev/null
 }
 
-# subscribe_rpm FILE: the .repo, whose key dnf fetches; rpmbuild packages MyGo's
-# files, dependencies and fields anew with it.
+# subscribe_rpm FILE: the .repo and the key it names, so that dnf trusts
+# the packaged key, not the site's; rpmbuild repacks MyGo's files,
+# dependencies and fields with them.
 subscribe_rpm() {
 	top=$tmp/rpm
 	rm -rf "$top"
@@ -54,6 +56,7 @@ subscribe_rpm() {
 		printf '\n%%description\n%s\n' "$(q '%{DESCRIPTION}')"
 		printf '\n%%install\ncd %%{buildroot}\nrpm2cpio %s | cpio -idm --quiet\n' "$pkg"
 		echo 'install -Dm644 %{_sourcedir}/yt-music-player.repo etc/yum.repos.d/yt-music-player.repo'
+		echo 'install -Dm644 %{_sourcedir}/yt-music-player.asc etc/pki/rpm-gpg/RPM-GPG-KEY-yt-music-player'
 		printf '\n%%files\n'
 		q '[%{FILEMODES:perms} %{FILENAMES}\n]' | while read -r mode path; do
 			case $mode in
@@ -62,6 +65,7 @@ subscribe_rpm() {
 			esac
 		done
 		echo /etc/yum.repos.d/yt-music-player.repo
+		echo /etc/pki/rpm-gpg/RPM-GPG-KEY-yt-music-player
 	} >"$top/package.spec"
 	# The executables as built, as the Debian package has them: no
 	# stripping, debug packages or build-id links.

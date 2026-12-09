@@ -58,7 +58,7 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 
 `TAP_TOKEN`, which writes only the tap, and `WINGET_TOKEN` are in the `publish` environment, whose job waits for approval. That job runs komac at a version pinned with its SHA-256, which Dependabot does not bump: change both in the workflow.
 
-`PACKAGES_TOKEN` and `PACKAGES_GPG_KEY` are in the `packages` environment, without a reviewer: its job runs only after `publish`'s, as a job of `publish`'s would wait for a second approval.
+`PACKAGES_TOKEN` and `PACKAGES_GPG_KEY` are in the `packages` environment, without a reviewer, as a second job in `publish` would wait for a second approval. The workflow runs it only after `publish`, but any workflow of a `v*` tag may use it, as `release`: only those who may create `v*` tags can reach them.
 
 ## When something fails
 
@@ -72,13 +72,14 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 | `publish`, its checks | Nothing is published: a missing or wrong file is a real bug, as above. Without `TAP_TOKEN` or `WINGET_TOKEN`, add it and re-run the job. |
 | `publish`, Homebrew or winget | The release is published; the log says which channel failed. Fix, then re-run the job, which then only runs `channels`, or run `scripts/release.sh tap\|winget X.Y.Z`. A winget pull request already open for the version is left as it is. The website deploys once the job passes. |
 | `packages` | The release is published; the package repository keeps the last version. Without `PACKAGES_TOKEN` or `PACKAGES_GPG_KEY`, add it; fix, then re-run the job, or run `scripts/release.sh packages X.Y.Z` on Linux. A failed `publish` also skips it: re-run that job first. |
+| apt or dnf, just after `packages` | *Hash Sum mismatch* or a missing file: GitHub Pages' cache mixes old and new files for minutes. Run the update again later. |
 | `publish`, GitHub down | Re-run the job, or run `scripts/release.sh publish X.Y.Z` with a `gh` login that can write the repository. |
 | A published release | Never replace its files. Fix on `main` and release the next patch, which installed apps update to; edit the old release's notes to point to it. |
 
 ## Once, on GitHub
 
 - Push the repository with `main` as its default branch, **public**: apps read their updates from its latest release without credentials.
-- Settings → Rules: protect `main` and branches `[0-9]*.[0-9]*` (require the CI check, no force pushes) and tags `v*` (no updates or deletions).
+- Settings → Rules: protect `main` and branches `[0-9]*.[0-9]*` (require the CI check, no force pushes) and tags `v*` (no updates or deletions; restrict creations, yourself bypassing it).
 - Settings → General → Releases: turn on release immutability, so that a published release's files and tag cannot change.
 - Settings → Environments: `release`, its deployment branches and tags limited to the tag rule `v*`, with the secrets of [signing](#signing-and-notarization) and [updates](#updates).
 - Settings → Environments: `publish`, limited to `v*` likewise, *Required reviewers* yourself, and the secrets:
@@ -162,18 +163,18 @@ komac new xlanstar.YTMusicPlayer --version X.Y.Z --urls "$url-amd64-setup.exe" "
 
 ## The package repository
 
-apt and dnf update the Debian and RPM packages from `xlanstar/packages`, which GitHub Pages serves at `https://xlanstar.github.io/packages/`: the latest version's packages for both architectures, in `apt/` (a flat repository, `InRelease` signed) and `rpm/` (packages and `repodata/repomd.xml` signed), and the files to subscribe by hand, as README does.
+apt and dnf update the Debian and RPM packages from `xlanstar/packages`, which GitHub Pages serves at `https://xlanstar.github.io/packages/`: the latest two versions' packages for both architectures, in `apt/` (a flat repository, `InRelease` signed) and `rpm/` (packages and `repodata/repomd.xml` signed), and the files to subscribe by hand, as README does.
 
-- The packages subscribe: they install `packaging/linux/yt-music-player.sources` in `/etc/apt/sources.list.d/` and the public key `packaging/linux/yt-music-player.asc` in `/usr/share/keyrings/`, or `yt-music-player.repo` in `/etc/yum.repos.d/`, whose key dnf asks to import at the first update.
-- MyGo's packages take no files outside `/opt` and no maintainer scripts: `scripts/subscribe-packages.sh` repacks them in the linux job, with dpkg-deb and rpmbuild. The sources are plain files, not conffiles: removing the package removes them, and each update rewrites them, edits and all.
+- The packages subscribe: they install `packaging/linux/yt-music-player.sources` in `/etc/apt/sources.list.d/` and the public key `packaging/linux/yt-music-player.asc` in `/usr/share/keyrings/`, or `yt-music-player.repo` in `/etc/yum.repos.d/` and the key in `/etc/pki/rpm-gpg/`, which dnf asks to import at the first update.
+- `mygo.json` adds neither files outside `/opt` nor maintainer scripts: `scripts/subscribe-packages.sh` repacks them in the linux job, with dpkg-deb and rpmbuild. The sources are plain files, not conffiles: removing the package removes them, and each update rewrites them, edits and all.
 - Packages of 0.5.0 and older do not subscribe: their users run README's commands once. They write the same files, which the next package then owns.
 - `scripts/release.sh packages X.Y.Z` downloads the published packages, checks them against `SHA256SUMS`, signs the RPM packages (so their bytes differ from the release's), writes and signs the metadata with apt-ftparchive and createrepo_c, and force-pushes it all as one commit.
-- Only the latest version, so the repository stays one release's size, about 55 MB; older versions stay on GitHub Releases, to install by hand. `packages` refuses a version older than the repository's and does nothing when it has the version and the same setup files.
+- The latest two versions: the one before stays for lists fetched before the push, as `apt update`'s long before `apt upgrade`. Older ones stay on GitHub Releases, to install by hand. `packages` refuses a version older than the repository's and does nothing when it has the version and the same setup files.
 - It runs on Linux (on Ubuntu, `apt-utils createrepo-c rpm`), with `PACKAGES_TOKEN` and `PACKAGES_GPG_KEY` in the workflow, else with gh's login and the key in gpg's keyring.
 - After a release: `sudo apt update && apt policy yt-music-player`, or `dnf check-update yt-music-player`, shows the new version.
 - Keep the secret key in a password manager too: subscribers trust only it, and a new one reaches them only in a package signed with the old.
 
-Once, before the first release with it: create the repository, its key and the `packages` environment's secrets, then commit the public key, without which the linux job fails.
+Once, before the first release with it: create the repository, its key and the `packages` environment's secrets, then commit the public key, without which `scripts/release.sh` releases nothing.
 
 ```sh
 gh repo create xlanstar/packages --public --add-readme   # then its Settings → Pages: Deploy from a branch, main, / (root)

@@ -32,6 +32,7 @@ sudo wget -qO /usr/share/keyrings/yt-music-player.asc https://xlanstar.github.io
 sudo wget -qO /etc/apt/sources.list.d/yt-music-player.sources https://xlanstar.github.io/packages/yt-music-player.sources
 sudo apt update && sudo apt install yt-music-player
 # Fedora
+sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-yt-music-player https://xlanstar.github.io/packages/yt-music-player.asc
 sudo curl -fsSLo /etc/yum.repos.d/yt-music-player.repo https://xlanstar.github.io/packages/yt-music-player.repo
 sudo dnf install yt-music-player
 ```

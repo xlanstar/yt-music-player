@@ -23,7 +23,8 @@
 #       is published without becoming the latest or touching the channels.
 #   scripts/release.sh channels X.Y.Z
 #       Runs tap and winget, each even when another failed; rerun it,
-#       or the one that failed, when publish published.
+#       or the one that failed, when publish published. Nothing for a
+#       version that is not the latest release.
 #   scripts/release.sh tap X.Y.Z
 #       Fills packaging/homebrew/yt-music-player.rb with the published disk
 #       image's SHA-256 and pushes it to the Homebrew tap: never an older
@@ -36,8 +37,9 @@
 #       WINGET_TOKEN, as in the workflow, komac uses it.
 #   scripts/release.sh packages X.Y.Z
 #       Replaces the package repository's packages, which apt and dnf
-#       update from, with the published Debian and RPM packages, signed:
-#       never an older version, nothing when it has them. On Linux, with
+#       update from, with the published Debian and RPM packages, signed,
+#       keeping the version before: never an older version, nothing when
+#       it has them. On Linux, with
 #       apt-ftparchive, createrepo_c and rpmsign. With PACKAGES_TOKEN and
 #       PACKAGES_GPG_KEY, as in the workflow, it pushes and signs with
 #       them rather than gh's login and gpg's keys.
@@ -164,12 +166,20 @@ notes() {
 	' CHANGELOG.md
 }
 
+# packages_key fails without the package repository's public key, which
+# the linux job adds to the packages: a tag without it cannot be released.
+packages_key() {
+	[ -f packaging/linux/yt-music-player.asc ] ||
+		die "no packaging/linux/yt-music-player.asc, the package repository's public key (docs/release.md#the-package-repository)"
+}
+
 check() {
 	version=${1#v}
 	{ [ "$1" = "v$version" ] && valid "$version"; } ||
 		die "$1 is not a vX.Y.Z tag"
 	[ "$(current)" = "$version" ] || die "$1 but mygo.json has $(current)"
 	updates
+	packages_key
 	[ -n "$(notes "$version")" ] || die "CHANGELOG.md has no section for $version"
 	git merge-base --is-ancestor "$1^{commit}" origin/main ||
 		git merge-base --is-ancestor "$1^{commit}" "origin/$(line "$version")" 2>/dev/null ||
@@ -210,6 +220,7 @@ release() {
 	changes=$(notes Unreleased)
 	[ -n "$changes" ] || die "CHANGELOG.md's Unreleased section is empty"
 	updates
+	packages_key
 
 	# Leaving a version's line keeps it on branch X.Y, at its last release,
 	# for its patches (docs/release.md#older-versions).
@@ -298,6 +309,13 @@ publish() {
 # stop only it.
 channels() {
 	valid "$1" || die "$1 is not X.Y.Z"
+	# An older version's patch, published without becoming the latest,
+	# must not take the channels back, as publish's rerun would.
+	latest=$(gh release view --repo "$repo" --json tagName --jq .tagName) || die "cannot read $repo's latest release"
+	if [ "$latest" != "v$1" ]; then
+		echo "v$1 is not the latest release, $latest is: the channels stay on it."
+		return
+	fi
 	failed=
 	for channel in tap winget; do
 		scripts/release.sh "$channel" "$1" || failed="$failed $channel"
@@ -373,6 +391,9 @@ winget() {
 		echo "winget-pkgs already has $winget_package $1."
 		return
 	fi
+	for v in $versions; do
+		! { valid "$v" && newer "$v" "$1"; } || die "winget-pkgs has $v, newer than $1"
+	done
 	url=https://github.com/$repo/releases/download/v$1/YT-Music-Player-$1-windows
 	# In CI, komac skips a version with a pull request already; elsewhere it asks.
 	set -- update "$winget_package" --version "$1" --urls "$url-amd64-setup.exe" "$url-arm64-setup.exe" --submit
@@ -387,16 +408,17 @@ packages() {
 	need gh git shasum gpg gzip apt-ftparchive createrepo_c rpmsign
 	published "$1"
 	workdir
+	packages_key
 	key=packaging/linux/yt-music-player.asc
-	[ -f "$key" ] || die "no $key, the package repository's public key (docs/release.md#the-package-repository)"
 	name=YT-Music-Player-$1-linux
 	fetch "$1" "$tmp/published" "$name-amd64.deb" "$name-arm64.deb" "$name-amd64.rpm" "$name-arm64.rpm"
 	site=$tmp/packages
 	clone "$packages_repo" "$site" "${PACKAGES_TOKEN-}"
 	# What subscribing by hand downloads (README), beside apt/ and rpm/.
 	setup="$key packaging/linux/yt-music-player.sources packaging/linux/yt-music-player.repo"
+	cur=
 	if [ -f "$site/apt/Packages" ]; then
-		cur=$(awk '$1 == "Version:" { print $2; exit }' "$site/apt/Packages")
+		cur=$(awk '$1 == "Version:" { print $2 }' "$site/apt/Packages" | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)
 		! newer "$cur" "$1" || die "the package repository has $cur, newer than $1"
 		same=
 		[ "$cur" != "$1" ] || same=true
@@ -419,14 +441,34 @@ packages() {
 	fpr=$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" { print $10; exit }')
 	sign() { gpg --batch --yes --quiet --local-user "$fpr!" "$@"; }
 
-	# Only the latest version, in a commit of its own that replaces the
-	# last: the repository stays a release's size, and older versions are
-	# on GitHub Releases.
+	# The version before stays, for lists fetched before this push, as apt
+	# update's long before apt upgrade: the version replaced, or on a rerun
+	# the one kept then. Older versions are on GitHub Releases.
+	keep=
+	[ "$cur" = "$1" ] || keep=$cur
+	mkdir -p "$tmp/kept/apt" "$tmp/kept/rpm"
+	for f in "$site"/apt/*.deb "$site"/rpm/*.rpm; do
+		[ -e "$f" ] || continue
+		case ${f##*/} in
+		"YT-Music-Player-$1-"*) ;;
+		"YT-Music-Player-${keep:+$keep-}"*)
+			dir=${f%/*}
+			mv "$f" "$tmp/kept/${dir##*/}/"
+			;;
+		esac
+	done
+	# In a commit of its own that replaces the last: the repository stays
+	# two releases' size.
 	git -C "$site" checkout --quiet --orphan latest
 	find "$site" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 	mkdir "$site/apt" "$site/rpm"
 	cp "$tmp/published/$name"-*.deb "$site/apt/"
 	cp "$tmp/published/$name"-*.rpm "$site/rpm/"
+	# Some rpm builds look for gpg2.
+	rpmsign --addsign --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" "$site/rpm/$name"-*.rpm >/dev/null
+	for dir in apt rpm; do
+		find "$tmp/kept/$dir" -type f -exec mv {} "$site/$dir/" \;
+	done
 	for f in $setup; do
 		cp "$f" "$site/"
 	done
@@ -443,8 +485,6 @@ packages() {
 	sign --clearsign -o "$site/apt/InRelease" "$site/apt/Release"
 	sign --armor --detach-sign -o "$site/apt/Release.gpg" "$site/apt/Release"
 
-	# Some rpm builds look for gpg2.
-	rpmsign --addsign --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" "$site/rpm"/*.rpm >/dev/null
 	createrepo_c --quiet --no-database "$site/rpm"
 	sign --armor --detach-sign "$site/rpm/repodata/repomd.xml"
 

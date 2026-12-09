@@ -2,7 +2,8 @@
 # release, published once approved (docs/release.md). Each job has only the
 # permissions it needs: only draft and publish, which build and test
 # nothing, can write, and only the build jobs, in the release environment
-# that v* tags alone may use, have the signing secrets.
+# that v* tags alone may use, have the signing secrets; packages, in its
+# own environment, signs the package repository and pushes to it.
 name: Release
 
 on:
@@ -211,7 +212,9 @@ jobs:
               for path in etc/apt/sources.list.d/yt-music-player.sources usr/share/keyrings/yt-music-player.asc; do
                 grep -qx "\(\./\)\{0,1\}$path" "$RUNNER_TEMP/deb.txt" || { echo "::error::$deb has no $path"; exit 1; }
               done
-              grep -qx /etc/yum.repos.d/yt-music-player.repo "$RUNNER_TEMP/rpm.txt" || { echo "::error::$rpm has no /etc/yum.repos.d/yt-music-player.repo"; exit 1; }
+              for path in etc/yum.repos.d/yt-music-player.repo etc/pki/rpm-gpg/RPM-GPG-KEY-yt-music-player; do
+                grep -qx "/$path" "$RUNNER_TEMP/rpm.txt" || { echo "::error::$rpm has no /$path"; exit 1; }
+              done
               cp "$deb" "dist/YT-Music-Player-$version-$target.deb"
               cp "$rpm" "dist/YT-Music-Player-$version-$target.rpm"
             else

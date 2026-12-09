@@ -6,4 +6,4 @@ baseurl=https://xlanstar.github.io/packages/rpm/
 enabled=1
 gpgcheck=1
 repo_gpgcheck=1
-gpgkey=https://xlanstar.github.io/packages/yt-music-player.asc
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-yt-music-player
