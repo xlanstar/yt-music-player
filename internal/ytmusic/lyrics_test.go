@@ -1,6 +1,7 @@
 package ytmusic
 
 import (
+	"encoding/json/v2"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -24,6 +25,25 @@ func TestLyricsTimed(t *testing.T) {
 	}
 	if got := lyrics.Lines[:len(want)]; !reflect.DeepEqual(got, want) {
 		t.Errorf("first lines %+v, want %+v", got, want)
+	}
+}
+
+// Cues out of order leave the lines untimed: the line sung is found by
+// searching their starts.
+func TestLyricsOutOfOrder(t *testing.T) {
+	var timed timedLyrics
+	must := func(err error) {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	must(json.Unmarshal([]byte(`{"timedLyricsData": [
+		{"lyricLine": "Second", "cueRange": {"startTimeMilliseconds": "5000", "endTimeMilliseconds": "9000"}},
+		{"lyricLine": "First", "cueRange": {"startTimeMilliseconds": "1000", "endTimeMilliseconds": "5000"}}
+	]}`), &timed))
+	lyrics := timed.lyrics()
+	if lyrics.IsTimed || lyrics.Lines[0] != (catalog.LyricLine{Text: "Second"}) {
+		t.Errorf("out of order: %+v", lyrics)
 	}
 }
 

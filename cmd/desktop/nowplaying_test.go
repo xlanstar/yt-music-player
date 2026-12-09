@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -65,7 +66,7 @@ func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) 
 		s.builds++
 		y.runClient()
 		a.view(c)
-		*viewport = a.lyrics.viewport.Bounds(c)
+		*viewport = a.lyrics.scroll.Bounds(c)
 	}, 1360, 860)
 	s.tt.SetTitleBar(ui.TitleBar{Height: a.theme.Layout.TitleBar, Left: 78})
 	settleLoads(t, s.tt, a, q)
@@ -297,4 +298,152 @@ func TestLyricsFailedThenUntimed(t *testing.T) {
 		t.Errorf("an untimed line reads %+v", info)
 	}
 	wantSung(t, tt, "")
+}
+
+// queueLyricsSource gives the queue's second song timed lyrics, a line
+// every 4 s, and its third untimed ones longer than the viewport.
+type queueLyricsSource struct{ *catalog.PlaceholderSource }
+
+func (s queueLyricsSource) Lyrics(ctx context.Context, id string) (catalog.Lyrics, error) {
+	var lyrics catalog.Lyrics
+	switch id {
+	case "satellite-hearts":
+		lyrics.IsTimed = true
+		for i := range 40 {
+			start := float64(4 * i)
+			lyrics.Lines = append(lyrics.Lines, catalog.LyricLine{Text: "Orbit line " + strconv.Itoa(i), Start: start, End: start + 4})
+		}
+	case "paper-moons":
+		for i := range 60 {
+			lyrics.Lines = append(lyrics.Lines, catalog.LyricLine{Text: "Paper line " + strconv.Itoa(i)})
+		}
+	default:
+		return s.PlaceholderSource.Lyrics(ctx, id)
+	}
+	return lyrics, nil
+}
+
+// wantTop wants untimed lyrics shown from their first line.
+func wantTop(t *testing.T, tt *ui.Tester, viewport *ui.Rect, first string) {
+	t.Helper()
+	if r := find(t, tt, first); r.Y < viewport.Y || r.Y > viewport.Y+th.Space(2) {
+		t.Fatalf("%q at %v, the viewport's top at %v", first, r.Y, viewport.Y)
+	}
+}
+
+// A song's lyrics, fetched or kept, show at once: timed centered on the
+// line sung, untimed from their top, wherever the last song's were
+// scrolled.
+func TestLyricsSongChanges(t *testing.T) {
+	a, q := sourceApp(t, queueLyricsSource{catalog.NewPlaceholderSource(0)})
+	q.ytmd.until(t, "fetched the account", func() bool { return !a.session.IsBusy() })
+	a.client.Seek(1)
+	settled(t, a)
+	s, viewport := lyricsTester(t, a, q)
+	tt := s.tt
+	wantSungCentered(t, tt, viewport, "♪")
+	step := func(move func()) {
+		move()
+		settled(t, a)
+		settleLoads(t, tt, a, q)
+	}
+
+	step(a.client.Next)
+	wantSungCentered(t, tt, viewport, "Orbit line 0")
+	step(a.client.Next)
+	wantTop(t, tt, viewport, "Paper line 0")
+	step(a.client.Prev)
+	wantSungCentered(t, tt, viewport, "Orbit line 0")
+
+	// Kept, the untimed show at once, from their top; scrolled, they leave
+	// the line centered before to come back to the middle.
+	step(a.client.Next)
+	wantTop(t, tt, viewport, "Paper line 0")
+	tt.Scroll(viewport.X+viewport.W/2, viewport.Y+viewport.H/2, 0, 300)
+	tt.Frame()
+	if r := find(t, tt, "Paper line 1"); r.Y > viewport.Y {
+		t.Fatalf("scrolled, the second line still at %v", r.Y)
+	}
+	step(a.client.Prev)
+	wantSungCentered(t, tt, viewport, "Orbit line 0")
+
+	step(func() { a.client.Seek(41) })
+	settleMotion(t, tt)
+	wantSungCentered(t, tt, viewport, "Orbit line 10")
+	step(a.client.Next)
+	wantTop(t, tt, viewport, "Paper line 0")
+}
+
+// Moved away by a scroll or the keys, the line sung glides back to the
+// middle lyricsResume after the user last moved it, at the next line, or
+// as it is clicked; then no frame comes until the next.
+func TestLyricsComeBack(t *testing.T) {
+	a := idleApp(t)
+	a.client.Seek(25)
+	settled(t, a)
+	s, viewport := lyricsTester(t, a, ytmdOf(a).q)
+	tt := s.tt
+	const neon, every = "Neon on your face like a slow-motion sunrise", "Every game over felt like a new life"
+	isAway := func() bool {
+		_, r := sungLine(tt)
+		return math.Abs(float64(r.Y+r.H/2-viewport.Y-viewport.H/2)) > 1
+	}
+	scrollAway := func() {
+		t.Helper()
+		tt.Scroll(viewport.X+viewport.W/2, viewport.Y+viewport.H/2, 0, 120)
+		settleMotion(t, tt)
+		if !isAway() {
+			t.Fatal("scrolled, the line sung still in the middle")
+		}
+	}
+
+	scrollAway()
+	tt.Advance(time.Second)
+	scrollAway()
+	tt.Advance(time.Second)
+	if !isAway() {
+		t.Fatal("back before lyricsResume after the last scroll")
+	}
+	tt.Advance(lyricsResume - time.Second)
+	settleMotion(t, tt)
+	wantSungCentered(t, tt, viewport, neon)
+	s.builds = 0
+	tt.Advance(10 * time.Second)
+	if s.builds > 0 || tt.FramePending() {
+		t.Errorf("back, %d builds, frame pending %v", s.builds, tt.FramePending())
+	}
+
+	// End takes the focus to the last line, far below.
+	for range 100 {
+		if tt.Focused("♪") {
+			break
+		}
+		tt.Key(0, ui.KeyTab)
+	}
+	tt.Key(0, ui.KeyEnd)
+	settleMotion(t, tt)
+	if !isAway() {
+		t.Fatal("the keys moved the view nowhere")
+	}
+	tt.Advance(lyricsResume)
+	settleMotion(t, tt)
+	wantSungCentered(t, tt, viewport, neon)
+
+	scrollAway()
+	a.client.Seek(30)
+	settled(t, a)
+	tt.Frame()
+	settleMotion(t, tt)
+	wantSungCentered(t, tt, viewport, every)
+
+	scrollAway()
+	clicked := tt.Now()
+	click(t, tt, every)
+	settled(t, a)
+	tt.Frame()
+	settleMotion(t, tt)
+	wantSungCentered(t, tt, viewport, every)
+	if waited := tt.Now().Sub(clicked); waited >= lyricsResume {
+		t.Errorf("clicked, back after %v", waited)
+	}
 }

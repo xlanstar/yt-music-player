@@ -65,7 +65,7 @@ func (a *app) syncLyrics() {
 	if a.lyricsShown() {
 		id = a.currentID()
 	} else {
-		a.lyrics.centered = centeredLine{}
+		a.lyrics.placed, a.lyrics.awayAt = centeredLine{}, time.Time{}
 	}
 	a.loader.ShowLyrics(id)
 }

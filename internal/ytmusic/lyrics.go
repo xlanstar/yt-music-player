@@ -71,7 +71,7 @@ func lyricsBrowseID(resp *response) string {
 }
 
 // lyricsPage reads the mobile client's timed lyrics, untimed when a line
-// lacks its cue, else a description shelf's plain text, as ytmusicapi does.
+// lacks its cue or starts before the one above (LineAt searches them), else a description shelf's plain text, as ytmusicapi does.
 func lyricsPage(resp *response) catalog.Lyrics {
 	if model := resp.Contents.Element.New.Type.Component.Model.TimedLyrics; model != nil {
 		return model.Data.lyrics()
@@ -99,7 +99,7 @@ func (t *timedLyrics) lyrics() catalog.Lyrics {
 		start, startErr := strconv.ParseInt(line.Cue.Start, 10, 64)
 		end, endErr := strconv.ParseInt(line.Cue.End, 10, 64)
 		l.Start, l.End = float64(start)/1000, float64(end)/1000
-		if startErr != nil || endErr != nil {
+		if startErr != nil || endErr != nil || i > 0 && l.Start < lyrics.Lines[i-1].Start {
 			lyrics.IsTimed = false
 		}
 	}

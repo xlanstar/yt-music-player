@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"time"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/fetchstate"
@@ -114,30 +115,40 @@ func (a *app) nowPlayingMenu(m *ui.Menu, s *catalog.Song) {
 
 // lyricsState is what the Lyrics tab keeps between builds.
 type lyricsState struct {
-	// viewport is the scroll container the lines move through.
-	viewport ui.Handle
-	// centered is the line last brought to the viewport's middle; the
-	// zero value centers the next at once.
-	centered centeredLine
+	// scroll is the viewport's offset.
+	scroll ui.ScrollState
+	// placed is where the viewport was last moved to; the zero value
+	// places the next lyrics at once.
+	placed centeredLine
+	// frameY is the offset the last build laid the lines out at, unknown
+	// while isRevealing: ScrollIntoView moves it after the build.
+	frameY      float32
+	isRevealing bool
+	// awayAt is when the user last moved the line sung from the middle,
+	// zero while it is there; isCalled brings it back at once.
+	awayAt   time.Time
+	isCalled bool
 }
 
 // centeredLine is a line of the lyrics whose keyOf(Lines) is lyrics,
-// centered in a viewport height high.
+// centered in a viewport height high, its words size high; line -1 is
+// untimed lyrics, shown from their top.
 type centeredLine struct {
-	lyrics feedKey
-	line   int
-	height float32
+	lyrics       feedKey
+	line         int
+	height, size float32
 }
 
 // lyricsMotion moves the lines up as the next one is sung.
 var lyricsMotion = ui.Animation{Duration: 360 * time.Millisecond}
 
-// lyricsArt is the size of the cover heading the lyrics.
-const lyricsArt = 48
+// lyricsResume is how long the line sung stays where the user scrolled or
+// tabbed it to before gliding back to the middle.
+const lyricsResume = 1500 * time.Millisecond
 
 // lyricsHeadHeight is the song heading the lyrics, fixed so that a build
 // knows the viewport's height (lyricsView).
-func lyricsHeadHeight() float32 { return lyricsArt + th.Space(1) + th.Space(4) }
+func lyricsHeadHeight() float32 { return th.Layout.Sized().RowArt + th.Space(1) + th.Space(4) }
 
 // lyricsView shows the current song's lyrics under its title. Timed ones
 // keep the line sung in the viewport's middle: half a viewport of padding
@@ -148,23 +159,25 @@ func (a *app) lyricsView(c *ui.Context) {
 	head := ui.Row(c).Height(lyricsHeadHeight()).Shrink(0).Padding(th.Space(1), th.Space(6), th.Space(4)).
 		Gap(th.Space(3)).AlignItems(ui.Center)
 	head.Children(func() {
-		coverArt(c, s.Art, lyricsArt, th.Radius.Small)
+		coverArt(c, s.Art, th.Layout.Sized().RowArt, th.Radius.Small)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(0.75)).Children(func() {
 			ui.Text(c, s.Title).FontSize(ty.Title).FontWeight(600).SingleLine()
 			ui.Text(c, s.Artist).FontSize(ty.Sub).TextColor(th.Color.Muted).SingleLine()
 		})
 	})
 	height := max(0, panelHeight(c)-th.Layout.Header-lyricsHeadHeight())
-	ui.Scroll(c.Key(tabLyrics)).Grow(1).Bind(&a.lyrics.viewport).Children(func() {
+	viewport := ui.Scroll(c.Key(tabLyrics)).Grow(1).TrackScroll(&a.lyrics.scroll)
+	viewport.Children(func() {
 		lyrics := a.cat.Lyrics(s.ID)
 		switch {
 		case len(lyrics.Lines) == 0:
-			a.lyrics.centered = centeredLine{}
+			a.lyrics.placed = centeredLine{}
 			a.lyricsNote(c, s.ID)
 		case lyrics.IsTimed:
-			a.timedLyrics(c, &lyrics, height)
+			a.timedLyrics(c, viewport, &lyrics, height)
 		default:
-			untimedLyrics(c, &lyrics)
+			words := untimedLyrics(c, &lyrics)
+			a.lyrics.showTop(words, centeredLine{lyrics: keyOf(lyrics.Lines), line: -1})
 		}
 	})
 }
@@ -196,7 +209,7 @@ func lyricsNoteText(c *ui.Context, text string) {
 // timedLyrics shows the line sung at the position bright, those sung
 // dim, those ahead between; a line clicked plays from its start. Before
 // the first line starts, it is centered and none is sung.
-func (a *app) timedLyrics(c *ui.Context, lyrics *catalog.Lyrics, height float32) {
+func (a *app) timedLyrics(c *ui.Context, viewport ui.Element, lyrics *catalog.Lyrics, height float32) {
 	lines := lyrics.Lines
 	sung := lyrics.LineAt(a.position(c))
 	texts := a.lyricTexts(lines)
@@ -210,7 +223,7 @@ func (a *app) timedLyrics(c *ui.Context, lyrics *catalog.Lyrics, height float32)
 		}
 		lyricsCredit(c, lyrics.Source)
 	})
-	a.lyrics.center(centerOn, centeredLine{keyOf(lines), max(sung, 0), height})
+	a.lyrics.follow(c, viewport, centerOn, centeredLine{keyOf(lines), max(sung, 0), height, th.Type.Section})
 }
 
 // lyricLine shows a line from (negative) or after (positive) the one sung
@@ -237,6 +250,8 @@ func (a *app) lyricLine(c *ui.Context, line *catalog.LyricLine, t *lyricText, ah
 	b.Children(func() { lyricWords(c, line.Text) })
 	if b.Clicked() {
 		a.client.Seek(line.Start)
+		// Another line comes to the middle as it is sung; this one stays.
+		a.lyrics.isCalled = ahead == 0
 	}
 	return b
 }
@@ -246,8 +261,8 @@ func lyricWords(c *ui.Context, text string) {
 }
 
 // untimedLyrics are words alone: none is sung, nothing plays from them.
-func untimedLyrics(c *ui.Context, lyrics *catalog.Lyrics) {
-	ui.Column(c).Padding(th.Space(1), th.Space(6), th.Space(8)).Gap(th.Space(4)).Children(func() {
+func untimedLyrics(c *ui.Context, lyrics *catalog.Lyrics) ui.Element {
+	return ui.Column(c).Padding(th.Space(1), th.Space(6), th.Space(8)).Gap(th.Space(4)).Children(func() {
 		for i := range lyrics.Lines {
 			lyricWords(c, lyrics.Lines[i].Text)
 		}
@@ -263,19 +278,50 @@ func lyricsCredit(c *ui.Context, source string) ui.Element {
 	return ui.Text(c, source).FontSize(th.Type.Caption).TextColor(th.Color.Faint).Margin(th.Space(4), th.Space(2), 0)
 }
 
-// center brings line to the viewport's middle, as at says: gliding there
-// from the line before, at once in new lyrics or a viewport resized. The
-// user scrolling away stays until the next line.
-func (s *lyricsState) center(line ui.Element, at centeredLine) {
-	if at == s.centered {
+// showTop shows untimed lyrics, words, from their top as they come.
+func (s *lyricsState) showTop(words ui.Element, at centeredLine) {
+	if at != s.placed {
+		words.ScrollIntoView(ui.ScrollIntoViewOptions{Block: ui.ScrollStart})
+		s.placed = at
+	}
+}
+
+// follow keeps line, the one sung, in viewport's middle as at says: at
+// once in new lyrics or a viewport resized, gliding to the next line, and
+// back lyricsResume after the user last moved it away, or at once when
+// called back. Away, it asks for that one frame; it never ticks.
+func (s *lyricsState) follow(c *ui.Context, viewport, line ui.Element, at centeredLine) {
+	y := s.scroll.Y
+	r, v := line.Bounds(), viewport.Bounds()
+	isNew := at.lyrics != s.placed.lyrics || at.height != s.placed.height || at.size != s.placed.size
+	if isNew || r.H == 0 || v.H == 0 {
+		line.ScrollIntoView(ui.ScrollIntoViewOptions{Block: ui.ScrollCenter})
+		s.placed, s.awayAt, s.isCalled, s.isRevealing = at, time.Time{}, false, true
 		return
 	}
-	o := ui.ScrollIntoViewOptions{Block: ui.ScrollCenter}
-	if at.lyrics == s.centered.lyrics && at.height == s.centered.height {
-		o.Animation = &lyricsMotion
+	if s.isRevealing {
+		s.frameY, s.isRevealing = y, false
 	}
-	line.ScrollIntoView(o)
-	s.centered = at
+	// Where the last frame would have centered the line.
+	target := s.frameY + r.Y + r.H/2 - (v.Y + v.H/2)
+	isMoved := y != s.frameY
+	s.frameY = y
+	switch {
+	case at.line != s.placed.line || s.isCalled:
+	case s.scroll.Scrolling() || math.Abs(float64(y-target)) <= 1:
+		s.awayAt = time.Time{}
+		return
+	default:
+		if isMoved || s.awayAt.IsZero() {
+			s.awayAt = c.Now()
+		}
+		if wait := s.awayAt.Add(lyricsResume).Sub(c.Now()); wait > 0 {
+			c.After(wait)
+			return
+		}
+	}
+	s.scroll.ScrollTo(0, target, lyricsMotion)
+	s.placed, s.awayAt, s.isCalled = at, time.Time{}, false
 }
 
 // nextLyricStart is when the line after the one sung at pos starts, in
