@@ -31,8 +31,8 @@ type fullViews struct {
 	loc string
 	// openers are, by view, the control that enters it.
 	openers [fullViewCount]ui.Handle
-	// root is the view shown's, collapse its collapseBar's button.
-	root, collapse ui.Handle
+	// collapse is the view shown's collapseBar's button.
+	collapse ui.Handle
 	// lyrics is Lyrics view's, centered apart from the Lyrics tab's.
 	lyrics lyricsState
 }
@@ -109,9 +109,9 @@ func (a *app) syncFull() {
 // darker one.
 func (a *app) fullScreen(c *ui.Context) {
 	l := &th.Layout
-	root := ui.Row(c).Fill().AlignItems(ui.Stretch).Padding(l.Gutter).Background(th.Color.Base).Bind(&a.full.root)
+	root := ui.Row(c).Fill().AlignItems(ui.Stretch).Padding(l.Gutter).Background(th.Color.Base)
 	a.paints.full.draw(root, "full-tint", coverOf(a.currentSong().Art).from)
-	a.full.hadFocus = a.full.root.FocusWithin(c)
+	a.full.hadFocus = root.FocusWithin()
 	// Escape leaves from the view's controls too, before their tooltips
 	// take it; from nowhere, the window's shortcut does (shortcuts).
 	root.OnShortcut(0, ui.KeyEscape, a.actions.leaveFull)
