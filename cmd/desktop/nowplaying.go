@@ -97,7 +97,7 @@ func (a *app) queueView(c *ui.Context) {
 // panelSong is the Up next tab's head: the song playing, s.
 func (a *app) panelSong(c *ui.Context, s *catalog.Song) {
 	artSize := th.Layout.Panel - 2*th.Space(5)
-	coverArt(c, s.Art, artSize, th.Radius.Large).Shadow(0, 24, 50, -10, coverOf(s.Art).from.Alpha(0.5))
+	heroArt(c, s.Art, artSize)
 	ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Start).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(1.25)).Children(func() {
 			heading(c, s.Title, th.Type.Section, 2).MaxLines(2)

@@ -27,9 +27,16 @@ func (a *app) coverView(c *ui.Context) {
 
 // coverHasPanel reports whether a window w wide fits the panel beside
 // Cover view's column, whose controls need the panel's width.
-func coverHasPanel(w float32) bool {
+func coverHasPanel(w float32) bool { return coverWidth(w, true) >= th.Layout.Panel }
+
+// coverWidth is the room across Cover view's column in a window w wide.
+func coverWidth(w float32, hasPanel bool) float32 {
 	l := &th.Layout
-	return w-3*l.Gutter-l.Panel-2*coverPad() >= l.Panel
+	width := w - 2*l.Gutter - 2*coverPad()
+	if hasPanel {
+		width -= l.Panel + l.Gutter
+	}
+	return width
 }
 
 func coverPad() float32 { return th.Space(10) }
@@ -41,12 +48,8 @@ func coverGap() float32 { return th.Space(8) }
 // and as tall as the window leaves above its controls.
 func coverSide(w, h float32, hasPanel bool) float32 {
 	l := &th.Layout
-	width := w - 2*l.Gutter - 2*coverPad()
-	if hasPanel {
-		width -= l.Panel + l.Gutter
-	}
 	height := h - 2*l.Gutter - l.Header - coverPad() - coverGap() - coverControlsHeight()
-	return max(0, min(width, height))
+	return max(0, min(coverWidth(w, hasPanel), height))
 }
 
 // coverControlsHeight is the height of what coverStage shows under the
@@ -66,9 +69,7 @@ func (a *app) coverStage(c *ui.Context, side float32) {
 	stage.Children(func() {
 		art := ui.ButtonBase(c.Key("cover")).Radius(th.Radius.Large).Cursor(ui.CursorPointer).KeepFocus().
 			TabStop(false).AccessHidden(true)
-		art.Children(func() {
-			coverArt(c, s.Art, side, th.Radius.Large).Shadow(0, 24, 50, -10, coverOf(s.Art).from.Alpha(0.5))
-		})
+		art.Children(func() { heroArt(c, s.Art, side) })
 		if art.Clicked() {
 			a.full.leave()
 		}

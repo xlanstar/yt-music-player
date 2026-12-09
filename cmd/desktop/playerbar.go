@@ -160,6 +160,12 @@ func barArt(c *ui.Context, art catalog.Art) {
 	coverArt(c, art, 56, th.Radius.Small).Shadow(0, 4, 14, 0, th.Color.Shadow.Alpha(0.5))
 }
 
+// heroArt is the song playing's cover at its largest: the panel's, Cover
+// view's.
+func heroArt(c *ui.Context, art catalog.Art, side float32) {
+	coverArt(c, art, side, th.Radius.Large).Shadow(0, 24, 50, -10, coverOf(art).from.Alpha(0.5))
+}
+
 // barText caches the player bar's and the panel's strings and closures
 // until their inputs change: they build every frame, and a frame that
 // changes none of them must allocate nothing.

@@ -317,8 +317,7 @@ func (a *app) body(c *ui.Context) {
 		top, bottom = 0, layout.Gutter
 	}
 	body := ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Padding(top, right, bottom, left)
-	panelOpen := a.panel.isShown && layout.PanelSide != theme.Hidden
-	shown := body.Animate("panel", boolToFloat(panelOpen), 260*time.Millisecond)
+	shown := body.Animate("panel", boolToFloat(a.panelOpen()), 260*time.Millisecond)
 	// A full view shows the panel itself.
 	hasPanel := !a.full.isFull()
 	body.Children(func() {
@@ -414,13 +413,17 @@ func (a *app) panelHeight(c *ui.Context) float32 {
 func (a *app) panelShown(c *ui.Context) bool {
 	switch a.full.shown {
 	case fullPages:
-		return a.panel.isShown && th.Layout.PanelSide != theme.Hidden
+		return a.panelOpen()
 	case fullCover:
 		w, _ := c.Size()
 		return coverHasPanel(w)
 	}
 	return false
 }
+
+// panelOpen reports whether the panel opens beside the pages, as the
+// layout and the panel's toggle say.
+func (a *app) panelOpen() bool { return a.panel.isShown && th.Layout.PanelSide != theme.Hidden }
 
 // panelSide is where the panel shows: a full view keeps it on the right.
 func (a *app) panelSide() theme.Side {
