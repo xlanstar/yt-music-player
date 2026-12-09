@@ -1,9 +1,9 @@
 // Package quiet gives free heap memory back to the OS once a process has
-// gone quiet: busy, the heap grows to twice the live size, and the
-// scavenger takes minutes to return it (docs/performance.md). The Desktop
-// is quiet once it stops building, the TUI once Update rests, ytmd once its
-// loop stops running; ytmd also frees what a released stream held. Tune
-// sets ytm's and ytmd's runtime knobs, which keep their footprint small.
+// gone quiet: busy, the heap grows by GOGC percent of the live size, and
+// the scavenger takes minutes to return it (docs/performance.md). The
+// Desktop is quiet once it stops building, the TUI once Update rests, ytmd
+// once its loop stops running; ytmd also frees what a released stream held.
+// Tune sets each program's GOGC and GOMAXPROCS.
 package quiet
 
 import (

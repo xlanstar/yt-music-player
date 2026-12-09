@@ -19,6 +19,10 @@ updates:
     groups:
       go:
         update-types: [minor, patch]
+    # Replaced by third_party/go-runewidth, generated from this version
+    # (docs/architecture.md): a bump alone would leave the table behind.
+    ignore:
+      - dependency-name: github.com/mattn/go-runewidth
 
   - package-ecosystem: github-actions
     directory: /

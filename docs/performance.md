@@ -37,8 +37,9 @@ The rules, why they are what they are, and how to measure.
 
 Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360×860 window, placeholder catalog), but for thumbnails.
 
-- Any frame makes Metal hold ~270 MB for ~1 s ("Owned physical footprint (unmapped) (graphics)", ~250 MB of it): the same in a minimal MyGo app and at any window size; MyGo's own textures are ~5 MB. So idle means no frames.
-- Playing draws one frame per shown step: ~350 MB focused (1 s steps), ~140 MB on average unfocused (5 s; the driver's memory goes ~1 s after a frame), ~80 MB out of sight; paused and idle draw none, ~70 MB. Steps longer than the hold cost more CPU: a frame after the release takes ~10 ms against ~1.
+- Any frame makes Metal hold ~270 MB for ~1 s ("Owned physical footprint (unmapped) (graphics)", ~250 MB of it): the GPU driver's, for any GPU work (a render pass ~230 MB, a blit ~160), in a bare Metal app too, whatever the layer's settings. So idle means no frames.
+- Playing draws one frame per shown step, 30 a second while the playing song's equalizer shows (`eqStep`, focused only): ~350 MB focused, ~140 MB on average unfocused (5 s; the driver's memory goes ~1 s after a frame), ~80 MB out of sight; paused and idle draw none, ~70 MB.
+- Steps longer than the hold cost more CPU: a frame after the release takes ~10 ms against ~1.
 - Thumbnails cost about +14 MB idle footprint per page of real results, mostly decoded pixels in the Go heap. `internal/artwork` keeps a 32 MB memory LRU (images shown in the last two frames stay) and a 128 MB disk cache.
 - MyGo's states keep the elements of up to 10 pages left (`Router`), bitmaps included: the Desktop empties each evicted cover's bitmap (`releaseBitmap`). Playlists after a Home of ~90 covers keep 45 MB, not 61–77.
 - Covers memory evicted come back from the disk cache on artwork's workers: a page of 20 at 352 px in ~15 ms, 2.7 ms to decode each (`BenchmarkRevisit`). A List builds 2 rows past each edge, so a row's covers start loading before it scrolls in.
@@ -54,8 +55,8 @@ Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360
 Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt`: M4 Max, a placeholder ytmd, whose engine is a fake on a clock).
 
 - ytmd's footprint: ~6.5 MB idle (RSS ~13.5 MB), ~7.0 MB playing, ~7.4 MB paused, ~7.8 MB after a Desktop toured every page (RSS ~15.1 MB). A real engine adds about 2 MB of heap while it holds a stream (below) and MyGo's audio output, which closes 5 s into a pause. The window's numbers above hold no player.
-- A real ytmd (`-daemon -live`): ~8.1 MB idle (RSS ~17 MB), ~17 MB playing and paused after (RSS ~49 MB, ~32 MB of it frameworks' shared pages). The Go runtime holds about half the footprint ("Untagged"), CoreAudio's malloc (~3.8 MB, kept once closed) and the frameworks' dirty data (~2.8 MB) most of the rest.
-- `MallocSpaceEfficient=1` ([above](#memory-on-macos)) packs that malloc: a real ytmd ~7.5 MB idle, not ~8.0, and ~14.5 playing and paused, not ~16.2, for the same CPU (~1.0 s in 30 s playing); a placeholder one 0.1–0.5 MB less.
+- A real ytmd (`-daemon -live`): ~7.5 MB idle, ~14.5 MB playing and paused after (RSS ~49 MB, ~32 MB of it frameworks' shared pages). The Go runtime holds about half the footprint ("Untagged"), CoreAudio's malloc (~3.8 MB, kept once closed) and the frameworks' dirty data (~2.8 MB) most of the rest.
+- `MallocSpaceEfficient=1` ([above](#memory-on-macos)) packs that malloc: ~0.5 MB less idle and ~1.7 MB less playing and paused, for the same CPU (~1.0 s in 30 s playing); a placeholder ytmd 0.1–0.5 MB less.
 - A front-end shows the library and likes it kept on disk (`accountcache`; 1.5 MB for 5000 liked) as soon as ytmd tells who is signed in, read in 4 ms off the UI thread, then the fetch's: 5000 liked take about 50 requests.
 - ytmd keeps its queue's songs, never the library or likes, which each front-end fetches through it and keeps: 5000 liked cost ytmd nothing and a front-end 1.8 MB (`TestBudgetLiveLikes`, `daemon` and `session`).
 - A queue replaced leaves the catalog and its index sized for the new songs, not both; the player's arrays too, for a list a quarter as long or less.
