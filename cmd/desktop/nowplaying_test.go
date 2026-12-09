@@ -200,7 +200,7 @@ func lyricsFollowPlayback(t *testing.T, view fullView) {
 // Cover view and Lyrics view as beside the pages.
 func TestLyricsFramesSettle(t *testing.T) {
 	for _, view := range []fullView{fullPages, fullCover, fullLyrics} {
-		t.Run([...]string{"pages", "cover", "lyrics"}[view], func(t *testing.T) { lyricsFramesSettle(t, view) })
+		t.Run(view.String(), func(t *testing.T) { lyricsFramesSettle(t, view) })
 	}
 }
 
@@ -269,15 +269,22 @@ func TestLyricsCentered(t *testing.T) {
 				wantSungCentered(t, tt, viewport, every)
 			}
 
-			for _, at := range []float64{185, 1} {
-				a.client.Seek(at)
-				settled(t, a)
-				tt.Frame()
-				settleMotion(t, tt)
-				_, r := sungLine(tt)
-				wantCentered(t, r, viewport)
-			}
+			wantEndsCentered(t, tt, a, viewport)
 		})
+	}
+}
+
+// wantEndsCentered seeks to the last line, then the first, and wants
+// each in the viewport's middle.
+func wantEndsCentered(t *testing.T, tt *ui.Tester, a *app, viewport *ui.Rect) {
+	t.Helper()
+	for _, at := range []float64{185, 1} {
+		a.client.Seek(at)
+		settled(t, a)
+		tt.Frame()
+		settleMotion(t, tt)
+		_, r := sungLine(tt)
+		wantCentered(t, r, viewport)
 	}
 }
 
@@ -355,7 +362,7 @@ func TestLyricsWrapCentered(t *testing.T) { forLyricsPlaces(t, lyricsWrapCentere
 
 func lyricsWrapCentered(t *testing.T, view fullView) {
 	for _, isTimed := range []bool{true, false} {
-		t.Run("timed "+strconv.FormatBool(isTimed), func(t *testing.T) {
+		t.Run(map[bool]string{true: "timed", false: "untimed"}[isTimed], func(t *testing.T) {
 			a, q := sourceApp(t, longLyricsSource{catalog.NewPlaceholderSource(0), isTimed})
 			q.ytmd.until(t, "fetched the account", func() bool { return !a.session.IsBusy() })
 			s, viewport := lyricsTester(t, a, q)

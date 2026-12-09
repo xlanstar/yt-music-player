@@ -43,6 +43,24 @@ func coverRect(t *testing.T, tt *ui.Tester, a *app, w, h float32) ui.Rect {
 	return ui.Rect{X: title.X, Y: title.Y - coverGap() - side, W: side, H: side}
 }
 
+// exploreTitle heads a section of Explore, which scrollExplore moves.
+const exploreTitle = "Trending"
+
+// scrollExplore scrolls the Explore page shown, and returns where its
+// exploreTitle then shows.
+func scrollExplore(t *testing.T, tt *ui.Tester) ui.Rect {
+	t.Helper()
+	frames(tt, 2)
+	top, main := find(t, tt, exploreTitle), find(t, tt, "Back")
+	tt.Scroll(main.X+300, main.Y+300, 0, 200)
+	frames(tt, 2)
+	r := find(t, tt, exploreTitle)
+	if r.Y >= top.Y {
+		t.Fatalf("scrolled, the title at %v, at %v before", r, top)
+	}
+	return r
+}
+
 // Cover view hides the sidebar, top bar and player bar; Esc, the collapse
 // button or the cover leave it for the page shown before, scrolled where
 // it was.
@@ -52,15 +70,7 @@ func TestCoverViewEntersAndLeaves(t *testing.T) {
 			a := idleApp(t)
 			a.router.Push(pathExplore)
 			tt := newTester(a)
-			frames(tt, 2)
-			const title = "Trending"
-			top, main := find(t, tt, title), find(t, tt, "Back")
-			tt.Scroll(main.X+300, main.Y+300, 0, 200)
-			frames(tt, 2)
-			before := find(t, tt, title)
-			if before.Y >= top.Y {
-				t.Fatalf("scrolled, the title at %v, at %v before", before, top)
-			}
+			before := scrollExplore(t, tt)
 			wantPages(t, tt, true)
 
 			enterCover(t, tt)
@@ -77,7 +87,7 @@ func TestCoverViewEntersAndLeaves(t *testing.T) {
 			frames(tt, 2)
 			wantPages(t, tt, true)
 			wantPath(t, a, pathExplore)
-			if after := find(t, tt, title); after != before {
+			if after := find(t, tt, exploreTitle); after != before {
 				t.Errorf("the page's title at %v, at %v before", after, before)
 			}
 		})
@@ -189,23 +199,18 @@ func TestCoverViewPanel(t *testing.T) {
 // first and last lines too.
 func TestCoverViewLyrics(t *testing.T) {
 	for _, side := range []theme.Side{theme.Right, theme.Hidden} {
-		a := arranged(t, func(l *theme.Layout) { l.PanelSide = side })
-		a.client.Seek(25)
-		settled(t, a)
-		s, viewport := lyricsTester(t, a, ytmdOf(a).q)
-		tt := s.tt
-		enterCover(t, tt)
-		settleLoads(t, tt, a, ytmdOf(a).q)
-		settleMotion(t, tt)
-		wantSungCentered(t, tt, viewport, "Neon on your face like a slow-motion sunrise")
-		for _, at := range []float64{185, 1} {
-			a.client.Seek(at)
+		t.Run(side.String(), func(t *testing.T) {
+			a := arranged(t, func(l *theme.Layout) { l.PanelSide = side })
+			a.client.Seek(25)
 			settled(t, a)
-			tt.Frame()
+			s, viewport := lyricsTester(t, a, ytmdOf(a).q)
+			tt := s.tt
+			enterCover(t, tt)
+			settleLoads(t, tt, a, ytmdOf(a).q)
 			settleMotion(t, tt)
-			_, r := sungLine(tt)
-			wantCentered(t, r, viewport)
-		}
+			wantSungCentered(t, tt, viewport, "Neon on your face like a slow-motion sunrise")
+			wantEndsCentered(t, tt, a, viewport)
+		})
 	}
 }
 
@@ -323,7 +328,7 @@ func TestCoverViewEmptiedFocus(t *testing.T) {
 // songs change, then draws no more frames.
 func TestFullTintEases(t *testing.T) {
 	for _, view := range []fullView{fullCover, fullLyrics} {
-		t.Run([...]string{fullCover: "cover", fullLyrics: "lyrics"}[view], func(t *testing.T) { fullTintEases(t, view) })
+		t.Run(view.String(), func(t *testing.T) { fullTintEases(t, view) })
 	}
 }
 

@@ -294,8 +294,11 @@ func (a *app) lyricLine(c *ui.Context, st *lyricsState, line *catalog.LyricLine,
 	return b
 }
 
+// lyricLineHeight spaces a lyric's wrapped lines, by its font size.
+const lyricLineHeight = 1.3
+
 func lyricWords(c *ui.Context, text string, size float32) {
-	ui.Text(c, text).FontSize(size).FontWeight(700).LineHeight(1.3).LetterSpacing(-0.3).TextAlign(ui.Center)
+	ui.Text(c, text).FontSize(size).FontWeight(700).LineHeight(lyricLineHeight).LetterSpacing(-0.3).TextAlign(ui.Center)
 }
 
 // untimedLyrics are words alone: none is sung, nothing plays from them.

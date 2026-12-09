@@ -2,6 +2,9 @@ package main
 
 import "testing"
 
+// String names v in tests' names and messages.
+func (v fullView) String() string { return [fullViewCount]string{"pages", "cover", "lyrics"}[v] }
+
 // A view entered again from one entered from it shows again, leaving the
 // views between: entered anew, it would lead back to itself.
 func TestFullViewsEnterAgain(t *testing.T) {

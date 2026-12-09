@@ -43,17 +43,12 @@ func wantLyricsAlone(t *testing.T, tt *ui.Tester, a *app) {
 func TestLyricsViewEntersAndLeaves(t *testing.T) {
 	for _, from := range []fullView{fullPages, fullCover} {
 		for _, leave := range []string{"Esc", "collapse"} {
-			t.Run([...]string{"pages", "cover"}[from]+"/"+leave, func(t *testing.T) {
+			t.Run(from.String()+"/"+leave, func(t *testing.T) {
 				a := idleApp(t)
 				a.router.Push(pathExplore)
 				a.panel.isShown, a.panel.tab = true, tabLyrics
 				tt := newTester(a)
-				frames(tt, 2)
-				const title = "Trending"
-				main := find(t, tt, "Back")
-				tt.Scroll(main.X+300, main.Y+300, 0, 200)
-				frames(tt, 2)
-				before := find(t, tt, title)
+				before := scrollExplore(t, tt)
 				if from == fullCover {
 					enterCover(t, tt)
 				}
@@ -77,7 +72,7 @@ func TestLyricsViewEntersAndLeaves(t *testing.T) {
 				}
 				wantPages(t, tt, true)
 				wantPath(t, a, pathExplore)
-				if after := find(t, tt, title); after != before {
+				if after := find(t, tt, exploreTitle); after != before {
 					t.Errorf("the page's title at %v, at %v before", after, before)
 				}
 				if !a.panel.isShown || a.panel.tab != tabLyrics {
@@ -133,28 +128,30 @@ func TestLyricsViewFromThePlayerBar(t *testing.T) {
 // leaves.
 func TestLyricsViewNeedsASong(t *testing.T) {
 	for _, side := range []theme.Side{theme.Right, theme.Hidden} {
-		a := arranged(t, func(l *theme.Layout) { l.PanelSide = side })
-		a.panel.isShown, a.panel.tab = true, tabLyrics
-		tt := newTester(a)
-		frames(tt, 2)
-		label := "Show Lyrics view"
-		if side == theme.Hidden {
-			label = "Lyrics"
-		}
-		enterLyricsView(t, tt, a, label)
-		a.client.ClearUpNext()
-		a.client.Remove(0, a.mirror.State().Current)
-		settled(t, a)
-		frames(tt, 2)
-		wantPages(t, tt, true)
-		if info, ok := tt.Access(label); !ok || !info.Disabled {
-			t.Errorf("%v: the empty %q reads %+v", side, label, info)
-		}
-		click(t, tt, label)
-		frames(tt, 2)
-		if _, ok := tt.Find("Close Lyrics view"); ok {
-			t.Errorf("%v: %q entered Lyrics view with nothing playing", side, label)
-		}
+		t.Run(side.String(), func(t *testing.T) {
+			a := arranged(t, func(l *theme.Layout) { l.PanelSide = side })
+			a.panel.isShown, a.panel.tab = true, tabLyrics
+			tt := newTester(a)
+			frames(tt, 2)
+			label := "Show Lyrics view"
+			if side == theme.Hidden {
+				label = "Lyrics"
+			}
+			enterLyricsView(t, tt, a, label)
+			a.client.ClearUpNext()
+			a.client.Remove(0, a.mirror.State().Current)
+			settled(t, a)
+			frames(tt, 2)
+			wantPages(t, tt, true)
+			if info, ok := tt.Access(label); !ok || !info.Disabled {
+				t.Errorf("the empty %q reads %+v", label, info)
+			}
+			click(t, tt, label)
+			frames(tt, 2)
+			if _, ok := tt.Find("Close Lyrics view"); ok {
+				t.Errorf("%q entered Lyrics view with nothing playing", label)
+			}
+		})
 	}
 }
 
@@ -183,7 +180,7 @@ func TestLyricsViewScales(t *testing.T) {
 		}
 		last = sung.H
 		look := lyricsViewLook(w, h)
-		measure, twoLines := lyricsMeasure*look.size, 2*1.3*look.size
+		measure, twoLines := lyricsMeasure*look.size, 2*lyricLineHeight*look.size
 		if long := find(t, tt, longLyric); long.W > measure || long.H < twoLines-1 {
 			t.Errorf("%v: the long line at %v, the measure %v, two lines %v high", size, long, measure, twoLines)
 		}
@@ -316,16 +313,6 @@ func TestFullViewEscFromControls(t *testing.T) {
 				t.Errorf("Esc on %q left %v shown", tc.control, a.full.shown)
 			}
 		})
-	}
-}
-
-// inLyricsView shows show's song in Lyrics view.
-func inLyricsView(show func(testing.TB) *screen) func(testing.TB) *screen {
-	return func(tb testing.TB) *screen {
-		s := show(tb)
-		s.a.enterFull(fullLyrics, false)
-		settleLoads(tb, s.tt, s.a, s.q)
-		return s
 	}
 }
 

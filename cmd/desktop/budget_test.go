@@ -265,11 +265,11 @@ func onLyricsTab(show func(testing.TB) *screen) func(testing.TB) *screen {
 	}
 }
 
-// inCover shows show's song in Cover view.
-func inCover(show func(testing.TB) *screen) func(testing.TB) *screen {
+// inFull shows show's song in view.
+func inFull(view fullView, show func(testing.TB) *screen) func(testing.TB) *screen {
 	return func(tb testing.TB) *screen {
 		s := show(tb)
-		s.a.enterFull(fullCover, false)
+		s.a.enterFull(view, false)
 		settleLoads(tb, s.tt, s.a, s.q)
 		return s
 	}
@@ -293,9 +293,9 @@ var idleCases = []struct {
 }{
 	{"Paused", playingScreen(false, true), playingQuiet, false},
 	{"Lyrics/Paused", onLyricsTab(playingScreen(false, true)), playingQuiet, false},
-	{"Cover/Paused", inCover(playingScreen(false, true)), playingQuiet, false},
-	{"Cover/Lyrics/Paused", inCover(onLyricsTab(playingScreen(false, true))), playingQuiet, false},
-	{"Cover/Playing/focused", inCover(playingScreen(true, true)), playingQuiet, true},
+	{"Cover/Paused", inFull(fullCover, playingScreen(false, true)), playingQuiet, false},
+	{"Cover/Lyrics/Paused", inFull(fullCover, onLyricsTab(playingScreen(false, true))), playingQuiet, false},
+	{"Cover/Playing/focused", inFull(fullCover, playingScreen(true, true)), playingQuiet, true},
 	{"Playing/focused", playingScreen(true, true), playingQuiet, true},
 	{"Home", thumbScreen(pathHome), pageQuiet, false},
 	{"Explore", thumbScreen(pathExplore), pageQuiet, false},
@@ -305,11 +305,11 @@ var idleCases = []struct {
 	{"Queue", thumbScreen(pathQueue), pageQuiet, false},
 	// The next frame is due as the position shown turns 65 s.
 	{"Playing/unfocused", playingScreen(true, false), playingQuiet, false},
-	{"Cover/Playing/unfocused", inCover(playingScreen(true, false)), playingQuiet, false},
+	{"Cover/Playing/unfocused", inFull(fullCover, playingScreen(true, false)), playingQuiet, false},
 	// Nothing shows the position: only the next line's start, at 62 s.
-	{"LyricsView/Playing/focused", inLyricsView(playingScreen(true, true)), playingQuiet, false},
-	{"LyricsView/Paused", inLyricsView(playingScreen(false, true)), playingQuiet, false},
-	{"LyricsView/Untimed/Playing", inLyricsView(untimedPlayingScreen), playingQuiet, false},
+	{"LyricsView/Playing/focused", inFull(fullLyrics, playingScreen(true, true)), playingQuiet, false},
+	{"LyricsView/Paused", inFull(fullLyrics, playingScreen(false, true)), playingQuiet, false},
+	{"LyricsView/Untimed/Playing", inFull(fullLyrics, untimedPlayingScreen), playingQuiet, false},
 }
 
 func TestBudgetIdleFrames(t *testing.T) {
