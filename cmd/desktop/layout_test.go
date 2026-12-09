@@ -84,8 +84,18 @@ func TestLayoutArrangements(t *testing.T) {
 				case tc.panel == theme.Right && (!ok || hide.X < bell.X):
 					t.Errorf("panel at %v, main panel at %v, want it right", hide, bell)
 				}
-				if _, ok := tt.Find("Lyrics"); ok != tc.hasLyrics {
-					t.Errorf("Lyrics button shown %v, want %v", ok, tc.hasLyrics)
+				// The player bar's Lyrics comes after its Show queue.
+				queue, hasLyrics := find(t, tt, "Show queue"), false
+				for _, info := range tt.AccessAll() {
+					if r := info.Bounds; info.Name == "Lyrics" && r.Y == queue.Y {
+						hasLyrics = true
+						if r.X < queue.X {
+							t.Errorf("Lyrics at %v before Show queue at %v", r, queue)
+						}
+					}
+				}
+				if hasLyrics != tc.hasLyrics {
+					t.Errorf("Lyrics button shown %v, want %v", hasLyrics, tc.hasLyrics)
 				}
 				// Without the panel, the cover opens the Queue page.
 				if _, ok := tt.Find("Now playing"); !ok {

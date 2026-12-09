@@ -231,6 +231,81 @@ func (lateLyricsSource) Lyrics(context.Context, string) (catalog.Lyrics, error) 
 	}}, nil
 }
 
+// longLyric wraps in the panel, its last line shorter than the others.
+const longLyric = "Every light in the city is spelling out your name tonight and I run every red one just to get there"
+
+// longLyricsSource's lyrics are longLyric and a short line, timed or not.
+type longLyricsSource struct {
+	*catalog.PlaceholderSource
+	isTimed bool
+}
+
+func (s longLyricsSource) Lyrics(context.Context, string) (catalog.Lyrics, error) {
+	return catalog.Lyrics{IsTimed: s.isTimed, Lines: []catalog.LyricLine{
+		{Text: longLyric, Start: 10, End: 14},
+		{Text: "Short", Start: 14, End: 18},
+	}}, nil
+}
+
+// wantInkCentered wants each wrapped line of the text at r, as the last
+// frame painted it at scale 1, in the viewport's middle across, within a
+// pixel.
+func wantInkCentered(t *testing.T, tt *ui.Tester, r ui.Rect, viewport *ui.Rect) {
+	t.Helper()
+	frame := tt.Image()
+	x0, x1 := int(viewport.X)+1, int(viewport.X+viewport.W)-1
+	bg := frame.RGBAAt(x0, int(r.Y))
+	d := func(a, b uint8) int { return max(int(a)-int(b), int(b)-int(a)) }
+	isInk := func(x, y int) bool {
+		p := frame.RGBAAt(x, y)
+		return d(p.R, bg.R)+d(p.G, bg.G)+d(p.B, bg.B) > 96
+	}
+	lines, left, right := 0, x1, x0
+	endLine := func() {
+		if left > right {
+			return
+		}
+		lines++
+		got, want := float32(left+right+1)/2, viewport.X+viewport.W/2
+		if math.Abs(float64(got-want)) > 1 {
+			t.Errorf("line %d of the text at %v centered at %v, the viewport's (%v) at %v", lines, r, got, *viewport, want)
+		}
+		left, right = x1, x0
+	}
+	for y := int(r.Y); y < int(r.Y+r.H); y++ {
+		isInked := false
+		for x := x0; x < x1; x++ {
+			if isInk(x, y) {
+				isInked, left, right = true, min(left, x), max(right, x)
+			}
+		}
+		if !isInked {
+			endLine()
+		}
+	}
+	endLine()
+	if lines < 2 {
+		t.Fatalf("the text at %v shows %d lines, want it wrapped", r, lines)
+	}
+}
+
+// Each lyric line is centered across, every line of one that wraps too,
+// timed or not.
+func TestLyricsWrapCentered(t *testing.T) {
+	for _, isTimed := range []bool{true, false} {
+		t.Run("timed "+strconv.FormatBool(isTimed), func(t *testing.T) {
+			a, q := sourceApp(t, longLyricsSource{catalog.NewPlaceholderSource(0), isTimed})
+			q.ytmd.until(t, "fetched the account", func() bool { return !a.session.IsBusy() })
+			s, viewport := lyricsTester(t, a, q)
+			r := find(t, s.tt, longLyric)
+			if got, want := r.X+r.W/2, viewport.X+viewport.W/2; math.Abs(float64(got-want)) > 1 {
+				t.Errorf("the text (%v) centered at %v, the viewport's (%v) at %v", r, got, *viewport, want)
+			}
+			wantInkCentered(t, s.tt, r, viewport)
+		})
+	}
+}
+
 // Before the first line starts, it waits in the middle, not sung.
 func TestLyricsBeforeTheFirstLine(t *testing.T) {
 	a, q := sourceApp(t, lateLyricsSource{catalog.NewPlaceholderSource(0)})

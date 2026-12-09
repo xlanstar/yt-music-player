@@ -257,7 +257,8 @@ func (a *app) lyricLine(c *ui.Context, line *catalog.LyricLine, t *lyricText, ah
 }
 
 func lyricWords(c *ui.Context, text string) {
-	ui.Text(c, text).FontSize(th.Type.Section).FontWeight(700).LineHeight(1.3).LetterSpacing(-0.3)
+	ui.Text(c, text).FontSize(th.Type.Section).FontWeight(700).LineHeight(1.3).LetterSpacing(-0.3).
+		TextAlign(ui.Center)
 }
 
 // untimedLyrics are words alone: none is sung, nothing plays from them.
@@ -275,7 +276,8 @@ func lyricsCredit(c *ui.Context, source string) ui.Element {
 	if source == "" {
 		return ui.Element{}
 	}
-	return ui.Text(c, source).FontSize(th.Type.Caption).TextColor(th.Color.Faint).Margin(th.Space(4), th.Space(2), 0)
+	return ui.Text(c, source).FontSize(th.Type.Caption).TextColor(th.Color.Faint).TextAlign(ui.Center).
+		Margin(th.Space(4), th.Space(2), 0)
 }
 
 // showTop shows untimed lyrics, words, from their top as they come.

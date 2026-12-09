@@ -70,7 +70,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `playback.go`: what plays, from the mirror: the position's and the lyric lines' frames (timed here), the current song and those up next, controls, sliders held while dragged.
 - `appearance.go`: the settings sheet.
 - `routes.go`: `/home`, `/explore`, `/library?tab=`, `/queue`, `/album/{id}`, `/playlist/{id}`, `/liked`, `/search?q=`.
-- Pages: `home.go`, `explore.go`, `library.go`, `queue.go` (the whole queue, and adding to it), `collection.go`, `search.go`. Chrome: `sidebar.go`, `topbar.go`, `playerbar.go`, `nowplaying.go` (the panel: up next, and the lyrics, whose line sung stays in the viewport's middle).
+- Pages: `home.go`, `explore.go`, `library.go`, `queue.go` (the whole queue, and adding to it), `collection.go`, `search.go`. Chrome: `sidebar.go`, `topbar.go`, `playerbar.go`, `nowplaying.go` (the panel: up next, and the lyrics, each line centered, the one sung in the viewport's middle).
 - `rows.go` (the one song row), `access.go` (what screen readers read of a song row), `widgets.go`, `theme.go` (`th`), `art.go`, `phrase.go` (messages of string arguments in one allocation).
 - `icons.go` + `icons/`: Lucide SVGs, embedded; `mygo.json` ships them too.
 

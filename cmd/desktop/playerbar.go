@@ -93,8 +93,8 @@ func (a *app) volumeZone(c *ui.Context, onTop bool) {
 		ui.Row(c).Gap(th.Space(1)).AlignItems(ui.Center).FocusGroup(ui.Horizontal).Children(func() {
 			// Show queue, not Queue, which names the sidebar's page.
 			if th.Layout.PanelSide != theme.Hidden {
-				a.panelButton(c, "lyrics", icLyrics, locales.Lyrics(), tabLyrics)
 				a.panelButton(c, "queue", icQueue, locales.ShowQueue(), tabQueue)
+				a.panelButton(c, "lyrics", icLyrics, locales.Lyrics(), tabLyrics)
 			} else if iconButton(c, "queue", icQueue, locales.ShowQueue(), btnChrome, iconOpts{isOn: a.onPath(pathQueue)}).Clicked() {
 				a.showQueue()
 			}
