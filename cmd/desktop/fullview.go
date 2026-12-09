@@ -51,6 +51,13 @@ func (v *fullViews) enter(to fullView, isFocused bool) {
 	if to == v.shown {
 		return
 	}
+	// Entered already, to shows again rather than loop back to itself.
+	for at := v.back[v.shown]; at != fullPages; at = v.back[at] {
+		if at == to {
+			v.show(to)
+			return
+		}
+	}
 	v.back[to], v.shown = v.shown, to
 	if isFocused {
 		v.collapse.Focus()
