@@ -318,7 +318,8 @@ func (a *app) body(c *ui.Context) {
 	}
 	body := ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Padding(top, right, bottom, left)
 	shown := body.Animate("panel", boolToFloat(a.panelOpen()), 260*time.Millisecond)
-	// A full view shows the panel itself.
+	// A full view shows the panel itself; the pages' panel, not built,
+	// comes back as new (its Up next tab at the top).
 	hasPanel := !a.full.isFull()
 	body.Children(func() {
 		if layout.SidebarSide == theme.Left {
