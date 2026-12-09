@@ -355,6 +355,41 @@ func TestMemoryBudgetEvictsWhatAPageLeftShowed(t *testing.T) {
 	})
 }
 
+func TestReleaseFreesEvictedOnTheNextFrame(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newServer(t)
+		const each = 96 * 96 * 4
+		var released []any
+		l, q := newLoader(t, s, Options{
+			MemoryBytes: each,
+			Prepare:     func(m *image.RGBA) any { return m },
+			Release:     func(ui any) { released = append(released, ui) },
+		})
+		l.NextFrame()
+		l.Get(s.URL+"/a.png", 96)
+		q.wait(t)
+		a := l.Get(s.URL+"/a.png", 96)
+		// The page changes: b's load evicts a, off a worker, and only the
+		// next frame, on the UI thread, releases it.
+		l.NextFrame()
+		l.NextFrame()
+		l.Get(s.URL+"/b.png", 96)
+		q.wait(t)
+		waitIdle(t, l)
+		if len(released) != 0 {
+			t.Fatal("released off the UI thread")
+		}
+		l.NextFrame()
+		if len(released) != 1 || released[0] != a.UI {
+			t.Fatalf("released %v, want a's", released)
+		}
+		l.NextFrame()
+		if len(released) != 1 {
+			t.Errorf("released %d times", len(released))
+		}
+	})
+}
+
 func TestDiskCache(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newServer(t)

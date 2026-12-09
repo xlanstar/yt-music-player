@@ -46,6 +46,10 @@ type Options struct {
 	// Prepare converts decoded pixels into the toolkit's bitmap, off the
 	// UI thread; the result is Image.UI.
 	Prepare func(*image.RGBA) any
+	// Release frees the pixels of what Prepare made of an image memory
+	// evicted, on the UI thread, in NextFrame: the toolkit may keep the
+	// bitmap long after the view stopped showing it.
+	Release func(any)
 	// Dir is the disk cache's directory, empty for none.
 	Dir string
 	// MemoryBytes, Workers and FailFor take defaults when zero.
@@ -101,7 +105,10 @@ type Loader struct {
 	failed    map[key]time.Time
 	averages  map[string]color.RGBA
 	downloads map[string]*download
-	isClosed  bool
+	// evicted are the Image.UI of images evicted since NextFrame last
+	// ran, for Options.Release.
+	evicted  []any
+	isClosed bool
 
 	postPending atomic.Bool
 }
@@ -224,7 +231,12 @@ func (l *Loader) NextFrame() {
 	if l.bytes > l.opts.MemoryBytes {
 		l.evict()
 	}
+	evicted := l.evicted
+	l.evicted = nil
 	l.mu.Unlock()
+	for _, ui := range evicted {
+		l.opts.Release(ui)
+	}
 }
 
 // Close cancels loads in flight and starts no others; later Gets return
@@ -329,6 +341,9 @@ func (l *Loader) evict() {
 		l.unlink(e)
 		delete(l.mem, e.key)
 		l.bytes -= e.img.Bytes()
+		if l.opts.Release != nil && e.img.UI != nil {
+			l.evicted = append(l.evicted, e.img.UI)
+		}
 		sizes := slices.DeleteFunc(l.sizes[e.key.url], func(px int) bool { return px == e.key.px })
 		if len(sizes) == 0 {
 			delete(l.sizes, e.key.url)

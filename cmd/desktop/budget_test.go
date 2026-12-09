@@ -38,8 +38,11 @@ var frameBudgets = map[string]frameBudget{
 	// The covers' pixels at the size they show.
 	"Library/Albums/Thumbnails": {29, 1900, 1, 9020}, // 25 allocs, 1648 B, 7840 KB today.
 	// Some 90 covers of 352 px.
-	"Home/Feed":     {30, 1160, 1, 55300}, // 26 allocs, 1008 B, 48082 KB today.
-	"Playlist/2000": {21, 1170, 1, 5470},  // 18 allocs, 1032 B, 4749 KB today.
+	"Home/Feed": {30, 1160, 1, 55300}, // 26 allocs, 1008 B, 48082 KB today.
+	// The page's covers and those of Home artwork's memory keeps, not
+	// all those MyGo's states of Home keep (releaseBitmap).
+	"Library/Playlists/AfterFeed": {27, 1500, 1, 51600}, // 23 allocs, 1296 B, 44888 KB today.
+	"Playlist/2000":               {21, 1170, 1, 5470},  // 18 allocs, 1032 B, 4749 KB today.
 	// The sheet's radios and segmented controls, MyGo's, built only while
 	// it is open; a disabled switch's Opacity paints a layer (MyGo 0.8).
 	"Home/Appearance": {74, 2580, 1, 5510}, // 64 allocs, 2240 B, 4789 KB today, with the background player's switches.
@@ -65,7 +68,7 @@ func TestBudgetFrames(t *testing.T) {
 			if !ok {
 				t.Fatal("no budget: add the page to frameBudgets")
 			}
-			s := newScreen(t, pc.setup)
+			s := showPage(t, pc.name, pc.setup)
 			s.steady()
 			s.builds = 0
 			got := budget.Measure(frameRuns, s.tt.Frame)

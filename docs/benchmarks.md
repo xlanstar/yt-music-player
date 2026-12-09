@@ -23,7 +23,7 @@
 - What ytmd and the front-ends keep for days has its heap held too (`TestBudgetLiveQueue`, `TestBudgetLiveLikes`): the heap with the value, less once it is collected (`budget.LiveHeap`, `budget.IsCollected`), on songs shaped as YouTube's (`catalogtest.Decoded`: every string a copy of its own, as decoded).
 - Where a benchmark has a case table, the limits live in it, and the budget ranges over the same cases: a case without its limit does not compile.
 - Screens (`cmd/desktop/budget_test.go`), together about 7 s:
-  - `TestBudgetFrames`: every `BenchmarkPages` case to allocs and bytes per steady frame, 1 build a frame, and the heap the screen retains (`retainedKB`: with it, less once it is collected; the same alone or after other pages).
+  - `TestBudgetFrames`: every `BenchmarkPages` case to allocs and bytes per steady frame, 1 build a frame, and the heap the screen retains (`retainedKB`: with it, less once it is collected; the same alone or after other pages). A case may visit pages before the one it measures (`pageVisits`).
   - `TestBudgetInteractions`: every `BenchmarkInteractions` case to allocs, bytes and builds per op. The Tester's clock stands still between ops (MyGo 0.10), so a hover settles its 20 frames, each built, at the input's instant: the counts repeat on any machine; the hero's slow ones are held per build.
   - Both use the cases as data (`pageCases`, `interactionCases`, `newScreen`, `interacting`): a new case needs its budget.
   - Screens run over ytmd in the test's process (`ytmd_test.go`), connected by `net.Pipe`: deterministic, unlike a socket. `remote-event` counts an event's whole way, another front-end's request and the daemon's work included; `live-KB` leaves the daemon out, another process in the app.

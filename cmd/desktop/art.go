@@ -123,11 +123,23 @@ func (a *app) useArt() {
 		a.art = artwork.New(artwork.Options{
 			Post:    a.post,
 			Prepare: func(m *image.RGBA) any { return ui.NewBitmap(m) },
+			Release: releaseBitmap,
 			Dir:     artCacheDir,
 		})
 	}
 	thumbs = a.art
 	a.art.NextFrame()
+}
+
+// releasedPixels is what an evicted thumbnail's bitmap shows from then on:
+// one clear pixel, never changed.
+var releasedPixels = image.NewRGBA(image.Rect(0, 0, 1, 1))
+
+// releaseBitmap frees the pixels of an evicted thumbnail's bitmap, which
+// the view no longer shows: MyGo's states keep the elements of the pages
+// left, and with them their bitmaps, up to 10 pages back (Router).
+func releaseBitmap(bitmap any) {
+	bitmap.(*ui.Bitmap).Update(releasedPixels)
 }
 
 // thumbnail returns art's bitmap for box, a cover w DIPs wide (0 if

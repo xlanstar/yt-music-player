@@ -51,6 +51,8 @@ var pageCases = []struct {
 	}},
 	// A Home of YouTube Music's size, beside a library of 40 playlists.
 	{"Home/Feed", useFeed},
+	// The library's playlists after that Home (pageVisits).
+	{"Library/Playlists/AfterFeed", useFeed},
 	{"Playlist/2000", func(a *app) {
 		useCatalog(a, bigCatalog())
 		big := catalog.Playlist{ID: "big", Name: "Everything", Owner: "Lan", Art: "neon-tide", Songs: a.cat.SongIDs()}
@@ -71,6 +73,25 @@ var pageCases = []struct {
 	}},
 	{"Queue", func(a *app) { a.router.Push(pathQueue) }},
 	{"Queue/2000", useBigQueue},
+}
+
+// pageVisits are the pages a case visits before the one it measures, from
+// the page its setup shows.
+var pageVisits = map[string]func(tb testing.TB, s *screen){
+	"Library/Playlists/AfterFeed": func(tb testing.TB, s *screen) {
+		s.a.router.Push(libraryPath(tabPlaylists))
+		settleLoads(tb, s.tt, s.a, s.q)
+	},
+}
+
+// showPage shows the page of the case name, loaded, after those it visits.
+func showPage(tb testing.TB, name string, setup func(a *app)) *screen {
+	tb.Helper()
+	s := newScreen(tb, setup)
+	if visit := pageVisits[name]; visit != nil {
+		visit(tb, s)
+	}
+	return s
 }
 
 // useBigQueue shows the Queue page over a queue of 2000 songs, paused.
@@ -280,7 +301,7 @@ func retainedKB(tb testing.TB, s **screen) int64 {
 func BenchmarkPages(b *testing.B) {
 	for _, pc := range pageCases {
 		b.Run(pc.name, func(b *testing.B) {
-			s := newScreen(b, pc.setup)
+			s := showPage(b, pc.name, pc.setup)
 			s.steady()
 			b.ReportAllocs()
 			s.builds = 0
