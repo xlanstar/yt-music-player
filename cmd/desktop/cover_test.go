@@ -353,7 +353,10 @@ func fullTintEases(t *testing.T, view fullView) {
 	if a.paints.full.color != to {
 		t.Errorf("settled, the tint at %v, want %v", a.paints.full.color, to)
 	}
-	t.Logf("%d frames for a song's tint", s.builds)
+	// ui.Smooth's spring settling: 66 today.
+	if s.builds > 66 {
+		t.Errorf("%d frames for a song's tint", s.builds)
+	}
 	tt.Advance(10 * time.Second)
 	if tt.FramePending() {
 		t.Error("frames asked for after the tint settled")

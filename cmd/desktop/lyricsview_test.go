@@ -87,16 +87,32 @@ func TestLyricsViewEntersAndLeaves(t *testing.T) {
 	}
 }
 
-// The player bar's Lyrics shows the panel's Lyrics tab; in a layout
-// without the panel, it enters Lyrics view.
+// The player bar's Lyrics opens and closes the panel's Lyrics tab; in a
+// layout without the panel, it enters Lyrics view.
 func TestLyricsViewFromThePlayerBar(t *testing.T) {
 	a := idleApp(t)
+	a.panel.isShown = false
 	tt := newTester(a)
 	frames(tt, 2)
-	click(t, tt, "Lyrics")
-	frames(tt, 2)
+	// The bar's, below the panel's tab once it shows.
+	clickBarLyrics := func() {
+		t.Helper()
+		var bar ui.Rect
+		for _, info := range tt.AccessAll() {
+			if info.Name == "Lyrics" && info.Bounds.Y > bar.Y {
+				bar = info.Bounds
+			}
+		}
+		tt.ClickAt(bar.X+bar.W/2, bar.Y+bar.H/2)
+		frames(tt, 2)
+	}
+	clickBarLyrics()
 	if _, ok := tt.Find("Close Lyrics view"); ok || !a.panel.isShown || a.panel.tab != tabLyrics {
 		t.Fatalf("Lyrics: view %v, panel %v at tab %d", ok, a.panel.isShown, a.panel.tab)
+	}
+	clickBarLyrics()
+	if a.panel.isShown {
+		t.Fatal("Lyrics again left the panel open")
 	}
 
 	a = arranged(t, func(l *theme.Layout) { l.PanelSide = theme.Hidden })

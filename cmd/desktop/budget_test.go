@@ -333,6 +333,9 @@ func TestBudgetIdleFrames(t *testing.T) {
 				t.Errorf("drew while idle: %d builds, frame pending %v", s.builds, s.tt.FramePending())
 			case !moved && tc.moves:
 				t.Error("drew nothing while the equalizer moves")
+			case tc.moves && s.builds > 1:
+				// The position's step builds; the equalizer only repaints.
+				t.Errorf("%d builds in %v, more than the position's step", s.builds, tc.quiet)
 			}
 		})
 	}

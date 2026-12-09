@@ -209,10 +209,10 @@ func lyricsFramesSettle(t *testing.T, view fullView) {
 	s.builds = 0
 	tt.Advance(3500 * time.Millisecond)
 	wantSung(t, tt, "Neon on your face like a slow-motion sunrise")
-	if s.builds == 0 || tt.FramePending() {
+	// The line's start, then lyricsMotion's: docs/performance.md's 24.
+	if s.builds == 0 || s.builds > 24 || tt.FramePending() {
 		t.Errorf("%d builds as the line started, frame pending %v after", s.builds, tt.FramePending())
 	}
-	t.Logf("%d frames for a line", s.builds)
 
 	a.client.Pause()
 	settled(t, a)

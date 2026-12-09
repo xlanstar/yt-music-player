@@ -27,7 +27,7 @@
   - `TestBudgetInteractions`: every `BenchmarkInteractions` case to allocs, bytes and builds per op. The Tester's clock stands still between ops (MyGo 0.10), so a hover settles its 20 frames, each built, at the input's instant: the counts repeat on any machine; the hero's slow ones are held per build.
   - Both use the cases as data (`pageCases`, `interactionCases`, `newScreen`, `interacting`): a new case needs its budget.
   - Screens run over ytmd in the test's process (`ytmd_test.go`), connected by `net.Pipe`: deterministic, unlike a socket. `remote-event` counts an event's whole way, another front-end's request and the daemon's work included; `live-KB` leaves the daemon out, another process in the app.
-  - `TestBudgetIdleFrames`: settled pages with thumbnails, a paused song, its lyrics too, in Cover view and Lyrics view too, and playing in Lyrics view draw no frame while `tt.Advance` moves the Tester's clock past their quiet time (no build, no `FramePending`, the same pixels for repaint-only frames); playing focused is the control.
+  - `TestBudgetIdleFrames`: settled pages with thumbnails, a paused song, its lyrics too, in Cover view and Lyrics view too, and playing in Lyrics view draw no frame while `tt.Advance` moves the Tester's clock past their quiet time (no build, no `FramePending`, the same pixels for repaint-only frames); playing focused is the control, beside the pages and in Cover view, built once for the position's step.
   - `TestBudgetPlayingFrames`: a frame per shown step (60 a minute focused, 12 unfocused, none hidden or paused).
 
 ## Comparing time
