@@ -39,6 +39,13 @@
 #       to winget-pkgs, with komac: nothing when winget-pkgs has the
 #       version, or, in the workflow, a pull request for it. With
 #       WINGET_TOKEN, as in the workflow, komac uses it.
+#   scripts/release.sh packages X.Y.Z
+#       Replaces the package repository's packages, which apt and dnf
+#       update from, with the published Debian and RPM packages, signed:
+#       never an older version, nothing when it has them. On Linux, with
+#       apt-ftparchive, createrepo_c and rpmsign. With PACKAGES_TOKEN and
+#       PACKAGES_GPG_KEY, as in the workflow, it pushes and signs with
+#       them rather than gh's login and gpg's keys.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -66,6 +73,8 @@ aur_package=yt-music-player-bin
 # aur.archlinux.org's host key, as its home page lists it.
 aur_host_key='aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN'
 winget_package=xlanstar.YTMusicPlayer
+# GitHub Pages serves it at packaging/linux/yt-music-player.sources' URIs.
+packages_repo=xlanstar/packages
 
 # The update targets of every release, each with its manifest.
 platforms='darwin-universal linux-amd64 linux-arm64 windows-amd64 windows-arm64'
@@ -304,6 +313,19 @@ channels() {
 	[ -z "$failed" ] || die "failed:$failed; fix, then rerun each: scripts/release.sh <channel> $1"
 }
 
+# clone OWNER/REPO DIR [TOKEN] clones the GitHub repository to push to,
+# with the token, else with gh's login.
+clone() {
+	if [ -n "${3-}" ]; then
+		# A header, as actions/checkout sets it, keeps the token out of URLs.
+		auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$3" | base64 | tr -d '\n')"
+		git -c http.extraHeader="$auth" clone --quiet --depth 1 "https://github.com/$1.git" "$2"
+		git -C "$2" config http.extraHeader "$auth"
+	else
+		gh repo clone "$1" "$2" -- --quiet --depth 1
+	fi
+}
+
 # published X.Y.Z fails unless the release is published: the channels
 # point only to published files.
 published() {
@@ -318,14 +340,7 @@ tap() {
 	dmg=YT-Music-Player-$1-macos-universal.dmg
 	fetch "$1" "$tmp/published" "$dmg"
 	sha=$(sha256 "$tmp/published/$dmg")
-	if [ -n "${TAP_TOKEN-}" ]; then
-		# A header, as actions/checkout sets it, keeps the token out of URLs.
-		auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TAP_TOKEN" | base64 | tr -d '\n')"
-		git -c http.extraHeader="$auth" clone --quiet --depth 1 "https://github.com/$tap_repo.git" "$tmp/tap"
-		git -C "$tmp/tap" config http.extraHeader "$auth"
-	else
-		gh repo clone "$tap_repo" "$tmp/tap" -- --quiet --depth 1
-	fi
+	clone "$tap_repo" "$tmp/tap" "${TAP_TOKEN-}"
 	file=$tmp/tap/Casks/$cask.rb
 	if [ -f "$file" ]; then
 		cur=$(sed -n 's/^  version "\(.*\)"$/\1/p' "$file")
@@ -444,12 +459,83 @@ winget() {
 	fi
 }
 
+packages() {
+	need gh git shasum gpg gzip apt-ftparchive createrepo_c rpmsign
+	published "$1"
+	workdir
+	key=packaging/linux/yt-music-player.asc
+	[ -f "$key" ] || die "no $key, the package repository's public key (docs/release.md#the-package-repository)"
+	name=YT-Music-Player-$1-linux
+	fetch "$1" "$tmp/published" "$name-amd64.deb" "$name-arm64.deb" "$name-amd64.rpm" "$name-arm64.rpm"
+	site=$tmp/packages
+	clone "$packages_repo" "$site" "${PACKAGES_TOKEN-}"
+	# What subscribing by hand downloads (README), beside apt/ and rpm/.
+	setup="$key packaging/linux/yt-music-player.sources packaging/linux/yt-music-player.repo"
+	if [ -f "$site/apt/Packages" ]; then
+		cur=$(awk '$1 == "Version:" { print $2; exit }' "$site/apt/Packages")
+		! newer "$cur" "$1" || die "the package repository has $cur, newer than $1"
+		same=
+		[ "$cur" != "$1" ] || same=true
+		for f in $setup; do
+			cmp -s "$f" "$site/${f##*/}" || same=
+		done
+		if [ -n "$same" ]; then
+			echo "The package repository already has $1."
+			return
+		fi
+	fi
+
+	if [ -n "${PACKAGES_GPG_KEY-}" ]; then
+		GNUPGHOME=$tmp/gnupg
+		export GNUPGHOME
+		mkdir -m 700 "$GNUPGHOME"
+		printf '%s\n' "$PACKAGES_GPG_KEY" | gpg --batch --quiet --import
+	fi
+	# The key the packages trust, whose secret half must be here.
+	fpr=$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" { print $10; exit }')
+	sign() { gpg --batch --yes --quiet --local-user "$fpr!" "$@"; }
+
+	# Only the latest version, in a commit of its own that replaces the
+	# last: the repository stays a release's size, and older versions are
+	# on GitHub Releases.
+	git -C "$site" checkout --quiet --orphan latest
+	find "$site" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+	mkdir "$site/apt" "$site/rpm"
+	cp "$tmp/published/$name"-*.deb "$site/apt/"
+	cp "$tmp/published/$name"-*.rpm "$site/rpm/"
+	for f in $setup; do
+		cp "$f" "$site/"
+	done
+	: >"$site/.nojekyll"
+	printf '%s\n' "The package repository of [YT Music Player](https://github.com/$repo#install), written by its \`scripts/release.sh packages\`." >"$site/README.md"
+
+	(
+		cd "$site/apt"
+		apt-ftparchive packages . >Packages
+		gzip -9nk Packages
+		apt-ftparchive release . >"$tmp/Release"
+	)
+	mv "$tmp/Release" "$site/apt/Release"
+	sign --clearsign -o "$site/apt/InRelease" "$site/apt/Release"
+	sign --armor --detach-sign -o "$site/apt/Release.gpg" "$site/apt/Release"
+
+	# Some rpm builds look for gpg2.
+	rpmsign --addsign --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" "$site/rpm"/*.rpm >/dev/null
+	createrepo_c --quiet --no-database "$site/rpm"
+	sign --armor --detach-sign "$site/rpm/repodata/repomd.xml"
+
+	git -C "$site" add -A
+	git -C "$site" commit --quiet -m "yt-music-player $1"
+	git -C "$site" push --quiet --force origin HEAD:main
+	echo "Updated $packages_repo: apt and dnf update to $1."
+}
+
 case ${1-} in
 patch | minor | major)
 	[ $# -eq 1 ] || usage
 	release "$1"
 	;;
-check | notes | publish | channels | tap | aur | winget)
+check | notes | publish | channels | tap | aur | winget | packages)
 	[ $# -eq 2 ] || usage
 	"$1" "$2"
 	;;

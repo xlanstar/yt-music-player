@@ -1,0 +1,9 @@
+# The YT Music Player package repository, which the yt-music-player
+# package installs and removes (https://github.com/xlanstar/yt-music-player).
+[yt-music-player]
+name=YT Music Player
+baseurl=https://xlanstar.github.io/packages/rpm/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://xlanstar.github.io/packages/yt-music-player.asc

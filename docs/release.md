@@ -1,6 +1,6 @@
 # Releasing
 
-One command to release, one workflow on GitHub, one approval to publish to GitHub, Homebrew, the AUR and winget. Releases are for macOS (universal), Linux and Windows (amd64 and arm64 each), with ytmd and ytm. The macOS app is signed with a Developer ID and notarized; no certificate signs the Windows app, so SmartScreen warns at first run.
+One command to release, one workflow on GitHub, one approval to publish to GitHub, Homebrew, the AUR, winget, apt and dnf. Releases are for macOS (universal), Linux and Windows (amd64 and arm64 each), with ytmd and ytm. The macOS app is signed with a Developer ID and notarized; no certificate signs the Windows app, so SmartScreen warns at first run.
 
 - **The version** is `version` in `mygo.json`, the only place it is written: the app reads it, `mygo build` puts it in `Info.plist`, the disk image's name and the update manifest, `scripts/build.sh` in ytmd and ytm. `0.0.0` means never released.
 - **A release** is an annotated tag `vX.Y.Z` on `main` or [a branch `X.Y`](#older-versions), made only by `scripts/release.sh`. Tags are never moved, deleted or reused.
@@ -20,15 +20,16 @@ The tag starts `.github/workflows/release.yml` (`gh run watch` follows it):
 1. **tag**: `scripts/release.sh check` refuses a tag that is not `vX.Y.Z`, differs from `mygo.json`, has no CHANGELOG section or is on neither `main` nor `X.Y`, and a `mygo.json` without `updates`.
 2. **checks**: the CI workflow, prek on macOS, as on every push and pull request.
 3. **macos**, in the `release` environment: `scripts/build.sh -platform darwin/universal -sign <identity>` builds the helpers for both architectures into one app, signs it with the hardened runtime, notarizes and staples it and the disk image, and signs the update with `MYGO_UPDATER_PRIVATE_KEY`. It checks the signatures, the tickets and that ytmd and ytm are universal, and keeps `YT-Music-Player-X.Y.Z-macos-universal.dmg` and the update files.
-4. **linux-windows**, a job per system on Ubuntu, in the `release` environment: `scripts/build.sh -platform linux/amd64,linux/arm64` (or `windows/…`) cross-compiles everything (MyGo needs no cgo) and signs the updates; NSIS makes the Windows installers. It checks each executable's architecture, the consoles (none for `ytmd.exe`) and the packages' `/opt/yt-music-player/ytmd` and `/usr/bin/ytm`, and keeps the `.deb`s, `.rpm`s, `-setup.exe`s, Linux's `install.sh` and the update files.
+4. **linux-windows**, a job per system on Ubuntu, in the `release` environment: `scripts/build.sh -platform linux/amd64,linux/arm64` (or `windows/…`) cross-compiles everything (MyGo needs no cgo) and signs the updates; NSIS makes the Windows installers; `scripts/subscribe-packages.sh` [subscribes](#the-package-repository) packages. It checks architectures, consoles (none for `ytmd.exe`) and the packages' files, and keeps the `.deb`s, `.rpm`s, `-setup.exe`s, Linux's `install.sh` and the update files.
 5. **draft**: gathers the build jobs' files, refusing a name two of them made, writes `SHA256SUMS` of them all, attests their provenance (public repositories), then creates the **draft** release with the files and the notes.
 6. **publish**, in the `publish` environment, waits for its reviewer's approval, then runs `scripts/release.sh publish X.Y.Z` (below) on macOS, for `brew style`.
-7. **website**, once `publish` made it the latest release, deploys the site at the tag ([website.md](website.md#deploying)).
+7. **packages**, once `publish` made it the latest release, runs `scripts/release.sh packages X.Y.Z` on Ubuntu, in the `packages` environment ([the package repository](#the-package-repository)).
+8. **website**, once `publish` made it the latest release, deploys the site at the tag ([website.md](website.md#deploying)).
 
 Before approving, check the draft: download its files, `shasum -a 256 -c SHA256SUMS`, and on each system:
 
 - **macOS:** the app opens without Gatekeeper asking (`spctl -a -vv` says `source=Notarized Developer ID`); sign in, play a song, close the window: the song plays on, Now Playing shows *YT Music Player Helper*, and `"/Applications/YT Music Player.app/Contents/Resources/ytm" status` shows it.
-- **Linux:** `sh install.sh` the archive next to it, `sudo apt install ./YT-Music-Player-X.Y.Z-linux-amd64.deb`, or on Fedora `sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`, then `ytm version` and `ytm status` from the PATH (`~/.local/bin/ytm` or `/usr/bin/ytm`).
+- **Linux:** `sh install.sh` the archive next to it, `sudo apt install ./YT-Music-Player-X.Y.Z-linux-amd64.deb`, or on Fedora `sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`, then `ytm version` and `ytm status` from the PATH (`~/.local/bin/ytm` or `/usr/bin/ytm`); the packages installed `/etc/apt/sources.list.d/yt-music-player.sources` or `/etc/yum.repos.d/yt-music-player.repo`.
 - **Windows:** run the setup through SmartScreen's *More info → Run anyway*, then `"%LOCALAPPDATA%\Programs\YT Music Player\ytm.exe" status`.
 
 Then approve: the run's page → *Review deployments* → `publish` → *Approve and deploy*. *Reject*, or no answer within 30 days, publishes nothing.
@@ -57,6 +58,8 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 
 `TAP_TOKEN`, which writes only the tap, `AUR_SSH_KEY` and `WINGET_TOKEN` are in the `publish` environment, whose job waits for approval. That job runs komac at a version pinned with its SHA-256, which Dependabot does not bump: change both in the workflow.
 
+`PACKAGES_TOKEN` and `PACKAGES_GPG_KEY` are in the `packages` environment, without a reviewer: its job runs only after `publish`'s, as a job of `publish`'s would wait for a second approval.
+
 ## When something fails
 
 | Where | What to do |
@@ -68,6 +71,7 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 | The workflow, a real bug | Reject the publish job, delete the draft if there is one, fix on `main`, and release the next patch. The failed tag stays, unreleased. |
 | `publish`, its checks | Nothing is published: a missing or wrong file is a real bug, as above. Without `TAP_TOKEN`, `AUR_SSH_KEY` or `WINGET_TOKEN`, add it and re-run the job. |
 | `publish`, Homebrew, the AUR or winget | The release is published; the log says which channel failed. Fix, then re-run the job, which then only runs `channels`, or run `scripts/release.sh tap\|aur\|winget X.Y.Z`. A winget pull request already open for the version is left as it is. The website deploys once the job passes. |
+| `packages` | The release is published; the package repository keeps the last version. Without `PACKAGES_TOKEN` or `PACKAGES_GPG_KEY`, add it; fix, then re-run the job, or run `scripts/release.sh packages X.Y.Z` on Linux. A failed `publish` also skips it: re-run that job first. |
 | `publish`, GitHub down | Re-run the job, or run `scripts/release.sh publish X.Y.Z` with a `gh` login that can write the repository. |
 | A published release | Never replace its files. Fix on `main` and release the next patch, which installed apps update to; edit the old release's notes to point to it. |
 
@@ -81,6 +85,7 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
   - `TAP_TOKEN`: a fine-grained token with *Contents: Read and write* on `xlanstar/homebrew-tap` only. Renew it before it expires.
   - `AUR_SSH_KEY`: sign up on [the AUR](https://aur.archlinux.org/register), then `ssh-keygen -t ed25519 -N '' -C yt-music-player-release -f aur`, paste `aur.pub` under *My Account → SSH Public Key*, `gh secret set AUR_SSH_KEY --env publish < aur` and delete both files. The first `aur` creates the package.
   - `WINGET_TOKEN`: fork [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) to your account, where komac pushes its branches, and make a classic token with the `public_repo` scope, as komac asks. Renew it before it expires. Then submit [the first version](#winget) by hand.
+- Settings → Environments: `packages`, limited to `v*`, with the secrets `PACKAGES_TOKEN` and `PACKAGES_GPG_KEY` of [the package repository](#the-package-repository), which needs the repository `xlanstar/packages` first.
 - Settings → Environments: `website`, limited to `main` and `v*`, with the secrets `CLOUDFLARE_API_TOKEN` (an account API token from the *Edit Cloudflare Workers* template, limited to this account and the zone `lanstar.dev`) and `CLOUDFLARE_ACCOUNT_ID`.
 - Anyone can check a download: `gh attestation verify YT-Music-Player-X.Y.Z-macos-universal.dmg --repo xlanstar/yt-music-player`.
 
@@ -111,7 +116,9 @@ The certificate expires after five years, and a revoked app-specific password fa
 
 ## Updates
 
-The app updates itself ([MyGo's updates](https://mygo.egoist.dev/docs/updates.md)) from `mygo.json`'s `updates`: it reads `update-<platform>.json` of `updates.github`'s latest release, checks the archive's or delta's Ed25519 signature against `updates.publicKey`, and replaces itself, but not a package in `/opt`, which its package manager updates, nor on Windows an app the setup did not install. The relaunched app hands off to its own ytmd ([docs/daemon.md](daemon.md#versions-and-hand-off)).
+The app updates itself ([MyGo's updates](https://mygo.egoist.dev/docs/updates.md)) from `mygo.json`'s `updates`: it reads `update-<platform>.json` of `updates.github`'s latest release, checks the archive's or delta's Ed25519 signature against `updates.publicKey`, and replaces itself. The relaunched app hands off to its own ytmd ([docs/daemon.md](daemon.md#versions-and-hand-off)).
+
+It never replaces a package in `/opt`, which apt, dnf or pacman updates ([the package repository](#the-package-repository), [the AUR](#aur)), nor on Windows an app the setup did not install.
 
 The build jobs sign the updates with the secret key:
 
@@ -161,4 +168,27 @@ komac new xlanstar.YTMusicPlayer --version X.Y.Z --urls "$url-amd64-setup.exe" "
   --publisher-url https://github.com/xlanstar --package-url https://github.com/xlanstar/yt-music-player \
   --license MIT --license-url https://github.com/xlanstar/yt-music-player/blob/main/LICENSE \
   --short-description "A lightweight YouTube Music player" --submit   # with WINGET_TOKEN as the token it asks for
+```
+
+## The package repository
+
+apt and dnf update the Debian and RPM packages from `xlanstar/packages`, which GitHub Pages serves at `https://xlanstar.github.io/packages/`: the latest version's packages for both architectures, in `apt/` (a flat repository, `InRelease` signed) and `rpm/` (packages and `repodata/repomd.xml` signed), and the files to subscribe by hand, as README does.
+
+- The packages subscribe: they install `packaging/linux/yt-music-player.sources` in `/etc/apt/sources.list.d/` and the public key `packaging/linux/yt-music-player.asc` in `/usr/share/keyrings/`, or `yt-music-player.repo` in `/etc/yum.repos.d/`, whose key dnf asks to import at the first update.
+- MyGo's packages take no files outside `/opt` and no maintainer scripts: `scripts/subscribe-packages.sh` repacks them in the linux job, with dpkg-deb and rpmbuild. The sources are plain files, not conffiles: removing the package removes them, and each update rewrites them, edits and all.
+- Packages of 0.5.0 and older do not subscribe: their users run README's commands once. They write the same files, which the next package then owns.
+- `scripts/release.sh packages X.Y.Z` downloads the published packages, checks them against `SHA256SUMS`, signs the RPM packages (so their bytes differ from the release's), writes and signs the metadata with apt-ftparchive and createrepo_c, and force-pushes it all as one commit.
+- Only the latest version, so the repository stays one release's size, about 55 MB; older versions stay on GitHub Releases, to install by hand. `packages` refuses a version older than the repository's and does nothing when it has the version and the same setup files.
+- It runs on Linux (on Ubuntu, `apt-utils createrepo-c rpm`), with `PACKAGES_TOKEN` and `PACKAGES_GPG_KEY` in the workflow, else with gh's login and the key in gpg's keyring.
+- After a release: `sudo apt update && apt policy yt-music-player`, or `dnf check-update yt-music-player`, shows the new version.
+- Keep the secret key in a password manager too: subscribers trust only it, and a new one reaches them only in a package signed with the old.
+
+Once, before the first release with it: create the repository, its key and the `packages` environment's secrets, then commit the public key, without which the linux job fails.
+
+```sh
+gh repo create xlanstar/packages --public --add-readme   # then its Settings → Pages: Deploy from a branch, main, / (root)
+gpg --batch --passphrase '' --quick-gen-key 'YT Music Player packages' rsa4096 sign never
+gpg --armor --export 'YT Music Player packages' > packaging/linux/yt-music-player.asc
+gpg --armor --export-secret-keys 'YT Music Player packages' | gh secret set PACKAGES_GPG_KEY --env packages
+gh secret set PACKAGES_TOKEN --env packages   # a fine-grained token, Contents: Read and write on xlanstar/packages only
 ```

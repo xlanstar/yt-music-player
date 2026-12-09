@@ -1,0 +1,6 @@
+# The YT Music Player package repository, which the yt-music-player
+# package installs and removes (https://github.com/xlanstar/yt-music-player).
+Types: deb
+URIs: https://xlanstar.github.io/packages/apt/
+Suites: ./
+Signed-By: /usr/share/keyrings/yt-music-player.asc

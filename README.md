@@ -22,7 +22,19 @@ A lightweight YouTube Music desktop player for macOS, Linux and Windows. Native,
 | Linux (amd64, arm64) | `curl -fsSL https://github.com/xlanstar/yt-music-player/releases/latest/download/install.sh \| sh`, the `.deb` or `.rpm`, or on Arch `yay -S yt-music-player-bin` |
 | Windows 10+ (x64, Arm) | `winget install xlanstar.YTMusicPlayer`, or the `-setup.exe` |
 
-Downloads are on [Releases](../../releases). The app updates itself (the `.deb`, `.rpm` and AUR packages update through the system's package manager).
+Downloads are on [Releases](../../releases). The app updates itself; apt and dnf update the `.deb` and `.rpm` from the package repository that installing them adds, and pacman the AUR package.
+
+The `.deb` of 0.5.0 and older doesn't add the repository: add it once, which also installs the latest version.
+
+```sh
+# Debian, Ubuntu
+sudo wget -qO /usr/share/keyrings/yt-music-player.asc https://xlanstar.github.io/packages/yt-music-player.asc
+sudo wget -qO /etc/apt/sources.list.d/yt-music-player.sources https://xlanstar.github.io/packages/yt-music-player.sources
+sudo apt update && sudo apt install yt-music-player
+# Fedora
+sudo curl -fsSLo /etc/yum.repos.d/yt-music-player.repo https://xlanstar.github.io/packages/yt-music-player.repo
+sudo dnf install yt-music-player
+```
 
 - **Linux** needs GTK 3, and PulseAudio, PipeWire or ALSA for sound; not WebKitGTK.
 - **Windows** builds aren't code-signed: in SmartScreen, choose *More info → Run anyway*. No media keys yet.

@@ -159,9 +159,9 @@ jobs:
         if: matrix.os == 'windows'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
 
-      - name: Install rpm, which lists the RPM packages
+      - name: Install rpm and cpio, which list and repack the RPM packages
         if: matrix.os == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm cpio
 
       - name: Build and sign the updates
         env:
@@ -199,14 +199,19 @@ jobs:
               deb="$out/yt-music-player_${version}_$arch.deb"
               case $arch in amd64) rpm_arch=x86_64 ;; arm64) rpm_arch=aarch64 ;; esac
               rpm="$out/yt-music-player-$version-1.$rpm_arch.rpm"
+              scripts/subscribe-packages.sh "$deb" "$rpm"
               # ytmd.service runs /opt/yt-music-player/ytmd; mygo.json's
-              # linux.command makes /usr/bin/ytm.
+              # linux.command makes /usr/bin/ytm; the sources subscribe.
               dpkg-deb -c "$deb" | awk '{ print $6 }' > "$RUNNER_TEMP/deb.txt"
               rpm -qlp "$rpm" > "$RUNNER_TEMP/rpm.txt"
               for path in opt/yt-music-player/ytmd usr/bin/ytm; do
                 grep -qx "\(\./\)\{0,1\}$path" "$RUNNER_TEMP/deb.txt" || { echo "::error::$deb has no $path"; exit 1; }
                 grep -qx "/$path" "$RUNNER_TEMP/rpm.txt" || { echo "::error::$rpm has no /$path"; exit 1; }
               done
+              for path in etc/apt/sources.list.d/yt-music-player.sources usr/share/keyrings/yt-music-player.asc; do
+                grep -qx "\(\./\)\{0,1\}$path" "$RUNNER_TEMP/deb.txt" || { echo "::error::$deb has no $path"; exit 1; }
+              done
+              grep -qx /etc/yum.repos.d/yt-music-player.repo "$RUNNER_TEMP/rpm.txt" || { echo "::error::$rpm has no /etc/yum.repos.d/yt-music-player.repo"; exit 1; }
               cp "$deb" "dist/YT-Music-Player-$version-$target.deb"
               cp "$rpm" "dist/YT-Music-Player-$version-$target.rpm"
             else
@@ -357,6 +362,40 @@ jobs:
         run: |
           latest=$(gh release view --json tagName --jq .tagName)
           echo "latest=$([ "$latest" = "$GITHUB_REF_NAME" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  # Only the latest release, which apt and dnf update to. On Ubuntu, for
+  # apt-ftparchive, createrepo_c and rpmsign, and in an environment of its
+  # own, as a second job in publish's would wait for a second approval.
+  packages:
+    needs: publish
+    if: needs.publish.outputs.latest == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: packages
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install apt-ftparchive, createrepo_c and rpmsign
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends apt-utils createrepo-c rpm
+
+      - name: Update the package repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          # This job's token cannot write xlanstar/packages.
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          PACKAGES_GPG_KEY: ${{ secrets.PACKAGES_GPG_KEY }}
+        run: |
+          for secret in PACKAGES_TOKEN PACKAGES_GPG_KEY; do
+            [ -n "${!secret}" ] || { echo "::error::no $secret in the packages environment"; exit 1; }
+          done
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/release.sh packages "${GITHUB_REF_NAME#v}"
 
   # Only the latest release: the site's downloads are its files (docs/website.md#deploying).
   website:

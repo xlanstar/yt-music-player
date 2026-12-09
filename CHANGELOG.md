@@ -8,6 +8,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - On Linux, RPM packages for Fedora and others (`sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`), and on Arch Linux the AUR's `yt-music-player-bin`; on Windows, `winget install xlanstar.YTMusicPlayer`.
 
+### Fixed
+
+- On Linux, the `.deb` and `.rpm` now update: installing them adds the app's package repository, from which apt and dnf update them, and removing them removes it. The `.deb` of 0.5.0 and older never updated: add the repository once with the commands in the README's Install section.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added
