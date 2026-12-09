@@ -354,8 +354,9 @@ func (s *lyricsState) follow(c *ui.Context, viewport, line ui.Element, at center
 	if s.isRevealing {
 		s.frameY, s.isRevealing = y, false
 	}
-	// Where the last frame would have centered the line.
-	target := s.frameY + r.Y + r.H/2 - (v.Y + v.H/2)
+	// Where the last frame would have centered the line, as far as the
+	// viewport scrolls: one out of reach would glide again forever.
+	target := min(max(s.frameY+r.Y+r.H/2-(v.Y+v.H/2), 0), s.scroll.MaxY)
 	isMoved := y != s.frameY
 	s.frameY = y
 	switch {
