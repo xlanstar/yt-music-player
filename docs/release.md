@@ -1,6 +1,6 @@
 # Releasing
 
-One command to release, one workflow on GitHub, one approval to publish to GitHub and Homebrew. Releases are for macOS (universal), Linux and Windows (amd64 and arm64 each) and ship ytmd and ytm beside the app. The macOS app is signed with a Developer ID and notarized; no certificate signs the Windows app, so SmartScreen warns at first run.
+One command to release, one workflow on GitHub, one approval to publish to GitHub, Homebrew, the AUR and winget. Releases are for macOS (universal), Linux and Windows (amd64 and arm64 each), with ytmd and ytm. The macOS app is signed with a Developer ID and notarized; no certificate signs the Windows app, so SmartScreen warns at first run.
 
 - **The version** is `version` in `mygo.json`, the only place it is written: the app reads it, `mygo build` puts it in `Info.plist`, the disk image's name and the update manifest, `scripts/build.sh` in ytmd and ytm. `0.0.0` means never released.
 - **A release** is an annotated tag `vX.Y.Z` on `main` or [a branch `X.Y`](#older-versions), made only by `scripts/release.sh`. Tags are never moved, deleted or reused.
@@ -20,7 +20,7 @@ The tag starts `.github/workflows/release.yml` (`gh run watch` follows it):
 1. **tag**: `scripts/release.sh check` refuses a tag that is not `vX.Y.Z`, differs from `mygo.json`, has no CHANGELOG section or is on neither `main` nor `X.Y`, and a `mygo.json` without `updates`.
 2. **checks**: the CI workflow, prek on macOS, as on every push and pull request.
 3. **macos**, in the `release` environment: `scripts/build.sh -platform darwin/universal -sign <identity>` builds the helpers for both architectures into one app, signs it with the hardened runtime, notarizes and staples it and the disk image, and signs the update with `MYGO_UPDATER_PRIVATE_KEY`. It checks the signatures, the tickets and that ytmd and ytm are universal, and keeps `YT-Music-Player-X.Y.Z-macos-universal.dmg` and the update files.
-4. **linux-windows**, a job per system on Ubuntu, in the `release` environment: `scripts/build.sh -platform linux/amd64,linux/arm64` (or `windows/…`) cross-compiles everything, MyGo needing no cgo, and signs the updates; NSIS makes the Windows installers. It checks each executable's architecture, the consoles (none for `ytmd.exe`) and the Debian package's `/opt/yt-music-player/ytmd` and `/usr/bin/ytm`, and keeps the `.deb`s, `-setup.exe`s, Linux's `install.sh` and the update files.
+4. **linux-windows**, a job per system on Ubuntu, in the `release` environment: `scripts/build.sh -platform linux/amd64,linux/arm64` (or `windows/…`) cross-compiles everything (MyGo needs no cgo) and signs the updates; NSIS makes the Windows installers. It checks each executable's architecture, the consoles (none for `ytmd.exe`) and the packages' `/opt/yt-music-player/ytmd` and `/usr/bin/ytm`, and keeps the `.deb`s, `.rpm`s, `-setup.exe`s, Linux's `install.sh` and the update files.
 5. **draft**: gathers the build jobs' files, refusing a name two of them made, writes `SHA256SUMS` of them all, attests their provenance (public repositories), then creates the **draft** release with the files and the notes.
 6. **publish**, in the `publish` environment, waits for its reviewer's approval, then runs `scripts/release.sh publish X.Y.Z` (below) on macOS, for `brew style`.
 7. **website**, once `publish` made it the latest release, deploys the site at the tag ([website.md](website.md#deploying)).
@@ -28,25 +28,25 @@ The tag starts `.github/workflows/release.yml` (`gh run watch` follows it):
 Before approving, check the draft: download its files, `shasum -a 256 -c SHA256SUMS`, and on each system:
 
 - **macOS:** the app opens without Gatekeeper asking (`spctl -a -vv` says `source=Notarized Developer ID`); sign in, play a song, close the window: the song plays on, Now Playing shows *YT Music Player Helper*, and `"/Applications/YT Music Player.app/Contents/Resources/ytm" status` shows it.
-- **Linux:** `sh install.sh` the archive next to it, or `sudo apt install ./YT-Music-Player-X.Y.Z-linux-amd64.deb`, then `ytm version` and `ytm status` from the PATH (`~/.local/bin/ytm` or `/usr/bin/ytm`).
+- **Linux:** `sh install.sh` the archive next to it, `sudo apt install ./YT-Music-Player-X.Y.Z-linux-amd64.deb`, or on Fedora `sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`, then `ytm version` and `ytm status` from the PATH (`~/.local/bin/ytm` or `/usr/bin/ytm`).
 - **Windows:** run the setup through SmartScreen's *More info → Run anyway*, then `"%LOCALAPPDATA%\Programs\YT Music Player\ytm.exe" status`.
 
 Then approve: the run's page → *Review deployments* → `publish` → *Approve and deploy*. *Reject*, or no answer within 30 days, publishes nothing.
 
-`scripts/release.sh publish X.Y.Z` checks that the draft has every platform's downloads and `update-<platform>.json`, that `SHA256SUMS` lists every file and matches it, and each manifest against the version and the files it links to; publishes the release as the latest; then runs `tap`. **Publishing ships the update**: installed apps read the manifest of the latest release, never a draft's.
+`scripts/release.sh publish X.Y.Z` checks that the draft has every platform's downloads and `update-<platform>.json`, that `SHA256SUMS` lists every file and matches it, and each manifest against the version and the files it links to; publishes the release as the latest; then runs `channels`: Homebrew, the AUR, winget. **Publishing ships the update**: installed apps read the latest release's manifest, never a draft's.
 
 ## Older versions
 
 `minor` and `major` also push a branch for the version they leave, `X.Y` at its last release: releasing `0.3.0` after `0.2.1` makes `0.2` at `v0.2.1`.
 
-To patch it, cherry-pick fixes into `X.Y` (or open a pull request against it), note them under its Unreleased, then run `scripts/release.sh patch` on `X.Y`. The release is published but not marked latest, so installed apps and Homebrew stay on the newer version.
+To patch it, cherry-pick fixes into `X.Y` (or open a pull request against it), note them under its Unreleased, then run `scripts/release.sh patch` on `X.Y`. The release is published but not marked latest, so installed apps, Homebrew, the AUR and winget stay on the newer version.
 
 ## The helpers
 
 `ytmd` and `ytm` ship as MyGo [platform resources](https://mygo.egoist.dev/docs/distribution.md#platform-resources): `scripts/build.sh` builds them into `resources/<platform>/` (ignored by git) as `mygo build` builds the app (no cgo, `-trimpath`, stripped, `mygo.json`'s version), then runs `mygo build`, which copies each target's directory into its app, signs it and merges `darwin/universal`'s two. A bare `mygo build` ships whatever an earlier run left there, or nothing.
 
 - **macOS**: `Contents/Resources/YT Music Player Helper.app` (ytmd in a bundle of its own, `dev.lanstar.ytmusicplayer.daemon`, `LSUIElement`, the app's icon) and `Contents/Resources/ytm`. Now Playing shows the bundle's name, which is not the app's: LaunchServices registers nested apps too and would find two *YT Music Player*s.
-- **Linux**: `ytmd`, `ytm` and `ytmd.service` (`packaging/linux/`, for the Debian package's `/opt/yt-music-player`; `ytm autostart on` writes the real one) beside the app. `mygo.json`'s `linux.command` links `ytm` on the PATH to the app, which runs the `ytm` beside it when started under that name.
+- **Linux**: `ytmd`, `ytm` and `ytmd.service` (`packaging/linux/`, for the packages' `/opt/yt-music-player`; `ytm autostart on` writes the real one) beside the app. `mygo.json`'s `linux.command` links `ytm` on the PATH to the app, which runs the `ytm` beside it when started under that name.
 - **Windows**: `ytmd.exe` (`-H=windowsgui`, no console) and `ytm.exe` beside the app. The installer can neither stop ytmd nor remove the login entry or the `Path` entry: before uninstalling, choose *Quit and Stop Playback* and turn both settings off.
 
 `scripts/build.sh` also adds the tag [`mygo_nowebview`](https://mygo.egoist.dev/docs/ui/windows.md#no-webview) to `GOFLAGS`: every window is native UI, so the Windows app links no WebView2 (the Desktop's `TestDeps`).
@@ -55,7 +55,7 @@ To patch it, cherry-pick fixes into `X.Y` (or open a pull request against it), n
 
 Only the workflow's `draft` and `publish` jobs can write to the repository; the others read only, checkouts keep no credentials, and actions are pinned by commit, which Dependabot (`.github/dependabot.yml`) bumps weekly with the Go modules. The signing secrets are in the `release` environment, which only `v*` tags can use, and only the steps that sign read them.
 
-`TAP_TOKEN`, which writes only the tap, is in the `publish` environment, whose job waits for approval.
+`TAP_TOKEN`, which writes only the tap, `AUR_SSH_KEY` and `WINGET_TOKEN` are in the `publish` environment, whose job waits for approval. That job runs komac at a version pinned with its SHA-256, which Dependabot does not bump: change both in the workflow.
 
 ## When something fails
 
@@ -66,8 +66,8 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 | The workflow, signing | A secret is missing, expired or revoked: replace it ([signing](#signing-and-notarization), [updates](#updates)) and re-run the failed jobs. |
 | The workflow, notarization | `Invalid`: the job's log has the submission ID, and `xcrun notarytool log <id> --keychain-profile notary` on your Mac says why. Fix on `main` and release the next patch. |
 | The workflow, a real bug | Reject the publish job, delete the draft if there is one, fix on `main`, and release the next patch. The failed tag stays, unreleased. |
-| `publish`, its checks | Nothing is published: a missing or wrong file is a real bug, as above. Without `TAP_TOKEN`, add it and re-run the job. |
-| `publish`, the tap | The release is published; fix, then re-run the job, which then only updates the tap, or run `scripts/release.sh tap X.Y.Z`. |
+| `publish`, its checks | Nothing is published: a missing or wrong file is a real bug, as above. Without `TAP_TOKEN`, `AUR_SSH_KEY` or `WINGET_TOKEN`, add it and re-run the job. |
+| `publish`, Homebrew, the AUR or winget | The release is published; the log says which channel failed. Fix, then re-run the job, which then only runs `channels`, or run `scripts/release.sh tap\|aur\|winget X.Y.Z`. A winget pull request already open for the version is left as it is. The website deploys once the job passes. |
 | `publish`, GitHub down | Re-run the job, or run `scripts/release.sh publish X.Y.Z` with a `gh` login that can write the repository. |
 | A published release | Never replace its files. Fix on `main` and release the next patch, which installed apps update to; edit the old release's notes to point to it. |
 
@@ -77,7 +77,10 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 - Settings → Rules: protect `main` and branches `[0-9]*.[0-9]*` (require the CI check, no force pushes) and tags `v*` (no updates or deletions).
 - Settings → General → Releases: turn on release immutability, so that a published release's files and tag cannot change.
 - Settings → Environments: `release`, its deployment branches and tags limited to the tag rule `v*`, with the secrets of [signing](#signing-and-notarization) and [updates](#updates).
-- Settings → Environments: `publish`, limited to `v*` likewise, *Required reviewers* yourself, and the secret `TAP_TOKEN`: a fine-grained token with *Contents: Read and write* on `xlanstar/homebrew-tap` only. Renew it before it expires.
+- Settings → Environments: `publish`, limited to `v*` likewise, *Required reviewers* yourself, and the secrets:
+  - `TAP_TOKEN`: a fine-grained token with *Contents: Read and write* on `xlanstar/homebrew-tap` only. Renew it before it expires.
+  - `AUR_SSH_KEY`: sign up on [the AUR](https://aur.archlinux.org/register), then `ssh-keygen -t ed25519 -N '' -C yt-music-player-release -f aur`, paste `aur.pub` under *My Account → SSH Public Key*, `gh secret set AUR_SSH_KEY --env publish < aur` and delete both files. The first `aur` creates the package.
+  - `WINGET_TOKEN`: fork [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) to your account, where komac pushes its branches, and make a classic token with the `public_repo` scope, as komac asks. Renew it before it expires. Then submit [the first version](#winget) by hand.
 - Settings → Environments: `website`, limited to `main` and `v*`, with the secrets `CLOUDFLARE_API_TOKEN` (an account API token from the *Edit Cloudflare Workers* template, limited to this account and the zone `lanstar.dev`) and `CLOUDFLARE_ACCOUNT_ID`.
 - Anyone can check a download: `gh attestation verify YT-Music-Player-X.Y.Z-macos-universal.dmg --repo xlanstar/yt-music-player`.
 
@@ -108,7 +111,7 @@ The certificate expires after five years, and a revoked app-specific password fa
 
 ## Updates
 
-The app updates itself ([MyGo's updates](https://mygo.egoist.dev/docs/updates.md)) from `mygo.json`'s `updates`: it reads `update-<platform>.json` of `updates.github`'s latest release, checks the archive's or delta's Ed25519 signature against `updates.publicKey`, and replaces itself, but not the Debian package, which `apt` updates, nor on Windows an app the setup did not install. The relaunched app hands off to its own ytmd ([docs/daemon.md](daemon.md#versions-and-hand-off)).
+The app updates itself ([MyGo's updates](https://mygo.egoist.dev/docs/updates.md)) from `mygo.json`'s `updates`: it reads `update-<platform>.json` of `updates.github`'s latest release, checks the archive's or delta's Ed25519 signature against `updates.publicKey`, and replaces itself, but not a package in `/opt`, which its package manager updates, nor on Windows an app the setup did not install. The relaunched app hands off to its own ytmd ([docs/daemon.md](daemon.md#versions-and-hand-off)).
 
 The build jobs sign the updates with the secret key:
 
@@ -133,3 +136,29 @@ gh secret set MYGO_UPDATER_PRIVATE_KEY --env release < <dir>/mygo-update.key
 - `scripts/install.sh [-universal]` installs this checkout through the same cask, from a local tap (`local/yt-music-player`) and the local disk image, its quarantine removed, as it is signed ad hoc. The app still updates itself to a newer release.
 - The cask links `ytm` into Homebrew's `bin`, and `brew uninstall` (upgrades too) first stops the background player with it. The LaunchAgent stays, for upgrades; without the app it removes itself at the next login. `--zap` removes it at once and forgets the sign-in (the Keychain item `yt-music-player`), settings, themes, the player's state and caches.
 - After a release: `brew update && brew outdated --cask` lists nothing for an app that updated itself, and `brew audit --cask --online xlanstar/tap/yt-music-player`.
+
+## AUR
+
+`yay -S yt-music-player-bin`, or any AUR helper, installs [the AUR's package](https://aur.archlinux.org/packages/yt-music-player-bin) on Arch Linux, x86_64 or aarch64.
+
+- `packaging/aur/PKGBUILD` is the package's template; change it, never the AUR. It installs the release's RPM package as it is, so the files are the Debian package's: `/opt/yt-music-player`, `/usr/bin/ytm`, the desktop entry and icons. Its `depends` are `gtk3` and `libpulse`, the first of `mygo.json`'s `linux.depends` audio alternatives, which pacman cannot express. It conflicts with the AUR's `ytm`, also `/usr/bin/ytm`.
+- `scripts/release.sh aur X.Y.Z` fills it with the published RPM packages' and the tag's `LICENSE`'s SHA-256s, writes `.SRCINFO` without Arch Linux, as `makepkg --printsrcinfo` does, and pushes both, as `tap` does: never an older version, no commit when nothing changed. `pkgrel` stays 1, so a fix to the template reaches installed packages with the next version.
+- It pushes with `AUR_SSH_KEY` in the workflow, else with your SSH keys, and trusts only the host key that [the AUR](https://aur.archlinux.org) lists.
+- pacman updates the app: in `/opt`, it does not update itself.
+
+## winget
+
+`winget install xlanstar.YTMusicPlayer` installs the setup for the machine's architecture, per user, as the downloads do; winget accepts it unsigned.
+
+- `scripts/release.sh winget X.Y.Z` has [komac](https://github.com/russellbanks/Komac) open a pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) with the published setups, from the latest merged version's manifests: nothing when winget-pkgs has the version, and in the workflow nothing when a pull request for it exists already (elsewhere komac asks). winget-pkgs' checks and moderators then merge it.
+- The app updates itself, also when winget installed it, and rewrites the version that Settings → Apps shows, which winget compares: `winget upgrade` updates only an app that did not.
+- `komac update` needs a version in winget-pkgs: until the first is merged, `winget` only says so. Submit it once, by hand, for the latest release, and answer komac's questions (`Scope` is `user`):
+
+```sh
+url=https://github.com/xlanstar/yt-music-player/releases/download/vX.Y.Z/YT-Music-Player-X.Y.Z-windows
+komac new xlanstar.YTMusicPlayer --version X.Y.Z --urls "$url-amd64-setup.exe" "$url-arm64-setup.exe" \
+  --package-locale en-US --publisher xlanstar --package-name "YT Music Player" --moniker yt-music-player \
+  --publisher-url https://github.com/xlanstar --package-url https://github.com/xlanstar/yt-music-player \
+  --license MIT --license-url https://github.com/xlanstar/yt-music-player/blob/main/LICENSE \
+  --short-description "A lightweight YouTube Music player" --submit   # with WINGET_TOKEN as the token it asks for
+```

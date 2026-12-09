@@ -19,14 +19,26 @@
 #       Checks that the draft has every platform's downloads and update
 #       manifest, its files against its SHA256SUMS and the manifests
 #       against the version, publishes the release, which installed apps
-#       then update to, then runs tap; one older than the latest
-#       is published without becoming the latest or touching the tap.
+#       then update to, then runs channels; one older than the latest
+#       is published without becoming the latest or touching the channels.
+#   scripts/release.sh channels X.Y.Z
+#       Runs tap, aur and winget, each even when another failed; rerun it,
+#       or the one that failed, when publish published.
 #   scripts/release.sh tap X.Y.Z
 #       Fills packaging/homebrew/yt-music-player.rb with the published disk
 #       image's SHA-256 and pushes it to the Homebrew tap: never an older
-#       version, no commit when nothing changed. Rerun it when publish
-#       published but failed to update the tap. With TAP_TOKEN, as in the
+#       version, no commit when nothing changed. With TAP_TOKEN, as in the
 #       workflow, it clones and pushes with it rather than gh's login.
+#   scripts/release.sh aur X.Y.Z
+#       Fills packaging/aur/PKGBUILD with the published RPM packages'
+#       SHA-256s, writes its .SRCINFO and pushes both to the AUR, as tap
+#       does. With AUR_SSH_KEY, as in the workflow, it pushes with that
+#       key rather than ssh's own.
+#   scripts/release.sh winget X.Y.Z
+#       Opens the pull request that adds the published Windows installers
+#       to winget-pkgs, with komac: nothing when winget-pkgs has the
+#       version, or, in the workflow, a pull request for it. With
+#       WINGET_TOKEN, as in the workflow, komac uses it.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -50,6 +62,10 @@ need() {
 repo=xlanstar/yt-music-player
 tap_repo=xlanstar/homebrew-tap
 cask=yt-music-player
+aur_package=yt-music-player-bin
+# aur.archlinux.org's host key, as its home page lists it.
+aur_host_key='aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN'
+winget_package=xlanstar.YTMusicPlayer
 
 # The update targets of every release, each with its manifest.
 platforms='darwin-universal linux-amd64 linux-arm64 windows-amd64 windows-arm64'
@@ -77,23 +93,31 @@ workdir() {
 	trap 'rm -rf "$tmp"' EXIT
 }
 
-# fetch X.Y.Z DIR downloads the release's disk image and SHA256SUMS into
-# DIR, checks one against the other, and sets sha to the image's SHA-256.
-# SHA256SUMS lists the update files too, which DIR has not.
+# fetch X.Y.Z DIR FILE… downloads the files of the published release, as
+# users download them, and its SHA256SUMS into DIR, and checks the files
+# against it, which lists the release's other files too.
 fetch() {
-	dmg=YT-Music-Player-$1-macos-universal.dmg
-	gh release download "v$1" --repo "$repo" --dir "$2" --pattern "$dmg" --pattern SHA256SUMS
-	sum=$(awk -v f="$dmg" '$2 == f' "$2/SHA256SUMS")
-	[ -n "$sum" ] || die "SHA256SUMS does not list $dmg"
-	(cd "$2" && printf '%s\n' "$sum" | shasum -a 256 -c >/dev/null) || die "$dmg does not match SHA256SUMS"
-	sha=$(shasum -a 256 "$2/$dmg" | cut -d ' ' -f 1)
+	v=$1 dir=$2
+	shift 2
+	mkdir "$dir"
+	gh release download "v$v" --repo "$repo" --dir "$dir" --pattern SHA256SUMS
+	for f; do
+		gh release download "v$v" --repo "$repo" --dir "$dir" --pattern "$f" || die "v$v has no $f"
+		sum=$(awk -v f="$f" '$2 == f' "$dir/SHA256SUMS")
+		[ -n "$sum" ] || die "SHA256SUMS does not list $f"
+		(cd "$dir" && printf '%s\n' "$sum" | shasum -a 256 -c >/dev/null) || die "$f does not match SHA256SUMS"
+	done
 }
+
+# sha256 FILE prints the file's SHA-256.
+sha256() { shasum -a 256 "$1" | cut -d ' ' -f 1; }
 
 # downloads X.Y.Z prints the files people install from, one a line.
 downloads() {
 	echo "YT-Music-Player-$1-macos-universal.dmg"
 	for arch in amd64 arm64; do
 		echo "YT-Music-Player-$1-linux-$arch.deb"
+		echo "YT-Music-Player-$1-linux-$arch.rpm"
 		echo "YT-Music-Player-$1-windows-$arch-setup.exe"
 	done
 	echo install.sh
@@ -256,27 +280,44 @@ publish() {
 	for platform in $platforms; do
 		feed "$1" "$tmp/draft" "$platform"
 	done
-	# Installed apps update to the latest release and the tap holds it: an
-	# older version's patch must not take them back.
+	# Installed apps update to the latest release and the channels hold it:
+	# an older version's patch must not take them back.
 	latest=$(gh release view --repo "$repo" --json tagName --jq .tagName 2>/dev/null || true)
 	if [ -n "$latest" ] && ! newer "$1" "${latest#v}"; then
 		gh release edit "v$1" --repo "$repo" --draft=false --latest=false >/dev/null
-		echo "Published v$1, older than $latest, which stays the latest: installed apps and the tap stay on it."
+		echo "Published v$1, older than $latest, which stays the latest: installed apps and the channels stay on it."
 		return
 	fi
 	gh release edit "v$1" --repo "$repo" --draft=false --latest >/dev/null
-	echo "Published v$1. Should the tap fail now: scripts/release.sh tap $1"
-	tap "$1"
+	echo "Published v$1. Should a channel fail now: scripts/release.sh channels $1"
+	channels "$1"
+}
+
+# Each channel runs as a script of its own, so that its die and set -e
+# stop only it.
+channels() {
+	valid "$1" || die "$1 is not X.Y.Z"
+	failed=
+	for channel in tap aur winget; do
+		scripts/release.sh "$channel" "$1" || failed="$failed $channel"
+	done
+	[ -z "$failed" ] || die "failed:$failed; fix, then rerun each: scripts/release.sh <channel> $1"
+}
+
+# published X.Y.Z fails unless the release is published: the channels
+# point only to published files.
+published() {
+	valid "$1" || die "$1 is not X.Y.Z"
+	[ "$(draft "$1")" = false ] || die "v$1 is not published"
 }
 
 tap() {
 	need gh git shasum
-	valid "$1" || die "$1 is not X.Y.Z"
-	[ "$(draft "$1")" = false ] || die "v$1 is not published: the cask points only to published files"
+	published "$1"
 	workdir
-	# What users download, not what the draft held.
-	mkdir "$tmp/published"
-	fetch "$1" "$tmp/published"
+	dmg=YT-Music-Player-$1-macos-universal.dmg
+	fetch "$1" "$tmp/published" "$dmg"
+	sha=$(sha256 "$tmp/published/$dmg")
 	if [ -n "${TAP_TOKEN-}" ]; then
 		# A header, as actions/checkout sets it, keeps the token out of URLs.
 		auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TAP_TOKEN" | base64 | tr -d '\n')"
@@ -309,12 +350,106 @@ tap() {
 	echo "Updated $tap_repo: brew install --cask xlanstar/tap/$cask"
 }
 
+# srcinfo prints the .SRCINFO of the PKGBUILD in the current directory, as
+# makepkg --printsrcinfo, which needs Arch Linux, does for a package with
+# no package() overrides: its lists, in its order.
+srcinfo() {
+	bash -ec '
+		. ./PKGBUILD
+		sums="cksums md5sums sha1sums sha224sums sha256sums sha384sums sha512sums b2sums"
+		attr() {
+			local ref="$1[@]" v
+			for v in "${!ref}"; do
+				[ -z "$v" ] || printf "\t%s = %s\n" "$1" "$v"
+			done
+		}
+		printf "pkgbase = %s\n" "$pkgname"
+		for a in pkgdesc pkgver pkgrel epoch url install changelog arch groups license \
+			checkdepends makedepends depends optdepends provides conflicts replaces \
+			noextract options backup source validpgpkeys $sums; do
+			attr "$a"
+		done
+		for arch in "${arch[@]}"; do
+			for a in source provides conflicts depends replaces optdepends makedepends checkdepends $sums; do
+				attr "${a}_$arch"
+			done
+		done
+		printf "\npkgname = %s\n" "$pkgname"
+	'
+}
+
+aur() {
+	need gh git shasum bash ssh
+	published "$1"
+	workdir
+	rpm=YT-Music-Player-$1-linux
+	fetch "$1" "$tmp/published" "$rpm-amd64.rpm" "$rpm-arm64.rpm"
+	gh api "repos/$repo/contents/LICENSE?ref=v$1" -H 'Accept: application/vnd.github.raw' >"$tmp/LICENSE"
+	printf '%s\n' "$aur_host_key" >"$tmp/known_hosts"
+	# git runs it with the shell: mktemp's paths have no spaces.
+	GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=$tmp/known_hosts"
+	if [ -n "${AUR_SSH_KEY-}" ]; then
+		printf '%s\n' "$AUR_SSH_KEY" >"$tmp/aur.key"
+		chmod 600 "$tmp/aur.key"
+		GIT_SSH_COMMAND="$GIT_SSH_COMMAND -i $tmp/aur.key -o IdentitiesOnly=yes"
+	fi
+	export GIT_SSH_COMMAND
+	# A package the AUR has not clones empty, and the push creates it.
+	git clone --quiet "ssh://aur@aur.archlinux.org/$aur_package.git" "$tmp/aur"
+	if [ -f "$tmp/aur/.SRCINFO" ]; then
+		cur=$(awk '$1 == "pkgver" { print $3 }' "$tmp/aur/.SRCINFO")
+		! newer "$cur" "$1" || die "the AUR has $cur, newer than $1"
+	fi
+	sed -e "s/@VERSION@/$1/g" \
+		-e "s/@SHA256_LICENSE@/$(sha256 "$tmp/LICENSE")/g" \
+		-e "s/@SHA256_AMD64@/$(sha256 "$tmp/published/$rpm-amd64.rpm")/g" \
+		-e "s/@SHA256_ARM64@/$(sha256 "$tmp/published/$rpm-arm64.rpm")/g" \
+		packaging/aur/PKGBUILD >"$tmp/aur/PKGBUILD"
+	! grep -n '@[A-Z0-9_]*@' "$tmp/aur/PKGBUILD" || die "packaging/aur/PKGBUILD has a placeholder left"
+	(cd "$tmp/aur" && srcinfo >.SRCINFO)
+	git -C "$tmp/aur" add PKGBUILD .SRCINFO
+	if git -C "$tmp/aur" diff --cached --quiet; then
+		echo "The AUR already has $aur_package $1."
+		return
+	fi
+	git -C "$tmp/aur" commit --quiet -m "$aur_package $1"
+	# The AUR takes only master.
+	git -C "$tmp/aur" push --quiet origin HEAD:master
+	echo "Updated the AUR: yay -S $aur_package"
+}
+
+winget() {
+	need gh komac
+	published "$1"
+	workdir
+	# Each version's manifests are in a directory of the package's.
+	if ! versions=$(gh api "repos/microsoft/winget-pkgs/contents/manifests/x/xlanstar/YTMusicPlayer" \
+		--jq '.[] | select(.type == "dir") | .name' 2>"$tmp/err"); then
+		grep -q 'HTTP 404' "$tmp/err" || die "cannot list winget-pkgs' $winget_package: $(cat "$tmp/err")"
+		# Until its first version is merged, which komac update needs.
+		echo "winget-pkgs has no $winget_package yet: submit its first version by hand (docs/release.md#winget)." >&2
+		return
+	fi
+	if printf '%s\n' "$versions" | grep -qx "$1"; then
+		echo "winget-pkgs already has $winget_package $1."
+		return
+	fi
+	url=https://github.com/$repo/releases/download/v$1/YT-Music-Player-$1-windows
+	# In CI, komac skips a version with a pull request already; elsewhere it asks.
+	set -- update "$winget_package" --version "$1" --urls "$url-amd64-setup.exe" "$url-arm64-setup.exe" --submit
+	if [ -n "${WINGET_TOKEN-}" ]; then
+		GITHUB_TOKEN=$WINGET_TOKEN komac "$@"
+	else
+		komac "$@"
+	fi
+}
+
 case ${1-} in
 patch | minor | major)
 	[ $# -eq 1 ] || usage
 	release "$1"
 	;;
-check | notes | publish | tap)
+check | notes | publish | channels | tap | aur | winget)
 	[ $# -eq 2 ] || usage
 	"$1" "$2"
 	;;

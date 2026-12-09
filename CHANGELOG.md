@@ -4,6 +4,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Added
+
+- On Linux, RPM packages for Fedora and others (`sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`), and on Arch Linux the AUR's `yt-music-player-bin`; on Windows, `winget install xlanstar.YTMusicPlayer`.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added

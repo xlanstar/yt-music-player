@@ -11,7 +11,7 @@
 - `scripts/repo-images.sh [-readme] [-website] [-again]`: renders the social preview (uploaded in the repository's settings, not committed) and README's top image from `assets/repo-images/` and captures of the placeholder build and its `ytm` in kitty; `-readme` updates `docs/images/`, `-website` the website's images, `-again` reuses the last captures. Run it with `-readme -website` when the window's look changes.
 - `cd website && bun run dev`: the website; building, testing and deploying it: [website.md](website.md).
 - `scripts/build.sh [mygo build flags]`: the only way to build the app; a bare `go tool mygo build` ships old ytmd and ytm or none. `scripts/install.sh [-universal]` installs a build on macOS through the release's cask from a local Homebrew tap.
-- `scripts/release.sh patch|minor|major` (`patch` on a branch `X.Y` patches an older version), then, after checking the draft, approve the Release workflow's `publish` job, which publishes it and updates the Homebrew tap ([release.md](release.md)). The version lives only in `mygo.json`. The cask is `packaging/homebrew/yt-music-player.rb`; never edit it in the tap.
+- `scripts/release.sh patch|minor|major` (`patch` on a branch `X.Y` patches an older version), then, after checking the draft, approve the Release workflow's `publish` job, which publishes it and updates Homebrew, the AUR and winget ([release.md](release.md)). The version lives only in `mygo.json`. The cask is `packaging/homebrew/yt-music-player.rb` and the AUR's PKGBUILD `packaging/aur/PKGBUILD`; never edit them in the tap or the AUR.
 
 ## Live checks
 

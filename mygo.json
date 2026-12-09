@@ -30,7 +30,8 @@
     ],
     "webview": false,
     "formats": [
-      "deb"
+      "deb",
+      "rpm"
     ],
     "command": "ytm"
   }

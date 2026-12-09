@@ -159,6 +159,10 @@ jobs:
         if: matrix.os == 'windows'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends nsis
 
+      - name: Install rpm, which lists the RPM packages
+        if: matrix.os == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm
+
       - name: Build and sign the updates
         env:
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
@@ -193,13 +197,18 @@ jobs:
             if [ "$TARGET_OS" = linux ]; then
               for f in yt-music-player ytmd ytm; do code "$out/$f" "$arch"; done
               deb="$out/yt-music-player_${version}_$arch.deb"
+              case $arch in amd64) rpm_arch=x86_64 ;; arm64) rpm_arch=aarch64 ;; esac
+              rpm="$out/yt-music-player-$version-1.$rpm_arch.rpm"
               # ytmd.service runs /opt/yt-music-player/ytmd; mygo.json's
               # linux.command makes /usr/bin/ytm.
               dpkg-deb -c "$deb" | awk '{ print $6 }' > "$RUNNER_TEMP/deb.txt"
+              rpm -qlp "$rpm" > "$RUNNER_TEMP/rpm.txt"
               for path in opt/yt-music-player/ytmd usr/bin/ytm; do
                 grep -qx "\(\./\)\{0,1\}$path" "$RUNNER_TEMP/deb.txt" || { echo "::error::$deb has no $path"; exit 1; }
+                grep -qx "/$path" "$RUNNER_TEMP/rpm.txt" || { echo "::error::$rpm has no /$path"; exit 1; }
               done
               cp "$deb" "dist/YT-Music-Player-$version-$target.deb"
+              cp "$rpm" "dist/YT-Music-Player-$version-$target.rpm"
             else
               for f in "YT Music Player.exe" ytmd.exe ytm.exe; do code "$out/$f" "$arch"; done
               # ytmd runs without a console window, ytm in the terminal.
@@ -303,20 +312,39 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Publish the release and update the tap
+      # komac opens winget-pkgs' pull requests; pinned by its checksum,
+      # which Dependabot does not bump.
+      - name: Install komac
+        env:
+          KOMAC_VERSION: 2.17.2
+          KOMAC_SHA256: ff8d71eb1b8b5e2b2102aa3818312d877ca06faf479cdcad1835ea211cbefe8d
+        run: |
+          archive="komac-$KOMAC_VERSION-aarch64-apple-darwin.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$archive" "https://github.com/russellbanks/Komac/releases/download/v$KOMAC_VERSION/$archive"
+          echo "$KOMAC_SHA256  $RUNNER_TEMP/$archive" | shasum -a 256 -c
+          mkdir "$RUNNER_TEMP/komac"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/komac" komac
+          echo "$RUNNER_TEMP/komac" >> "$GITHUB_PATH"
+
+      - name: Publish the release and update Homebrew, the AUR and winget
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAP_TOKEN: ${{ secrets.TAP_TOKEN }} # this job's token cannot write the tap
+          # This job's token can write neither the tap nor winget-pkgs.
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
-          # Before publishing, so that a missing token leaves nothing half done.
-          [ -n "$TAP_TOKEN" ] || { echo "::error::no TAP_TOKEN in the publish environment"; exit 1; }
+          # Before publishing, so that a missing secret leaves nothing half done.
+          for secret in TAP_TOKEN AUR_SSH_KEY WINGET_TOKEN; do
+            [ -n "${!secret}" ] || { echo "::error::no $secret in the publish environment"; exit 1; }
+          done
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           version="${GITHUB_REF_NAME#v}"
-          # A rerun after the tap failed finds the release published.
+          # A rerun after a channel failed finds the release published.
           if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = false ]; then
-            scripts/release.sh tap "$version"
+            scripts/release.sh channels "$version"
           else
             scripts/release.sh publish "$version"
           fi
