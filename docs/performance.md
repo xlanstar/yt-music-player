@@ -42,6 +42,7 @@ Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360
 - While the Lyrics tab shows timed lyrics, playing also draws a frame as each line starts, unfocused too (the user reads them beside another window), then its motion: 24 frames a line in all. A line scrolled away asks for one frame, `lyricsResume` after the last scroll, to glide back.
 - Cover view draws what the pages do: a frame per shown step, 24 a lyric line, a song change's color ease. The pages build hidden behind it, keeping their state: a steady frame costs Home's 26 allocations and 3.3 MB live, not 5 and 1.2, still less than Home itself.
 - Lyrics view shows no position, so it draws no step: only a lyric line's 24 frames, none paused or for untimed lyrics. Home builds hidden behind it, without the panel: a steady frame costs 21 allocations and 3.0 MB live.
+- Lyrics come as songs play, about 5 KB for 60 lines: the loader keeps the last 16 songs' (`keptLyrics`), not a day's ~2 MB.
 - Steps longer than the hold cost more CPU: a frame after the release takes ~10 ms against ~1.
 - Thumbnails cost about +14 MB idle footprint per page of real results, mostly decoded pixels in the Go heap. `internal/artwork` keeps a 32 MB memory LRU (images shown in the last two frames stay) and a 128 MB disk cache.
 - MyGo's states keep the elements of up to 10 pages left (`Router`), bitmaps included: the Desktop empties each evicted cover's bitmap (`releaseBitmap`). Playlists after a Home of ~90 covers keep 45 MB, not 61–77.

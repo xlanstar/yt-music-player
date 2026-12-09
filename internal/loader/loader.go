@@ -1,7 +1,8 @@
 // Package loader fetches what pages show (albums, playlists, the home and
 // explore feeds, search results) and the lyrics shown from a Source. Only
-// the shown page and lyrics fetch, each resource once per session; leaving
-// them cancels their fetch and drops its result.
+// the shown page and lyrics fetch, each resource once per session, lyrics
+// while among the last keptLyrics songs'; leaving them cancels their fetch
+// and drops its result.
 //
 // A Loader belongs to the UI thread, which owns the catalog. Fetches run
 // on goroutines that call only the Source; results are stored on the UI
@@ -32,6 +33,10 @@ var (
 func LyricsRes(songID string) fetchstate.Resource {
 	return fetchstate.Resource{Kind: fetchstate.Lyrics, ID: songID}
 }
+
+// keptLyrics is how many songs' lyrics fetches the loader keeps: they come
+// as songs play, for as long as the app runs.
+const keptLyrics = 16
 
 // errNoLyrics records lyrics without lines as Missing.
 var errNoLyrics = fmt.Errorf("loader: %w: no lyrics", catalog.ErrNotFound)
@@ -73,9 +78,11 @@ type Loader struct {
 
 	// page fetches the shown page's resource, lyrics the lyrics shown.
 	page, lyrics slot
-	onLoad       loadCallback
-	home         catalog.Home
-	explore      catalog.Explore
+	// lyricsKept are the songs whose lyrics fetches are kept, oldest first.
+	lyricsKept []string
+	onLoad     loadCallback
+	home       catalog.Home
+	explore    catalog.Explore
 
 	// searchJob runs the debounce, then the source's search for
 	// pendingQuery. wanted is the search page's query, "" off it.
@@ -225,6 +232,24 @@ func (l *Loader) finish(res fetchstate.Resource, keep func(*Loader), err error) 
 		if waiting.res == res {
 			waiting.fn()
 		}
+	}
+	if res.Kind == fetchstate.Lyrics {
+		l.keepLyrics(res.ID)
+	}
+}
+
+// keepLyrics keeps songID's lyrics fetch as the newest, and forgets the
+// oldest past keptLyrics: shown again, its lyrics fetch again.
+func (l *Loader) keepLyrics(songID string) {
+	if i := slices.Index(l.lyricsKept, songID); i >= 0 {
+		l.lyricsKept = slices.Delete(l.lyricsKept, i, i+1)
+	}
+	l.lyricsKept = append(l.lyricsKept, songID)
+	if len(l.lyricsKept) > keptLyrics {
+		oldest := l.lyricsKept[0]
+		l.lyricsKept = slices.Delete(l.lyricsKept, 0, 1)
+		l.cat.DropLyrics(oldest)
+		l.fetches.Set(LyricsRes(oldest), fetchstate.Fetch{})
 	}
 }
 

@@ -45,7 +45,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `session`: the account as pages read it (fetch states, the catalog, notices): who is signed in, from ytmd's `account` events, and the library and likes, which it fetches through ytmd and keeps.
 - `session` asks ytmd's account through `remote.Account`; every like goes through `SetLiked`, shown at once and undone on failure.
 - `accountcache`: the library and likes on disk, which a front-end's session shows at start while fetching them.
-- `loader`: page fetches (album, playlist, feeds, search) for the page shown, and the lyrics shown (`ShowLyrics`).
+- `loader`: page fetches (album, playlist, feeds, search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept.
 - `fetchstate`: `Resource` and `Fetch` state; the `Registry` pages read (`a.fetches`).
 - `job`: one piece of off-thread work whose `done` runs on the UI thread, dropped when stale.
 - `notice`: messages for the user, made by ytmd, the session, playback, the settings and the front-ends' controls, as codes and arguments; `noticetext`: their words, which `tell` shows (`Render`).

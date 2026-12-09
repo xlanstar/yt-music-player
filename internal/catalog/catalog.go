@@ -397,6 +397,9 @@ func (c *Catalog) AddLyrics(songID string, lyrics Lyrics) {
 	c.lyrics[songID] = lyrics
 }
 
+// DropLyrics forgets a song's lyrics.
+func (c *Catalog) DropLyrics(songID string) { delete(c.lyrics, songID) }
+
 // Lyrics returns a song's lyrics, none unless added. Its Lines are the
 // catalog's own: don't modify them.
 func (c *Catalog) Lyrics(songID string) Lyrics { return c.lyrics[songID] }

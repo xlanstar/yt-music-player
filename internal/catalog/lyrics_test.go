@@ -40,6 +40,10 @@ func TestAddLyrics(t *testing.T) {
 	if got := c.Lyrics("b"); len(got.Lines) != 0 {
 		t.Errorf("another song has %+v", got)
 	}
+	c.DropLyrics("a")
+	if got := c.Lyrics("a"); len(got.Lines) != 0 {
+		t.Errorf("dropped, lyrics %+v", got)
+	}
 }
 
 // The placeholder's lyrics are timed in order, within their song.

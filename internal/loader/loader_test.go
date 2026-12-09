@@ -2,6 +2,7 @@ package loader
 
 import (
 	"errors"
+	"strconv"
 	"testing"
 	"time"
 	"yt-music-player/internal/catalog"
@@ -420,6 +421,42 @@ func TestShowLyrics(t *testing.T) {
 	l.ShowLyrics("far-1")
 	l.ShowLyrics("far-2")
 	src.None(t, nil, 30*time.Millisecond)
+}
+
+// Only the last keptLyrics songs' lyrics fetches are kept, a song fetched
+// again the newest: the oldest forgotten fetch again as they show.
+func TestShowLyricsKeepsTheLast(t *testing.T) {
+	src, l, cat, queue := scripted(t)
+	show := func(id string, reply catalogtest.Reply) {
+		t.Helper()
+		l.ShowLyrics(id)
+		src.Next(t, nil, "lyrics", id).Reply <- reply
+		held(t, queue)()
+	}
+	song := func(i int) string { return "song-" + strconv.Itoa(i) }
+	show(song(0), catalogtest.Reply{Lyrics: songLyrics})
+	show(song(1), catalogtest.Reply{})
+	show(song(2), catalogtest.Reply{Err: errors.New("offline")})
+	for i := 3; i < keptLyrics; i++ {
+		show(song(i), catalogtest.Reply{Lyrics: songLyrics})
+	}
+	wantState(t, l, LyricsRes(song(0)), fetchstate.Loaded)
+	show(song(2), catalogtest.Reply{Lyrics: songLyrics})
+
+	show(song(keptLyrics), catalogtest.Reply{Lyrics: songLyrics})
+	wantState(t, l, LyricsRes(song(0)), fetchstate.Idle)
+	if len(cat.Lyrics(song(0)).Lines) != 0 {
+		t.Error("the oldest song's lyrics stay")
+	}
+	show(song(keptLyrics+1), catalogtest.Reply{Lyrics: songLyrics})
+	show(song(keptLyrics+2), catalogtest.Reply{Lyrics: songLyrics})
+	wantState(t, l, LyricsRes(song(1)), fetchstate.Idle)
+	wantState(t, l, LyricsRes(song(3)), fetchstate.Idle)
+	wantState(t, l, LyricsRes(song(2)), fetchstate.Loaded)
+	if len(l.lyricsKept) != keptLyrics {
+		t.Errorf("%d songs' lyrics kept, want %d", len(l.lyricsKept), keptLyrics)
+	}
+	show(song(0), catalogtest.Reply{Lyrics: songLyrics})
 }
 
 // Another song's lyrics cancel the fetch of the song left, which shows
