@@ -343,7 +343,7 @@ func TestBudgetIdleFrames(t *testing.T) {
 func framesPerMinute(p *progress, s *api.State, pos float64) int {
 	asked := 0
 	for end := pos + 60; pos < end; asked++ {
-		next := p.nextFrame(s, pos, 0)
+		next := p.nextFrame(s, pos, 0, true)
 		if next <= 0 {
 			break
 		}

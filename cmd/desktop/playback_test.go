@@ -81,7 +81,7 @@ func TestNoFramesWhileWaiting(t *testing.T) {
 	if !st.Playing || !st.Waiting {
 		t.Fatalf("state %+v, want playing and waiting", st)
 	}
-	if d := a.progress.nextFrame(&st, st.Position, 0); d != 0 {
+	if d := a.progress.nextFrame(&st, st.Position, 0, true); d != 0 {
 		t.Errorf("a step in %v while waiting", d)
 	}
 }
@@ -166,7 +166,7 @@ func TestProgressSteps(t *testing.T) {
 			var p progress
 			p.setFocused(tc.focused)
 			p.setShown(tc.visible)
-			if got := p.nextFrame(&tc.s, tc.pos, tc.cue); got != tc.want {
+			if got := p.nextFrame(&tc.s, tc.pos, tc.cue, true); got != tc.want {
 				t.Errorf("next frame in %v, want %v", got, tc.want)
 			}
 		})
@@ -189,8 +189,7 @@ func TestProgressStepsUnclocked(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var p progress
-			p.setClocked(false)
-			if got := p.nextFrame(&tc.s, tc.pos, tc.cue); got != tc.want {
+			if got := p.nextFrame(&tc.s, tc.pos, tc.cue, false); got != tc.want {
 				t.Errorf("next frame in %v, want %v", got, tc.want)
 			}
 		})
