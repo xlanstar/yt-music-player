@@ -93,6 +93,8 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - A part's cover is a rect and an image, whose protocol, size key and overlay are `covers.go`'s; screens are golden files in `testdata/` ([testing.md](testing.md#golden-files)).
 - `termimage`: images in a terminal (Kitty's Unicode placeholders, iTerm2, Sixel, half blocks): detection, encoders and the marks that splice overlays into frames, no I/O.
 - The TUI's covers: `tui/probe.go` (detection), `tui/covers.go` (loads, encodes, the overlays' tables), `tui/termout.go` (the terminal Bubble Tea writes to).
+- `third_party/go-runewidth` stands in for go-runewidth through go.mod's `replace`: only x/ansi links it, into ytm alone, and upstream fills a 2.2 MB table at the first rune past U+02FF. Ours is 19 KB of constants giving every rune upstream's width (`TestRuneWidths` holds their SHA-256), with only the API x/ansi uses.
+- Its `go generate` rebuilds the table from upstream at the version go.mod requires, which `gen/go.mod` must name too: regenerate when x/ansi needs a newer one. Once upstream's table costs no memory, delete the `replace` and the directory; `TestRuneWidths` must still pass.
 
 ## ytmd
 

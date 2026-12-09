@@ -1,14 +1,18 @@
 package tui
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
 	"yt-music-player/internal/catalog"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/mattn/go-runewidth"
 )
 
 // methods are the renderer's two ways to measure text, by name.
@@ -252,5 +256,33 @@ func TestWidthMethodSwitch(t *testing.T) {
 	frame = h.m.covers.frame
 	if h.send(unicodeCore); h.m.covers.frame != frame {
 		t.Error("the same answer again rendered the screen again")
+	}
+}
+
+// TestRuneWidths checks every rune's width, x/ansi's by rune, against
+// upstream go-runewidth's, whose SHA-256 in each East Asian mode
+// third_party/go-runewidth's generator prints
+// (docs/architecture.md#ytm-and-the-tui).
+func TestRuneWidths(t *testing.T) {
+	for _, tc := range []struct {
+		eastAsian bool
+		sum       string
+	}{
+		{false, "151c3a96f5f5f1ddb87bc94a6e2ce59e90ff7da82ff12e3e78ecbe9dce5f0744"},
+		{true, "f0286fab71523a0e42a2833ddd4e5a5b815e1591d7ccbbe529efd007b83b889d"},
+	} {
+		wc := runewidth.Condition{EastAsianWidth: tc.eastAsian, StrictEmojiNeutral: true}
+		widths := make([]byte, unicode.MaxRune+1)
+		for r := range widths {
+			widths[r] = byte(wc.RuneWidth(rune(r)))
+		}
+		if sum := fmt.Sprintf("%x", sha256.Sum256(widths)); sum != tc.sum {
+			t.Errorf("EastAsianWidth %v: widths' SHA-256 %s, want %s", tc.eastAsian, sum, tc.sum)
+		}
+		for _, r := range []rune{-1, unicode.MaxRune + 1} {
+			if w := wc.RuneWidth(r); w != 0 {
+				t.Errorf("EastAsianWidth %v: RuneWidth(%d) = %d, want 0", tc.eastAsian, r, w)
+			}
+		}
 	}
 }

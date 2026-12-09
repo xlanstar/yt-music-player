@@ -44,3 +44,6 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
+
+// A table of 19 KB for upstream's 2.2 MB (docs/architecture.md#ytm-and-the-tui).
+replace github.com/mattn/go-runewidth => ./third_party/go-runewidth

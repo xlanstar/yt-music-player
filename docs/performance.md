@@ -69,6 +69,7 @@ Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt
 Numbers from `footprint -p` of a placeholder ytm in a 160×48 tmux pane (M4 Max), idle on the queue after 8 s.
 
 - ytm's GOMAXPROCS is at most 2 (`cmd/ytm/main.go`, through `quiet.Tune` as ytmd's), the environment's winning: Update and Bubble Tea's renderer each keep one. On 16 cores it keeps ~1.2 MB less (idle 14.3 → 13.2 MB) and 6 threads fewer; frames cost the same (`BenchmarkView` at `-cpu 2`). The Ps the runtime made before `main` stay, ~0.3 MB.
+- go-runewidth's width table, 2.2 MB of memory filled at the first rune past U+02FF (the tab bar's rule), is 19 KB of constants (`third_party/go-runewidth`, [architecture.md](architecture.md#ytm-and-the-tui)): idle 13.0 → 10.6 MB. A rune's width takes 22–33% less (`BenchmarkRuneWidth`), the first 2 µs rather than 200.
 - `internal/quiet` frees the heap 3 s after Update last ran, as it does after the Desktop's last build.
 
 ## The TUI's covers
