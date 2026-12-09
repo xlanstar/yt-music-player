@@ -205,7 +205,8 @@ function Home() {
                 ))}
               </ul>
               <p className="text-muted-foreground mt-6 text-sm">
-                Playing, it draws one frame for each second the progress bar moves, and none where no one sees it.
+                Playing in front, the playing song's equalizer moves 30 times a second; behind other windows, the
+                progress bar once every 5 seconds; none where no one sees it.
               </p>
             </div>
             <div>

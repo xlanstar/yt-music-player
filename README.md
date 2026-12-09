@@ -5,7 +5,7 @@
   <img src="docs/images/readme-hero-light.jpg" alt="YT Music Player's home page, and ytm in a terminal beside it showing the same song and queue">
 </picture>
 
-A lightweight YouTube Music desktop player for macOS, Linux and Windows. Native, GPU-drawn UI in Go with [MyGo](https://mygo.egoist.dev): no webview, no Electron, about 60 MB of memory, no frames drawn when idle.
+A lightweight YouTube Music desktop player for macOS, Linux and Windows. Native, GPU-drawn UI in Go with [MyGo](https://mygo.egoist.dev): no webview, no Electron, about 65 MB of memory, no frames drawn when idle.
 
 - Home, Explore, search, albums, playlists, your library and liked songs
 - Queue, shuffle, repeat, media keys

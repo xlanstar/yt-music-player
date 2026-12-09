@@ -96,7 +96,8 @@ export function measurements(desktopText: string, daemonText: string, sizeText: 
     daemonPlayingMB: y("ytmd-playing", "MB-mean"),
     daemonPausedWakeups: y("ytmd-paused", "idle-wakeups"),
     daemonPausedSecs: y("ytmd-paused", "secs"),
-    frames: framePhases.map(([phase, label]) => ({ label, perMinute: d(phase, "frames/min") })),
+    // footprint.sh measures seconds, not a minute: 1799.6 reads as 1800.
+    frames: framePhases.map(([phase, label]) => ({ label, perMinute: Math.round(d(phase, "frames/min")) })),
     sizes: ["desktop", "ytmd", "ytm"].map((program) => {
       const bytes = sizes.get(`${program} ${sizePlatform}`);
       if (bytes === undefined) throw new Error(`${perfFiles.size}: no ${program} ${sizePlatform}`);
