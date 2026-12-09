@@ -113,7 +113,7 @@ func answer(t *testing.T, tt *ui.Tester, q posts, call catalogtest.Call, r reply
 // account or the session.
 func isPage(call catalogtest.Call) bool {
 	switch call.Kind {
-	case "album", "search", "home", "explore":
+	case "album", "search", "home", "explore", "lyrics":
 		return true
 	case "playlist":
 		return call.ID != catalog.LikedID

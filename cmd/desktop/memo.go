@@ -38,6 +38,7 @@ type viewMemo struct {
 	upNext       kept[playingKey, []catalog.Song]
 	queue        kept[queueKey, string] // the Queue page's line under the title
 	banner       kept[remote.Link, bannerText]
+	lyrics       kept[feedKey, []lyricText] // by the lyrics' lines
 	devtoolsStep string
 	rows         map[string]*rowText
 }

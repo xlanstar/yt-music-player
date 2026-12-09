@@ -43,8 +43,9 @@ func (p *progress) setShown(shown bool) { p.isHidden = !shown }
 func (p *progress) isWatched() bool { return !p.isBlurred && !p.isHidden }
 
 // nextFrame returns how long after a frame showing pos of s the next one
-// is due, or 0 when none is.
-func (p *progress) nextFrame(s *api.State, pos float64) time.Duration {
+// is due, or 0 when none is: as the step turns, or at cue seconds into
+// the song (the next lyric line's start; 0 none), whichever comes first.
+func (p *progress) nextFrame(s *api.State, pos, cue float64) time.Duration {
 	isMoving := s.Playing && !s.Waiting && s.Current != ""
 	isEnded := s.Duration > 0 && pos >= s.Duration
 	if !isMoving || isEnded || p.isHidden {
@@ -54,14 +55,19 @@ func (p *progress) nextFrame(s *api.State, pos float64) time.Duration {
 	if p.isBlurred {
 		step = blurredStep
 	}
-	nextTurn := (math.Floor(pos/step) + 1) * step
-	return time.Duration((nextTurn-pos)*float64(time.Second)) + tickSlack
+	next := (math.Floor(pos/step)+1)*step - pos
+	if cue > pos {
+		next = min(next, cue-pos)
+	}
+	return time.Duration(next*float64(time.Second)) + tickSlack
 }
 
-// syncPlayback asks for the frame that moves the shown position on.
+// syncPlayback asks for the frame that moves the shown position, or the
+// lyric line sung, on.
 func (a *app) syncPlayback(c *ui.Context) {
 	st := a.mirror.State()
-	if next := a.progress.nextFrame(&st, a.position(c)); next > 0 {
+	pos := a.position(c)
+	if next := a.progress.nextFrame(&st, pos, a.nextLyricStart(pos)); next > 0 {
 		c.After(next)
 	}
 }

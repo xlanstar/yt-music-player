@@ -32,6 +32,7 @@ var frameBudgets = map[string]frameBudget{
 	"LikedMusic":        {20, 1100, 1, 2830}, // 17 allocs, 968 B, 2455 KB today.
 	"Search":            {15, 1180, 1, 2530}, // 13 allocs, 1024 B, 2197 KB today.
 	"Home/PanelHidden":  {25, 980, 1, 4280},  // 21 allocs, 848 B, 3719 KB today.
+	"Home/Lyrics":       {30, 1160, 1, 4420}, // 26 allocs, 1008 B, 3838 KB today.
 	// The equalizer only paints: the frame builds once.
 	"Home/Playing":       {30, 1160, 1, 4460}, // 27 allocs, 1136 B, 3876 KB today.
 	"Library/Songs/2000": {33, 2060, 1, 5220}, // 28 allocs, 1800 B (as 18 songs), 4532 KB today.
@@ -249,6 +250,16 @@ func playingScreen(playing, focused bool) func(testing.TB) *screen {
 	}
 }
 
+// onLyricsTab shows show's panel at the Lyrics tab, loaded.
+func onLyricsTab(show func(testing.TB) *screen) func(testing.TB) *screen {
+	return func(tb testing.TB) *screen {
+		s := show(tb)
+		s.a.panel.tab = tabLyrics
+		settleLoads(tb, s.tt, s.a, s.q)
+		return s
+	}
+}
+
 // Idle screens must ask for no frame for longer than any step on them: the
 // position's 1 s step while playing, else a few display frames.
 const (
@@ -266,6 +277,7 @@ var idleCases = []struct {
 	moves  bool
 }{
 	{"Paused", playingScreen(false, true), playingQuiet, false},
+	{"Lyrics/Paused", onLyricsTab(playingScreen(false, true)), playingQuiet, false},
 	{"Playing/focused", playingScreen(true, true), playingQuiet, true},
 	{"Home", thumbScreen(pathHome), pageQuiet, false},
 	{"Explore", thumbScreen(pathExplore), pageQuiet, false},
@@ -308,7 +320,7 @@ func TestBudgetIdleFrames(t *testing.T) {
 func framesPerMinute(p *progress, s *api.State, pos float64) int {
 	asked := 0
 	for end := pos + 60; pos < end; asked++ {
-		next := p.nextFrame(s, pos)
+		next := p.nextFrame(s, pos, 0)
 		if next <= 0 {
 			break
 		}

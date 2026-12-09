@@ -798,18 +798,30 @@ func (msgs Messages) LyricsUnavailable() string {
 	return Catalog.Format(msgs.locale, "lyricsUnavailable", nil)
 }
 
-// LyricsPlaceholder says "Lyrics placeholder"
+// LyricsFailed says "Couldn’t load the lyrics"
+// in the language the app shows.
+func LyricsFailed() string { return In(i18n.Locale()).LyricsFailed() }
+
+// LyricsFailed says "Couldn’t load the lyrics"
+// in the language of msgs.
+func (msgs Messages) LyricsFailed() string {
+	return Catalog.Format(msgs.locale, "lyricsFailed", nil)
+}
+
+// LyricsPlayFrom says "Play from {time}"
 // in the language the app shows.
 //
-// Under the sample lyrics of the offline demo.
-func LyricsPlaceholder() string { return In(i18n.Locale()).LyricsPlaceholder() }
+// What screen readers say after a line of the lyrics: activating it plays
+// the song from where the line starts.
+func LyricsPlayFrom(time_ string) string { return In(i18n.Locale()).LyricsPlayFrom(time_) }
 
-// LyricsPlaceholder says "Lyrics placeholder"
+// LyricsPlayFrom says "Play from {time}"
 // in the language of msgs.
 //
-// Under the sample lyrics of the offline demo.
-func (msgs Messages) LyricsPlaceholder() string {
-	return Catalog.Format(msgs.locale, "lyricsPlaceholder", nil)
+// What screen readers say after a line of the lyrics: activating it plays
+// the song from where the line starts.
+func (msgs Messages) LyricsPlayFrom(time_ string) string {
+	return Catalog.Format(msgs.locale, "lyricsPlayFrom", map[string]any{"time": time_})
 }
 
 // FromAlbum says "From {album}"

@@ -91,4 +91,5 @@ var (
 	searchingFor = phrase1(locales.SearchingFor)
 	searchNone   = phrase1(locales.SearchNone)
 	quoted       = phrase1(locales.Quoted)
+	playFrom     = phrase1(locales.LyricsPlayFrom)
 )

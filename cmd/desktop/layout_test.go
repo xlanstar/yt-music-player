@@ -160,7 +160,7 @@ func TestLayoutNoPanel(t *testing.T) {
 		tt := newTester(a)
 		a.panel.isShown, a.panel.tab = true, tabLyrics
 		frames(tt, 2)
-		isPanelShown := tt.HasText("Lyrics placeholder") || tt.HasText("From Neon Tide")
+		_, isPanelShown := tt.Find("Hide panel")
 		if a.theme.Layout.PanelSide == theme.Hidden && isPanelShown {
 			t.Error("a hidden panel opened")
 		}

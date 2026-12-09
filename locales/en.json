@@ -98,8 +98,12 @@
   "upNext": "Up next",
   "lyrics": "Lyrics",
   "lyricsUnavailable": "Lyrics aren't available for this song",
-  "lyricsPlaceholder": "Lyrics placeholder",
-  "@lyricsPlaceholder": { "description": "Under the sample lyrics of the offline demo." },
+  "lyricsFailed": "Couldn’t load the lyrics",
+  "lyricsPlayFrom": "Play from {time}",
+  "@lyricsPlayFrom": {
+    "description": "What screen readers say after a line of the lyrics: activating it plays the song from where the line starts.",
+    "placeholders": { "time": { "type": "String", "example": "1:24" } }
+  },
   "fromAlbum": "From {album}",
   "@fromAlbum": { "placeholders": { "album": { "type": "String" } } },
 

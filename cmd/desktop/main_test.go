@@ -332,9 +332,7 @@ func TestPanelToggles(t *testing.T) {
 		return ok && r.X+r.W < 1360-a.theme.Layout.Gutter
 	})
 	click(t, tt, "Hide panel")
-	settle(t, tt, "panel closing", func() bool {
-		return !tt.HasText("Lyrics placeholder") && !tt.HasText("From Neon Tide")
-	})
+	settle(t, tt, "panel closing", func() bool { return !tt.HasText("From Neon Tide") })
 	if _, ok := tt.Find("Hide panel"); ok {
 		t.Error("panel still built once hidden")
 	}

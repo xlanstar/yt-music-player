@@ -1,9 +1,18 @@
 package main
 
 import (
+	"context"
+	"errors"
+	"math"
+	"strings"
 	"testing"
+	"time"
+	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/fetchstate"
 	"yt-music-player/internal/loader"
+	"yt-music-player/internal/theme"
+
+	"github.com/egoist/mygo/ui"
 )
 
 // The panel's More goes to the current song's album.
@@ -42,4 +51,250 @@ func TestLyricsTabFetches(t *testing.T) {
 	if !tt.HasText(a.cat.Lyrics(id).Lines[1].Text) {
 		t.Errorf("lyrics of %s not shown: %q", id, tt.Texts())
 	}
+}
+
+// lyricsTester shows a with the Lyrics tab, its lyrics loaded, on a
+// screen that counts builds; viewport is where the lines scroll, as the
+// last frame laid it out.
+func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) {
+	t.Helper()
+	a.panel.isShown, a.panel.tab = true, tabLyrics
+	s, viewport = &screen{a: a, q: q}, new(ui.Rect)
+	y := q.ytmd
+	s.tt = ui.NewTester(func(c *ui.Context) {
+		s.builds++
+		y.runClient()
+		a.view(c)
+		*viewport = a.lyrics.viewport.Bounds(c)
+	}, 1360, 860)
+	s.tt.SetTitleBar(ui.TitleBar{Height: a.theme.Layout.TitleBar, Left: 78})
+	settleLoads(t, s.tt, a, q)
+	settleMotion(t, s.tt)
+	return s, viewport
+}
+
+// settleMotion moves the Tester's clock a frame at a time until no frame
+// is asked for.
+func settleMotion(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	settle(t, tt, "motion settling", func() bool { return !tt.FramePending() })
+	tt.Frame()
+}
+
+// sungLine is the lyric line shown as sung, "" none, and where it shows:
+// a song row may be current too.
+func sungLine(tt *ui.Tester) (string, ui.Rect) {
+	for _, info := range tt.AccessAll() {
+		if info.Current == ui.CurrentItem && strings.HasPrefix(info.Description, "Play from ") {
+			return info.Name, info.Bounds
+		}
+	}
+	return "", ui.Rect{}
+}
+
+func wantSung(t *testing.T, tt *ui.Tester, line string) {
+	t.Helper()
+	if got, _ := sungLine(tt); got != line {
+		t.Fatalf("sung %q, want %q", got, line)
+	}
+}
+
+// wantCentered wants r's middle in the viewport's, within a pixel.
+func wantCentered(t *testing.T, r ui.Rect, viewport *ui.Rect) {
+	t.Helper()
+	got, want := r.Y+r.H/2, viewport.Y+viewport.H/2
+	if viewport.H == 0 || math.Abs(float64(got-want)) > 1 {
+		t.Fatalf("the line's middle (%v) at %v, the viewport's (%v) at %v", r, got, *viewport, want)
+	}
+}
+
+// wantSungCentered wants line sung, in the viewport's middle.
+func wantSungCentered(t *testing.T, tt *ui.Tester, viewport *ui.Rect, line string) {
+	t.Helper()
+	wantSung(t, tt, line)
+	_, r := sungLine(tt)
+	wantCentered(t, r, viewport)
+}
+
+// The line sung follows the position as it plays, with a frame of its own
+// as each starts, and as the user seeks.
+func TestLyricsFollowPlayback(t *testing.T) {
+	a, q, e := playbackApp(t, &instantResolver{})
+	startPlaying(t, a, q, e)
+	// Unfocused, the position's steps are 5 s apart: the lines' frames
+	// come on their own.
+	a.progress.setFocused(false)
+	a.client.Seek(16)
+	settled(t, a)
+	s, viewport := lyricsTester(t, a, q)
+	tt := s.tt
+	wantSungCentered(t, tt, viewport, "Coins in my pocket, lights on the ceiling")
+
+	// 18.6 s: the next line, before the step at 20 s.
+	tt.Advance(3 * time.Second)
+	wantSung(t, tt, "We were the high score nobody was keeping")
+
+	// The Tester's clock is 3 s ahead of the one the State arrives by: the
+	// position shown is 64 s or so.
+	a.client.Seek(61)
+	settled(t, a)
+	tt.Frame()
+	wantSung(t, tt, "Pixels in the rain, we were brave in the glow")
+	settleMotion(t, tt)
+	wantSungCentered(t, tt, viewport, "Pixels in the rain, we were brave in the glow")
+}
+
+// Each line's start draws a frame, then the lines' motion until it
+// settles, and nothing more until the next; paused, nothing at all.
+func TestLyricsFramesSettle(t *testing.T) {
+	a, q, e := playbackApp(t, &instantResolver{})
+	startPlaying(t, a, q, e)
+	a.progress.setFocused(false)
+	a.client.Seek(20)
+	settled(t, a)
+	s, _ := lyricsTester(t, a, q)
+	tt := s.tt
+	wantSung(t, tt, "We were the high score nobody was keeping")
+
+	// Line 3 starts at 23.1 s; the 5 s step turns at 25.
+	s.builds = 0
+	tt.Advance(3500 * time.Millisecond)
+	wantSung(t, tt, "Neon on your face like a slow-motion sunrise")
+	if s.builds == 0 || tt.FramePending() {
+		t.Errorf("%d builds as the line started, frame pending %v after", s.builds, tt.FramePending())
+	}
+	t.Logf("%d frames for a line", s.builds)
+
+	a.client.Pause()
+	settled(t, a)
+	tt.Frame()
+	settleMotion(t, tt)
+	s.builds = 0
+	tt.Advance(10 * time.Second)
+	if s.builds > 0 || tt.FramePending() {
+		t.Errorf("paused, %d builds, frame pending %v", s.builds, tt.FramePending())
+	}
+}
+
+// The line sung sits in the viewport's middle as it changes and as the
+// window is resized, the first and last lines too, wherever the player
+// bar is.
+func TestLyricsCentered(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		layout func(l *theme.Layout)
+	}{
+		{"bottom bar", func(*theme.Layout) {}},
+		{"top bar", func(l *theme.Layout) { l.PlayerBar = theme.Top }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a := arranged(t, tc.layout)
+			q := ytmdOf(a).q
+			a.client.Seek(25)
+			settled(t, a)
+			s, viewport := lyricsTester(t, a, q)
+			tt := s.tt
+			wantSungCentered(t, tt, viewport, "Neon on your face like a slow-motion sunrise")
+
+			const every = "Every game over felt like a new life"
+			a.client.Seek(30)
+			settled(t, a)
+			tt.Frame()
+			settleMotion(t, tt)
+			wantSungCentered(t, tt, viewport, every)
+			for _, size := range [][2]int{{1200, 640}, {1360, 1000}} {
+				tt.SetSize(size[0], size[1])
+				tt.Frame()
+				wantSungCentered(t, tt, viewport, every)
+			}
+
+			for _, at := range []float64{185, 1} {
+				a.client.Seek(at)
+				settled(t, a)
+				tt.Frame()
+				settleMotion(t, tt)
+				_, r := sungLine(tt)
+				wantCentered(t, r, viewport)
+			}
+		})
+	}
+}
+
+// lateLyricsSource's lyrics start 10 s into every song.
+type lateLyricsSource struct{ *catalog.PlaceholderSource }
+
+func (lateLyricsSource) Lyrics(context.Context, string) (catalog.Lyrics, error) {
+	return catalog.Lyrics{IsTimed: true, Lines: []catalog.LyricLine{
+		{Text: "First light", Start: 10, End: 14},
+		{Text: "Second light", Start: 14, End: 18},
+	}}, nil
+}
+
+// Before the first line starts, it waits in the middle, not sung.
+func TestLyricsBeforeTheFirstLine(t *testing.T) {
+	a, q := sourceApp(t, lateLyricsSource{catalog.NewPlaceholderSource(0)})
+	q.ytmd.until(t, "fetched the account", func() bool { return !a.session.IsBusy() })
+	s, viewport := lyricsTester(t, a, q)
+	wantSung(t, s.tt, "")
+	wantCentered(t, find(t, s.tt, "First light"), viewport)
+}
+
+// A line clicked, or chosen from the keys, plays from its start; screen
+// readers say so.
+func TestLyricsLinePlaysFrom(t *testing.T) {
+	a := idleApp(t)
+	s, _ := lyricsTester(t, a, ytmdOf(a).q)
+	tt := s.tt
+	const neon = "Neon on your face like a slow-motion sunrise"
+	if info, ok := tt.Access(neon); !ok || info.Role != ui.RoleButton || info.Description != "Play from 0:23" {
+		t.Errorf("%q reads %+v", neon, info)
+	}
+	click(t, tt, neon)
+	if st := state(t, a); st.Position != 23.1 {
+		t.Fatalf("clicked, at %v, want 23.1", st.Position)
+	}
+	tt.Frame()
+	wantSung(t, tt, neon)
+
+	// Tab enters the lines at the first, "♪".
+	const coins = "Coins in my pocket, lights on the ceiling"
+	for range 100 {
+		if tt.Focused("♪") {
+			break
+		}
+		tt.Key(0, ui.KeyTab)
+	}
+	if !tt.Focused("♪") {
+		t.Fatal("Tab reaches no lyric line")
+	}
+	tt.Key(0, ui.KeyDown)
+	if !tt.Focused(coins) {
+		t.Fatal("the arrows move to no line")
+	}
+	tt.Key(0, ui.KeyEnter)
+	if st := state(t, a); st.Position != 14.2 {
+		t.Errorf("Enter on a line, at %v, want 14.2", st.Position)
+	}
+}
+
+// Lyrics that failed show Retry; untimed ones are words alone, none sung
+// nor played from.
+func TestLyricsFailedThenUntimed(t *testing.T) {
+	src, a, q := scriptedApp(t)
+	a.panel.isShown, a.panel.tab = true, tabLyrics
+	tt := newTester(a)
+	id := a.currentID()
+	answer(t, tt, q, src.Next(t, tt.Frame, "lyrics", id), reply{Err: errors.New("network is down")})
+	wantTexts(t, tt, "Couldn’t load the lyrics", "Retry")
+
+	click(t, tt, "Retry")
+	c := src.Next(t, tt.Frame, "lyrics", id)
+	wantTexts(t, tt, "Loading…")
+	words := catalog.Lyrics{Source: "Source: Somebody", Lines: []catalog.LyricLine{{Text: "Words alone"}, {Text: "Untimed"}}}
+	answer(t, tt, q, c, reply{Lyrics: words})
+	wantTexts(t, tt, "Words alone", "Untimed", "Source: Somebody")
+	if info, ok := tt.Access("Words alone"); !ok || info.Role == ui.RoleButton {
+		t.Errorf("an untimed line reads %+v", info)
+	}
+	wantSung(t, tt, "")
 }

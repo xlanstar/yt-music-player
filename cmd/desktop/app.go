@@ -50,6 +50,7 @@ type app struct {
 
 	search  searchState
 	panel   panelState
+	lyrics  lyricsState
 	page    pageState
 	seen    seenState
 	rowMenu rowMenu
@@ -342,6 +343,13 @@ func contentWidth(c *ui.Context, panelShown float32) float32 {
 	}
 	left, right := gutters()
 	return windowWidth - sidebar - left - right - (layout.Panel+layout.Gutter)*panelShown - 2*layout.Page
+}
+
+// panelHeight is the height of the body's panels: the window's, less the
+// player bar and the body's gutter.
+func panelHeight(c *ui.Context) float32 {
+	_, windowHeight := c.Size()
+	return windowHeight - th.Layout.Player - th.Layout.Gutter
 }
 
 func (a *app) mainPanel(c *ui.Context, panelShown float32) {

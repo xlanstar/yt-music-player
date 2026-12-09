@@ -81,7 +81,7 @@ func TestNoFramesWhileWaiting(t *testing.T) {
 	if !st.Playing || !st.Waiting {
 		t.Fatalf("state %+v, want playing and waiting", st)
 	}
-	if d := a.progress.nextFrame(&st, st.Position); d != 0 {
+	if d := a.progress.nextFrame(&st, st.Position, 0); d != 0 {
 		t.Errorf("a step in %v while waiting", d)
 	}
 }
@@ -139,29 +139,34 @@ func TestEqualizerRestsAwayFromFocus(t *testing.T) {
 }
 
 // The position's frames come as its step turns: just after each second
-// while focused, on whole multiples of 5 s while not, never hidden.
+// while focused, on whole multiples of 5 s while not, never hidden; the
+// next lyric line's just after it starts, if sooner.
 func TestProgressSteps(t *testing.T) {
 	playing := api.State{Playing: true, Current: "s", Duration: 200}
 	for _, tc := range []struct {
 		name             string
 		focused, visible bool
 		s                api.State
-		pos              float64
+		pos, cue         float64
 		want             time.Duration
 	}{
-		{"focused", true, true, playing, 30.25, 750*time.Millisecond + tickSlack},
-		{"unfocused", false, true, playing, 61, 4*time.Second + tickSlack},
-		{"hidden", true, false, playing, 30, 0},
-		{"paused", true, true, api.State{Current: "s", Duration: 200}, 30, 0},
-		{"waiting", true, true, api.State{Playing: true, Waiting: true, Current: "s"}, 30, 0},
-		{"ended", true, true, playing, 200, 0},
-		{"empty", true, true, api.State{Playing: true}, 0, 0},
+		{"focused", true, true, playing, 30.25, 0, 750*time.Millisecond + tickSlack},
+		{"unfocused", false, true, playing, 61, 0, 4*time.Second + tickSlack},
+		{"hidden", true, false, playing, 30, 0, 0},
+		{"paused", true, true, api.State{Current: "s", Duration: 200}, 30, 0, 0},
+		{"waiting", true, true, api.State{Playing: true, Waiting: true, Current: "s"}, 30, 0, 0},
+		{"ended", true, true, playing, 200, 0, 0},
+		{"empty", true, true, api.State{Playing: true}, 0, 0, 0},
+		{"lyric line", false, true, playing, 61, 62.5, 1500*time.Millisecond + tickSlack},
+		{"lyric line after the step", true, true, playing, 30.25, 31.5, 750*time.Millisecond + tickSlack},
+		{"lyric line paused", true, true, api.State{Current: "s", Duration: 200}, 30, 30.5, 0},
+		{"lyric line hidden", false, false, playing, 30, 30.5, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var p progress
 			p.setFocused(tc.focused)
 			p.setShown(tc.visible)
-			if got := p.nextFrame(&tc.s, tc.pos); got != tc.want {
+			if got := p.nextFrame(&tc.s, tc.pos, tc.cue); got != tc.want {
 				t.Errorf("next frame in %v, want %v", got, tc.want)
 			}
 		})

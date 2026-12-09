@@ -38,6 +38,8 @@ var pageCases = []struct {
 		a.router.Push(searchPath("lumen"))
 	}},
 	{"Home/PanelHidden", func(a *app) { a.panel.isShown = false }},
+	// The first line sung, its words timed.
+	{"Home/Lyrics", func(a *app) { a.panel.tab = tabLyrics }},
 	// The current song's equalizer should paint without building the view.
 	{"Home/Playing", func(a *app) { a.client.Resume() }},
 	{"Library/Songs/2000", func(a *app) {

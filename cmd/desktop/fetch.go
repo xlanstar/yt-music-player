@@ -58,13 +58,21 @@ func (a *app) syncLoad() {
 	}
 }
 
-// syncLyrics fetches the lyrics of the song the panel's Lyrics tab shows.
+// syncLyrics fetches the lyrics of the song the panel's Lyrics tab shows;
+// hidden, the tab centers its line at once when it shows again.
 func (a *app) syncLyrics() {
 	id := ""
-	if a.panel.isShown && a.panel.tab == tabLyrics && th.Layout.PanelSide != theme.Hidden {
+	if a.lyricsShown() {
 		id = a.currentID()
+	} else {
+		a.lyrics.centered = centeredLine{}
 	}
 	a.loader.ShowLyrics(id)
+}
+
+// lyricsShown reports whether the panel shows the Lyrics tab.
+func (a *app) lyricsShown() bool {
+	return a.panel.isShown && a.panel.tab == tabLyrics && th.Layout.PanelSide != theme.Hidden
 }
 
 // playPlaylist opens a playlist whose songs are not known yet (as from a

@@ -78,7 +78,8 @@
   "upNext": "待播清單",
   "lyrics": "歌詞",
   "lyricsUnavailable": "這首歌沒有歌詞",
-  "lyricsPlaceholder": "示意歌詞",
+  "lyricsFailed": "無法載入歌詞",
+  "lyricsPlayFrom": "從 {time} 開始播放",
   "fromAlbum": "出自《{album}》",
 
   "nowPlaying": "正在播放",

@@ -411,7 +411,7 @@ func TestSignInEmptiesTheQueue(t *testing.T) {
 			t.Errorf("%q still shows, texts %q", s.Title, tt.Texts())
 		}
 	}
-	if _, ok := tt.Find("Play"); !ok || a.bar.pos.v != 0 || a.progress.nextFrame(&st, a.mirror.Position(time.Now())) != 0 {
+	if _, ok := tt.Find("Play"); !ok || a.bar.pos.v != 0 || a.progress.nextFrame(&st, a.mirror.Position(time.Now()), 0) != 0 {
 		t.Errorf("the player bar plays on: position %v, texts %q", a.bar.pos.v, tt.Texts())
 	}
 
