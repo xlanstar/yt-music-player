@@ -8,10 +8,6 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - On Linux, RPM packages for Fedora and others (`sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`); on Windows, `winget install xlanstar.YTMusicPlayer`.
 
-### Fixed
-
-- On Linux, the `.deb` and `.rpm` now update: installing them adds the app's package repository, from which apt and dnf update them, and removing them removes it. The `.deb` of 0.5.0 and older never updated: add the repository once with the commands in the README's Install section.
-
 ### Changed
 
 - `ytm` takes less memory: about 11 MB rather than 14 in a 160×48 terminal, and 12 rather than 15 after minutes of playing.
@@ -19,6 +15,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Fixed
 
+- On Linux, the `.deb` and `.rpm` now update: installing them adds the app's package repository, from which apt and dnf update them, and removing them removes it. The `.deb` of 0.5.0 and older never updated: add the repository once with the commands in the README's Install section.
 - The app no longer keeps the covers of the pages you left in memory beyond its 32 MB cache of them: after a Home of about 90 covers, another page kept up to 30 MB more.
 
 ## [0.5.0] - 2026-12-08
