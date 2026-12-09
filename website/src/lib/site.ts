@@ -53,8 +53,10 @@ export function systems(v = version): System[] {
       downloads: [
         { label: "amd64 .deb", file: file("linux-amd64.deb") },
         { label: "arm64 .deb", file: file("linux-arm64.deb") },
+        { label: "amd64 .rpm", file: file("linux-amd64.rpm") },
+        { label: "arm64 .rpm", file: file("linux-arm64.rpm") },
       ],
-      notes: ["The .deb updates through apt."],
+      notes: ["The .deb and .rpm update through apt and dnf."],
     },
     {
       id: "windows",
