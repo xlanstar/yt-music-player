@@ -1,20 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowDownIcon, DownloadIcon } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { CopyButton } from "@/components/copy-button";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { downloadUrl, released, releaseUrl, type System, type SystemId, systems } from "@/lib/site";
+import { type Arch, detectArch, detectSystem, pickDownload } from "@/lib/platform";
+import { downloadUrl, released, releaseUrl, type System, systems } from "@/lib/site";
 
 const all = systems();
-
-function detectSystem(): SystemId {
-  const nav = navigator as Navigator & { userAgentData?: { platform: string } };
-  const platform = `${nav.userAgentData?.platform ?? ""} ${navigator.userAgent}`;
-  if (/win/i.test(platform)) return "windows";
-  if (/linux|x11|cros/i.test(platform) && !/android/i.test(platform)) return "linux";
-  return "macos";
-}
 
 /** The visitor's system; the prerendered page offers macOS, the first in the README. */
 function useSystem(): System {
@@ -24,6 +17,19 @@ function useSystem(): System {
     () => "macos" as const,
   );
   return all.find((system) => system.id === id)!;
+}
+
+/** The visitor's CPU, which Chromium tells only asynchronously; x64 until then, as prerendered. */
+function useArch(): Arch {
+  const [arch, setArch] = useState<Arch>("x64");
+  useEffect(() => {
+    let live = true;
+    void detectArch().then((detected) => live && setArch(detected));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return arch;
 }
 
 export function Command({ command }: { command: string }) {
@@ -40,6 +46,7 @@ export function Command({ command }: { command: string }) {
 /** The Hero's download for the visitor's system, and the way to the others. */
 export function HeroActions() {
   const system = useSystem();
+  const arch = useArch();
   if (!released) {
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -49,11 +56,11 @@ export function HeroActions() {
       </div>
     );
   }
-  const [first] = system.downloads;
+  const download = pickDownload(system.downloads, arch);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {first && (
-        <a href={downloadUrl(first.file)} className={buttonVariants({ size: "lg" })}>
+      {download && (
+        <a href={downloadUrl(download.file)} className={buttonVariants({ size: "lg" })}>
           <DownloadIcon />
           Download for {system.name}
         </a>

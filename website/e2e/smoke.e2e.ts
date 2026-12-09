@@ -1,5 +1,5 @@
 // Smoke tests of the built site (docs/website.md#checks): pages render without errors, and the headers are as set.
-import { expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 
 import { readVersion } from "../src/lib/project";
 import { downloadUrl, siteUrl, systems } from "../src/lib/site";
@@ -37,20 +37,49 @@ test("every page renders without errors", async ({ page }) => {
   }
 });
 
-test("the Hero offers the visitor's system", async ({ browser }) => {
+/** A page whose user agent and `userAgentData` are those of another system and CPU (Chromium only). */
+async function visitAs(browser: Browser, userAgent: string, platform: string, architecture: string): Promise<Page> {
+  const page = await (await browser.newContext({ userAgent })).newPage();
+  await (
+    await page.context().newCDPSession(page)
+  ).send("Emulation.setUserAgentOverride", {
+    userAgent,
+    userAgentMetadata: { platform, platformVersion: "", architecture, model: "", mobile: false, bitness: "64" },
+  });
+  await page.goto("/");
+  return page;
+}
+
+const chromeWindows =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
+
+test("the Hero offers the visitor's system and CPU", async ({ browser }) => {
   // Outside Vite, site.ts has no version.
   const version = readVersion();
-  const windows = systems(version).find((system) => system.id === "windows")!;
-  const context = await browser.newContext({
-    userAgent:
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
-  });
-  const page = await context.newPage();
-  await page.goto("/");
-  const download = page.getByRole("link", { name: "Download for Windows" });
-  await expect(download).toHaveAttribute("href", downloadUrl(windows.downloads[0]!.file, version));
-  await expect(download.locator("xpath=..").getByText(windows.command!)).toBeVisible();
-  await context.close();
+  const [, linux, windows] = systems(version);
+  const file = (name: string) => downloadUrl(`YT-Music-Player-${version}-${name}`, version);
+  for (const [architecture, name] of [
+    ["x86", "windows-amd64-setup.exe"],
+    // Chromium on Windows on Arm still says x64 in its user agent.
+    ["arm", "windows-arm64-setup.exe"],
+  ]) {
+    const page = await visitAs(browser, chromeWindows, "Windows", architecture!);
+    const download = page.getByRole("link", { name: "Download for Windows" });
+    await expect(download).toHaveAttribute("href", file(name!));
+    await expect(download.locator("xpath=..").getByText(windows!.command!)).toBeVisible();
+    await page.context().close();
+  }
+  // Firefox names the CPU in its user agent alone.
+  const page = await visitAs(
+    browser,
+    "Mozilla/5.0 (X11; Linux aarch64; rv:140.0) Gecko/20100101 Firefox/140.0",
+    "Linux",
+    "",
+  );
+  const download = page.getByRole("link", { name: "Download for Linux" });
+  await expect(download).toHaveAttribute("href", file("linux-arm64.deb"));
+  await expect(download.locator("xpath=..").getByText(linux!.command!)).toBeVisible();
+  await page.context().close();
 });
 
 test("the theme toggle cycles and is remembered", async ({ page, colorScheme }) => {

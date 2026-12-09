@@ -26,7 +26,7 @@ Prerendering writes `<path>.html`, not `<path>/index.html`, which Workers would 
 
 ## Home page
 
-- **Hero**: the essence ([brand.md](brand.md#essence)) over the brand's scene: the sun of `assets/repo-images/art.js` on a song's timeline, drawn as prerendered SVG and CSS, still. The download is for the visitor's system, guessed from the user agent after hydration; the prerendered page offers macOS.
+- **Hero**: the essence ([brand.md](brand.md#essence)) over the brand's scene: the sun of `assets/repo-images/art.js` on a song's timeline, drawn as prerendered SVG and CSS, still. The download is for the visitor's system and CPU, guessed after hydration (`src/lib/platform.ts`); the prerendered page offers macOS. Firefox names an Arm CPU only on Linux: on Windows on Arm it gets x64, which runs emulated.
 - **One player, three doors**: the Desktop, `ytm` and ytmd, over the captures `scripts/repo-images.sh -website` writes into `src/assets/`.
 - **Measured**: read at build time from `perf/footprint-baseline.txt`, `perf/footprint-daemon-baseline.txt` and `perf/binsize-baseline.txt` (`src/lib/perf.ts`) into `virtual:measurements` (`src/lib/vite-measurements.ts`), so they move when a baseline does ([performance.md](performance.md), [benchmarks.md](benchmarks.md#binary-size)). A baseline missing a phase or program fails the build.
 - **Install**: each system's command, downloads and notes (`systems` in `src/lib/site.ts`, after README's Install). `site.test.ts` checks the files against `downloads` in `scripts/release.sh`.
@@ -59,7 +59,7 @@ Cloudflare Workers Static Assets (`wrangler.jsonc`), with no Worker. `public/_he
 ## Checks
 
 - `website/prek.toml` formats, lints, typechecks and tests on commit; `prek` runs it from the root (workspace mode), after `bun install` and a build, which writes `src/routeTree.gen.ts`.
-- `e2e/smoke.e2e.ts` serves the build with `wrangler dev`, in light and dark: every page renders with no console error or CSP violation, the Hero's download, the theme, the 404 and the headers.
+- `e2e/smoke.e2e.ts` serves the build with `wrangler dev`, in light and dark: every page renders with no console error or CSP violation, the Hero's download for each system and CPU, the theme, the 404 and the headers.
 - CI's `website` job builds, then runs prek on `website/`, `bun test` and the smoke tests, on every push and pull request; the `prek` job skips `website/`.
 
 ## Deploying
