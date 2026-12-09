@@ -28,6 +28,16 @@ func TestLyricsTimed(t *testing.T) {
 	}
 }
 
+// Signed in, the timed lyrics are still fetched signed out: InnerTube
+// refuses the Android app the web app's sign-in.
+func TestLyricsSignedIn(t *testing.T) {
+	c, _ := signedIn(t, nil)
+	lyrics, err := c.Lyrics(t.Context(), timedLyricsID)
+	if err != nil || !lyrics.IsTimed || len(lyrics.Lines) != fixtureLyricLines {
+		t.Fatalf("Lyrics = timed %v, %d lines, %v", lyrics.IsTimed, len(lyrics.Lines), err)
+	}
+}
+
 // Cues out of order leave the lines untimed: the line sung is found by
 // searching their starts.
 func TestLyricsOutOfOrder(t *testing.T) {

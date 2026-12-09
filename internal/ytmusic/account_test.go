@@ -90,6 +90,11 @@ func (s *ytmServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case status != 0:
 		http.Error(w, `{"error":{"message":"injected failure"}}`, status)
+	case sess != anonymous && strings.Contains(key, `"MPLY`):
+		// The Android app's lyrics, as InnerTube answers them with the web
+		// app's sign-in.
+		http.Error(w, `{"error":{"code":400,"message":"Request contains an invalid argument."}}`,
+			http.StatusBadRequest)
 	case sess == refused:
 		http.Error(w, `{"error":{"code":401,"message":"Request had invalid authentication credentials."}}`,
 			http.StatusUnauthorized)

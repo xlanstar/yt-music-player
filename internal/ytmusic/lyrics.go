@@ -20,17 +20,18 @@ const (
 	mobileClientVersion = "7.21.50"
 )
 
-// mobileAPI is api as the Android app, sharing api's Auth.
+// mobileAPI is api as the Android app, signed out: InnerTube refuses the
+// web app's sign-in from it (400), and lyrics are the same for everyone.
 func mobileAPI(api *innertube.Client) *innertube.Client {
 	mobile := *api
 	mobile.ClientName, mobile.ClientVersion = mobileClientName, mobileClientVersion
+	mobile.Auth = nil
 	return &mobile
 }
 
 // mobileCall is Client.call as the Android app.
 func (c *Client) mobileCall(ctx context.Context, endpoint string, body map[string]any) (*response, error) {
-	c.load()
-	return publicCall(ctx, c.mobile, endpoint, body)
+	return callWith(ctx, c.mobile, endpoint, body)
 }
 
 // Lyrics returns a song's lyrics, by its video ID: those of the song's
