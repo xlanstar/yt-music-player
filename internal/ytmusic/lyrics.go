@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"yt-music-player/internal/catalog"
@@ -47,6 +48,11 @@ func (c *Client) Lyrics(ctx context.Context, songID string) (catalog.Lyrics, err
 		return catalog.Lyrics{}, nil
 	}
 	resp, err := browse(ctx, c.mobileCall, "lyrics", id, map[string]any{"browseId": id})
+	if se, ok := errors.AsType[*innertube.StatusError](err); ok && se.StatusCode == http.StatusBadRequest {
+		// The ID is the song page's own: a 400 refuses the request, as when
+		// InnerTube retires mobileClientVersion, and is no page gone.
+		return catalog.Lyrics{}, fmt.Errorf("ytmusic: lyrics %q: %w", id, se)
+	}
 	if errors.Is(err, catalog.ErrNotFound) {
 		return catalog.Lyrics{}, nil
 	}
@@ -72,7 +78,8 @@ func lyricsBrowseID(resp *response) string {
 }
 
 // lyricsPage reads the mobile client's timed lyrics, untimed when a line
-// lacks its cue or starts before the one above (LineAt searches them), else a description shelf's plain text, as ytmusicapi does.
+// lacks its cue or starts before the one above (LineAt searches them),
+// else a description shelf's plain text, as ytmusicapi does.
 func lyricsPage(resp *response) catalog.Lyrics {
 	if model := resp.Contents.Element.New.Type.Component.Model.TimedLyrics; model != nil {
 		return model.Data.lyrics()

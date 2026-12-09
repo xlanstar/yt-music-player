@@ -2,6 +2,7 @@ package ytmusic
 
 import (
 	"encoding/json/v2"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -79,13 +80,16 @@ func TestLyricsNone(t *testing.T) {
 	}
 }
 
-// A lyrics page that is gone reads as none; other failures stay errors.
+// A lyrics page that is gone reads as none; other failures, a request
+// refused too, stay errors.
 func TestLyricsPageGone(t *testing.T) {
 	next, err := os.ReadFile(filepath.Join("testdata", "lyrics_next_timed.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for status, wantErr := range map[int]bool{http.StatusNotFound: false, http.StatusInternalServerError: true} {
+	for status, wantErr := range map[int]bool{
+		http.StatusNotFound: false, http.StatusBadRequest: true, http.StatusInternalServerError: true,
+	} {
 		c := serverClient(t, func(w http.ResponseWriter, r *http.Request) {
 			if endpoint, _ := readRequest(t, r); endpoint == "next" {
 				_, _ = w.Write(next)
@@ -94,7 +98,8 @@ func TestLyricsPageGone(t *testing.T) {
 			w.WriteHeader(status)
 		})
 		lyrics, err := c.Lyrics(t.Context(), timedLyricsID)
-		if (err != nil) != wantErr || len(lyrics.Lines) != 0 {
+		// The loader records ErrNotFound as none.
+		if (err != nil) != wantErr || errors.Is(err, catalog.ErrNotFound) || len(lyrics.Lines) != 0 {
 			t.Errorf("%d: Lyrics = %+v, %v", status, lyrics, err)
 		}
 	}
