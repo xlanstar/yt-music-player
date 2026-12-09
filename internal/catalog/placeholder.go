@@ -10,20 +10,47 @@ func Placeholder() *Catalog {
 		ids[i] = playlist.ID
 	}
 	c.SetLibrary(ids)
-	// Original lines, not a real song's.
-	c.lyrics = map[string][]string{"midnight-arcade": {
-		"Coins in my pocket, lights on the ceiling",
-		"We were the high score nobody was keeping",
-		"Neon on your face like a slow-motion sunrise",
-		"Every game over felt like a new life",
-		"So stay till the screen fades out",
-		"Stay till the city hums the sound",
-		"Of a midnight arcade",
-		"Where nobody grows old",
-		"Pixels in the rain, we were brave in the glow",
-		"Press start again, I'm not ready to go",
-	}}
 	return c
+}
+
+// placeholderLyrics are timed as YouTube Music times them, "♪" where
+// there are no words. Original lines, not a real song's.
+func placeholderLyrics() map[string]Lyrics {
+	lines := []LyricLine{
+		{"♪", 0, 14.2},
+		{"Coins in my pocket, lights on the ceiling", 14.2, 18.6},
+		{"We were the high score nobody was keeping", 18.6, 23.1},
+		{"Neon on your face like a slow-motion sunrise", 23.1, 27.8},
+		{"Every game over felt like a new life", 27.8, 32.4},
+		{"So stay till the screen fades out", 33, 36.9},
+		{"Stay till the city hums the sound", 36.9, 41},
+		{"Of a midnight arcade", 41, 44.2},
+		{"Where nobody grows old", 44.2, 49.5},
+		{"♪", 49.5, 62},
+		{"Pixels in the rain, we were brave in the glow", 62, 66.4},
+		{"Press start again, I'm not ready to go", 66.4, 71},
+		{"Tickets in a paper chain, prizes never won", 71, 75.5},
+		{"Laughing at the claw machine until the morning sun", 75.5, 80.2},
+		{"So stay till the screen fades out", 81, 84.9},
+		{"Stay till the city hums the sound", 84.9, 89},
+		{"Of a midnight arcade", 89, 92.2},
+		{"Where nobody grows old", 92.2, 97.5},
+		{"♪", 97.5, 118},
+		{"And if the lights go down for good", 118, 122.6},
+		{"I'll keep a quarter like I said I would", 122.6, 127.3},
+		{"One more round, one more round", 127.3, 132},
+		{"Before the power's out", 132, 140},
+		{"♪", 140, 152},
+		{"So stay till the screen fades out", 152, 155.9},
+		{"Stay till the city hums the sound", 155.9, 160},
+		{"Of a midnight arcade", 160, 163.2},
+		{"Where nobody grows old", 163.2, 168.5},
+		{"Stay till the screen fades out", 168.5, 172.4},
+		{"Stay till the city hums the sound", 172.4, 176.5},
+		{"Of a midnight arcade", 176.5, 179.7},
+		{"Where nobody grows old", 179.7, 186},
+	}
+	return map[string]Lyrics{"midnight-arcade": {Lines: lines, Source: "Source: Placeholder", IsTimed: true}}
 }
 
 // placeholderMixes' Owner holds the subtitle shown under each, as on

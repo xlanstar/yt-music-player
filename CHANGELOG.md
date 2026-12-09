@@ -7,6 +7,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Added
 
 - On Linux, RPM packages for Fedora and others (`sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`); on Windows, `winget install xlanstar.YTMusicPlayer`.
+- The Lyrics tab shows the playing song's lyrics from YouTube Music.
 
 ### Changed
 

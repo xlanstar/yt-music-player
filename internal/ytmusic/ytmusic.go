@@ -35,8 +35,10 @@ var (
 // Client is a catalog.Source and catalog.Accounts backed by YouTube
 // Music. It is safe for concurrent use.
 type Client struct {
-	api   *innertube.Client
-	store auth.Store
+	api *innertube.Client
+	// mobile is api as the Android app, for timed lyrics.
+	mobile *innertube.Client
+	store  auth.Store
 	// load runs loadStored on first use, off the UI thread, since the
 	// Keychain may prompt.
 	load func()
@@ -58,7 +60,7 @@ func New(api *innertube.Client, store auth.Store) *Client {
 	if cp.Auth == nil {
 		cp.Auth = &innertube.Auth{}
 	}
-	c := &Client{api: &cp, store: store}
+	c := &Client{api: &cp, mobile: mobileAPI(&cp), store: store}
 	c.load = sync.OnceFunc(c.loadStored)
 	return c
 }

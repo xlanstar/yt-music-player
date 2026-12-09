@@ -222,6 +222,7 @@ func (a *app) reconcile(c *ui.Context) {
 	a.syncQuery()
 	a.syncLoad()
 	a.syncQueue()
+	a.syncLyrics()
 	a.syncAccount(c)
 	a.syncNotices(c)
 	a.announceLink(c)

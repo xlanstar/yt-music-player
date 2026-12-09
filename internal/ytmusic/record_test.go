@@ -48,6 +48,10 @@ func TestRecord(t *testing.T) {
 		rec.start("feeds")
 		recordFeeds(t, rec, c)
 	})
+	t.Run("lyrics", func(t *testing.T) {
+		rec.start("lyrics")
+		recordLyrics(t, rec, c)
+	})
 	t.Run("library", recordLibrary)
 }
 
@@ -300,6 +304,52 @@ func recordFeeds(t *testing.T, rec *recorder, c *Client) {
 	}
 }
 
+func recordLyrics(t *testing.T, rec *recorder, c *Client) {
+	ctx := t.Context()
+	got := map[string]catalog.Lyrics{}
+	for id, name := range lyricsFixtures {
+		lyrics, err := c.Lyrics(ctx, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got[id] = lyrics
+		t.Logf("%s lyrics: %d lines, timed %v, %q", name, len(lyrics.Lines), lyrics.IsTimed, lyrics.Source)
+		if len(lyrics.Lines) > 1 {
+			t.Logf("  second line %+v", lyrics.Lines[1])
+		}
+	}
+	rec.write(t)
+
+	// The web client's page, which the parser falls back to.
+	var browseID string
+	for _, l := range rec.log {
+		if l.File == "lyrics_static.json" {
+			browseID, _ = l.Body["browseId"].(string)
+		}
+	}
+	web := innertube.New()
+	web.GL = "US"
+	err := web.Call(ctx, "browse", map[string]any{"browseId": browseID}, func(r io.Reader) error {
+		data, err := io.ReadAll(r)
+		if err != nil {
+			return err
+		}
+		writeFixture(t, lyricsDescriptionFile, data, trimLyrics)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	fc := fixtureClient(t)
+	for id, want := range got {
+		want.Lines = want.Lines[:min(len(want.Lines), fixtureLyricLines)]
+		if lyrics, err := fc.Lyrics(ctx, id); err != nil || !reflect.DeepEqual(lyrics, want) {
+			t.Errorf("%s lyrics from fixtures differ (err %v)", lyricsFixtures[id], err)
+		}
+	}
+}
+
 type recorder struct {
 	next http.RoundTripper
 	mu   sync.Mutex
@@ -307,7 +357,9 @@ type recorder struct {
 	// look alike, like the continuations of a playlist and of home.
 	phase         string
 	continuations int
-	log           []recorded
+	// song is the lyrics' song whose next page came last.
+	song string
+	log  []recorded
 }
 
 func (r *recorder) start(phase string) {
@@ -353,6 +405,11 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 func (r *recorder) fixtureName(body map[string]any) string {
 	id, _ := body["browseId"].(string)
 	switch {
+	case body["videoId"] != nil:
+		r.song, _ = body["videoId"].(string)
+		return "lyrics_next_" + lyricsFixtures[r.song] + ".json"
+	case strings.HasPrefix(id, "MPLY"):
+		return "lyrics_" + lyricsFixtures[r.song] + ".json"
 	case body["params"] == paramsSongs:
 		return "search_songs.json"
 	case body["params"] == paramsAlbums:
@@ -398,22 +455,12 @@ func (r *recorder) write(t *testing.T) {
 			byFile[ex.File] = ex
 		}
 	}
+	trimmer := trimPage
+	if r.phase == "lyrics" {
+		trimmer = trimLyrics
+	}
 	for _, rec := range r.log {
-		var v any
-		if err := json.Unmarshal(rec.response, &v); err != nil {
-			t.Fatalf("%s: %v", rec.File, err)
-		}
-		// Sorted keys, so that re-recording the same response changes nothing.
-		data, err := json.Marshal(trim(v), json.Deterministic(true))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(data) > 512<<10 {
-			t.Errorf("%s is %d KB; trim more", rec.File, len(data)>>10)
-		}
-		if err := os.WriteFile(filepath.Join("testdata", rec.File), append(data, '\n'), 0o644); err != nil {
-			t.Fatal(err)
-		}
+		writeFixture(t, rec.File, rec.response, trimmer)
 		byFile[rec.File] = rec.exchange
 	}
 	index := slices.Collect(maps.Values(byFile))
@@ -423,6 +470,26 @@ func (r *recorder) write(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join("testdata", indexFile), append(data, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// writeFixture saves a response minified and trimmed.
+func writeFixture(t *testing.T, file string, response []byte, trim func(any) any) {
+	t.Helper()
+	var v any
+	if err := json.Unmarshal(response, &v); err != nil {
+		t.Fatalf("%s: %v", file, err)
+	}
+	// Sorted keys, so that re-recording the same response changes nothing.
+	data, err := json.Marshal(trim(v), json.Deterministic(true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(data) > 512<<10 {
+		t.Errorf("%s is %d KB; trim more", file, len(data)>>10)
+	}
+	if err := os.WriteFile(filepath.Join("testdata", file), append(data, '\n'), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -444,19 +511,72 @@ var dropped = map[string]bool{
 	"contentPosition": true, "displayStyle": true, "rendererContext": true,
 }
 
-func trim(v any) any {
+// lyricsDropped keeps description, the web client's lyrics, and drops
+// responseContext, whose visitorData no parser of lyrics needs, and the
+// mobile client's experiments (context) and logging IDs (properties).
+var lyricsDropped = func() map[string]bool {
+	drop := maps.Clone(dropped)
+	delete(drop, "description")
+	for _, k := range []string{"responseContext", "context", "properties", "loggingDirectives"} {
+		drop[k] = true
+	}
+	return drop
+}()
+
+// fixtureLyricLines is how many lines of a song the fixtures keep: enough
+// to parse, a blank one too, and too few to publish its lyrics.
+const fixtureLyricLines = 6
+
+func trimPage(v any) any { return trim(v, dropped) }
+
+func trimLyrics(v any) any {
+	v = trim(v, lyricsDropped)
+	shortenLyrics(v)
+	return v
+}
+
+func shortenLyrics(v any) {
 	switch v := v.(type) {
 	case map[string]any:
 		for k, child := range v {
-			if dropped[k] {
+			switch k {
+			case "timedLyricsData":
+				if lines, ok := child.([]any); ok {
+					v[k] = lines[:min(len(lines), fixtureLyricLines)]
+				}
+			case "description":
+				runs, _ := nav(child, "runs").([]any)
+				for _, r := range runs {
+					if run, ok := r.(map[string]any); ok {
+						text, _ := run["text"].(string)
+						lines := strings.Split(text, "\n")
+						run["text"] = strings.Join(lines[:min(len(lines), fixtureLyricLines)], "\n")
+					}
+				}
+			default:
+				shortenLyrics(child)
+			}
+		}
+	case []any:
+		for _, child := range v {
+			shortenLyrics(child)
+		}
+	}
+}
+
+func trim(v any, drop map[string]bool) any {
+	switch v := v.(type) {
+	case map[string]any:
+		for k, child := range v {
+			if drop[k] {
 				delete(v, k)
 				continue
 			}
-			v[k] = trim(child)
+			v[k] = trim(child, drop)
 		}
 	case []any:
 		for i, child := range v {
-			v[i] = trim(child)
+			v[i] = trim(child, drop)
 		}
 	}
 	return v

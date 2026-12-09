@@ -40,6 +40,12 @@ func (c *Client) Explore(ctx context.Context) (catalog.Explore, error) {
 	return resultOf(r, err, func(r *api.Reply) *catalog.Explore { return r.Explore })
 }
 
+// Lyrics is catalog.Source's Lyrics, through the daemon.
+func (c *Client) Lyrics(ctx context.Context, songID string) (catalog.Lyrics, error) {
+	r, err := c.Call(ctx, api.Call{Method: api.MethodLyrics, Ref: &api.RefArgs{ID: songID}})
+	return resultOf(r, err, func(r *api.Reply) *catalog.Lyrics { return r.Lyrics })
+}
+
 // Library is catalog.Source's Library, through the daemon: the session's,
 // fetched once ytmd tells who is signed in.
 func (c *Client) Library(ctx context.Context) (catalog.Library, error) {

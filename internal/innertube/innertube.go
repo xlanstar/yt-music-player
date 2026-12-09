@@ -4,6 +4,7 @@ package innertube
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"errors"
@@ -54,6 +55,9 @@ type Client struct {
 	// VisitorID, sent as X-Goog-Visitor-Id, keeps responses consistent
 	// for one visitor.
 	VisitorID string
+	// ClientName defaults to WEB_REMIX, the web app. Another client needs
+	// its ClientVersion.
+	ClientName string
 	// ClientVersion overrides the WEB_REMIX version derived from today's
 	// date, which is what the web app sends and InnerTube accepts.
 	ClientVersion string
@@ -270,7 +274,7 @@ type requestContext struct {
 
 func (c *Client) context() requestContext {
 	var rc requestContext
-	rc.Client.ClientName, rc.Client.ClientVersion = clientName, c.ClientVersion
+	rc.Client.ClientName, rc.Client.ClientVersion = cmp.Or(c.ClientName, clientName), c.ClientVersion
 	if rc.Client.ClientVersion == "" {
 		rc.Client.ClientVersion = "1." + time.Now().UTC().Format("20060102") + ".01.00"
 	}

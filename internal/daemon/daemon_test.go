@@ -399,6 +399,9 @@ func TestCatalogRequests(t *testing.T) {
 		{api.Call{Method: api.MethodExplore}, "explore", "", catalogtest.Reply{}, func(r api.Reply) bool { return r.Explore != nil }},
 		{api.Call{Method: api.MethodAccount}, "account", "", catalogtest.Reply{Account: catalog.Account{Name: "Ada"}}, func(r api.Reply) bool { return r.Account != nil && r.Account.Name == "Ada" }},
 		{api.Call{Method: api.MethodLibrary}, "library", "", catalogtest.Reply{}, func(r api.Reply) bool { return r.Library != nil }},
+		{api.Call{Method: api.MethodLyrics, Ref: &api.RefArgs{ID: "s1"}}, "lyrics", "s1", catalogtest.Reply{Lyrics: catalog.Lyrics{Lines: []catalog.LyricLine{{Text: "la", Start: 1, End: 2}}, IsTimed: true}}, func(r api.Reply) bool {
+			return r.Lyrics != nil && r.Lyrics.IsTimed && len(r.Lyrics.Lines) == 1 && r.Lyrics.Lines[0].End == 2
+		}},
 	} {
 		id := c.send(tc.call)
 		h.src.Next(t, nil, tc.kind, tc.id).Reply <- tc.reply

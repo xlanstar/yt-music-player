@@ -8,8 +8,8 @@ import "strconv"
 // Kind is the type of a Resource.
 type Kind uint8
 
-// Resource kinds. The loader fetches pages and feeds; the session fetches
-// Account, Library and Liked.
+// Resource kinds. The loader fetches pages, feeds and Lyrics; the session
+// fetches Account, Library and Liked.
 const (
 	_ Kind = iota
 	Album
@@ -19,9 +19,10 @@ const (
 	Account
 	Library
 	Liked
+	Lyrics
 )
 
-var kindNames = [...]string{"none", "album", "playlist", "home", "explore", "account", "library", "liked"}
+var kindNames = [...]string{"none", "album", "playlist", "home", "explore", "account", "library", "liked", "lyrics"}
 
 // String returns k's name for logs.
 func (k Kind) String() string {
@@ -34,7 +35,7 @@ func (k Kind) String() string {
 // Resource is something fetched. The zero Resource is nothing to fetch.
 type Resource struct {
 	Kind Kind
-	ID   string // empty unless Album or Playlist
+	ID   string // empty unless Album, Playlist or Lyrics (the song's)
 }
 
 // State is the state of a fetch.
@@ -46,7 +47,7 @@ const (
 	Loading
 	Loaded
 	Failed
-	Missing   // the source has no such item
+	Missing   // the source has no such item, or the song no lyrics
 	SignedOut // it needs an account, and none is signed in
 )
 

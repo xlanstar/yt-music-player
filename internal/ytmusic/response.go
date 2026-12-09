@@ -74,6 +74,26 @@ type contents struct {
 	SingleColumn tabs                 `json:"singleColumnBrowseResultsRenderer"`
 	TabbedSearch tabs                 `json:"tabbedSearchResultsRenderer"`
 	SectionList  *sectionListRenderer `json:"sectionListRenderer"`
+	// WatchNext is the next endpoint's, whose tabs open a song's lyrics.
+	WatchNext struct {
+		Tabbed struct {
+			Results tabs `json:"watchNextTabbedResultsRenderer"`
+		} `json:"tabbedRenderer"`
+	} `json:"singleColumnMusicWatchNextResultsRenderer"`
+	// Element is the mobile client's lyrics page.
+	Element struct {
+		New struct {
+			Type struct {
+				Component struct {
+					Model struct {
+						TimedLyrics *struct {
+							Data timedLyrics `json:"lyricsData"`
+						} `json:"timedLyricsModel"`
+					} `json:"model"`
+				} `json:"componentType"`
+			} `json:"type"`
+		} `json:"newElement"`
+	} `json:"elementRenderer"`
 }
 
 type tabs struct {
@@ -82,6 +102,8 @@ type tabs struct {
 			Content struct {
 				SectionList *sectionListRenderer `json:"sectionListRenderer"`
 			} `json:"content"`
+			Endpoint     endpoint `json:"endpoint"`
+			Unselectable bool     `json:"unselectable"`
 		} `json:"tabRenderer"`
 	} `json:"tabs"`
 }
@@ -141,6 +163,10 @@ type section struct {
 			Header *header `json:"musicResponsiveHeaderRenderer"`
 		} `json:"header"`
 	} `json:"musicEditablePlaylistDetailHeaderRenderer"`
+	Description *struct {
+		Description text `json:"description"`
+		Footer      text `json:"footer"`
+	} `json:"musicDescriptionShelfRenderer"`
 	Message struct {
 		Button struct {
 			Renderer struct {
@@ -246,6 +272,19 @@ type header struct {
 			} `json:"text"`
 		} `json:"avatarStackViewModel"`
 	} `json:"facepile"`
+}
+
+// timedLyrics are lines whose cues time them, when the song is timed.
+type timedLyrics struct {
+	Lines []struct {
+		Text string `json:"lyricLine"`
+		Cue  *struct {
+			// Milliseconds, as decimal strings.
+			Start string `json:"startTimeMilliseconds"`
+			End   string `json:"endTimeMilliseconds"`
+		} `json:"cueRange"`
+	} `json:"timedLyricsData"`
+	Source string `json:"sourceMessage"`
 }
 
 type moodButton struct {

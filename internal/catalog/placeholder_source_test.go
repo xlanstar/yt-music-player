@@ -140,6 +140,25 @@ func TestPlaceholderSourceNotFound(t *testing.T) {
 	}
 }
 
+func TestPlaceholderSourceLyrics(t *testing.T) {
+	src := NewPlaceholderSource(0)
+	lyrics, err := src.Lyrics(t.Context(), "midnight-arcade")
+	if err != nil || !lyrics.IsTimed || len(lyrics.Lines) == 0 || lyrics.Source == "" {
+		t.Fatalf("lyrics %+v, err %v", lyrics, err)
+	}
+	// Changes by a caller must not reach the source.
+	lyrics.Lines[0].Text = "changed"
+	if again, _ := src.Lyrics(t.Context(), "midnight-arcade"); again.Lines[0].Text == "changed" {
+		t.Error("the source shares its lyrics' lines with callers")
+	}
+	if none, err := src.Lyrics(t.Context(), "copperhead"); err != nil || len(none.Lines) != 0 {
+		t.Errorf("a song without lyrics: %+v, %v", none, err)
+	}
+	if _, err := src.Lyrics(t.Context(), "missing"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("an unknown song: err %v, want ErrNotFound", err)
+	}
+}
+
 func TestPlaceholderSourceDelayHonorsContext(t *testing.T) {
 	src := NewPlaceholderSource(time.Hour)
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Millisecond)

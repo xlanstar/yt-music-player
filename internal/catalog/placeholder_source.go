@@ -16,6 +16,7 @@ type PlaceholderSource struct {
 	// safe for concurrent use.
 	cat     *Catalog
 	artists []Artist
+	lyrics  map[string]Lyrics
 	delay   time.Duration
 	// songText and albumText hold Search's lowercased fields by catalog
 	// index, so typing doesn't lowercase the catalog per keystroke.
@@ -39,6 +40,7 @@ func newPlaceholderSource(cat *Catalog, delay time.Duration) *PlaceholderSource 
 	s := &PlaceholderSource{
 		cat:       cat,
 		artists:   AlbumArtists(cat.Albums),
+		lyrics:    placeholderLyrics(),
 		delay:     delay,
 		songText:  make([][]string, len(cat.Songs)),
 		albumText: make([][]string, len(cat.Albums)),
@@ -188,6 +190,21 @@ func (s *PlaceholderSource) Explore(ctx context.Context) (Explore, error) {
 		Moods:       placeholderMoods(),
 		Trending:    s.cat.SongsByID(placeholderTrending()),
 	}, nil
+}
+
+// Lyrics implements Source: a song without lyrics has none, an unknown
+// one is ErrNotFound.
+func (s *PlaceholderSource) Lyrics(ctx context.Context, songID string) (Lyrics, error) {
+	if err := s.wait(ctx); err != nil {
+		return Lyrics{}, err
+	}
+	if _, ok := s.cat.Song(songID); !ok {
+		return Lyrics{}, fmt.Errorf("song %q: %w", songID, ErrNotFound)
+	}
+	lyrics := s.lyrics[songID]
+	// The caller keeps them; don't share lines other goroutines read.
+	lyrics.Lines = slices.Clone(lyrics.Lines)
+	return lyrics, nil
 }
 
 // placeholderUser is always signed in, so the placeholder needs no

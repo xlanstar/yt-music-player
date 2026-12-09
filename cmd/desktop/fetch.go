@@ -6,6 +6,7 @@ import (
 	"time"
 	"yt-music-player/internal/fetchstate"
 	"yt-music-player/internal/loader"
+	"yt-music-player/internal/theme"
 )
 
 var idRoutes = [...]struct {
@@ -55,6 +56,15 @@ func (a *app) syncLoad() {
 		}
 		a.loader.Search(query)
 	}
+}
+
+// syncLyrics fetches the lyrics of the song the panel's Lyrics tab shows.
+func (a *app) syncLyrics() {
+	id := ""
+	if a.panel.isShown && a.panel.tab == tabLyrics && th.Layout.PanelSide != theme.Hidden {
+		id = a.currentID()
+	}
+	a.loader.ShowLyrics(id)
 }
 
 // playPlaylist opens a playlist whose songs are not known yet (as from a

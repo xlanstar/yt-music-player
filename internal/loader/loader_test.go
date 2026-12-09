@@ -382,3 +382,102 @@ func TestRetryFailed(t *testing.T) {
 	l.RetryFailed()
 	src.None(t, nil, 30*time.Millisecond)
 }
+
+var songLyrics = catalog.Lyrics{
+	Lines:   []catalog.LyricLine{{Text: "Carrier wave", Start: 1, End: 3}, {Text: "Dead air", Start: 3, End: 5}},
+	Source:  "Source: Nova Static",
+	IsTimed: true,
+}
+
+// Lyrics shown are fetched once, into the catalog; none are Missing.
+func TestShowLyrics(t *testing.T) {
+	src, l, cat, queue := scripted(t)
+	gen := cat.Gen()
+	l.ShowLyrics("far-1")
+	call := src.Next(t, nil, "lyrics", "far-1")
+	wantState(t, l, LyricsRes("far-1"), fetchstate.Loading)
+	if !l.IsBusy() {
+		t.Error("not busy while fetching lyrics")
+	}
+	call.Reply <- catalogtest.Reply{Lyrics: songLyrics}
+	held(t, queue)()
+	wantState(t, l, LyricsRes("far-1"), fetchstate.Loaded)
+	if got := cat.Lyrics("far-1"); got.Source != songLyrics.Source || len(got.Lines) != 2 || cat.Gen() == gen {
+		t.Errorf("catalog has %+v (gen %d, was %d)", got, cat.Gen(), gen)
+	}
+
+	l.ShowLyrics("far-2")
+	src.Next(t, nil, "lyrics", "far-2").Reply <- catalogtest.Reply{}
+	held(t, queue)()
+	wantState(t, l, LyricsRes("far-2"), fetchstate.Missing)
+	l.ShowLyrics("far-3")
+	src.Next(t, nil, "lyrics", "far-3").Reply <- catalogtest.Reply{Err: catalog.ErrNotFound}
+	held(t, queue)()
+	wantState(t, l, LyricsRes("far-3"), fetchstate.Missing)
+
+	// Fetched once per session, none too.
+	l.ShowLyrics("")
+	l.ShowLyrics("far-1")
+	l.ShowLyrics("far-2")
+	src.None(t, nil, 30*time.Millisecond)
+}
+
+// Another song's lyrics cancel the fetch of the song left, which shows
+// again with a fetch of its own.
+func TestShowLyricsCancels(t *testing.T) {
+	src, l, cat, queue := scripted(t)
+	l.ShowLyrics("far-1")
+	first := src.Next(t, nil, "lyrics", "far-1")
+	first.Reply <- catalogtest.Reply{Lyrics: songLyrics}
+	finish := held(t, queue)
+	l.ShowLyrics("far-2")
+	second := src.Next(t, nil, "lyrics", "far-2")
+	if first.Ctx.Err() == nil {
+		t.Fatal("the song left kept its fetch running")
+	}
+	wantState(t, l, LyricsRes("far-1"), fetchstate.Idle)
+	finish()
+	if len(cat.Lyrics("far-1").Lines) != 0 {
+		t.Fatal("a canceled fetch's lyrics were kept")
+	}
+	l.Stop()
+	if second.Ctx.Err() == nil || l.IsBusy() {
+		t.Fatal("Stop left the lyrics' fetch running")
+	}
+	l.ShowLyrics("far-1")
+	src.Next(t, nil, "lyrics", "far-1")
+}
+
+// Failed lyrics stay failed while shown, until RetryLyrics or RetryFailed.
+func TestLyricsFailedThenRetry(t *testing.T) {
+	src, l, cat, queue := scripted(t)
+	l.ShowLyrics("far-1")
+	src.Next(t, nil, "lyrics", "far-1").Reply <- catalogtest.Reply{Err: errors.New("offline")}
+	held(t, queue)()
+	wantState(t, l, LyricsRes("far-1"), fetchstate.Failed)
+	l.ShowLyrics("far-1")
+	src.None(t, nil, 30*time.Millisecond)
+
+	l.RetryLyrics()
+	wantState(t, l, LyricsRes("far-1"), fetchstate.Loading)
+	src.Next(t, nil, "lyrics", "far-1").Reply <- catalogtest.Reply{Err: errors.New("offline")}
+	held(t, queue)()
+	l.RetryFailed()
+	src.Next(t, nil, "lyrics", "far-1").Reply <- catalogtest.Reply{Lyrics: songLyrics}
+	held(t, queue)()
+	wantState(t, l, LyricsRes("far-1"), fetchstate.Loaded)
+	if len(cat.Lyrics("far-1").Lines) != 2 {
+		t.Error("the retry's lyrics did not join the catalog")
+	}
+
+	// Hidden lyrics wait to be shown again.
+	l.ShowLyrics("far-2")
+	src.Next(t, nil, "lyrics", "far-2").Reply <- catalogtest.Reply{Err: errors.New("offline")}
+	held(t, queue)()
+	l.ShowLyrics("")
+	l.RetryLyrics()
+	l.RetryFailed()
+	src.None(t, nil, 30*time.Millisecond)
+	l.ShowLyrics("far-2")
+	src.Next(t, nil, "lyrics", "far-2")
+}

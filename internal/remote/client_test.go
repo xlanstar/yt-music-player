@@ -77,10 +77,16 @@ func TestSourceReplies(t *testing.T) {
 		d := newDaemon("1.0.0")
 		album := catalog.Album{ID: "MPREb_a", Title: "Album"}
 		songs := []catalog.Song{song("a"), song("b")}
+		lyrics := catalog.Lyrics{Lines: []catalog.LyricLine{{Text: "la", Start: 1.5, End: 3}}, Source: "Source: x", IsTimed: true}
 		d.answer = func(c *api.Call) *api.Reply {
 			switch c.Method {
 			case api.MethodAlbum:
 				return &api.Reply{Album: &api.AlbumReply{Album: album, Songs: songs}}
+			case api.MethodLyrics:
+				if c.Ref.ID != "a" {
+					return &api.Reply{Err: &api.Error{Code: api.CodeNotFound}}
+				}
+				return &api.Reply{Lyrics: &lyrics}
 			case api.MethodSignIn:
 				if c.SignIn.Credentials != "SID=x" {
 					return &api.Reply{Err: &api.Error{Code: api.CodeInvalidCredentials, Detail: "no SAPISID"}}
@@ -97,6 +103,12 @@ func TestSourceReplies(t *testing.T) {
 
 		if al, got, err := f.client.Album(ctx, album.ID); err != nil || al.ID != album.ID || len(got) != 2 {
 			t.Errorf("Album = %+v, %d songs, %v", al, len(got), err)
+		}
+		if got, err := f.client.Lyrics(ctx, "a"); err != nil || !reflect.DeepEqual(got, lyrics) {
+			t.Errorf("Lyrics = %+v, %v", got, err)
+		}
+		if _, err := f.client.Lyrics(ctx, "x"); !errors.Is(err, catalog.ErrNotFound) {
+			t.Errorf("Lyrics of an unknown song: %v", err)
 		}
 		if acct, err := f.client.SignIn(ctx, "SID=x"); err != nil || acct.Name != "Lan" {
 			t.Errorf("SignIn = %+v, %v", acct, err)

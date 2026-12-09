@@ -117,7 +117,7 @@ func (a *app) nowPlayingMenu(m *ui.Menu, s *catalog.Song) {
 
 func (a *app) lyricsView(c *ui.Context) {
 	s := a.currentSong()
-	lyrics := a.cat.Lyrics(s.ID)
+	lyrics := a.cat.Lyrics(s.ID).Lines
 	ty := &th.Type
 	ui.Column(c).Padding(th.Space(1), th.Space(6), th.Space(8)).Gap(th.Space(5.5)).Children(func() {
 		ui.Row(c).Gap(th.Space(3)).AlignItems(ui.Center).Children(func() {
@@ -137,7 +137,7 @@ func (a *app) lyricsView(c *ui.Context) {
 		}
 		ui.Column(c).Gap(th.Space(4)).Children(func() {
 			for i, line := range lyrics {
-				text := ui.Text(c, line).FontSize(ty.Section).FontWeight(700).LineHeight(1.3).LetterSpacing(-0.3)
+				text := ui.Text(c, line.Text).FontSize(ty.Section).FontWeight(700).LineHeight(1.3).LetterSpacing(-0.3)
 				switch {
 				case i < currentLyric:
 					text.TextColor(th.Color.LyricSung)

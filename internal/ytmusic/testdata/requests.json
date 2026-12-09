@@ -49,6 +49,41 @@
     "file": "home_continuation_2.json"
   },
   {
+    "endpoint": "next",
+    "body": {
+      "videoId": "4wOLVrGHiIU"
+    },
+    "file": "lyrics_next_none.json"
+  },
+  {
+    "endpoint": "next",
+    "body": {
+      "videoId": "dQw4w9WgXcQ"
+    },
+    "file": "lyrics_next_static.json"
+  },
+  {
+    "endpoint": "next",
+    "body": {
+      "videoId": "kIft-LUHHVA"
+    },
+    "file": "lyrics_next_timed.json"
+  },
+  {
+    "endpoint": "browse",
+    "body": {
+      "browseId": "MPLYt_6AEOVn4k62q"
+    },
+    "file": "lyrics_static.json"
+  },
+  {
+    "endpoint": "browse",
+    "body": {
+      "browseId": "MPLYt_FN2r5jrFXVm-7"
+    },
+    "file": "lyrics_timed.json"
+  },
+  {
     "endpoint": "browse",
     "body": {
       "browseId": "FEmusic_moods_and_genres"

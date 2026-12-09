@@ -23,6 +23,19 @@ const (
 	chartPlaylistID = "OLAK5uy_k7TCLTpyYJf-tuuxK3NgI7SoEEw_2nvAI"
 )
 
+// The songs of the lyrics fixtures, by the name of theirs.
+const (
+	timedLyricsID  = "kIft-LUHHVA" // Espresso: LyricFind's, timed
+	staticLyricsID = "dQw4w9WgXcQ" // a music video: Musixmatch's, untimed
+	noLyricsID     = "4wOLVrGHiIU" // Lose Yourself: its Lyrics tab disabled
+)
+
+var lyricsFixtures = map[string]string{timedLyricsID: "timed", staticLyricsID: "static", noLyricsID: "none"}
+
+// lyricsDescriptionFile is the static song's lyrics page as the web
+// client gets it, outside the index: the mobile client's is lyrics_static.json.
+const lyricsDescriptionFile = "lyrics_description.json"
+
 // exchange is one recorded request, without its context, and the file
 // holding the response.
 type exchange struct {
@@ -88,8 +101,12 @@ func readRequest(t *testing.T, r *http.Request) (string, map[string]any) {
 	if err := json.Unmarshal(data, &body); err != nil {
 		t.Errorf("body is not JSON: %v", err)
 	}
-	if name := nav(body, "context", "client", "clientName"); name != "WEB_REMIX" {
-		t.Errorf("context.client.clientName = %v", name)
+	want := "WEB_REMIX"
+	if id, _ := body["browseId"].(string); strings.HasPrefix(id, "MPLY") {
+		want = mobileClientName
+	}
+	if name := nav(body, "context", "client", "clientName"); name != want {
+		t.Errorf("context.client.clientName = %v, want %s", name, want)
 	}
 	delete(body, "context")
 	return endpoint, body

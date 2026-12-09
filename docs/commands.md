@@ -17,7 +17,7 @@
 
 Never in CI.
 
-- `go test -run Record -update -v ./internal/ytmusic/` re-records `testdata/` (`Record/catalog` or `Record/feeds` for one half; `YTM_COOKIE=…` with `Record/library` for signed-in, writes nothing).
+- `go test -run Record -update -v ./internal/ytmusic/` re-records `testdata/` (`Record/catalog`, `Record/feeds` or `Record/lyrics` for one part; `YTM_COOKIE=…` with `Record/library` for signed-in, writes nothing).
 - `go test ./internal/stream/ -run Live -live -v`.
 - `go test -tags audiolive -run Live -v ./internal/audio/` and `go test -tags audiolive -run LiveDaemon -v ./internal/daemon/` play sound.
 - `scripts/footprint.sh -daemon` ([Performance](#performance)).

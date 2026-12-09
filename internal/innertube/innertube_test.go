@@ -98,6 +98,14 @@ func TestCallRequest(t *testing.T) {
 	}
 }
 
+// Another client sends its own name and version.
+func TestClientName(t *testing.T) {
+	c := &Client{ClientName: "ANDROID_MUSIC", ClientVersion: "7.21.50"}
+	if got := c.context().Client; got.ClientName != "ANDROID_MUSIC" || got.ClientVersion != "7.21.50" {
+		t.Errorf("context.client = %+v", got)
+	}
+}
+
 // The payload is the body's members and the client's context, as the
 // map payload used to make; members are compared in canonical order,
 // which the map's encoding never kept.

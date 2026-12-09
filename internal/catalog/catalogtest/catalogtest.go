@@ -17,9 +17,9 @@ import (
 
 // Call is a request to a Source; it blocks until the test sends a Reply.
 type Call struct {
-	// Kind is "album", "playlist", "search", "home", "explore", "account",
-	// "library", "like", "signin" or "signout". ID is the ID, the query,
-	// "+id" to like or "-id" to unlike, or the credentials.
+	// Kind is "album", "playlist", "search", "home", "explore", "lyrics",
+	// "account", "library", "like", "signin" or "signout". ID is the ID,
+	// the query, "+id" to like or "-id" to unlike, or the credentials.
 	Kind, ID string
 	Ctx      context.Context
 	Reply    chan Reply
@@ -33,6 +33,7 @@ type Reply struct {
 	Results  catalog.Results
 	Home     catalog.Home
 	Explore  catalog.Explore
+	Lyrics   catalog.Lyrics
 	Account  catalog.Account
 	Library  catalog.Library
 	Err      error
@@ -106,6 +107,12 @@ func (s Source) Home(ctx context.Context) (catalog.Home, error) {
 func (s Source) Explore(ctx context.Context) (catalog.Explore, error) {
 	reply := s.ask(ctx, "explore", "")
 	return reply.Explore, reply.Err
+}
+
+// Lyrics asks for "lyrics id".
+func (s Source) Lyrics(ctx context.Context, songID string) (catalog.Lyrics, error) {
+	reply := s.ask(ctx, "lyrics", songID)
+	return reply.Lyrics, reply.Err
 }
 
 // Account asks for "account".

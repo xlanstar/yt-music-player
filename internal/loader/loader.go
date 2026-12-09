@@ -1,7 +1,7 @@
 // Package loader fetches what pages show (albums, playlists, the home and
-// explore feeds, search results) from a Source. Only the shown page
-// fetches, each resource once per session; leaving a page cancels its
-// fetch and drops its result.
+// explore feeds, search results) and the lyrics shown from a Source. Only
+// the shown page and lyrics fetch, each resource once per session; leaving
+// them cancels their fetch and drops its result.
 //
 // A Loader belongs to the UI thread, which owns the catalog. Fetches run
 // on goroutines that call only the Source; results are stored on the UI
@@ -11,6 +11,7 @@ package loader
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 	"yt-music-player/internal/catalog"
@@ -25,6 +26,15 @@ var (
 	HomeRes    = fetchstate.Resource{Kind: fetchstate.Home}
 	ExploreRes = fetchstate.Resource{Kind: fetchstate.Explore}
 )
+
+// LyricsRes is the fetch of a song's lyrics: Loaded ones are the
+// catalog's (Catalog.Lyrics), Missing ones none.
+func LyricsRes(songID string) fetchstate.Resource {
+	return fetchstate.Resource{Kind: fetchstate.Lyrics, ID: songID}
+}
+
+// errNoLyrics records lyrics without lines as Missing.
+var errNoLyrics = fmt.Errorf("loader: %w: no lyrics", catalog.ErrNotFound)
 
 // SearchDebounce is how long typing must pause before a search, so a word
 // sends one request rather than one per letter.
@@ -47,6 +57,7 @@ type Source interface {
 	Playlist(ctx context.Context, id string) (catalog.Playlist, []catalog.Song, error)
 	Home(ctx context.Context) (catalog.Home, error)
 	Explore(ctx context.Context) (catalog.Explore, error)
+	Lyrics(ctx context.Context, songID string) (catalog.Lyrics, error)
 }
 
 // Loader fetches the pages' resources and searches.
@@ -66,6 +77,11 @@ type Loader struct {
 	onLoad  loadCallback
 	home    catalog.Home
 	explore catalog.Explore
+
+	// lyricsJob fetches the lyrics of lyricsSong, the song whose lyrics
+	// show.
+	lyricsSong string
+	lyricsJob  job.Job
 
 	// searchJob runs the debounce, then the source's search for
 	// pendingQuery. wanted is the search page's query, "" off it.
@@ -114,11 +130,14 @@ func (l *Loader) Retry(res fetchstate.Resource) {
 }
 
 // RetryFailed fetches again what failed and is still shown: the page's
-// resource and the search page's query, as when the computer is back
-// online.
+// resource, the lyrics and the search page's query, as when the computer
+// is back online.
 func (l *Loader) RetryFailed() {
 	if l.shown != (fetchstate.Resource{}) && l.fetches.Get(l.shown).State == fetchstate.Failed {
 		l.Retry(l.shown)
+	}
+	if l.lyricsSong != "" && l.fetches.Get(LyricsRes(l.lyricsSong)).State == fetchstate.Failed {
+		l.RetryLyrics()
 	}
 	if l.found.Err != nil && l.found.FailedQuery == l.wanted {
 		l.RetrySearch(l.wanted)
@@ -158,6 +177,12 @@ func fetch(ctx context.Context, src Source, res fetchstate.Resource) (keep func(
 	case fetchstate.Explore:
 		explore, err := src.Explore(ctx)
 		return func(l *Loader) { l.KeepExplore(explore) }, err
+	case fetchstate.Lyrics:
+		lyrics, err := src.Lyrics(ctx, res.ID)
+		if err == nil && len(lyrics.Lines) == 0 {
+			err = errNoLyrics
+		}
+		return func(l *Loader) { l.cat.AddLyrics(res.ID, lyrics) }, err
 	default:
 		return nil, errors.New("loader: nothing to fetch")
 	}
@@ -195,6 +220,46 @@ func (l *Loader) stopPage() {
 	if l.onLoad.res == l.shown {
 		l.onLoad = loadCallback{}
 	}
+}
+
+// ShowLyrics follows the song whose lyrics show ("" none): it fetches
+// them unless fetched before, and cancels the fetch of the song left. A
+// failed fetch stays failed until RetryLyrics, or the song shows again.
+func (l *Loader) ShowLyrics(songID string) {
+	if songID == l.lyricsSong {
+		return
+	}
+	l.stopLyrics()
+	l.lyricsSong = songID
+	if songID == "" {
+		return
+	}
+	if state := l.fetches.Get(LyricsRes(songID)).State; state == fetchstate.Idle || state == fetchstate.Failed {
+		l.RetryLyrics()
+	}
+}
+
+// RetryLyrics refetches the lyrics shown.
+func (l *Loader) RetryLyrics() {
+	if l.lyricsSong == "" {
+		return
+	}
+	res := LyricsRes(l.lyricsSong)
+	l.fetches.Set(res, fetchstate.Fetch{State: fetchstate.Loading})
+	src := l.src
+	l.lyricsJob.Run(l.post,
+		func(ctx context.Context) (func(*Loader), error) { return fetch(ctx, src, res) },
+		func(keep func(*Loader), err error) { l.finish(res, keep, err) })
+}
+
+// stopLyrics cancels the lyrics' fetch in flight and forgets it, so they
+// refetch when shown again.
+func (l *Loader) stopLyrics() {
+	if !l.lyricsJob.IsRunning() {
+		return
+	}
+	l.lyricsJob.Stop()
+	l.fetches.Set(LyricsRes(l.lyricsSong), fetchstate.Fetch{})
 }
 
 // Home returns the fetched home feed. A refetch replaces its slices;
@@ -326,11 +391,14 @@ func (l *Loader) finishSearch(query string, results catalog.Results, err error) 
 func (l *Loader) Found() Found { return l.found }
 
 // IsBusy reports whether a fetch or a search is in flight.
-func (l *Loader) IsBusy() bool { return l.pageJob.IsRunning() || l.searchJob.IsRunning() }
+func (l *Loader) IsBusy() bool {
+	return l.pageJob.IsRunning() || l.lyricsJob.IsRunning() || l.searchJob.IsRunning()
+}
 
-// Stop cancels the fetch and the search in flight; called as the window
+// Stop cancels the fetches and the search in flight; called as the window
 // closes.
 func (l *Loader) Stop() {
 	l.stopPage()
+	l.stopLyrics()
 	l.searchJob.Stop()
 }

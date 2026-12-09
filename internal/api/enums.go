@@ -50,6 +50,7 @@ const (
 	MethodSignIn
 	MethodSignOut
 	MethodRefresh
+	MethodLyrics
 	numMethods
 )
 
@@ -89,6 +90,7 @@ var methods = [numMethods]struct {
 	MethodSignIn:        {"SignIn", signInArgs},
 	MethodSignOut:       {"SignOut", noArgs},
 	MethodRefresh:       {"Refresh", noArgs},
+	MethodLyrics:        {"Lyrics", refArgs},
 }
 
 // IsValid reports whether m is a method of this Proto.

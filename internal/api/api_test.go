@@ -114,6 +114,10 @@ func fullFrame() *Frame {
 				Version: "1.2.3", Proto: Proto, State: *testState(), Song: testSong(3),
 				Length: 42, SignedIn: true, Account: testAccount(),
 			},
+			Lyrics: &catalog.Lyrics{
+				Lines:  []catalog.LyricLine{{Text: "Words", Start: 4.5, End: 7.25}},
+				Source: "Source: LyricFind", IsTimed: true,
+			},
 		},
 		Ahead: &Ahead{
 			Songs: songs, Albums: []catalog.Album{testAlbum()},
@@ -320,6 +324,7 @@ func TestCallValidate(t *testing.T) {
 		{"its args", Call{Method: MethodEnqueue, IDs: &IDsArgs{IDs: []string{"a"}}}, true},
 		{"handoff", Call{Method: MethodHandoff, Hand: &HandoffArgs{Wait: time.Second}}, true},
 		{"refresh", Call{Method: MethodRefresh}, true},
+		{"lyrics", Call{Method: MethodLyrics, Ref: &RefArgs{ID: "song1"}}, true},
 		{"zero method", Call{}, false},
 		{"unknown method", Call{Method: numMethods}, false},
 		{"missing args", Call{Method: MethodSeek}, false},

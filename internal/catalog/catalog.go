@@ -156,7 +156,7 @@ type Catalog struct {
 	songIndex     map[string]int
 	albumIndex    map[string]int
 	playlistIndex map[string]int
-	lyrics        map[string][]string
+	lyrics        map[string]Lyrics
 	// albumTrackIDs keeps the track order of albums added by AddAlbum.
 	albumTrackIDs map[string][]string
 	gen           uint64
@@ -247,9 +247,9 @@ func (c *Catalog) AddAlbum(album Album, tracks []Song) {
 	c.albumTrackIDs[album.ID] = ids
 }
 
-// Gen changes whenever Add, AddAlbum, KeepSongs or SetLibrary changes the
-// music, so the UI can cache what it derives until then. Editing the
-// exported slices in place does not change it.
+// Gen changes whenever Add, AddAlbum, AddLyrics, KeepSongs or SetLibrary
+// changes the music, so the UI can cache what it derives until then.
+// Editing the exported slices in place does not change it.
 func (c *Catalog) Gen() uint64 { return c.gen }
 
 func upsert[T any](items []T, index map[string]int, add []T, id func(T) string) []T {
@@ -388,8 +388,18 @@ func (c *Catalog) SetLibrary(ids []string) {
 // catalog's own: don't modify it.
 func (c *Catalog) LibraryPlaylists() []Playlist { return c.libraryPlaylists }
 
-// Lyrics returns a song's lines, nil when it has none.
-func (c *Catalog) Lyrics(songID string) []string { return c.lyrics[songID] }
+// AddLyrics keeps a song's lyrics, replacing those it had.
+func (c *Catalog) AddLyrics(songID string, lyrics Lyrics) {
+	if c.lyrics == nil {
+		c.lyrics = map[string]Lyrics{}
+	}
+	c.lyrics[songID] = lyrics
+	c.gen++
+}
+
+// Lyrics returns a song's lyrics, none unless added. Its Lines are the
+// catalog's own: don't modify them.
+func (c *Catalog) Lyrics(songID string) Lyrics { return c.lyrics[songID] }
 
 // TotalSeconds returns the summed length of songs.
 func TotalSeconds(songs []Song) int {

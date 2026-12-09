@@ -61,6 +61,9 @@ type Source interface {
 
 	Home(ctx context.Context) (Home, error)
 	Explore(ctx context.Context) (Explore, error)
+	// Lyrics returns a song's lyrics; a song without any has none, not
+	// an error.
+	Lyrics(ctx context.Context, songID string) (Lyrics, error)
 
 	// Account, Library and Like return ErrSignedOut when no one is signed in.
 	Account(ctx context.Context) (Account, error)
