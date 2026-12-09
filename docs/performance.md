@@ -44,7 +44,9 @@ Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360
 - Covers memory evicted come back from the disk cache on artwork's workers: a page of 20 at 352 px in ~15 ms, 2.7 ms to decode each (`BenchmarkRevisit`). A List builds 2 rows past each edge, so a row's covers start loading before it scrolls in.
 - `artwork` fetches Google's covers as WebP at the host's default quality, in the Desktop and ytm: sharper than their "l90" JPEG and 30–45% smaller up to 544 px, for 1.3–2.5× the decode time, off the UI thread. `Decode` expands x/image/webp's limited-range YCbCr, else ~8 levels washed out. Video stills stay JPEG: `vi_webp` saves ~17%, and signed crops can't change.
 - `artwork` scales a cover from the decoder's pixels, a row at a time, with a box filter that counts every pixel once: a 1200 px JPEG shown at 352 allocates 2.7 MB, against 9.9 for a copy of it whole, halved, then bilinear (x/image/draw, 150 KB of binary).
-- The Go heap grows to twice what is live before a GC, and the scavenger returns free pages over minutes: `internal/quiet` runs `debug.FreeOSMemory` (0.6–5 ms, off the UI thread) after 3 s without a build, if the heap allocated 1 MB since. With thumbnails, idle ~96 → 77 MB, after every page ~121 → 96 MB.
+- The Go heap grows by GOGC percent of what is live before a GC, and the scavenger returns free pages over minutes: `internal/quiet` runs `debug.FreeOSMemory` (0.6–5 ms, off the UI thread) after 3 s without a build, if the heap allocated 1 MB since. With thumbnails, idle ~96 → 77 MB, after every page ~121 → 96 MB.
+- The Desktop's GOGC is 50 (`cmd/desktop/main.go`), as [ytmd's](#the-background-player): loading Home's feed and a library page, ~130 covers, the heap peaks at ~83 MB, not ~115, for twice the GCs (0.16 s of GC CPU, not 0.08) and the same frame times.
+- Its GOMAXPROCS stays Go's: capped at 4, the covers' decoders starve, and the same loads take ~300 frames, not ~160.
 
 ## The background player
 

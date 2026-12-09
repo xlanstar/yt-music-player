@@ -15,6 +15,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Changed
 
 - `ytm` takes less memory: about 11 MB rather than 14 in a 160×48 terminal, and 12 rather than 15 after minutes of playing.
+- The app collects unused memory sooner: loading a page of covers, it peaks at about a quarter less.
 
 ### Fixed
 

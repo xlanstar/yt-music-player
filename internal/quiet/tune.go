@@ -6,9 +6,9 @@ import (
 	"runtime/debug"
 )
 
-// Tune sets GOGC to gcPercent and lowers GOMAXPROCS to maxProcs, each
-// unless the environment sets it, to compare. Called first in main: the
-// Ps the runtime made before stay allocated.
+// Tune sets GOGC to gcPercent and lowers GOMAXPROCS to maxProcs (0 leaves
+// it), each unless the environment sets it, to compare. Called first in
+// main: the Ps the runtime made before stay allocated.
 func Tune(gcPercent, maxProcs int) {
 	if os.Getenv("GOGC") == "" {
 		debug.SetGCPercent(gcPercent)

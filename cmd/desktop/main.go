@@ -6,6 +6,7 @@ import (
 	"runtime"
 	"yt-music-player/internal/ipc"
 	"yt-music-player/internal/logfile"
+	"yt-music-player/internal/quiet"
 	"yt-music-player/internal/remote"
 	"yt-music-player/internal/settings"
 	"yt-music-player/internal/theme"
@@ -20,8 +21,16 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+// gcPercent is the Desktop's GOGC, as ytmd's (cmd/ytmd): loading a page's
+// covers, the heap grows to its live covers plus GOGC percent, which
+// macOS may keep counting once returned (docs/performance.md#memory-on-macos).
+const gcPercent = 50
+
 func main() {
 	runYtm()
+	// GOMAXPROCS stays Go's: fewer Ps starve the covers' decoders
+	// (docs/performance.md).
+	quiet.Tune(gcPercent, 0)
 	// Unpackaged (go run, go build), MyGo names the app after its
 	// executable, which go run names after this directory: keep the name
 	// its menus, data and single-instance lock had before cmd/desktop.
