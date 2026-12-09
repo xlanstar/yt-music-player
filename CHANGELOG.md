@@ -8,9 +8,11 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - On Linux, RPM packages for Fedora and others (`sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`); on Windows, `winget install xlanstar.YTMusicPlayer`.
 - The Lyrics tab shows the playing song's lyrics from YouTube Music, in time with it: each line centered, the one sung lights up in the middle, and clicking a line plays from there.
+- Cover view: click the cover in the player bar to fill the window with the playing song's cover, tinted by its colors, with its controls under it and Up next and Lyrics on the right. Esc, the arrow at the top-left or the cover again goes back.
 
 ### Changed
 
+- The player bar's cover opens Cover view, no longer the queue: Show queue does.
 - `ytm` takes less memory: about 11 MB rather than 14–15 in a 160×48 terminal, and under 12 after minutes of playing.
 - The app collects unused memory sooner: loading a page of covers, it peaks at about a quarter less.
 - On macOS, the app takes about 5 MB less memory idle and 8 MB less after browsing, and the background player about 1.5 MB less while playing.

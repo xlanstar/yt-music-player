@@ -58,6 +58,7 @@ var (
 	icListStart    = mustIcon("list-start")
 	icListX        = mustIcon("list-x")
 	icLyrics       = mustIcon("message-circle-text")
+	icChevronDown  = mustIcon("chevron-down")
 	icChevronLeft  = mustIcon("chevron-left")
 	icChevronRight = mustIcon("chevron-right")
 	icPlus         = mustIcon("plus")

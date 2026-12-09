@@ -75,6 +75,11 @@ var pageCases = []struct {
 	}},
 	{"Queue", func(a *app) { a.router.Push(pathQueue) }},
 	{"Queue/2000", useBigQueue},
+	{"Cover", func(a *app) { a.enterFull(coverView, false) }},
+	{"Cover/Lyrics", func(a *app) {
+		a.panel.tab = tabLyrics
+		a.enterFull(coverView, false)
+	}},
 }
 
 // pageVisits are the pages a case visits before the one it measures, from

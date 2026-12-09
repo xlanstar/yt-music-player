@@ -9,7 +9,7 @@ Your own themes are JSON files in its `themes/` directory, listed by file name. 
 - `seed`: `accent`, `base` and `text` colors from which every color is derived anew.
 - `color`, `contrast`: single colors, by the names of `theme.Colors` and `theme.Contrast` in lower camel case (`accentHover`, `muted`, …).
 - `type` (6–96) and `radius` (0–999): sizes in DIPs, named likewise; `unit` (2–8, 4 by default): the spacing unit, in DIPs, which every gap and padding is a multiple of.
-- `layout`: `sidebar` and `panel` (`left`, `right`, `hidden`), `playerBar` (`bottom`, `top`), `density` (`comfortable`, `compact`), `sizes` (`row`, `rowArt`, `card`, `smallCard`, `cell`) and `regions` (`sidebar`, `panel`, `player`, `header`, `gutter`, `page`, `panelRadius`).
+- `layout`: `sidebar` and `panel` (`left`, `right`, `hidden`; Cover view keeps the panel on the right, or drops it from a window too narrow for both), `playerBar` (`bottom`, `top`), `density` (`comfortable`, `compact`), `sizes` (`row`, `rowArt`, `card`, `smallCard`, `cell`) and `regions` (`sidebar`, `panel`, `player`, `header`, `gutter`, `page`, `panelRadius`).
 
 Colors are `#RGB`, `#RRGGBB`, `#RRGGBBAA` or `oklch(L C H)` with an optional `/ A`, clamped into sRGB. The player is always dark, as album art brings the color: a seed's base is darkened, text too dim to keep 4.5:1 on the surfaces is lightened, and surfaces too light for any text to keep it are rejected.
 

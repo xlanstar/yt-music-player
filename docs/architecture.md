@@ -71,6 +71,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `appearance.go`: the settings sheet.
 - `routes.go`: `/home`, `/explore`, `/library?tab=`, `/queue`, `/album/{id}`, `/playlist/{id}`, `/liked`, `/search?q=`.
 - Pages: `home.go`, `explore.go`, `library.go`, `queue.go` (the whole queue, and adding to it), `collection.go`, `search.go`. Chrome: `sidebar.go`, `topbar.go`, `playerbar.go`, `nowplaying.go` (the panel: up next, and the lyrics, each line centered, the one sung in the viewport's middle).
+- Full views fill the window with the song playing, hiding the chrome: `fullview.go` (`fullViews`: the view shown, and the one each was entered from, which leaving shows; `collapseBar`, `fullTint`, `syncFull`) and `cover.go` (Cover view). The pages build `Hidden` behind them, keeping their state.
 - `rows.go` (the one song row), `access.go` (what screen readers read of a song row), `widgets.go`, `theme.go` (`th`), `art.go`, `phrase.go` (messages of string arguments in one allocation).
 - `icons.go` + `icons/`: Lucide SVGs, embedded; `mygo.json` ships them too.
 

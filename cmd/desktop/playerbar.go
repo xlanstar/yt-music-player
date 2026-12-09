@@ -48,11 +48,11 @@ func (a *app) songZone(c *ui.Context, song catalog.Song, onTop bool) {
 		zone.Padding(0, 0, 0, c.TitleBar().Left)
 	}
 	zone.Children(func() {
-		art := ui.ButtonBase(c.Key("np-art")).Radius(th.Radius.Small).Label(locales.NowPlaying()).Tooltip(locales.ShowQueue()).
-			Cursor(ui.CursorPointer).KeepFocus()
+		art := ui.ButtonBase(c.Key("np-art")).Radius(th.Radius.Small).Label(locales.NowPlaying()).
+			Tooltip(locales.ShowCoverView()).Cursor(ui.CursorPointer).KeepFocus().Disabled(song.ID == "").Bind(&a.full.opener)
 		art.Children(func() { barArt(c, song.Art) })
 		if art.Clicked() {
-			a.showQueue()
+			a.enterFull(coverView, a.full.opener.Focused(c))
 		}
 		ui.Column(c).Shrink(1).MinWidth(0).Gap(th.Space(1)).Children(func() {
 			ui.Text(c, song.Title).FontSize(th.Type.Title).FontWeight(600).SingleLine()
@@ -98,29 +98,37 @@ func (a *app) volumeZone(c *ui.Context, onTop bool) {
 			} else if iconButton(c, "queue", icQueue, locales.ShowQueue(), btnChrome, iconOpts{isOn: a.onPath(pathQueue)}).Clicked() {
 				a.showQueue()
 			}
-			st := a.mirror.State()
-			silent := st.Muted || st.Volume == 0
-			mute := iconOpts{isToggle: true, isChecked: silent}
-			muteIcon := icVolume
-			if silent {
-				muteIcon, mute.tip = icVolumeMuted, locales.Unmute()
-			}
-			if iconButton(c, "mute", muteIcon, locales.Mute(), btnChrome, mute).Clicked() {
-				a.client.ToggleMute()
-			}
+			a.muteButton(c)
 		})
-		vol := &a.bar.volume
-		// The daemon unmutes as the volume moves.
-		if vol.sync(a.mirror.State().Volume, a.mirror.StateGen()) {
-			a.client.SetVolume(vol.v)
-		}
-		spoken := percent(int(vol.v*100 + 0.5))
-		volume := seekBar(c, &a.bar.volumePaint, "volume", &vol.v, 1, locales.Volume(), spoken, volumeStep).Width(112)
-		vol.release(volume)
-		if a.mirror.State().Muted {
-			volume.Opacity(0.4)
-		}
+		a.volumeSlider(c)
 	})
+}
+
+func (a *app) muteButton(c *ui.Context) {
+	st := a.mirror.State()
+	silent := st.Muted || st.Volume == 0
+	mute := iconOpts{isToggle: true, isChecked: silent}
+	muteIcon := icVolume
+	if silent {
+		muteIcon, mute.tip = icVolumeMuted, locales.Unmute()
+	}
+	if iconButton(c, "mute", muteIcon, locales.Mute(), btnChrome, mute).Clicked() {
+		a.client.ToggleMute()
+	}
+}
+
+func (a *app) volumeSlider(c *ui.Context) {
+	vol := &a.bar.volume
+	// The daemon unmutes as the volume moves.
+	if vol.sync(a.mirror.State().Volume, a.mirror.StateGen()) {
+		a.client.SetVolume(vol.v)
+	}
+	spoken := percent(int(vol.v*100 + 0.5))
+	volume := seekBar(c, &a.bar.volumePaint, "volume", &vol.v, 1, locales.Volume(), spoken, volumeStep).Width(112)
+	vol.release(volume)
+	if a.mirror.State().Muted {
+		volume.Opacity(0.4)
+	}
 }
 
 // panelButton shows the panel at tab, or hides it when tab already shows,

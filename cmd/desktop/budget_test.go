@@ -54,6 +54,9 @@ var frameBudgets = map[string]frameBudget{
 	// MyGo's (list.go's dragFrom), by the rows shown, not the queue's.
 	"Queue":      {36, 1460, 1, 3890}, // 31 allocs, 1184 B, 3375 KB today.
 	"Queue/2000": {36, 1460, 1, 5490}, // 31 allocs, 1184 B (as 18 songs), 4771 KB today.
+	// Home builds hidden behind it, keeping its state: Home's allocations.
+	"Cover":        {30, 1160, 1, 3790}, // 26 allocs, 1008 B, 3294 KB today.
+	"Cover/Lyrics": {30, 1160, 1, 3640}, // 26 allocs, 1008 B, 3161 KB today.
 }
 
 // frameRuns is how many steady frames a budget averages; they cost the same.
@@ -260,6 +263,16 @@ func onLyricsTab(show func(testing.TB) *screen) func(testing.TB) *screen {
 	}
 }
 
+// inCover shows show's song in Cover view.
+func inCover(show func(testing.TB) *screen) func(testing.TB) *screen {
+	return func(tb testing.TB) *screen {
+		s := show(tb)
+		s.a.enterFull(coverView, false)
+		settleLoads(tb, s.tt, s.a, s.q)
+		return s
+	}
+}
+
 // Idle screens must ask for no frame for longer than any step on them: the
 // position's 1 s step while playing, else a few display frames.
 const (
@@ -278,6 +291,9 @@ var idleCases = []struct {
 }{
 	{"Paused", playingScreen(false, true), playingQuiet, false},
 	{"Lyrics/Paused", onLyricsTab(playingScreen(false, true)), playingQuiet, false},
+	{"Cover/Paused", inCover(playingScreen(false, true)), playingQuiet, false},
+	{"Cover/Lyrics/Paused", inCover(onLyricsTab(playingScreen(false, true))), playingQuiet, false},
+	{"Cover/Playing/focused", inCover(playingScreen(true, true)), playingQuiet, true},
 	{"Playing/focused", playingScreen(true, true), playingQuiet, true},
 	{"Home", thumbScreen(pathHome), pageQuiet, false},
 	{"Explore", thumbScreen(pathExplore), pageQuiet, false},
@@ -287,6 +303,7 @@ var idleCases = []struct {
 	{"Queue", thumbScreen(pathQueue), pageQuiet, false},
 	// The next frame is due as the position shown turns 65 s.
 	{"Playing/unfocused", playingScreen(true, false), playingQuiet, false},
+	{"Cover/Playing/unfocused", inCover(playingScreen(true, false)), playingQuiet, false},
 }
 
 func TestBudgetIdleFrames(t *testing.T) {

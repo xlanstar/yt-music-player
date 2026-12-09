@@ -97,7 +97,7 @@ func TestLayoutArrangements(t *testing.T) {
 				if hasLyrics != tc.hasLyrics {
 					t.Errorf("Lyrics button shown %v, want %v", hasLyrics, tc.hasLyrics)
 				}
-				// Without the panel, the cover opens the Queue page.
+				// The cover opens Cover view, with or without the panel.
 				if _, ok := tt.Find("Now playing"); !ok {
 					t.Error("no cover button")
 				}

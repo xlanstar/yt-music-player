@@ -884,6 +884,32 @@ func (msgs Messages) ShowQueue() string {
 	return Catalog.Format(msgs.locale, "showQueue", nil)
 }
 
+// ShowCoverView says "Show Cover view"
+// in the language the app shows.
+//
+// The player bar's cover: it shows the playing song's cover large, filling
+// the window, with the player's controls.
+func ShowCoverView() string { return In(i18n.Locale()).ShowCoverView() }
+
+// ShowCoverView says "Show Cover view"
+// in the language of msgs.
+//
+// The player bar's cover: it shows the playing song's cover large, filling
+// the window, with the player's controls.
+func (msgs Messages) ShowCoverView() string {
+	return Catalog.Format(msgs.locale, "showCoverView", nil)
+}
+
+// CloseCoverView says "Close Cover view"
+// in the language the app shows.
+func CloseCoverView() string { return In(i18n.Locale()).CloseCoverView() }
+
+// CloseCoverView says "Close Cover view"
+// in the language of msgs.
+func (msgs Messages) CloseCoverView() string {
+	return Catalog.Format(msgs.locale, "closeCoverView", nil)
+}
+
 // Seek says "Seek"
 // in the language the app shows.
 func Seek() string { return In(i18n.Locale()).Seek() }

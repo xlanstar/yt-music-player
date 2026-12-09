@@ -9,6 +9,7 @@ A lightweight YouTube Music desktop player for macOS, Linux and Windows. Native,
 
 - Home, Explore, search, albums, playlists, your library and liked songs
 - Queue, shuffle, repeat, media keys
+- Cover view: the song playing, its cover filling the window, with its lyrics and queue beside it
 - Plays on in the background when the window closes; `ytm` plays and controls it from a terminal
 - Themes, or [your own](docs/theme.md)
 

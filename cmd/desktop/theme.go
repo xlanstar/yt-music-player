@@ -126,10 +126,10 @@ func tip(c *ui.Context, e ui.Element, text, keys string) {
 
 // hints names the shortcuts as the platform's menus write them; Play's,
 // the space bar, is a word: locales.KeySpace.
-var hints = func() (h struct{ next, prev, search, back, forward, appearance, remove string }) {
+var hints = func() (h struct{ next, prev, search, back, forward, appearance, remove, escape string }) {
 	h.next, h.prev = ui.ShortcutText(ui.Cmd, ui.KeyRight), ui.ShortcutText(ui.Cmd, ui.KeyLeft)
 	h.search, h.appearance = ui.ShortcutText(ui.Cmd, ui.KeyK), ui.ShortcutText(ui.Cmd, ui.KeyComma)
-	h.remove = ui.ShortcutText(0, ui.KeyBackspace)
+	h.remove, h.escape = ui.ShortcutText(0, ui.KeyBackspace), ui.ShortcutText(0, ui.KeyEscape)
 	// The router's own keys (ui.Router).
 	h.back, h.forward = ui.ShortcutText(ui.Alt, ui.KeyLeft), ui.ShortcutText(ui.Alt, ui.KeyRight)
 	if runtime.GOOS == "darwin" {

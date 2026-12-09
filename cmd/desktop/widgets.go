@@ -249,7 +249,7 @@ func seekBar(
 	label, spoken string,
 	step float64,
 ) ui.Element {
-	slider := ui.SliderBase(c.Key(key), pos, 0, maxPos).Height(18).PaddingX(seekPad).Label(label).Value(spoken).
+	slider := ui.SliderBase(c.Key(key), pos, 0, maxPos).Height(seekHeight).PaddingX(seekPad).Label(label).Value(spoken).
 		FocusRing(false).Cursor(ui.CursorPointer)
 	// Step snaps dragging too; leaving it out while pressed keeps dragging smooth.
 	if !slider.Pressed() {
@@ -266,7 +266,10 @@ func seekBar(
 	return slider
 }
 
-const seekPad = 7
+const (
+	seekHeight = 18
+	seekPad    = 7
+)
 
 // seekPaint draws a seek bar with the values of its last build; each bar
 // keeps one, so its draw func is made once.

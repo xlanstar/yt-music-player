@@ -13,10 +13,10 @@ func (a *app) topBar(c *ui.Context, width, panelShown float32) {
 	layout := &th.Layout
 	var left, right float32
 	if layout.SidebarSide != theme.Left {
-		left = titleBarRoom(c, theme.Left, panelShown*boolToFloat(layout.PanelSide == theme.Left))
+		left = a.titleBarRoom(c, theme.Left, panelShown*boolToFloat(layout.PanelSide == theme.Left))
 	}
 	if layout.SidebarSide != theme.Right {
-		right = titleBarRoom(c, theme.Right, panelShown*boolToFloat(layout.PanelSide == theme.Right))
+		right = a.titleBarRoom(c, theme.Right, panelShown*boolToFloat(layout.PanelSide == theme.Right))
 	}
 	bar := ui.Row(c).Height(layout.Header).Shrink(0).Padding(0, th.Space(5)+right, 0, th.Space(5)+left).
 		Gap(th.Space(2)).AlignItems(ui.Center).DragWindow()

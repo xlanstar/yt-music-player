@@ -6,7 +6,8 @@ import (
 	"time"
 	"yt-music-player/internal/fetchstate"
 	"yt-music-player/internal/loader"
-	"yt-music-player/internal/theme"
+
+	"github.com/egoist/mygo/ui"
 )
 
 var idRoutes = [...]struct {
@@ -60,9 +61,9 @@ func (a *app) syncLoad() {
 
 // syncLyrics fetches the lyrics of the song the panel's Lyrics tab shows;
 // hidden, the tab centers its line at once when it shows again.
-func (a *app) syncLyrics() {
+func (a *app) syncLyrics(c *ui.Context) {
 	id := ""
-	if a.lyricsShown() {
+	if a.lyricsShown(c) {
 		id = a.currentID()
 	} else {
 		a.lyrics.placed, a.lyrics.awayAt = centeredLine{}, time.Time{}
@@ -71,8 +72,8 @@ func (a *app) syncLyrics() {
 }
 
 // lyricsShown reports whether the panel shows the Lyrics tab.
-func (a *app) lyricsShown() bool {
-	return a.panel.isShown && a.panel.tab == tabLyrics && th.Layout.PanelSide != theme.Hidden
+func (a *app) lyricsShown(c *ui.Context) bool {
+	return a.panelShown(c) && a.panel.tab == tabLyrics
 }
 
 // playPlaylist opens a playlist whose songs are not known yet (as from a

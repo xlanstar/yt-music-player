@@ -146,8 +146,15 @@ func TestLyricsFollowPlayback(t *testing.T) {
 }
 
 // Each line's start draws a frame, then the lines' motion until it
-// settles, and nothing more until the next; paused, nothing at all.
+// settles, and nothing more until the next; paused, nothing at all; in
+// Cover view as beside the pages.
 func TestLyricsFramesSettle(t *testing.T) {
+	for _, view := range []fullView{pagesView, coverView} {
+		t.Run([...]string{"pages", "cover"}[view], func(t *testing.T) { lyricsFramesSettle(t, view) })
+	}
+}
+
+func lyricsFramesSettle(t *testing.T, view fullView) {
 	a, q, e := playbackApp(t, &instantResolver{})
 	startPlaying(t, a, q, e)
 	a.progress.setFocused(false)
@@ -155,6 +162,9 @@ func TestLyricsFramesSettle(t *testing.T) {
 	settled(t, a)
 	s, _ := lyricsTester(t, a, q)
 	tt := s.tt
+	a.enterFull(view, false)
+	tt.Frame()
+	settleMotion(t, tt)
 	wantSung(t, tt, "We were the high score nobody was keeping")
 
 	// Line 3 starts at 23.1 s; the 5 s step turns at 25.

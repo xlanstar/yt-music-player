@@ -86,6 +86,8 @@
   "nowPlayingSong": "正在播放：{song}",
   "songByArtist": "{artist} 的〈{title}〉",
   "showQueue": "顯示待播清單",
+  "showCoverView": "顯示封面檢視",
+  "closeCoverView": "關閉封面檢視",
   "seek": "播放進度",
   "seekValue": "{elapsed}，共 {length}",
   "queue": "待播清單",

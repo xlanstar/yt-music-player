@@ -119,6 +119,9 @@
     "placeholders": { "title": { "type": "String" }, "artist": { "type": "String" } }
   },
   "showQueue": "Show queue",
+  "showCoverView": "Show Cover view",
+  "@showCoverView": { "description": "The player bar's cover: it shows the playing song's cover large, filling the window, with the player's controls." },
+  "closeCoverView": "Close Cover view",
   "seek": "Seek",
   "seekValue": "{elapsed} of {length}",
   "@seekValue": {

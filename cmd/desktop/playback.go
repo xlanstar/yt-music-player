@@ -67,7 +67,7 @@ func (p *progress) nextFrame(s *api.State, pos, cue float64) time.Duration {
 func (a *app) syncPlayback(c *ui.Context) {
 	st := a.mirror.State()
 	pos := a.position(c)
-	if next := a.progress.nextFrame(&st, pos, a.nextLyricStart(pos)); next > 0 {
+	if next := a.progress.nextFrame(&st, pos, a.nextLyricStart(c, pos)); next > 0 {
 		c.After(next)
 	}
 }

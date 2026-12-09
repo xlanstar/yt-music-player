@@ -50,6 +50,7 @@ type app struct {
 
 	search  searchState
 	panel   panelState
+	full    fullViews
 	lyrics  lyricsState
 	page    pageState
 	seen    seenState
@@ -80,14 +81,15 @@ type app struct {
 // paints are painters made once, reading what the last build set: a
 // closure per build would allocate.
 type paints struct {
-	glow   ui.Color
-	hero   cover
-	glowFn func(*ui.Painter, ui.Rect)
-	heroFn func(*ui.Painter, ui.Rect)
+	glow, full ui.Color
+	hero       cover
+	glowFn     func(*ui.Painter, ui.Rect)
+	heroFn     func(*ui.Painter, ui.Rect)
+	fullFn     func(*ui.Painter, ui.Rect)
 }
 
 type actions struct {
-	togglePlay, next, prev, focusSearch, search func()
+	togglePlay, next, prev, focusSearch, search, leaveFull func()
 	// chooseChip is by choice, then option.
 	chooseChip [len(layoutChoices)][]func()
 }
@@ -160,7 +162,10 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 	a.connectAccount(cat, clientPost, accountCache)
 	for i := range navItems {
 		path := navItems[i].path
-		a.goTo[i] = func() { a.router.Push(path) }
+		a.goTo[i] = func() {
+			a.full.close()
+			a.router.Push(path)
+		}
 	}
 	a.page.queue.list.Reorder = a.reorder
 	a.page.queue.list.MoveAnimation = &queueMotion
@@ -169,8 +174,12 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 	a.actions = actions{
 		togglePlay: ctl.Toggle, next: ctl.Next, prev: ctl.Prev,
 		// The app has one window, which Focus finds without a Context.
-		focusSearch: func() { a.search.field.Focus() },
-		search:      func() { a.searchFor(a.search.query) },
+		focusSearch: func() {
+			a.full.close()
+			a.search.field.Focus()
+		},
+		search:    func() { a.searchFor(a.search.query) },
+		leaveFull: a.full.leave,
 	}
 	for choice, lc := range layoutChoices {
 		chooses := make([]func(), len(lc.chips))
@@ -196,16 +205,22 @@ func (a *app) view(c *ui.Context) {
 	toasts(c)
 	a.reconcile(c)
 	layout := &th.Layout
-	ui.Column(c).Fill().Children(func() {
-		if layout.PlayerBar == theme.Top {
+	isFull := a.full.isFull()
+	// Hidden, the pages keep their state (scroll offsets, what is typed)
+	// for when they show again.
+	ui.Column(c).Fill().Hidden(isFull).Children(func() {
+		if layout.PlayerBar == theme.Top && !isFull {
 			a.playerBar(c)
 		}
 		a.body(c)
-		if layout.PlayerBar == theme.Bottom {
+		if layout.PlayerBar == theme.Bottom && !isFull {
 			a.playerBar(c)
 		}
 	})
-	if layout.PlayerBar == theme.Bottom {
+	if isFull {
+		a.fullScreen(c)
+	}
+	if layout.PlayerBar == theme.Bottom || isFull {
 		// The top gutter sits above every panel, so it needs its own drag
 		// area; a player bar on top drags the window itself.
 		ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(layout.Gutter).DragWindow()
@@ -223,7 +238,8 @@ func (a *app) reconcile(c *ui.Context) {
 	a.syncQuery()
 	a.syncLoad()
 	a.syncQueue()
-	a.syncLyrics()
+	a.syncFull()
+	a.syncLyrics(c)
 	a.syncAccount(c)
 	a.syncNotices(c)
 	a.announceLink(c)
@@ -241,6 +257,9 @@ func (a *app) shortcuts(c *ui.Context) {
 		c.OnShortcut(ui.Cmd, ui.Key1+ui.Key(i), fn)
 	}
 	c.OnShortcut(ui.Cmd, ui.KeyComma, a.showLook)
+	if a.full.isFull() {
+		c.OnShortcut(0, ui.KeyEscape, a.actions.leaveFull)
+	}
 }
 
 // announceSong tells screen readers of a new current song: a shortcut or
@@ -270,15 +289,17 @@ func (a *app) body(c *ui.Context) {
 	body := ui.Row(c).Grow(1).MinHeight(0).AlignItems(ui.Stretch).Padding(top, right, bottom, left)
 	panelOpen := a.panel.isShown && layout.PanelSide != theme.Hidden
 	shown := body.Animate("panel", boolToFloat(panelOpen), 260*time.Millisecond)
+	// A full view shows the panel itself.
+	hasPanel := !a.full.isFull()
 	body.Children(func() {
 		if layout.SidebarSide == theme.Left {
 			a.sidebar(c)
 		}
-		if layout.PanelSide == theme.Left {
+		if layout.PanelSide == theme.Left && hasPanel {
 			a.panelSlot(c, shown)
 		}
 		a.mainPanel(c, shown)
-		if layout.PanelSide == theme.Right {
+		if layout.PanelSide == theme.Right && hasPanel {
 			a.panelSlot(c, shown)
 		}
 		if layout.SidebarSide == theme.Right {
@@ -321,9 +342,10 @@ func (a *app) panelSlot(c *ui.Context, shown float32) {
 
 // titleBarRoom is the width the window controls take from the top of a
 // region at side, less the covered fraction (0 to 1) of a region sliding
-// over it. With the player bar on top, the controls sit over the bar.
-func titleBarRoom(c *ui.Context, side theme.Side, covered float32) float32 {
-	if th.Layout.PlayerBar == theme.Top {
+// over it. With the player bar on top, the controls sit over the bar, but
+// in a full view, which hides it.
+func (a *app) titleBarRoom(c *ui.Context, side theme.Side, covered float32) float32 {
+	if th.Layout.PlayerBar == theme.Top && !a.full.isFull() {
 		return 0
 	}
 	bar := c.TitleBar()
@@ -345,11 +367,37 @@ func contentWidth(c *ui.Context, panelShown float32) float32 {
 	return windowWidth - sidebar - left - right - (layout.Panel+layout.Gutter)*panelShown - 2*layout.Page
 }
 
-// panelHeight is the height of the body's panels: the window's, less the
-// player bar and the body's gutter.
-func panelHeight(c *ui.Context) float32 {
+// panelHeight is the height of the panels: the window's, less the player
+// bar and the body's gutter, or a full view's gutters.
+func (a *app) panelHeight(c *ui.Context) float32 {
 	_, windowHeight := c.Size()
-	return windowHeight - th.Layout.Player - th.Layout.Gutter
+	l := &th.Layout
+	if a.full.isFull() {
+		return windowHeight - 2*l.Gutter
+	}
+	return windowHeight - l.Player - l.Gutter
+}
+
+// panelShown reports whether the panel shows: beside Cover view while the
+// window fits it, whatever the layout's side; beside the pages as the
+// layout and the panel's toggle say.
+func (a *app) panelShown(c *ui.Context) bool {
+	switch a.full.shown {
+	case pagesView:
+		return a.panel.isShown && th.Layout.PanelSide != theme.Hidden
+	case coverView:
+		w, _ := c.Size()
+		return coverHasPanel(w)
+	}
+	return false
+}
+
+// panelSide is where the panel shows: a full view keeps it on the right.
+func (a *app) panelSide() theme.Side {
+	if a.full.isFull() {
+		return theme.Right
+	}
+	return th.Layout.PanelSide
 }
 
 func (a *app) mainPanel(c *ui.Context, panelShown float32) {

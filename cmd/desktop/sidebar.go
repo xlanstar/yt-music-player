@@ -10,7 +10,7 @@ import (
 func (a *app) sidebar(c *ui.Context) {
 	ui.Column(c).Width(th.Layout.Sidebar).Shrink(0).Children(func() {
 		top := th.Space(3)
-		if titleBarRoom(c, th.Layout.SidebarSide, 0) > 0 {
+		if a.titleBarRoom(c, th.Layout.SidebarSide, 0) > 0 {
 			// The window controls sit over the sidebar.
 			top = c.TitleBar().Height - th.Layout.Gutter
 		}

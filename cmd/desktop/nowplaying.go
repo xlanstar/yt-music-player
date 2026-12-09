@@ -32,16 +32,20 @@ func (a *app) nowPlaying(c *ui.Context, offset float32) {
 	panel.Draw(b.paintTint)
 	panel.Children(func() {
 		left, right := th.Space(4), th.Space(3.5)
-		if th.Layout.PanelSide == theme.Left {
-			left += titleBarRoom(c, theme.Left, 0)
+		if side := a.panelSide(); side == theme.Left {
+			left += a.titleBarRoom(c, side, 0)
 		} else {
-			right += titleBarRoom(c, theme.Right, 0)
+			right += a.titleBarRoom(c, side, 0)
 		}
 		header := ui.Row(c).Height(th.Layout.Header).Shrink(0).Padding(0, right, 0, left).Gap(th.Space(2)).
 			AlignItems(ui.Center).DragWindow()
 		header.Children(func() {
 			a.panelTabs(c)
 			ui.Spacer(c)
+			// A full view keeps its panel.
+			if a.full.isFull() {
+				return
+			}
 			if iconButton(c, "close-panel", icPanel, locales.HidePanel(), btnCompact, iconOpts{}).Clicked() {
 				a.panel.isShown = false
 			}
@@ -77,19 +81,11 @@ func (a *app) panelTabs(c *ui.Context) {
 
 func (a *app) queueView(c *ui.Context) {
 	s := a.currentSong()
-	cv := coverOf(s.Art)
 	ui.Column(c).Padding(th.Space(1), th.Space(5), th.Space(6)).Gap(th.Space(4.5)).Children(func() {
-		artSize := th.Layout.Panel - 2*th.Space(5)
-		coverArt(c, s.Art, artSize, th.Radius.Large).Shadow(0, 24, 50, -10, cv.from.Alpha(0.5))
-		ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Start).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(1.25)).Children(func() {
-				heading(c, s.Title, th.Type.Section, 2).MaxLines(2)
-				ui.Text(c, s.Artist).FontSize(th.Type.Lead).TextColor(th.Color.Muted).SingleLine()
-			})
-			a.likeButton(c, s.ID, btnChrome)
-			more := iconButton(c, "more", icMore, locales.More(), btnChrome, iconOpts{isDisabled: s.ID == ""})
-			more.PopoverMenuButton(func(m *ui.Menu) { a.nowPlayingMenu(m, &s) }, endMenu)
-		})
+		// A full view shows the song itself.
+		if !a.full.isFull() {
+			a.panelSong(c, &s)
+		}
 		ui.Column(c).Gap(th.Space(1)).MarginTop(th.Space(1.5)).Children(func() {
 			ui.Row(c).AlignItems(ui.Center).MarginBottom(th.Space(2)).Children(func() {
 				eyebrow(c, locales.UpNext()).Grow(1)
@@ -104,6 +100,21 @@ func (a *app) queueView(c *ui.Context) {
 				}
 			})
 		})
+	})
+}
+
+// panelSong is the Up next tab's head: the song playing, s.
+func (a *app) panelSong(c *ui.Context, s *catalog.Song) {
+	artSize := th.Layout.Panel - 2*th.Space(5)
+	coverArt(c, s.Art, artSize, th.Radius.Large).Shadow(0, 24, 50, -10, coverOf(s.Art).from.Alpha(0.5))
+	ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Start).Children(func() {
+		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(1.25)).Children(func() {
+			heading(c, s.Title, th.Type.Section, 2).MaxLines(2)
+			ui.Text(c, s.Artist).FontSize(th.Type.Lead).TextColor(th.Color.Muted).SingleLine()
+		})
+		a.likeButton(c, s.ID, btnChrome)
+		more := iconButton(c, "more", icMore, locales.More(), btnChrome, iconOpts{isDisabled: s.ID == ""})
+		more.PopoverMenuButton(func(m *ui.Menu) { a.nowPlayingMenu(m, s) }, endMenu)
 	})
 }
 
@@ -165,7 +176,7 @@ func (a *app) lyricsView(c *ui.Context) {
 			ui.Text(c, s.Artist).FontSize(ty.Sub).TextColor(th.Color.Muted).SingleLine()
 		})
 	})
-	height := max(0, panelHeight(c)-th.Layout.Header-lyricsHeadHeight())
+	height := max(0, a.panelHeight(c)-th.Layout.Header-lyricsHeadHeight())
 	viewport := ui.Scroll(c.Key(tabLyrics)).Grow(1).TrackScroll(&a.lyrics.scroll)
 	viewport.Children(func() {
 		lyrics := a.cat.Lyrics(s.ID)
@@ -328,8 +339,8 @@ func (s *lyricsState) follow(c *ui.Context, viewport, line ui.Element, at center
 
 // nextLyricStart is when the line after the one sung at pos starts, in
 // seconds, while the Lyrics tab shows timed lyrics; 0 when none is to.
-func (a *app) nextLyricStart(pos float64) float64 {
-	if !a.lyricsShown() {
+func (a *app) nextLyricStart(c *ui.Context, pos float64) float64 {
+	if !a.lyricsShown(c) {
 		return 0
 	}
 	lyrics := a.cat.Lyrics(a.currentID())

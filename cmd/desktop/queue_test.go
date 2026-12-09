@@ -409,8 +409,7 @@ func TestAddToQueue(t *testing.T) {
 	}
 }
 
-// Without the panel, the player bar's Show queue and cover open the Queue
-// page.
+// Without the panel, the player bar's Show queue opens the Queue page.
 func TestQueueWithoutThePanel(t *testing.T) {
 	a := arranged(t, func(l *theme.Layout) { l.PanelSide = theme.Hidden })
 	tt := newTester(a)
@@ -424,9 +423,4 @@ func TestQueueWithoutThePanel(t *testing.T) {
 	if !a.router.CanGoBack() {
 		t.Fatal("no page to go back to")
 	}
-	a.router.Back()
-	frames(tt, 2)
-	click(t, tt, "Now playing")
-	frames(tt, 2)
-	wantPath(t, a, pathQueue)
 }
