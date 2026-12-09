@@ -37,7 +37,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `ipc`: ytmd's paths, single-instance lock, listening, dialing and starting ytmd, and the frame stream whose sends never block.
 - `version`: ytmd's and ytm's version (`-ldflags -X`, else `dev`); `logfile`: ytmd's and ytm's size-bounded log files.
 - `autostart`: ytmd at login (LaunchAgent, systemd user unit, HKCU Run) and, on Windows, the app's folder on the Path.
-- `quiet`: the heap back to the OS once builds (Desktop), Update (TUI) or the loop (ytmd) stop.
+- `quiet`: the heap back to the OS once builds (Desktop), Update (TUI) or the loop (ytmd) stop; ytm's and ytmd's GOGC and GOMAXPROCS (`Tune`).
 
 ## Front-ends
 

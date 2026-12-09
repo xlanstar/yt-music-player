@@ -9,12 +9,11 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
-	"runtime"
-	"runtime/debug"
 	"syscall"
 	"yt-music-player/internal/daemon"
 	"yt-music-player/internal/ipc"
 	"yt-music-player/internal/logfile"
+	"yt-music-player/internal/quiet"
 	"yt-music-player/internal/version"
 
 	"github.com/rs/zerolog"
@@ -32,13 +31,7 @@ const gcPercent = 50
 const maxProcs = 4
 
 func main() {
-	// One set in the environment wins, to compare.
-	if os.Getenv("GOGC") == "" {
-		debug.SetGCPercent(gcPercent)
-	}
-	if n := procs(os.Getenv("GOMAXPROCS"), runtime.GOMAXPROCS(0)); n > 0 {
-		runtime.GOMAXPROCS(n)
-	}
+	quiet.Tune(gcPercent, maxProcs)
 	paths, err := ipc.DefaultPaths(version.IsDev(version.Version))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "ytmd:", err)
@@ -68,16 +61,6 @@ func main() {
 		os.Exit(0)
 	}()
 	daemon.RunMain(svc.Start)
-}
-
-// procs is the GOMAXPROCS ytmd sets, 0 for none: setting one ends the
-// runtime's updates to its default, so only to lower it, unless the
-// environment set one.
-func procs(env string, current int) int {
-	if env != "" || current <= maxProcs {
-		return 0
-	}
-	return maxProcs
 }
 
 // startLog sends the global logger to the log file: started by a

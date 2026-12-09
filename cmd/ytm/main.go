@@ -20,6 +20,7 @@ import (
 	"yt-music-player/internal/autostart"
 	"yt-music-player/internal/ipc"
 	"yt-music-player/internal/logfile"
+	"yt-music-player/internal/quiet"
 	"yt-music-player/internal/remote"
 	"yt-music-player/internal/version"
 	"yt-music-player/locales"
@@ -67,7 +68,13 @@ type autostarter struct {
 	repair  func(ytmd string) error
 }
 
+// maxProcs caps ytm's GOMAXPROCS: on 16 cores, 14 more Ps and their
+// threads cost ~1.2 MB of footprint; 2 keep Update and Bubble Tea's
+// renderer apart (docs/performance.md).
+const maxProcs = 2
+
 func main() {
+	quiet.Tune(0, maxProcs)
 	os.Exit(mainCode())
 }
 

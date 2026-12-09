@@ -64,6 +64,13 @@ Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt
 - System frameworks stay: CoreFoundation's run loop serves Now Playing from start, and Security (the Keychain, read at start) links it anyway; MediaPlayer and AudioToolbox load as the first song plays, and Objective-C images never unload. Most of their pages are shared and clean (RSS, not footprint): CoreFoundation and MediaPlayer cost about 1 MB of footprint each.
 - Front-ends never poll ytmd ([docs/daemon.md](daemon.md#health)); the TUI itself is not idle (Bubble Tea's renderer ticks at 30 fps while it runs).
 
+## The TUI
+
+Numbers from `footprint -p` of a placeholder ytm in a 160×48 tmux pane (M4 Max), idle on the queue after 8 s.
+
+- ytm's GOMAXPROCS is at most 2 (`cmd/ytm/main.go`, through `quiet.Tune` as ytmd's), the environment's winning: Update and Bubble Tea's renderer each keep one. On 16 cores it keeps ~1.2 MB less (idle 14.3 → 13.2 MB) and 6 threads fewer; frames cost the same (`BenchmarkView` at `-cpu 2`). The Ps the runtime made before `main` stay, ~0.3 MB.
+- `internal/quiet` frees the heap 3 s after Update last ran, as it does after the Desktop's last build.
+
 ## The TUI's covers
 
 - Detected off, nothing is made: no `artwork` loader, no HTTP client. The covers link `net/http`, TLS and the decoders into ytm (6.4 → ≈9.7 MB on darwin/arm64, built `-trimpath -ldflags='-s -w'`); fetching them in ytmd instead would save ytm 2 MB of binary but keep connections and a cache in the process that never quits.
@@ -75,7 +82,6 @@ Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt
 - Without synchronized output (mode 2026, which Bubble Tea asks for neither over SSH nor in Apple's Terminal), such an image may flicker as its line repaints.
 - The encoders are `termimage`'s, not x/ansi's, which box every pixel through `At` and, for Sixel, quantize with maps and pull in a bitset module. For 80 pixels: Sixel 3 allocs and ~40 µs (one pass per band), a Kitty upload 1, without zlib, whose state outweighs a cover, iTerm2's JPEG 8, image/jpeg's. `fill` keeps a cover already the size.
 - A render's scene keeps its spans from frame to frame: drawing allocates nothing, composing the screen's one string (`TestBudgetScene`).
-- `internal/quiet` frees the heap 3 s after Update last ran, as it does after the Desktop's last build.
 
 ## Audio
 
