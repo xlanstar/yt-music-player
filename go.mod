@@ -18,7 +18,7 @@ require (
 	github.com/pion/opus v0.1.0
 	github.com/rs/zerolog v1.35.1
 	golang.org/x/image v0.48.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 	golang.org/x/term v0.48.0
 )
 
