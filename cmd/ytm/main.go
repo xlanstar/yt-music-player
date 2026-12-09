@@ -68,13 +68,18 @@ type autostarter struct {
 	repair  func(ytmd string) error
 }
 
+// gcPercent is ytm's GOGC: playing in front, Update runs every second, so
+// internal/quiet never frees and the heap sits at its goal
+// (docs/performance.md).
+const gcPercent = 50
+
 // maxProcs caps ytm's GOMAXPROCS: on 16 cores, 14 more Ps and their
 // threads cost ~1.2 MB of footprint; 2 keep Update and Bubble Tea's
 // renderer apart (docs/performance.md).
 const maxProcs = 2
 
 func main() {
-	quiet.Tune(0, maxProcs)
+	quiet.Tune(gcPercent, maxProcs)
 	os.Exit(mainCode())
 }
 
