@@ -186,8 +186,9 @@ type lyricsLook struct {
 	height float32
 	// inset is from the viewport's sides to the words.
 	inset float32
-	// noteHeight is what lyricsNote centers in, 0 none: it shows on top.
-	noteHeight float32
+	// isNoteCentered centers lyricsNote in the viewport, else it shows on
+	// top.
+	isNoteCentered bool
 }
 
 // space is th.Space(n) scaled from the Lyrics tab's size to look's.
@@ -205,7 +206,7 @@ func (a *app) lyricsViewport(c *ui.Context, st *lyricsState, key any, look lyric
 		switch {
 		case len(lyrics.Lines) == 0:
 			st.placed = centeredLine{}
-			a.lyricsNote(c, id, look.noteHeight)
+			a.lyricsNote(c, id, &look)
 		case lyrics.IsTimed:
 			a.timedLyrics(c, st, viewport, &lyrics, &look)
 		default:
@@ -216,13 +217,12 @@ func (a *app) lyricsViewport(c *ui.Context, st *lyricsState, key any, look lyric
 }
 
 // lyricsNote stands in for the lyrics of song id while there are none to
-// show: loading, failed, or none to be had; centered in height, else on
-// top.
-func (a *app) lyricsNote(c *ui.Context, id string, height float32) {
+// show: loading, failed, or none to be had; placed as look says.
+func (a *app) lyricsNote(c *ui.Context, id string, look *lyricsLook) {
 	f := a.fetches.Get(loader.LyricsRes(id))
 	note := ui.Column(c).Padding(th.Space(10), th.Space(6)).Gap(th.Space(2)).AlignItems(ui.Center)
-	if height > 0 {
-		note.MinHeight(height).Justify(ui.Center)
+	if look.isNoteCentered {
+		note.MinHeight(look.height).Justify(ui.Center)
 	}
 	note.Children(func() {
 		ui.Icon(c, icLyrics).Size(28, 28).TextColor(th.Color.Faint)

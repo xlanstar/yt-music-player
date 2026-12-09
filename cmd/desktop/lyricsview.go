@@ -31,7 +31,7 @@ func lyricsViewLook(w, h float32) lyricsLook {
 	l, ty := &th.Layout, &th.Type
 	size := min(max(min(w/lyricsViewColumns, h/lyricsViewRows), ty.Feature), ty.Display)
 	height := max(0, h-2*l.Gutter-2*l.Header)
-	look := lyricsLook{size: size, height: height, noteHeight: height}
+	look := lyricsLook{size: size, height: height, isNoteCentered: true}
 	look.inset = max(look.space(6), (w-2*l.Gutter-lyricsMeasure*size)/2)
 	return look
 }
