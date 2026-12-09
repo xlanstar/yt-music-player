@@ -60,14 +60,18 @@ func (a *app) syncLoad() {
 }
 
 // syncLyrics fetches the lyrics of the song the Lyrics tab or Lyrics view
-// shows; hidden, the tab centers its line at once when it shows again.
+// shows; hidden, each places its lyrics afresh when it shows again: a
+// Scroll built again keeps its offset (TrackScroll).
 func (a *app) syncLyrics(c *ui.Context) {
 	id := ""
 	if a.lyricsShown(c) {
 		id = a.currentID()
 	}
 	if !a.lyricsTabShown(c) {
-		a.lyrics.placed, a.lyrics.awayAt = centeredLine{}, time.Time{}
+		a.lyrics.unplace()
+	}
+	if a.full.shown != fullLyrics {
+		a.full.lyrics.unplace()
 	}
 	a.loader.ShowLyrics(id)
 }

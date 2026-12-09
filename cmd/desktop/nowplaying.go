@@ -327,6 +327,9 @@ func lyricsCredit(c *ui.Context, source string) ui.Element {
 		Margin(th.Space(4), th.Space(2), 0)
 }
 
+// unplace makes the next lyrics shown place at once, as new ones.
+func (s *lyricsState) unplace() { s.placed, s.awayAt = centeredLine{}, time.Time{} }
+
 // showTop shows untimed lyrics, words, from their top as they come.
 func (s *lyricsState) showTop(words ui.Element, at centeredLine) {
 	if at != s.placed {

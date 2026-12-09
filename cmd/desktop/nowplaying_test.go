@@ -467,11 +467,13 @@ func (s queueLyricsSource) Lyrics(ctx context.Context, id string) (catalog.Lyric
 	return lyrics, nil
 }
 
-// wantTop wants untimed lyrics shown from their first line.
-func wantTop(t *testing.T, tt *ui.Tester, viewport *ui.Rect, first string) {
+// wantTop wants queueLyricsSource's untimed lyrics shown from their first
+// line, whole: a line scrolled out reads clipped to the viewport's edge.
+func wantTop(t *testing.T, tt *ui.Tester, viewport *ui.Rect) {
 	t.Helper()
-	if r := find(t, tt, first); r.Y < viewport.Y || r.Y > viewport.Y+th.Space(2) {
-		t.Fatalf("%q at %v, the viewport's top at %v", first, r.Y, viewport.Y)
+	const first = "Paper line 0"
+	if r := find(t, tt, first); r.H == 0 || r.Y < viewport.Y || r.Y > viewport.Y+th.Space(2) {
+		t.Fatalf("%q at %v, the viewport's top at %v", first, r, viewport.Y)
 	}
 }
 
@@ -498,19 +500,23 @@ func lyricsSongChanges(t *testing.T, view fullView) {
 	step(a.client.Next)
 	wantSungCentered(t, tt, viewport, "Orbit line 0")
 	step(a.client.Next)
-	wantTop(t, tt, viewport, "Paper line 0")
+	wantTop(t, tt, viewport)
 	step(a.client.Prev)
 	wantSungCentered(t, tt, viewport, "Orbit line 0")
 
 	// Kept, the untimed show at once, from their top; scrolled, they leave
 	// the line centered before to come back to the middle.
-	step(a.client.Next)
-	wantTop(t, tt, viewport, "Paper line 0")
-	tt.Scroll(viewport.X+viewport.W/2, viewport.Y+viewport.H/2, 0, 300)
-	tt.Frame()
-	if r := find(t, tt, "Paper line 1"); r.Y > viewport.Y {
-		t.Fatalf("scrolled, the second line still at %v", r.Y)
+	scrollDown := func() {
+		t.Helper()
+		tt.Scroll(viewport.X+viewport.W/2, viewport.Y+viewport.H/2, 0, 300)
+		tt.Frame()
+		if r := find(t, tt, "Paper line 1"); r.Y > viewport.Y {
+			t.Fatalf("scrolled, the second line still at %v", r.Y)
+		}
 	}
+	step(a.client.Next)
+	wantTop(t, tt, viewport)
+	scrollDown()
 	step(a.client.Prev)
 	wantSungCentered(t, tt, viewport, "Orbit line 0")
 
@@ -518,7 +524,23 @@ func lyricsSongChanges(t *testing.T, view fullView) {
 	settleMotion(t, tt)
 	wantSungCentered(t, tt, viewport, "Orbit line 10")
 	step(a.client.Next)
-	wantTop(t, tt, viewport, "Paper line 0")
+	wantTop(t, tt, viewport)
+
+	// Scrolled, then hidden and shown again, they show from their top.
+	scrollDown()
+	if view == fullPages {
+		a.panel.isShown = false
+	} else {
+		a.full.leave()
+	}
+	tt.Frame()
+	showLyricsIn(t, s, view)
+	if view == fullPages {
+		a.panel.isShown = true
+		tt.Frame()
+		settleMotion(t, tt)
+	}
+	wantTop(t, tt, viewport)
 }
 
 // Moved away by a scroll or the keys, the line sung glides back to the
