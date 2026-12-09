@@ -9,7 +9,7 @@ Bun (version in `.tool-versions`), TanStack Start and Router, Tailwind CSS v4, c
 ```sh
 cd website
 bun install
-bun run dev      # http://localhost:3000; rereads perf/ on reload
+bun run dev      # http://localhost:3000; updates when perf/ changes
 bun run build    # into dist/client; fails on any page that fails to prerender
 bun run preview  # the build, as Cloudflare serves it
 bun test         # unit tests
@@ -28,7 +28,7 @@ Prerendering writes `<path>.html`, not `<path>/index.html`, which Workers would 
 
 - **Hero**: the essence ([brand.md](brand.md#essence)) over the brand's scene: the sun of `assets/repo-images/art.js` on a song's timeline, drawn as prerendered SVG and CSS, still. The download is for the visitor's system, guessed from the user agent after hydration; the prerendered page offers macOS.
 - **One player, three doors**: the Desktop, `ytm` and ytmd, over the captures `scripts/repo-images.sh -website` writes into `src/assets/`.
-- **Measured**: read at build time from `perf/footprint-baseline.txt`, `perf/footprint-daemon-baseline.txt` and `perf/binsize-baseline.txt` (`src/lib/perf.ts`), so they move when a baseline does ([performance.md](performance.md), [benchmarks.md](benchmarks.md#binary-size)). A baseline missing a phase or program fails the build.
+- **Measured**: read at build time from `perf/footprint-baseline.txt`, `perf/footprint-daemon-baseline.txt` and `perf/binsize-baseline.txt` (`src/lib/perf.ts`) into `virtual:measurements` (`src/lib/vite-measurements.ts`), so they move when a baseline does ([performance.md](performance.md), [benchmarks.md](benchmarks.md#binary-size)). A baseline missing a phase or program fails the build.
 - **Install**: each system's command, downloads and notes (`systems` in `src/lib/site.ts`, after README's Install). `site.test.ts` checks the files against `downloads` in `scripts/release.sh`.
 
 The version is `mygo.json`'s, read at build time; with `0.0.0` the page offers no downloads. Downloads link to that version's release, so the site deploys after the release is published ([Deploying](#deploying)).
@@ -40,6 +40,14 @@ The identity is [brand.md](brand.md)'s: Bone by day, Ink by night, one Amber thi
 - The theme follows the system until chosen, then is kept in `localStorage`; a script in `<head>` sets it before the first paint.
 - The mark is drawn from `assets/brand/mark.json`; the favicon is `public/favicon.svg`, both written by `scripts/brandkit.py`, and `scripts/render-app-icon.sh` renders `apple-touch-icon.png` from it.
 - Nothing animates: an idle page draws nothing, as the player.
+
+## Load
+
+What a page loads before it can be used stays small:
+
+- The home page's measurements are data in its chunk, not a server function's: client navigation fetches no JSON, and the entry carries no server-function client.
+- Classes are joined, not merged: `cn`'s merging would be 11 KB gzip in every page's entry. So a `className` given to `Button` must not conflict with its variant's; `Mark`'s replaces its size.
+- Fonts are not preloaded: a preload made the text wait for Inter, so the first paint came later.
 
 ## Hosting
 

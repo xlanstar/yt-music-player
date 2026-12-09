@@ -1,6 +1,6 @@
 import { Loader2Icon } from "lucide-react";
 import type React from "react";
-import { cn } from "cn";
+import { clsx } from "cn/lite";
 
 export function Spinner({
   className,
@@ -9,7 +9,7 @@ export function Spinner({
   return (
     <Loader2Icon
       aria-label="Loading"
-      className={cn("animate-spin", className)}
+      className={clsx("animate-spin", className)}
       role="status"
       {...props}
     />

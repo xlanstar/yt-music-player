@@ -1,33 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
+// Data, not a server function (docs/website.md#load).
+import m from "virtual:measurements";
 
 import appTerminal from "@/assets/app-terminal.webp";
 import appWindow from "@/assets/app-window.webp";
 import { Horizon } from "@/components/home/horizon";
 import { HeroActions, InstallGrid } from "@/components/home/install";
-import { formatMB, type Measurements } from "@/lib/perf";
+import { formatMB } from "@/lib/perf";
 import { pageHead } from "@/lib/seo";
 import { essence, githubBlob, released, repoUrl, tagline, version } from "@/lib/site";
 import { textLinkClass } from "@/lib/utils";
 
-const getMeasurements = createServerFn({ method: "GET" })
-  .middleware([staticFunctionMiddleware])
-  .handler(async (): Promise<Measurements> => {
-    const [{ readFile }, path, { repoRoot }, { measurements, perfFiles }] = await Promise.all([
-      import("node:fs/promises"),
-      import("node:path"),
-      import("@/lib/project"),
-      import("@/lib/perf"),
-    ]);
-    const read = (file: string) => readFile(path.join(repoRoot, file), "utf8");
-    return measurements(await read(perfFiles.desktop), await read(perfFiles.daemon), await read(perfFiles.size));
-  });
-
 export const Route = createFileRoute("/")({
-  loader: () => getMeasurements(),
   head: () =>
     pageHead({
       description: `${tagline} Native and drawn on the GPU, no webview; songs play on in the background when the window closes.`,
@@ -91,7 +77,6 @@ const doors: { name: string; body: ReactNode; commands?: string[]; link: { href:
 ];
 
 function Home() {
-  const m = Route.useLoaderData();
   const maxFrames = Math.max(...m.frames.map((row) => row.perMinute));
   return (
     <main>

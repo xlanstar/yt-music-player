@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 import { readVersion, repoRoot } from "./src/lib/project.ts";
+import { measurementsModule } from "./src/lib/vite-measurements.ts";
 
 // Prerender finds pages through links only; nothing links to these.
 const extraPages = ["/sitemap.xml", "/robots.txt", "/404"].map((page) => ({ path: page }));
@@ -24,6 +25,7 @@ export default defineConfig({
   // Redact also has to redirect the react imports of server dependencies.
   ssr: { noExternal: true },
   plugins: [
+    measurementsModule(repoRoot),
     tailwindcss(),
     tanstackStart({
       prerender: {

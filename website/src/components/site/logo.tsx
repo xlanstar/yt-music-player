@@ -1,12 +1,10 @@
-import { cn } from "cn";
-
 // Written by scripts/brandkit.py (docs/brand.md#mark).
 import mark from "../../../../assets/brand/mark.json";
 
-/** The mark: rows in the text color, the one playing in Amber. */
-export function Mark({ className }: { className?: string }) {
+/** The mark: rows in the text color, the one playing in Amber. `className` replaces the size. */
+export function Mark({ className = "size-5" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" className={cn("size-5", className)} viewBox={mark.viewBox}>
+    <svg aria-hidden="true" className={className} viewBox={mark.viewBox}>
       <g fill="none" strokeWidth={mark.width} strokeLinecap="round">
         {mark.rows.map((row) => (
           <line
@@ -24,9 +22,9 @@ export function Mark({ className }: { className?: string }) {
 }
 
 /** The lockup: the mark, then the wordmark, about a third of the mark's width apart. */
-export function Logo({ className }: { className?: string }) {
+export function Logo() {
   return (
-    <span className={cn("inline-flex items-center gap-2 text-base font-semibold tracking-[-0.02em]", className)}>
+    <span className="inline-flex items-center gap-2 text-base font-semibold tracking-[-0.02em]">
       <Mark />
       YT Music Player
     </span>
