@@ -247,8 +247,8 @@ func (c *Catalog) AddAlbum(album Album, tracks []Song) {
 	c.albumTrackIDs[album.ID] = ids
 }
 
-// Gen changes whenever Add, AddAlbum, AddLyrics, KeepSongs or SetLibrary
-// changes the music, so the UI can cache what it derives until then.
+// Gen changes whenever Add, AddAlbum, KeepSongs or SetLibrary changes the
+// music, so the UI can cache what it derives until then.
 // Editing the exported slices in place does not change it.
 func (c *Catalog) Gen() uint64 { return c.gen }
 
@@ -388,13 +388,13 @@ func (c *Catalog) SetLibrary(ids []string) {
 // catalog's own: don't modify it.
 func (c *Catalog) LibraryPlaylists() []Playlist { return c.libraryPlaylists }
 
-// AddLyrics keeps a song's lyrics, replacing those it had.
+// AddLyrics keeps a song's lyrics, replacing those it had. Gen stays:
+// nothing derived from the music reads lyrics.
 func (c *Catalog) AddLyrics(songID string, lyrics Lyrics) {
 	if c.lyrics == nil {
 		c.lyrics = map[string]Lyrics{}
 	}
 	c.lyrics[songID] = lyrics
-	c.gen++
 }
 
 // Lyrics returns a song's lyrics, none unless added. Its Lines are the

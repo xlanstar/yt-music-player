@@ -30,8 +30,8 @@ func TestAddLyrics(t *testing.T) {
 	}
 	gen := c.Gen()
 	c.AddLyrics("a", Lyrics{Lines: []LyricLine{{Text: "first"}}, Source: "Source: Here"})
-	if c.Gen() == gen {
-		t.Error("AddLyrics kept the gen")
+	if c.Gen() != gen {
+		t.Error("AddLyrics changed the gen")
 	}
 	c.AddLyrics("a", Lyrics{Lines: []LyricLine{{Text: "again"}}})
 	if got := c.Lyrics("a"); len(got.Lines) != 1 || got.Lines[0].Text != "again" || got.Source != "" {

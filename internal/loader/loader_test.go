@@ -402,7 +402,7 @@ func TestShowLyrics(t *testing.T) {
 	call.Reply <- catalogtest.Reply{Lyrics: songLyrics}
 	held(t, queue)()
 	wantState(t, l, LyricsRes("far-1"), fetchstate.Loaded)
-	if got := cat.Lyrics("far-1"); got.Source != songLyrics.Source || len(got.Lines) != 2 || cat.Gen() == gen {
+	if got := cat.Lyrics("far-1"); got.Source != songLyrics.Source || len(got.Lines) != 2 || cat.Gen() != gen {
 		t.Errorf("catalog has %+v (gen %d, was %d)", got, cat.Gen(), gen)
 	}
 
