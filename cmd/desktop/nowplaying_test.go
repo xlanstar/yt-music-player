@@ -109,6 +109,18 @@ func showLyricsIn(t *testing.T, s *screen, view fullView) {
 	}
 }
 
+// tabTo moves the focus with Tab to the control named name.
+func tabTo(t *testing.T, tt *ui.Tester, name string) {
+	t.Helper()
+	for range 100 {
+		if tt.Focused(name) {
+			return
+		}
+		tt.Key(0, ui.KeyTab)
+	}
+	t.Fatalf("Tab reaches no %q", name)
+}
+
 // settleMotion moves the Tester's clock a frame at a time until no frame
 // is asked for.
 func settleMotion(t *testing.T, tt *ui.Tester) {
@@ -391,15 +403,7 @@ func lyricsLinePlaysFrom(t *testing.T, view fullView) {
 
 	// Tab enters the lines at the first, "♪".
 	const coins = "Coins in my pocket, lights on the ceiling"
-	for range 100 {
-		if tt.Focused("♪") {
-			break
-		}
-		tt.Key(0, ui.KeyTab)
-	}
-	if !tt.Focused("♪") {
-		t.Fatal("Tab reaches no lyric line")
-	}
+	tabTo(t, tt, "♪")
 	tt.Key(0, ui.KeyDown)
 	if !tt.Focused(coins) {
 		t.Fatal("the arrows move to no line")
@@ -587,12 +591,7 @@ func lyricsComeBack(t *testing.T, view fullView) {
 	}
 
 	// End takes the focus to the last line, far below.
-	for range 100 {
-		if tt.Focused("♪") {
-			break
-		}
-		tt.Key(0, ui.KeyTab)
-	}
+	tabTo(t, tt, "♪")
 	tt.Key(0, ui.KeyEnd)
 	settleMotion(t, tt)
 	if !isAway() {
