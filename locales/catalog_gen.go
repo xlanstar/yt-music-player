@@ -910,6 +910,34 @@ func (msgs Messages) CloseCoverView() string {
 	return Catalog.Format(msgs.locale, "closeCoverView", nil)
 }
 
+// ShowLyricsView says "Show Lyrics view"
+// in the language the app shows.
+//
+// The Lyrics tab's button, and the player bar's Lyrics in a layout without
+// the panel: it shows the playing song's lyrics alone, large, filling the
+// window.
+func ShowLyricsView() string { return In(i18n.Locale()).ShowLyricsView() }
+
+// ShowLyricsView says "Show Lyrics view"
+// in the language of msgs.
+//
+// The Lyrics tab's button, and the player bar's Lyrics in a layout without
+// the panel: it shows the playing song's lyrics alone, large, filling the
+// window.
+func (msgs Messages) ShowLyricsView() string {
+	return Catalog.Format(msgs.locale, "showLyricsView", nil)
+}
+
+// CloseLyricsView says "Close Lyrics view"
+// in the language the app shows.
+func CloseLyricsView() string { return In(i18n.Locale()).CloseLyricsView() }
+
+// CloseLyricsView says "Close Lyrics view"
+// in the language of msgs.
+func (msgs Messages) CloseLyricsView() string {
+	return Catalog.Format(msgs.locale, "closeLyricsView", nil)
+}
+
 // Seek says "Seek"
 // in the language the app shows.
 func Seek() string { return In(i18n.Locale()).Seek() }

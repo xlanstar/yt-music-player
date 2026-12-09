@@ -80,6 +80,7 @@ var pageCases = []struct {
 		a.panel.tab = tabLyrics
 		a.enterFull(coverView, false)
 	}},
+	{"LyricsView", func(a *app) { a.enterFull(lyricsView, false) }},
 }
 
 // pageVisits are the pages a case visits before the one it measures, from

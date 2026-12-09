@@ -273,7 +273,7 @@ func TestCoverViewShortcuts(t *testing.T) {
 func TestCoverViewFocus(t *testing.T) {
 	a := idleApp(t)
 	tt := newTester(a)
-	a.full.opener.Focus()
+	a.full.openers[coverView].Focus()
 	frames(tt, 2)
 	if !tt.Focused("Now playing") {
 		t.Fatal("the cover took no focus")
@@ -290,13 +290,20 @@ func TestCoverViewFocus(t *testing.T) {
 	}
 }
 
-// The background takes the song's color as songs change, then draws no
-// more frames.
-func TestCoverViewTintEases(t *testing.T) {
+// The background of Cover view and Lyrics view takes the song's color as
+// songs change, then draws no more frames.
+func TestFullTintEases(t *testing.T) {
+	for _, view := range []fullView{coverView, lyricsView} {
+		t.Run([...]string{coverView: "cover", lyricsView: "lyrics"}[view], func(t *testing.T) { fullTintEases(t, view) })
+	}
+}
+
+func fullTintEases(t *testing.T, view fullView) {
 	a, q := testApp(t)
 	s := showApp(t, a, q)
 	tt := s.tt
-	enterCover(t, tt)
+	a.enterFull(view, false)
+	settleLoads(t, tt, a, q)
 	settleMotion(t, tt)
 	from := a.paints.full
 	// The queue's next song of another cover.

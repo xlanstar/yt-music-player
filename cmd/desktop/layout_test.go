@@ -33,27 +33,25 @@ func TestLayoutArrangements(t *testing.T) {
 		change         func(l *theme.Layout)
 		sidebar, panel theme.Side
 		isBarOnTop     bool
-		// Whether the player bar offers the panel.
-		hasLyrics bool
 	}{
-		{"Default", func(*theme.Layout) {}, theme.Left, theme.Right, false, true},
+		{"Default", func(*theme.Layout) {}, theme.Left, theme.Right, false},
 		{"Mirrored", func(l *theme.Layout) {
 			l.SidebarSide, l.PanelSide = theme.Right, theme.Left
-		}, theme.Right, theme.Left, false, true},
-		{"NoSidebar", func(l *theme.Layout) { l.SidebarSide = theme.Hidden }, theme.Hidden, theme.Right, false, true},
-		{"NoPanel", func(l *theme.Layout) { l.PanelSide = theme.Hidden }, theme.Left, theme.Hidden, false, false},
+		}, theme.Right, theme.Left, false},
+		{"NoSidebar", func(l *theme.Layout) { l.SidebarSide = theme.Hidden }, theme.Hidden, theme.Right, false},
+		{"NoPanel", func(l *theme.Layout) { l.PanelSide = theme.Hidden }, theme.Left, theme.Hidden, false},
 		{"Neither", func(l *theme.Layout) {
 			l.SidebarSide, l.PanelSide = theme.Hidden, theme.Hidden
-		}, theme.Hidden, theme.Hidden, false, false},
-		{"PlayerTop", func(l *theme.Layout) { l.PlayerBar = theme.Top }, theme.Left, theme.Right, true, true},
+		}, theme.Hidden, theme.Hidden, false},
+		{"PlayerTop", func(l *theme.Layout) { l.PlayerBar = theme.Top }, theme.Left, theme.Right, true},
 		{"MirroredTop", func(l *theme.Layout) {
 			l.SidebarSide, l.PanelSide, l.PlayerBar = theme.Right, theme.Left, theme.Top
-		}, theme.Right, theme.Left, true, true},
+		}, theme.Right, theme.Left, true},
 		// Normalized moves the panel off the sidebar's side.
 		{"SameSide", func(l *theme.Layout) {
 			l.SidebarSide, l.PanelSide = theme.Right, theme.Right
-		}, theme.Right, theme.Left, false, true},
-		{"Compact", func(l *theme.Layout) { l.Density = theme.Compact }, theme.Left, theme.Right, false, true},
+		}, theme.Right, theme.Left, false},
+		{"Compact", func(l *theme.Layout) { l.Density = theme.Compact }, theme.Left, theme.Right, false},
 	} {
 		for _, bar := range []struct {
 			name string
@@ -84,7 +82,8 @@ func TestLayoutArrangements(t *testing.T) {
 				case tc.panel == theme.Right && (!ok || hide.X < bell.X):
 					t.Errorf("panel at %v, main panel at %v, want it right", hide, bell)
 				}
-				// The player bar's Lyrics comes after its Show queue.
+				// The player bar's Lyrics, the panel's tab or Lyrics view,
+				// comes after its Show queue.
 				queue, hasLyrics := find(t, tt, "Show queue"), false
 				for _, info := range tt.AccessAll() {
 					if r := info.Bounds; info.Name == "Lyrics" && r.Y == queue.Y {
@@ -94,8 +93,8 @@ func TestLayoutArrangements(t *testing.T) {
 						}
 					}
 				}
-				if hasLyrics != tc.hasLyrics {
-					t.Errorf("Lyrics button shown %v, want %v", hasLyrics, tc.hasLyrics)
+				if !hasLyrics {
+					t.Error("no Lyrics button")
 				}
 				// The cover opens Cover view, with or without the panel.
 				if _, ok := tt.Find("Now playing"); !ok {

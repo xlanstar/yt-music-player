@@ -57,6 +57,8 @@ var frameBudgets = map[string]frameBudget{
 	// Home builds hidden behind it, keeping its state: Home's allocations.
 	"Cover":        {30, 1160, 1, 3790}, // 26 allocs, 1008 B, 3294 KB today.
 	"Cover/Lyrics": {30, 1160, 1, 3640}, // 26 allocs, 1008 B, 3161 KB today.
+	// Home/PanelHidden's: Home behind it, no panel.
+	"LyricsView": {25, 980, 1, 3460}, // 21 allocs, 848 B, 3002 KB today.
 }
 
 // frameRuns is how many steady frames a budget averages; they cost the same.
@@ -304,6 +306,10 @@ var idleCases = []struct {
 	// The next frame is due as the position shown turns 65 s.
 	{"Playing/unfocused", playingScreen(true, false), playingQuiet, false},
 	{"Cover/Playing/unfocused", inCover(playingScreen(true, false)), playingQuiet, false},
+	// Nothing shows the position: only the next line's start, at 62 s.
+	{"LyricsView/Playing/focused", inLyricsView(playingScreen(true, true)), playingQuiet, false},
+	{"LyricsView/Paused", inLyricsView(playingScreen(false, true)), playingQuiet, false},
+	{"LyricsView/Untimed/Playing", inLyricsView(untimedPlayingScreen), playingQuiet, false},
 }
 
 func TestBudgetIdleFrames(t *testing.T) {

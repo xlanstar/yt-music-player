@@ -1,0 +1,47 @@
+package main
+
+import (
+	"yt-music-player/locales"
+
+	"github.com/egoist/mygo/ui"
+)
+
+// Lyrics view's words are a lyricsViewRows-th of the window's height or a
+// lyricsViewColumns-th of its width, whichever is smaller, from Feature to
+// Display, and its lines at most lyricsMeasure words' sizes wide.
+const (
+	lyricsViewRows    = 24
+	lyricsViewColumns = 40
+	lyricsMeasure     = 24
+)
+
+// lyricsView shows the song playing's lyrics alone, as the Lyrics tab
+// does but scaled to the window: the line sung in the window's middle,
+// as the collapse bar's height pads the viewport's bottom too.
+func (a *app) lyricsView(c *ui.Context) {
+	w, h := c.Size()
+	ui.Column(c).Grow(1).MinWidth(0).Padding(0, 0, th.Layout.Header).Children(func() {
+		a.collapseBar(c, locales.CloseLyricsView())
+		a.lyricsViewport(c, &a.full.lyrics, "lyrics-view", lyricsViewLook(w, h))
+	})
+}
+
+// lyricsViewLook is Lyrics view's in a window w by h.
+func lyricsViewLook(w, h float32) lyricsLook {
+	l, ty := &th.Layout, &th.Type
+	size := min(max(min(w/lyricsViewColumns, h/lyricsViewRows), ty.Feature), ty.Display)
+	height := max(0, h-2*l.Gutter-2*l.Header)
+	look := lyricsLook{size: size, height: height, noteHeight: height}
+	look.inset = max(look.space(6), (w-2*l.Gutter-lyricsMeasure*size)/2)
+	return look
+}
+
+// lyricsViewButton enters Lyrics view, but while nothing plays; label
+// names it, which the tooltip says plainly.
+func (a *app) lyricsViewButton(c *ui.Context, key any, icon *ui.SVG, label string) {
+	opener := &a.full.openers[lyricsView]
+	opts := iconOpts{isDisabled: a.currentID() == "", tip: locales.ShowLyricsView()}
+	if iconButton(c, key, icon, label, btnChrome, opts).Bind(opener).Clicked() {
+		a.enterFull(lyricsView, opener.Focused(c))
+	}
+}

@@ -173,6 +173,30 @@ func TestProgressSteps(t *testing.T) {
 	}
 }
 
+// Unclocked, as in Lyrics view, only the next lyric line's start draws a
+// frame.
+func TestProgressStepsUnclocked(t *testing.T) {
+	playing := api.State{Playing: true, Current: "s", Duration: 200}
+	for _, tc := range []struct {
+		name     string
+		s        api.State
+		pos, cue float64
+		want     time.Duration
+	}{
+		{"no lyric line", playing, 30.25, 0, 0},
+		{"lyric line", playing, 30.25, 33.5, 3250*time.Millisecond + tickSlack},
+		{"lyric line paused", api.State{Current: "s", Duration: 200}, 30, 30.5, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var p progress
+			p.setClocked(false)
+			if got := p.nextFrame(&tc.s, tc.pos, tc.cue); got != tc.want {
+				t.Errorf("next frame in %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 // A State that comes while the seek bar is dragged leaves it under the
 // pointer; let go, it shows the daemon's position again.
 func TestDraggedSliderHolds(t *testing.T) {

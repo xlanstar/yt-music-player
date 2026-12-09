@@ -88,6 +88,8 @@
   "showQueue": "顯示待播清單",
   "showCoverView": "顯示封面檢視",
   "closeCoverView": "關閉封面檢視",
+  "showLyricsView": "顯示歌詞檢視",
+  "closeLyricsView": "關閉歌詞檢視",
   "seek": "播放進度",
   "seekValue": "{elapsed}，共 {length}",
   "queue": "待播清單",

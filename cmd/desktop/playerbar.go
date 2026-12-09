@@ -49,10 +49,10 @@ func (a *app) songZone(c *ui.Context, song catalog.Song, onTop bool) {
 	}
 	zone.Children(func() {
 		art := ui.ButtonBase(c.Key("np-art")).Radius(th.Radius.Small).Label(locales.NowPlaying()).
-			Tooltip(locales.ShowCoverView()).Cursor(ui.CursorPointer).KeepFocus().Disabled(song.ID == "").Bind(&a.full.opener)
+			Tooltip(locales.ShowCoverView()).Cursor(ui.CursorPointer).KeepFocus().Disabled(song.ID == "").Bind(&a.full.openers[coverView])
 		art.Children(func() { barArt(c, song.Art) })
 		if art.Clicked() {
-			a.enterFull(coverView, a.full.opener.Focused(c))
+			a.enterFull(coverView, a.full.openers[coverView].Focused(c))
 		}
 		ui.Column(c).Shrink(1).MinWidth(0).Gap(th.Space(1)).Children(func() {
 			ui.Text(c, song.Title).FontSize(th.Type.Title).FontWeight(600).SingleLine()
@@ -95,8 +95,12 @@ func (a *app) volumeZone(c *ui.Context, onTop bool) {
 			if th.Layout.PanelSide != theme.Hidden {
 				a.panelButton(c, "queue", icQueue, locales.ShowQueue(), tabQueue)
 				a.panelButton(c, "lyrics", icLyrics, locales.Lyrics(), tabLyrics)
-			} else if iconButton(c, "queue", icQueue, locales.ShowQueue(), btnChrome, iconOpts{isOn: a.onPath(pathQueue)}).Clicked() {
-				a.showQueue()
+			} else {
+				if iconButton(c, "queue", icQueue, locales.ShowQueue(), btnChrome, iconOpts{isOn: a.onPath(pathQueue)}).Clicked() {
+					a.showQueue()
+				}
+				// Without the panel, the lyrics fill the window.
+				a.lyricsViewButton(c, "lyrics", icLyrics, locales.Lyrics())
 			}
 			a.muteButton(c)
 		})

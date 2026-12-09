@@ -55,8 +55,8 @@ func TestLyricsTabFetches(t *testing.T) {
 }
 
 // lyricsTester shows a with the Lyrics tab, its lyrics loaded, on a
-// screen that counts builds; viewport is where the lines scroll, as the
-// last frame laid it out.
+// screen that counts builds; viewport is where the lines scroll, the
+// tab's or Lyrics view's, as the last frame laid it out.
 func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) {
 	t.Helper()
 	a.panel.isShown, a.panel.tab = true, tabLyrics
@@ -66,12 +66,47 @@ func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) 
 		s.builds++
 		y.runClient()
 		a.view(c)
-		*viewport = a.lyrics.scroll.Bounds(c)
+		st := &a.lyrics
+		if a.full.shown == lyricsView {
+			st = &a.full.lyrics
+		}
+		*viewport = st.scroll.Bounds(c)
 	}, 1360, 860)
 	s.tt.SetTitleBar(ui.TitleBar{Height: a.theme.Layout.TitleBar, Left: 78})
 	settleLoads(t, s.tt, a, q)
 	settleMotion(t, s.tt)
 	return s, viewport
+}
+
+// lyricsPlaces are where the lyrics show: the panel's Lyrics tab, beside
+// the pages, and Lyrics view.
+var lyricsPlaces = [...]struct {
+	name string
+	view fullView
+}{{"tab", pagesView}, {"view", lyricsView}}
+
+// forLyricsPlaces runs test in each of lyricsPlaces.
+func forLyricsPlaces(t *testing.T, test func(t *testing.T, view fullView)) {
+	for _, p := range lyricsPlaces {
+		t.Run(p.name, func(t *testing.T) { test(t, p.view) })
+	}
+}
+
+// showLyricsIn shows s's lyrics in view; Lyrics view with the panel
+// closed, so that it fetches the lyrics alone.
+func showLyricsIn(t *testing.T, s *screen, view fullView) {
+	t.Helper()
+	if view == pagesView {
+		return
+	}
+	s.a.panel.isShown = false
+	s.a.enterFull(view, false)
+	s.tt.Frame()
+	settleLoads(t, s.tt, s.a, s.q)
+	settleMotion(t, s.tt)
+	if _, ok := s.tt.Find("Close Lyrics view"); !ok {
+		t.Fatalf("no Lyrics view, texts %q", s.tt.Texts())
+	}
 }
 
 // settleMotion moves the Tester's clock a frame at a time until no frame
@@ -118,8 +153,10 @@ func wantSungCentered(t *testing.T, tt *ui.Tester, viewport *ui.Rect, line strin
 }
 
 // The line sung follows the position as it plays, with a frame of its own
-// as each starts, and as the user seeks.
-func TestLyricsFollowPlayback(t *testing.T) {
+// as each starts, and as the user seeks; in the tab as in Lyrics view.
+func TestLyricsFollowPlayback(t *testing.T) { forLyricsPlaces(t, lyricsFollowPlayback) }
+
+func lyricsFollowPlayback(t *testing.T, view fullView) {
 	a, q, e := playbackApp(t, &instantResolver{})
 	startPlaying(t, a, q, e)
 	// Unfocused, the position's steps are 5 s apart: the lines' frames
@@ -128,6 +165,7 @@ func TestLyricsFollowPlayback(t *testing.T) {
 	a.client.Seek(16)
 	settled(t, a)
 	s, viewport := lyricsTester(t, a, q)
+	showLyricsIn(t, s, view)
 	tt := s.tt
 	wantSungCentered(t, tt, viewport, "Coins in my pocket, lights on the ceiling")
 
@@ -147,10 +185,10 @@ func TestLyricsFollowPlayback(t *testing.T) {
 
 // Each line's start draws a frame, then the lines' motion until it
 // settles, and nothing more until the next; paused, nothing at all; in
-// Cover view as beside the pages.
+// Cover view and Lyrics view as beside the pages.
 func TestLyricsFramesSettle(t *testing.T) {
-	for _, view := range []fullView{pagesView, coverView} {
-		t.Run([...]string{"pages", "cover"}[view], func(t *testing.T) { lyricsFramesSettle(t, view) })
+	for _, view := range []fullView{pagesView, coverView, lyricsView} {
+		t.Run([...]string{"pages", "cover", "lyrics"}[view], func(t *testing.T) { lyricsFramesSettle(t, view) })
 	}
 }
 
@@ -300,13 +338,16 @@ func wantInkCentered(t *testing.T, tt *ui.Tester, r ui.Rect, viewport *ui.Rect) 
 }
 
 // Each lyric line is centered across, every line of one that wraps too,
-// timed or not.
-func TestLyricsWrapCentered(t *testing.T) {
+// timed or not, in the tab as in Lyrics view.
+func TestLyricsWrapCentered(t *testing.T) { forLyricsPlaces(t, lyricsWrapCentered) }
+
+func lyricsWrapCentered(t *testing.T, view fullView) {
 	for _, isTimed := range []bool{true, false} {
 		t.Run("timed "+strconv.FormatBool(isTimed), func(t *testing.T) {
 			a, q := sourceApp(t, longLyricsSource{catalog.NewPlaceholderSource(0), isTimed})
 			q.ytmd.until(t, "fetched the account", func() bool { return !a.session.IsBusy() })
 			s, viewport := lyricsTester(t, a, q)
+			showLyricsIn(t, s, view)
 			r := find(t, s.tt, longLyric)
 			if got, want := r.X+r.W/2, viewport.X+viewport.W/2; math.Abs(float64(got-want)) > 1 {
 				t.Errorf("the text (%v) centered at %v, the viewport's (%v) at %v", r, got, *viewport, want)
@@ -317,19 +358,25 @@ func TestLyricsWrapCentered(t *testing.T) {
 }
 
 // Before the first line starts, it waits in the middle, not sung.
-func TestLyricsBeforeTheFirstLine(t *testing.T) {
+func TestLyricsBeforeTheFirstLine(t *testing.T) { forLyricsPlaces(t, lyricsBeforeTheFirstLine) }
+
+func lyricsBeforeTheFirstLine(t *testing.T, view fullView) {
 	a, q := sourceApp(t, lateLyricsSource{catalog.NewPlaceholderSource(0)})
 	q.ytmd.until(t, "fetched the account", func() bool { return !a.session.IsBusy() })
 	s, viewport := lyricsTester(t, a, q)
+	showLyricsIn(t, s, view)
 	wantSung(t, s.tt, "")
 	wantCentered(t, find(t, s.tt, "First light"), viewport)
 }
 
 // A line clicked, or chosen from the keys, plays from its start; screen
-// readers say so.
-func TestLyricsLinePlaysFrom(t *testing.T) {
+// readers say so. Lyrics view stays.
+func TestLyricsLinePlaysFrom(t *testing.T) { forLyricsPlaces(t, lyricsLinePlaysFrom) }
+
+func lyricsLinePlaysFrom(t *testing.T, view fullView) {
 	a := idleApp(t)
 	s, _ := lyricsTester(t, a, ytmdOf(a).q)
+	showLyricsIn(t, s, view)
 	tt := s.tt
 	const neon = "Neon on your face like a slow-motion sunrise"
 	if info, ok := tt.Access(neon); !ok || info.Role != ui.RoleButton || info.Description != "Play from 0:23" {
@@ -361,13 +408,22 @@ func TestLyricsLinePlaysFrom(t *testing.T) {
 	if st := state(t, a); st.Position != 14.2 {
 		t.Errorf("Enter on a line, at %v, want 14.2", st.Position)
 	}
+	if a.full.shown != view {
+		t.Errorf("a line played from, %v shows, not %v", a.full.shown, view)
+	}
 }
 
 // Lyrics that failed show Retry; untimed ones are words alone, none sung
-// nor played from.
-func TestLyricsFailedThenUntimed(t *testing.T) {
+// nor played from; in the tab as in Lyrics view, with the panel closed.
+func TestLyricsFailedThenUntimed(t *testing.T) { forLyricsPlaces(t, lyricsFailedThenUntimed) }
+
+func lyricsFailedThenUntimed(t *testing.T, view fullView) {
 	src, a, q := scriptedApp(t)
-	a.panel.isShown, a.panel.tab = true, tabLyrics
+	if view == pagesView {
+		a.panel.isShown, a.panel.tab = true, tabLyrics
+	} else {
+		a.enterFull(view, false)
+	}
 	tt := newTester(a)
 	id := a.currentID()
 	answer(t, tt, q, src.Next(t, tt.Frame, "lyrics", id), reply{Err: errors.New("network is down")})
@@ -379,6 +435,9 @@ func TestLyricsFailedThenUntimed(t *testing.T) {
 	words := catalog.Lyrics{Source: "Source: Somebody", Lines: []catalog.LyricLine{{Text: "Words alone"}, {Text: "Untimed"}}}
 	answer(t, tt, q, c, reply{Lyrics: words})
 	wantTexts(t, tt, "Words alone", "Untimed", "Source: Somebody")
+	if a.full.shown != view {
+		t.Errorf("%v shows, not %v", a.full.shown, view)
+	}
 	if info, ok := tt.Access("Words alone"); !ok || info.Role == ui.RoleButton {
 		t.Errorf("an untimed line reads %+v", info)
 	}
@@ -418,13 +477,16 @@ func wantTop(t *testing.T, tt *ui.Tester, viewport *ui.Rect, first string) {
 
 // A song's lyrics, fetched or kept, show at once: timed centered on the
 // line sung, untimed from their top, wherever the last song's were
-// scrolled.
-func TestLyricsSongChanges(t *testing.T) {
+// scrolled; in the tab as in Lyrics view, which fetches them alone.
+func TestLyricsSongChanges(t *testing.T) { forLyricsPlaces(t, lyricsSongChanges) }
+
+func lyricsSongChanges(t *testing.T, view fullView) {
 	a, q := sourceApp(t, queueLyricsSource{catalog.NewPlaceholderSource(0)})
 	q.ytmd.until(t, "fetched the account", func() bool { return !a.session.IsBusy() })
 	a.client.Seek(1)
 	settled(t, a)
 	s, viewport := lyricsTester(t, a, q)
+	showLyricsIn(t, s, view)
 	tt := s.tt
 	wantSungCentered(t, tt, viewport, "♪")
 	step := func(move func()) {
@@ -461,12 +523,16 @@ func TestLyricsSongChanges(t *testing.T) {
 
 // Moved away by a scroll or the keys, the line sung glides back to the
 // middle lyricsResume after the user last moved it, at the next line, or
-// as it is clicked; then no frame comes until the next.
-func TestLyricsComeBack(t *testing.T) {
+// as it is clicked; then no frame comes until the next. In the tab as in
+// Lyrics view.
+func TestLyricsComeBack(t *testing.T) { forLyricsPlaces(t, lyricsComeBack) }
+
+func lyricsComeBack(t *testing.T, view fullView) {
 	a := idleApp(t)
 	a.client.Seek(25)
 	settled(t, a)
 	s, viewport := lyricsTester(t, a, ytmdOf(a).q)
+	showLyricsIn(t, s, view)
 	tt := s.tt
 	const neon, every = "Neon on your face like a slow-motion sunrise", "Every game over felt like a new life"
 	isAway := func() bool {

@@ -14,6 +14,7 @@ type fullView uint8
 const (
 	pagesView fullView = iota
 	coverView
+	lyricsView
 	fullViewCount
 )
 
@@ -23,13 +24,17 @@ type fullViews struct {
 	back  [fullViewCount]fullView
 	shown fullView
 	// hadFocus tells that the keyboard focus was in the view shown, as the
-	// last build left it: back to the pages, it goes to opener, the player
-	// bar's cover.
+	// last build left it: leaving, it goes back to the opener of the view
+	// entered from the one shown again.
 	hadFocus bool
 	// loc is the pages' location as the view shown was entered.
 	loc string
+	// openers are, by view, the control that enters it.
+	openers [fullViewCount]ui.Handle
 	// root is the view shown's, collapse its collapseBar's button.
-	opener, root, collapse ui.Handle
+	root, collapse ui.Handle
+	// lyrics is Lyrics view's, centered apart from the Lyrics tab's.
+	lyrics lyricsState
 }
 
 // enterFull shows view to over the pages where they are; isFocused tells
@@ -62,9 +67,13 @@ func (v *fullViews) show(to fullView) {
 	if v.shown == pagesView {
 		return
 	}
+	entered := v.shown
+	for v.back[entered] != to {
+		entered = v.back[entered]
+	}
 	v.shown = to
-	if to == pagesView && v.hadFocus {
-		v.opener.Focus()
+	if v.hadFocus {
+		v.openers[entered].Focus()
 	}
 }
 
@@ -90,8 +99,11 @@ func (a *app) fullScreen(c *ui.Context) {
 	// take it; from nowhere, the window's shortcut does (shortcuts).
 	root.OnShortcut(0, ui.KeyEscape, a.actions.leaveFull)
 	root.Children(func() {
-		if a.full.shown == coverView {
+		switch a.full.shown {
+		case coverView:
 			a.coverView(c)
+		case lyricsView:
+			a.lyricsView(c)
 		}
 	})
 }

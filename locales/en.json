@@ -122,6 +122,9 @@
   "showCoverView": "Show Cover view",
   "@showCoverView": { "description": "The player bar's cover: it shows the playing song's cover large, filling the window, with the player's controls." },
   "closeCoverView": "Close Cover view",
+  "showLyricsView": "Show Lyrics view",
+  "@showLyricsView": { "description": "The Lyrics tab's button, and the player bar's Lyrics in a layout without the panel: it shows the playing song's lyrics alone, large, filling the window." },
+  "closeLyricsView": "Close Lyrics view",
   "seek": "Seek",
   "seekValue": "{elapsed} of {length}",
   "@seekValue": {

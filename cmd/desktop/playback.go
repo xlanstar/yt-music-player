@@ -30,21 +30,25 @@ const (
 // step turns, never while hidden, paused or waiting for the song. Song
 // changes and seeks come as States, each a build of its own.
 type progress struct {
-	// isHidden: minimized or hidden.
-	isBlurred, isHidden bool
+	// isHidden: minimized or hidden. isUnclocked: nothing shows the
+	// position (Lyrics view), only the lyric lines.
+	isBlurred, isHidden, isUnclocked bool
 }
 
 func (p *progress) setFocused(focused bool) { p.isBlurred = !focused }
 
 func (p *progress) setShown(shown bool) { p.isHidden = !shown }
 
+func (p *progress) setClocked(clocked bool) { p.isUnclocked = !clocked }
+
 // isWatched reports whether the window is focused and shown: only then are
 // animations that follow the song worth their frames.
 func (p *progress) isWatched() bool { return !p.isBlurred && !p.isHidden }
 
 // nextFrame returns how long after a frame showing pos of s the next one
-// is due, or 0 when none is: as the step turns, or at cue seconds into
-// the song (the next lyric line's start; 0 none), whichever comes first.
+// is due, or 0 when none is: as the step turns, unless unclocked, or at
+// cue seconds into the song (the next lyric line's start; 0 none),
+// whichever comes first.
 func (p *progress) nextFrame(s *api.State, pos, cue float64) time.Duration {
 	isMoving := s.Playing && !s.Waiting && s.Current != ""
 	isEnded := s.Duration > 0 && pos >= s.Duration
@@ -55,9 +59,15 @@ func (p *progress) nextFrame(s *api.State, pos, cue float64) time.Duration {
 	if p.isBlurred {
 		step = blurredStep
 	}
-	next := (math.Floor(pos/step)+1)*step - pos
+	next := math.Inf(1)
+	if !p.isUnclocked {
+		next = (math.Floor(pos/step)+1)*step - pos
+	}
 	if cue > pos {
 		next = min(next, cue-pos)
+	}
+	if math.IsInf(next, 1) {
+		return 0
 	}
 	return time.Duration(next*float64(time.Second)) + tickSlack
 }
@@ -67,6 +77,7 @@ func (p *progress) nextFrame(s *api.State, pos, cue float64) time.Duration {
 func (a *app) syncPlayback(c *ui.Context) {
 	st := a.mirror.State()
 	pos := a.position(c)
+	a.progress.setClocked(a.full.shown != lyricsView)
 	if next := a.progress.nextFrame(&st, pos, a.nextLyricStart(c, pos)); next > 0 {
 		c.After(next)
 	}

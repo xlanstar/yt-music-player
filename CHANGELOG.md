@@ -9,6 +9,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - On Linux, RPM packages for Fedora and others (`sudo dnf install ./YT-Music-Player-X.Y.Z-linux-amd64.rpm`); on Windows, `winget install xlanstar.YTMusicPlayer`.
 - The Lyrics tab shows the playing song's lyrics from YouTube Music, in time with it: each line centered, the one sung lights up in the middle, and clicking a line plays from there.
 - Cover view: click the cover in the player bar to fill the window with the playing song's cover, tinted by its colors, with its controls under it and Up next and Lyrics on the right. Esc, the arrow at the top-left or the cover again goes back.
+- Lyrics view: the expand button beside the Lyrics tab's song fills the window with the lyrics alone, large, in time, over the cover's colors; in a layout without the panel, the player bar's Lyrics opens it. Esc or the arrow at the top-left goes back.
 
 ### Changed
 
