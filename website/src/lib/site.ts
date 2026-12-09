@@ -60,6 +60,7 @@ export function systems(v = version): System[] {
       id: "windows",
       name: "Windows",
       requires: "Windows 10 or later, x64 or Arm",
+      command: "winget install xlanstar.YTMusicPlayer",
       downloads: [
         { label: "x64", file: file("windows-amd64-setup.exe") },
         { label: "Arm", file: file("windows-arm64-setup.exe") },

@@ -49,6 +49,7 @@ test("the Hero offers the visitor's system", async ({ browser }) => {
   await page.goto("/");
   const download = page.getByRole("link", { name: "Download for Windows" });
   await expect(download).toHaveAttribute("href", downloadUrl(windows.downloads[0]!.file, version));
+  await expect(download.locator("xpath=..").getByText(windows.command!)).toBeVisible();
   await context.close();
 });
 
