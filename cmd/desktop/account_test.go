@@ -199,7 +199,6 @@ func TestSignInWithoutWebView(t *testing.T) {
 	window := fakeSignInWindow(a)
 	window.err = errNoWebView
 	click(t, tt, "Sign in")
-	tt.Frame()
 	if !tt.HasText(locales.NoticeSignInFailed()) || !tt.HasText(signInError(errNoWebView)) {
 		t.Errorf("not told, texts %q", tt.Texts())
 	}

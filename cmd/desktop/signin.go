@@ -51,6 +51,10 @@ func (a *app) signInButton(c *ui.Context, key string, size pillSize) ui.Element 
 	b := pill(c, key, nil, label, pillOpts{style: pillLight, size: size, isDisabled: busy})
 	if b.Clicked() {
 		a.openSignIn()
+		// The toasts telling why it failed are built already.
+		if a.signIn.err != nil {
+			c.Invalidate()
+		}
 	}
 	return b
 }
