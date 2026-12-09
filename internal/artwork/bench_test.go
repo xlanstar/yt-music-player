@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"sync"
 	"testing"
+	"time"
+	"yt-music-player/internal/arturl"
 	"yt-music-player/internal/budget"
 )
 
@@ -32,9 +34,9 @@ var (
 // coverPx is the largest decoded cover: a 168 DIP card at 2×.
 const coverPx = 352
 
-// coverSizes are what servers send: YouTube Music's largest covers, and
-// a playlist's header image.
-var coverSizes = []int{544, 1200}
+// coverSizes are what servers send: a card's cover, sized as asked,
+// YouTube Music's largest covers, and a playlist's header image.
+var coverSizes = []int{coverPx, 544, 1200}
 
 // benchCover is a deterministic n px square with what makes a photo costly
 // to code and scale: gradients, shapes and grain.
@@ -151,6 +153,7 @@ var decodeCases = []struct {
 	// 187 allocs, 1.79 MB today; most allocs are the PNG decoder's.
 	{"png/544", coverPx, budget.Cost{Allocs: 216, Bytes: 2.06e6}},
 	{"png/1200", coverPx, budget.Cost{Allocs: 666, Bytes: 7.39e6}}, // 579 allocs, 6.43 MB today.
+	{"webp/352", coverPx, budget.Cost{Allocs: 25, Bytes: 826e3}},   // 21 allocs, 718 KB today: as asked, unscaled.
 	{"webp/544", coverPx, budget.Cost{Allocs: 29, Bytes: 1.2e6}},   // 25 allocs, 1.05 MB today.
 	{"webp/1200", coverPx, budget.Cost{Allocs: 29, Bytes: 3.38e6}}, // 25 allocs, 2.94 MB today.
 }
@@ -409,6 +412,43 @@ func BenchmarkPrune(b *testing.B) {
 			d.prune()
 		}
 	})
+}
+
+// revisitCovers is a page of covers, as a Library grid shows.
+const revisitCovers = 20
+
+// revisitingLoader makes a Loader whose disk holds a page of covers that
+// memory, of 1 byte, keeps only while they show; revisit shows them again,
+// two frames on, and waits for them to load.
+func revisitingLoader(tb testing.TB) (revisit func()) {
+	tb.Helper()
+	l := offlineLoader(tb, 1)
+	l.disk = &disk{dir: tb.TempDir(), maxBytes: defaultDiskBytes}
+	urls := make([]string, revisitCovers)
+	for i := range urls {
+		urls[i] = coverURL(i)
+		l.disk.put(arturl.Sized(urls[i], coverPx, arturl.WebP), benchFile()["webp/352"])
+	}
+	return func() {
+		l.NextFrame()
+		l.NextFrame()
+		for _, u := range urls {
+			l.Get(u, coverPx)
+		}
+		for l.IsBusy() {
+			time.Sleep(20 * time.Microsecond)
+		}
+	}
+}
+
+// BenchmarkRevisit is going back to a page whose covers memory evicted:
+// each read from disk and decoded again on the workers, off the UI thread.
+func BenchmarkRevisit(b *testing.B) {
+	revisit := revisitingLoader(b)
+	b.ReportAllocs()
+	for b.Loop() {
+		revisit()
+	}
 }
 
 // sharingLoader makes a Loader whose download of u has finished.

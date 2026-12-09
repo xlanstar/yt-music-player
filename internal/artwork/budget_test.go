@@ -113,3 +113,9 @@ func TestBudgetLoad(t *testing.T) {
 	// read into one buffer of its Content-Length.
 	budget.Within(t, budget.Cost{Allocs: 37, Bytes: 1.27e6}, 5, func() { sinkImage, sinkErr = l.load(k) })
 }
+
+func TestBudgetRevisit(t *testing.T) {
+	revisit := revisitingLoader(t)
+	// 684 allocs, 14.8 MB today: 20 decodes of 718 KB, and the files.
+	budget.Within(t, budget.Cost{Allocs: 790, Bytes: 17.0e6}, 5, revisit)
+}
