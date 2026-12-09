@@ -12,9 +12,9 @@ import (
 type fullView uint8
 
 const (
-	pagesView fullView = iota
-	coverView
-	lyricsView
+	fullPages fullView = iota
+	fullCover
+	fullLyrics
 	fullViewCount
 )
 
@@ -61,10 +61,10 @@ func (v *fullViews) enter(to fullView, isFocused bool) {
 func (v *fullViews) leave() { v.show(v.back[v.shown]) }
 
 // close shows the pages, from any view.
-func (v *fullViews) close() { v.show(pagesView) }
+func (v *fullViews) close() { v.show(fullPages) }
 
 func (v *fullViews) show(to fullView) {
-	if v.shown == pagesView {
+	if v.shown == fullPages {
 		return
 	}
 	entered := v.shown
@@ -78,7 +78,7 @@ func (v *fullViews) show(to fullView) {
 }
 
 // isFull reports whether a view of the song playing hides the pages.
-func (v *fullViews) isFull() bool { return v.shown != pagesView }
+func (v *fullViews) isFull() bool { return v.shown != fullPages }
 
 // syncFull leaves the full views once nothing plays, as they show the
 // song, or once the pages move, as by Back's keys, to show where.
@@ -100,9 +100,9 @@ func (a *app) fullScreen(c *ui.Context) {
 	root.OnShortcut(0, ui.KeyEscape, a.actions.leaveFull)
 	root.Children(func() {
 		switch a.full.shown {
-		case coverView:
+		case fullCover:
 			a.coverView(c)
-		case lyricsView:
+		case fullLyrics:
 			a.lyricsView(c)
 		}
 	})

@@ -74,7 +74,7 @@ func (a *app) syncLyrics(c *ui.Context) {
 
 // lyricsShown reports whether the Lyrics tab or Lyrics view shows.
 func (a *app) lyricsShown(c *ui.Context) bool {
-	return a.lyricsTabShown(c) || a.full.shown == lyricsView
+	return a.lyricsTabShown(c) || a.full.shown == fullLyrics
 }
 
 // lyricsTabShown reports whether the panel shows the Lyrics tab.

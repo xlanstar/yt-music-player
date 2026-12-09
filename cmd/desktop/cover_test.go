@@ -273,7 +273,7 @@ func TestCoverViewShortcuts(t *testing.T) {
 func TestCoverViewFocus(t *testing.T) {
 	a := idleApp(t)
 	tt := newTester(a)
-	a.full.openers[coverView].Focus()
+	a.full.openers[fullCover].Focus()
 	frames(tt, 2)
 	if !tt.Focused("Now playing") {
 		t.Fatal("the cover took no focus")
@@ -293,8 +293,8 @@ func TestCoverViewFocus(t *testing.T) {
 // The background of Cover view and Lyrics view takes the song's color as
 // songs change, then draws no more frames.
 func TestFullTintEases(t *testing.T) {
-	for _, view := range []fullView{coverView, lyricsView} {
-		t.Run([...]string{coverView: "cover", lyricsView: "lyrics"}[view], func(t *testing.T) { fullTintEases(t, view) })
+	for _, view := range []fullView{fullCover, fullLyrics} {
+		t.Run([...]string{fullCover: "cover", fullLyrics: "lyrics"}[view], func(t *testing.T) { fullTintEases(t, view) })
 	}
 }
 

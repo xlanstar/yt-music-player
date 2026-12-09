@@ -67,7 +67,7 @@ func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) 
 		y.runClient()
 		a.view(c)
 		st := &a.lyrics
-		if a.full.shown == lyricsView {
+		if a.full.shown == fullLyrics {
 			st = &a.full.lyrics
 		}
 		*viewport = st.scroll.Bounds(c)
@@ -83,7 +83,7 @@ func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) 
 var lyricsPlaces = [...]struct {
 	name string
 	view fullView
-}{{"tab", pagesView}, {"view", lyricsView}}
+}{{"tab", fullPages}, {"view", fullLyrics}}
 
 // forLyricsPlaces runs test in each of lyricsPlaces.
 func forLyricsPlaces(t *testing.T, test func(t *testing.T, view fullView)) {
@@ -96,7 +96,7 @@ func forLyricsPlaces(t *testing.T, test func(t *testing.T, view fullView)) {
 // closed, so that it fetches the lyrics alone.
 func showLyricsIn(t *testing.T, s *screen, view fullView) {
 	t.Helper()
-	if view == pagesView {
+	if view == fullPages {
 		return
 	}
 	s.a.panel.isShown = false
@@ -187,7 +187,7 @@ func lyricsFollowPlayback(t *testing.T, view fullView) {
 // settles, and nothing more until the next; paused, nothing at all; in
 // Cover view and Lyrics view as beside the pages.
 func TestLyricsFramesSettle(t *testing.T) {
-	for _, view := range []fullView{pagesView, coverView, lyricsView} {
+	for _, view := range []fullView{fullPages, fullCover, fullLyrics} {
 		t.Run([...]string{"pages", "cover", "lyrics"}[view], func(t *testing.T) { lyricsFramesSettle(t, view) })
 	}
 }
@@ -419,7 +419,7 @@ func TestLyricsFailedThenUntimed(t *testing.T) { forLyricsPlaces(t, lyricsFailed
 
 func lyricsFailedThenUntimed(t *testing.T, view fullView) {
 	src, a, q := scriptedApp(t)
-	if view == pagesView {
+	if view == fullPages {
 		a.panel.isShown, a.panel.tab = true, tabLyrics
 	} else {
 		a.enterFull(view, false)

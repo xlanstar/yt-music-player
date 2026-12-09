@@ -269,7 +269,7 @@ func onLyricsTab(show func(testing.TB) *screen) func(testing.TB) *screen {
 func inCover(show func(testing.TB) *screen) func(testing.TB) *screen {
 	return func(tb testing.TB) *screen {
 		s := show(tb)
-		s.a.enterFull(coverView, false)
+		s.a.enterFull(fullCover, false)
 		settleLoads(tb, s.tt, s.a, s.q)
 		return s
 	}

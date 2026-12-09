@@ -39,9 +39,9 @@ func lyricsViewLook(w, h float32) lyricsLook {
 // lyricsViewButton enters Lyrics view, but while nothing plays; label
 // names it, which the tooltip says plainly.
 func (a *app) lyricsViewButton(c *ui.Context, key any, icon *ui.SVG, label string) {
-	opener := &a.full.openers[lyricsView]
+	opener := &a.full.openers[fullLyrics]
 	opts := iconOpts{isDisabled: a.currentID() == "", tip: locales.ShowLyricsView()}
 	if iconButton(c, key, icon, label, btnChrome, opts).Bind(opener).Clicked() {
-		a.enterFull(lyricsView, opener.Focused(c))
+		a.enterFull(fullLyrics, opener.Focused(c))
 	}
 }

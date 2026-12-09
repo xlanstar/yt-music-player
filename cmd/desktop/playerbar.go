@@ -49,10 +49,10 @@ func (a *app) songZone(c *ui.Context, song catalog.Song, onTop bool) {
 	}
 	zone.Children(func() {
 		art := ui.ButtonBase(c.Key("np-art")).Radius(th.Radius.Small).Label(locales.NowPlaying()).
-			Tooltip(locales.ShowCoverView()).Cursor(ui.CursorPointer).KeepFocus().Disabled(song.ID == "").Bind(&a.full.openers[coverView])
+			Tooltip(locales.ShowCoverView()).Cursor(ui.CursorPointer).KeepFocus().Disabled(song.ID == "").Bind(&a.full.openers[fullCover])
 		art.Children(func() { barArt(c, song.Art) })
 		if art.Clicked() {
-			a.enterFull(coverView, a.full.openers[coverView].Focused(c))
+			a.enterFull(fullCover, a.full.openers[fullCover].Focused(c))
 		}
 		ui.Column(c).Shrink(1).MinWidth(0).Gap(th.Space(1)).Children(func() {
 			ui.Text(c, song.Title).FontSize(th.Type.Title).FontWeight(600).SingleLine()

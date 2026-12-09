@@ -383,9 +383,9 @@ func (a *app) panelHeight(c *ui.Context) float32 {
 // layout and the panel's toggle say.
 func (a *app) panelShown(c *ui.Context) bool {
 	switch a.full.shown {
-	case pagesView:
+	case fullPages:
 		return a.panel.isShown && th.Layout.PanelSide != theme.Hidden
-	case coverView:
+	case fullCover:
 		w, _ := c.Size()
 		return coverHasPanel(w)
 	}

@@ -40,7 +40,7 @@ func wantLyricsAlone(t *testing.T, tt *ui.Tester, a *app) {
 // view, shows the lyrics alone; Esc or the collapse button go back where
 // it was entered from, the pages scrolled where they were.
 func TestLyricsViewEntersAndLeaves(t *testing.T) {
-	for _, from := range []fullView{pagesView, coverView} {
+	for _, from := range []fullView{fullPages, fullCover} {
 		for _, leave := range []string{"Esc", "collapse"} {
 			t.Run([...]string{"pages", "cover"}[from]+"/"+leave, func(t *testing.T) {
 				a := idleApp(t)
@@ -53,7 +53,7 @@ func TestLyricsViewEntersAndLeaves(t *testing.T) {
 				tt.Scroll(main.X+300, main.Y+300, 0, 200)
 				frames(tt, 2)
 				before := find(t, tt, title)
-				if from == coverView {
+				if from == fullCover {
 					enterCover(t, tt)
 				}
 
@@ -69,7 +69,7 @@ func TestLyricsViewEntersAndLeaves(t *testing.T) {
 				if _, ok := tt.Find("Close Lyrics view"); ok {
 					t.Fatal("Lyrics view stays")
 				}
-				if from == coverView {
+				if from == fullCover {
 					find(t, tt, "Close Cover view")
 					tt.Key(0, ui.KeyEscape)
 					frames(tt, 2)
@@ -149,7 +149,7 @@ func TestLyricsViewScales(t *testing.T) {
 	a.client.Seek(15)
 	settled(t, a)
 	s, viewport := lyricsTester(t, a, q)
-	showLyricsIn(t, s, lyricsView)
+	showLyricsIn(t, s, fullLyrics)
 	tt := s.tt
 	var last float32
 	for _, size := range [][2]int{{1040, 680}, {1360, 860}, {1800, 1100}, {2400, 1500}} {
@@ -181,7 +181,7 @@ func TestLyricsViewNote(t *testing.T) {
 	// The queue's next song has no lyrics.
 	a.client.Next()
 	settled(t, a)
-	a.enterFull(lyricsView, false)
+	a.enterFull(fullLyrics, false)
 	settleLoads(t, tt, a, ytmdOf(a).q)
 	note := find(t, tt, "Lyrics aren't available for this song")
 	const h = 860
@@ -223,7 +223,7 @@ func TestLyricsViewFocus(t *testing.T) {
 	tt := newTester(a)
 	enter := func() {
 		t.Helper()
-		a.full.openers[lyricsView].Focus()
+		a.full.openers[fullLyrics].Focus()
 		frames(tt, 2)
 		if !tt.Focused("Show Lyrics view") {
 			t.Fatal("the button took no focus")
@@ -245,7 +245,7 @@ func TestLyricsViewFocus(t *testing.T) {
 	enter()
 	leave("Show Lyrics view")
 
-	a.full.openers[coverView].Focus()
+	a.full.openers[fullCover].Focus()
 	frames(tt, 2)
 	tt.Key(0, ui.KeyEnter)
 	frames(tt, 2)
@@ -268,7 +268,7 @@ func TestLyricsViewFocus(t *testing.T) {
 func inLyricsView(show func(testing.TB) *screen) func(testing.TB) *screen {
 	return func(tb testing.TB) *screen {
 		s := show(tb)
-		s.a.enterFull(lyricsView, false)
+		s.a.enterFull(fullLyrics, false)
 		settleLoads(tb, s.tt, s.a, s.q)
 		return s
 	}
