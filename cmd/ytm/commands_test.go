@@ -126,7 +126,7 @@ const helpText = `Control YT Music Player from the terminal. Commands:
   ytm next | prev                       Skip to the next or the previous song
   ytm seek <sec|+sec|-sec>              Go to a time in the song, or forward or back by seconds
   ytm volume <0-100|+n|-n>              Set the volume, or turn it up or down
-  ytm login                             Sign in with a Cookie header, pasted or piped in
+  ytm login                             Sign in through the app’s window, or with a session’s cookies piped in
   ytm logout                            Sign out
   ytm daemon start|stop|restart|status  Start, stop or restart the background player
   ytm autostart on|off|status           Start the background player when you log in, or not

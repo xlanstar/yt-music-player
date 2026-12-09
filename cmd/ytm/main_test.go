@@ -26,6 +26,9 @@ var logSink syncBuffer
 func TestMain(m *testing.M) {
 	// Only main sets the level: tests would otherwise log every failure
 	// they provoke.
+	if out, ok := os.LookupEnv(fakeDesktopEnv); ok {
+		os.Exit(fakeDesktop(out))
+	}
 	zerolog.SetGlobalLevel(zerolog.Disabled)
 	logTo(&logSink)
 	os.Exit(leakcheck.Run(m))
@@ -312,7 +315,9 @@ func newWorld(running *daemon, next ...*daemon) *world {
 		stdout:     w.stdout,
 		stderr:     w.stderr,
 		isTerminal: func() bool { return false },
-		rawInput:   func() (func(), error) { return nil, errors.New("not a terminal") },
+		signInWindow: func(context.Context) (string, error) {
+			return "", errors.New("no sign-in window in tests")
+		},
 		paths:      ipc.Paths{Socket: "ytmd.sock", Logs: filepath.Join("cache", "logs")},
 		dialer:     w.dialer,
 		findDaemon: func() (string, error) { return daemonPath, nil },

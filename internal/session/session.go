@@ -639,8 +639,8 @@ func (s *Session) clearLibrary() {
 	}
 }
 
-// SignIn has the daemon sign in with credentials, as pasted, canceling a
-// sign-in in flight; the caller should forget them. The result comes as a
+// SignIn has the daemon sign in with credentials, the sign-in window's or
+// as pasted, canceling a sign-in in flight; the caller should forget them. The result comes as a
 // SignedIn or SignInError notice.
 func (s *Session) SignIn(credentials string) {
 	if api.CleanCredentials(credentials) == "" {
@@ -661,9 +661,13 @@ func (s *Session) finishSignIn(seq uint64, user catalog.Account, err error) {
 	}
 	switch {
 	case err != nil && isLatest:
-		s.notify(failed(notice.KindSignInError, notice.SignInFailed, err))
+		n := failed(notice.KindSignInError, notice.SignInFailed, err)
+		n.Topic = notice.TopicSignIn
+		s.notify(n)
 	case err == nil:
-		s.notify(notice.Notice{Kind: notice.KindSignedIn, Title: notice.SignedInAs, Args: []string{user.Name}})
+		s.notify(notice.Notice{
+			Kind: notice.KindSignedIn, Title: notice.SignedInAs, Args: []string{user.Name}, Topic: notice.TopicSignIn,
+		})
 	}
 }
 

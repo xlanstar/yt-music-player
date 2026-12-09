@@ -4,6 +4,7 @@ package main
 import (
 	"os"
 	"runtime"
+	"slices"
 	"yt-music-player/internal/ipc"
 	"yt-music-player/internal/logfile"
 	"yt-music-player/internal/quiet"
@@ -43,6 +44,9 @@ func main() {
 	zerolog.SetGlobalLevel(level)
 	if err != nil {
 		log.Warn().Err(err).Msg("YT_LOG")
+	}
+	if slices.Contains(os.Args[1:], signInArg) {
+		os.Exit(runSignIn())
 	}
 	d, err := systemYtmd()
 	var a *app
@@ -121,6 +125,8 @@ func (a *app) openWindow() {
 		Content:         ui.View(a.view),
 	})
 	a.updates.attach(w.Update)
+	var signIn signInWindow
+	a.signIn.open = signIn.open
 	// Listeners run on the main thread, where the view builds. Hidden or
 	// unfocused, the position draws fewer frames or none; regaining sight
 	// goes through Update so a frame shows where the song is. Coming to

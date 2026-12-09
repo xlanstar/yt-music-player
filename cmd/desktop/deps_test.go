@@ -8,7 +8,7 @@ import (
 )
 
 // forbidden are what the Desktop must not link (docs/daemon.md, Programs):
-// everything that plays or signs in, which only ytmd does, and WebView2.
+// everything that plays or checks a sign-in, which only ytmd does.
 var forbidden = []string{
 	"yt-music-player/internal/audio",
 	"yt-music-player/internal/auth",
@@ -16,8 +16,6 @@ var forbidden = []string{
 	"yt-music-player/internal/stream",
 	"yt-music-player/internal/innertube",
 	"yt-music-player/internal/ytmusic",
-	// Left out by release builds' mygo_nowebview (docs/release.md#the-helpers).
-	"github.com/egoist/mygo/internal/webview2",
 }
 
 // TestDeps checks what the Desktop binary links, not its tests, which run
@@ -35,7 +33,7 @@ func TestDeps(t *testing.T) {
 		for _, tags := range []string{"", "placeholder"} {
 			t.Run(goos+"/"+tags, func(t *testing.T) {
 				t.Parallel()
-				cmd := exec.CommandContext(t.Context(), gobin, "list", "-deps", "-tags", "mygo_nowebview,"+tags, "-f", "{{.ImportPath}}", ".")
+				cmd := exec.CommandContext(t.Context(), gobin, "list", "-deps", "-tags", tags, "-f", "{{.ImportPath}}", ".")
 				cmd.Env = append(os.Environ(), "GOOS="+goos)
 				out, err := cmd.Output()
 				if err != nil {

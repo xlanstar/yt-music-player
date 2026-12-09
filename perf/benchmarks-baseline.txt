@@ -96,11 +96,6 @@ BenchmarkPages/Home/Appearance-16 builds/op 1.000
 BenchmarkPages/Home/Appearance-16 live-KB 3993 3971 3968 3968 3971 3968
 BenchmarkPages/Home/Appearance-16 B/op 1952
 BenchmarkPages/Home/Appearance-16 allocs/op 61
-BenchmarkPages/Home/SignIn-16 ns/op 335970 334198 335460 338424 333613 332404
-BenchmarkPages/Home/SignIn-16 builds/op 1.000
-BenchmarkPages/Home/SignIn-16 live-KB 3768 3768 3768 3768 3765 3765
-BenchmarkPages/Home/SignIn-16 B/op 1168
-BenchmarkPages/Home/SignIn-16 allocs/op 31
 BenchmarkPages/LikedMusic/2000-16 ns/op 222747 226375 240687 219808 221611 224080
 BenchmarkPages/LikedMusic/2000-16 builds/op 1.000
 BenchmarkPages/LikedMusic/2000-16 live-KB 4576 4580 4588 4579 4575 4574

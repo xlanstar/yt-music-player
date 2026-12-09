@@ -1,5 +1,7 @@
-// Package auth signs InnerTube requests with a signed-in browser session's
-// cookies (ytmusicapi's browser auth) and keeps them across launches.
+// Package auth signs InnerTube requests with the cookies of a session
+// signed in to YouTube Music, as a front-end's sign-in window or a
+// browser has them (ytmusicapi's browser auth), and keeps them across
+// launches.
 //
 // Credentials are secrets: never log them or put them in an error.
 package auth
@@ -26,48 +28,73 @@ var ErrInvalid error = invalidError{}
 type invalidError struct{}
 
 func (invalidError) Error() string {
-	return "auth: no SAPISID cookie; copy the Cookie header of a signed-in music.youtube.com request"
+	return "auth: no SAPISID cookie: the session is not signed in to YouTube Music"
 }
 
 func (invalidError) Unwrap() error { return catalog.ErrInvalidCredentials }
 
-// idHeader holds a sign-in's ID in Secret: a header, which Parse finds
-// as the others and older versions skip.
-const idHeader = "Sign-In-ID"
+// The headers of credentials besides Cookie and X-Goog-AuthUser, which
+// Parse finds as the others and older versions skip. A sign-in window's
+// JSON (cmd/desktop, signInCredentials) names them so too.
+const (
+	// idHeader holds a sign-in's ID in Secret.
+	idHeader = "Sign-In-ID"
+	// visitorHeader is the session's visitorData, sent as is.
+	visitorHeader = "X-Goog-Visitor-Id"
+	// userHeader is the account the session chose, from its DATASYNC_ID,
+	// for InnerTube's context.user.onBehalfOfUser.
+	userHeader = "On-Behalf-Of-User"
+)
 
-// Credentials are a browser session's cookies. The zero value is none.
+// Credentials are a signed-in session's cookies. The zero value is none.
 type Credentials struct {
 	cookie  string
 	sapisid string
-	// authUser picks the account among those signed in to the browser.
+	// authUser picks the account among those signed in to the session.
 	authUser string
+	// visitorID and user are the session's, "" when unknown.
+	visitorID string
+	user      string
 	// id tells the sign-in from others (ID).
 	id string
 }
 
-// Parse reads credentials leniently from what a user copies out of devtools:
-// a Cookie header value, a "Cookie: …" line, a block of request headers
-// (Chrome, Firefox, Safari, or curl "-H" arguments), or ytmusicapi's
-// browser.json. Without X-Goog-AuthUser the browser's first account is used.
+// fields are what Parse finds before checking it.
+type fields struct {
+	cookie, authUser, visitorID, user, id string
+}
+
+// Parse reads credentials leniently: a JSON object of headers (a sign-in
+// window's, ytmusicapi's browser.json), a Cookie header, with its name or
+// not, or devtools' block of request headers (or curl's "-H" arguments).
+// Without X-Goog-AuthUser the session's first account is used.
 func Parse(pasted string) (Credentials, error) {
 	pasted = strings.TrimSpace(strings.TrimPrefix(pasted, "\ufeff"))
-	var id string
-	cookie, authUser, found := fromJSON(pasted)
+	f, found := fromJSON(pasted)
 	if !found {
-		cookie, authUser, id, found = fromHeaders(pasted)
+		f, found = fromHeaders(pasted)
 	}
 	if !found {
-		cookie = unquote(pasted)
-		if name, value, ok := strings.Cut(cookie, ":"); ok && strings.EqualFold(strings.TrimSpace(name), "cookie") {
-			cookie = value
+		f.cookie = unquote(pasted)
+		if name, value, ok := strings.Cut(f.cookie, ":"); ok && strings.EqualFold(strings.TrimSpace(name), "cookie") {
+			f.cookie = value
 		}
 	}
-	c, err := newCredentials(cookie, authUser)
+	c, err := newCredentials(f.cookie, f.authUser)
 	if err != nil {
 		return Credentials{}, err
 	}
-	c.id = id
+	c.visitorID, c.user, c.id = headerValue(f.visitorID), headerValue(f.user), headerValue(f.id)
 	return c, nil
+}
+
+// headerValue is s trimmed, or "" when it would corrupt a header.
+func headerValue(s string) string {
+	s = strings.TrimSpace(s)
+	if !validValue(s) {
+		return ""
+	}
+	return s
 }
 
 func newCredentials(cookie, authUser string) (Credentials, error) {
@@ -115,35 +142,46 @@ func cleanAuthUser(authUser string) string {
 	return strconv.Itoa(index)
 }
 
-// fromJSON reads ytmusicapi's browser.json, a JSON object of headers.
-func fromJSON(s string) (cookie, authUser string, ok bool) {
+// fromJSON reads a JSON object of headers.
+func fromJSON(s string) (f fields, ok bool) {
 	if !strings.HasPrefix(s, "{") {
-		return "", "", false
+		return fields{}, false
 	}
 	var headers map[string]any
 	if json.Unmarshal([]byte(s), &headers) != nil {
-		return "", "", false
+		return fields{}, false
 	}
 	for name, v := range headers {
-		switch {
-		case strings.EqualFold(name, "cookie"):
-			cookie, _ = v.(string)
-		case strings.EqualFold(name, "x-goog-authuser"):
-			switch v := v.(type) {
-			case string:
-				authUser = v
-			case float64:
-				authUser = strconv.Itoa(int(v))
-			}
+		if n, isNumber := v.(float64); isNumber {
+			v = strconv.Itoa(int(n))
 		}
+		value, _ := v.(string)
+		f.set(name, value)
 	}
-	return cookie, authUser, cookie != ""
+	return f, f.cookie != ""
 }
 
-// fromHeaders finds Cookie, X-Goog-AuthUser and a stored ID in a block of
-// headers. Chrome may copy a name and its value on separate lines, with or
-// without a colon after the name: pendingName holds the name until its value.
-func fromHeaders(block string) (cookie, authUser, id string, ok bool) {
+// set keeps value when name is a header of credentials.
+func (f *fields) set(name, value string) {
+	// EqualFold rather than ToLower, which copies every Title-Case name.
+	switch {
+	case strings.EqualFold(name, "cookie"):
+		f.cookie = value
+	case strings.EqualFold(name, "x-goog-authuser"):
+		f.authUser = value
+	case strings.EqualFold(name, visitorHeader):
+		f.visitorID = value
+	case strings.EqualFold(name, userHeader):
+		f.user = value
+	case strings.EqualFold(name, idHeader):
+		f.id = value
+	}
+}
+
+// fromHeaders finds the headers of credentials in a block of headers.
+// Chrome may copy a name and its value on separate lines, with or without
+// a colon after the name: pendingName holds the name until its value.
+func fromHeaders(block string) (f fields, ok bool) {
 	var pendingName string
 	for line := range strings.Lines(block) {
 		line = curlHeader(strings.TrimSpace(line))
@@ -168,18 +206,9 @@ func fromHeaders(block string) (cookie, authUser, id string, ok bool) {
 		default:
 			pendingName = ""
 		}
-		value = strings.TrimSpace(value)
-		// EqualFold rather than ToLower, which copies every Title-Case name.
-		switch {
-		case strings.EqualFold(name, "cookie"):
-			cookie, ok = value, true
-		case strings.EqualFold(name, "x-goog-authuser"):
-			authUser = value
-		case strings.EqualFold(name, idHeader) && validValue(value):
-			id = value
-		}
+		f.set(name, strings.TrimSpace(value))
 	}
-	return cookie, authUser, id, ok
+	return f, f.cookie != ""
 }
 
 // curlHeader turns a curl argument line ("-H 'cookie: …' \" or "-b '…'")
@@ -253,16 +282,25 @@ func (c Credentials) Secret() string {
 	if c.IsZero() {
 		return ""
 	}
-	secret := "X-Goog-AuthUser: " + c.authUser + "\nCookie: " + c.cookie + "\n"
-	if c.id != "" {
-		secret += idHeader + ": " + c.id + "\n"
+	var b strings.Builder
+	b.WriteString("X-Goog-AuthUser: " + c.authUser + "\nCookie: " + c.cookie + "\n")
+	for _, h := range [...]struct{ name, value string }{
+		{visitorHeader, c.visitorID}, {userHeader, c.user}, {idHeader, c.id},
+	} {
+		if h.value != "" {
+			b.WriteString(h.name + ": " + h.value + "\n")
+		}
 	}
-	return secret
+	return b.String()
 }
 
 // ID tells this sign-in from others, the same cookies' again too: random,
 // never derived from them; "" for credentials stored before IDs.
 func (c Credentials) ID() string { return c.id }
+
+// OnBehalfOfUser is the account the session chose, for InnerTube's
+// context.user.onBehalfOfUser; "" for the session's own.
+func (c Credentials) OnBehalfOfUser() string { return c.user }
 
 // WithNewID returns c with an ID of its own, for a sign-in.
 func (c Credentials) WithNewID() Credentials {
@@ -291,6 +329,9 @@ func (c Credentials) Decorator(now func() time.Time) func(*http.Request) error {
 		r.Header.Set("Authorization", SAPISIDHash(c.sapisid, origin, now()))
 		r.Header.Set("X-Origin", origin)
 		r.Header.Set("X-Goog-AuthUser", c.authUser)
+		if c.visitorID != "" {
+			r.Header.Set(visitorHeader, c.visitorID)
+		}
 		return nil
 	}
 }

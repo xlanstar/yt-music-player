@@ -77,30 +77,40 @@ func New() *Client { return &Client{HL: "en"} }
 // Auth holds the credentials a Client signs calls with. The zero value
 // signs nothing; it is safe for concurrent use.
 type Auth struct {
-	sign atomic.Pointer[func(*http.Request) error]
+	signer atomic.Pointer[identity]
+}
+
+// identity is what an attempt is signed with, swapped whole so that an
+// attempt never pairs one sign-in's cookies with another's user.
+type identity struct {
+	sign func(*http.Request) error
+	// user is context.user.onBehalfOfUser, "" for none.
+	user string
 }
 
 // Set makes later attempts call sign just before sending (to add cookies
 // and SAPISIDHASH); its error aborts the call. nil signs out.
-func (a *Auth) Set(sign func(*http.Request) error) {
+func (a *Auth) Set(sign func(*http.Request) error) { a.SetAs(sign, "") }
+
+// SetAs is Set for calls made on behalf of user, the ID of the account or
+// brand account the sign-in chose (InnerTube's context.user.onBehalfOfUser);
+// "" sends none.
+func (a *Auth) SetAs(sign func(*http.Request) error, user string) {
 	if sign == nil {
-		a.sign.Store(nil)
+		a.signer.Store(nil)
 		return
 	}
-	a.sign.Store(&sign)
+	a.signer.Store(&identity{sign: sign, user: user})
 }
 
 // IsSignedIn reports whether calls are signed; a nil Auth is not.
 func (a *Auth) IsSignedIn() bool { return a.load() != nil }
 
-func (a *Auth) load() func(*http.Request) error {
+func (a *Auth) load() *identity {
 	if a == nil {
 		return nil
 	}
-	if sign := a.sign.Load(); sign != nil {
-		return *sign
-	}
-	return nil
+	return a.signer.Load()
 }
 
 // StatusError is a non-2xx response.
@@ -134,10 +144,6 @@ func (e *StatusError) Unwrap() error {
 // decode, returning its error as is. body is not modified and must not
 // hold "context".
 func (c *Client) Call(ctx context.Context, endpoint string, body map[string]any, decode func(io.Reader) error) error {
-	data, err := c.payload(body)
-	if err != nil {
-		return fmt.Errorf("innertube: %s: %w", endpoint, err)
-	}
 	base := c.BaseURL
 	if base == "" {
 		base = DefaultBaseURL
@@ -152,7 +158,7 @@ func (c *Client) Call(ctx context.Context, endpoint string, body map[string]any,
 		backoff = 500 * time.Millisecond
 	}
 	for attempt := 0; ; attempt++ {
-		wait, err := c.do(ctx, endpoint, url, data, decode)
+		wait, err := c.do(ctx, endpoint, url, body, decode)
 		if err == nil || attempt >= retries || !retryable(err) {
 			return err
 		}
@@ -183,18 +189,24 @@ type payload struct {
 	Body    map[string]any `json:",embed"`
 }
 
-func (c *Client) payload(body map[string]any) ([]byte, error) {
-	return json.Marshal(payload{Context: c.context(), Body: body})
+func (c *Client) payload(body map[string]any, s *identity) ([]byte, error) {
+	return json.Marshal(payload{Context: c.context(s), Body: body})
 }
 
-// do sends one attempt; wait is the server's Retry-After, if any.
+// do sends one attempt, signed with the credentials of the moment; wait
+// is the server's Retry-After, if any.
 func (c *Client) do(
 	ctx context.Context,
 	endpoint, url string,
-	data []byte,
+	in map[string]any,
 	decode func(io.Reader) error,
 ) (wait time.Duration, err error) {
-	req, signed, err := c.newRequest(ctx, endpoint, url, data)
+	s := c.Auth.load()
+	data, err := c.payload(in, s)
+	if err != nil {
+		return 0, fmt.Errorf("innertube: %s: %w", endpoint, err)
+	}
+	req, signed, err := c.newRequest(ctx, endpoint, url, data, s)
 	if err != nil {
 		return 0, err
 	}
@@ -234,6 +246,7 @@ func (c *Client) newRequest(
 	ctx context.Context,
 	endpoint, url string,
 	data []byte,
+	s *identity,
 ) (req *http.Request, signed bool, err error) {
 	req, err = http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(data))
 	if err != nil {
@@ -250,8 +263,8 @@ func (c *Client) newRequest(
 	if c.VisitorID != "" {
 		h.Set("X-Goog-Visitor-Id", c.VisitorID)
 	}
-	if sign := c.Auth.load(); sign != nil {
-		if err := sign(req); err != nil {
+	if s != nil {
+		if err := s.sign(req); err != nil {
 			return nil, false, fmt.Errorf("innertube: %s: auth: %w", endpoint, err)
 		}
 		signed = true
@@ -262,8 +275,9 @@ func (c *Client) newRequest(
 // requestContext is a struct, not maps: maps took 8 of a payload's 16
 // allocations (BenchmarkPayload, BenchmarkContext).
 type requestContext struct {
-	// A trailing zero-size field would add padding after Client.
-	User   struct{} `json:"user"`
+	User struct {
+		OnBehalfOfUser string `json:"onBehalfOfUser,omitzero"`
+	} `json:"user"`
 	Client struct {
 		ClientName    string `json:"clientName"`
 		ClientVersion string `json:"clientVersion"`
@@ -272,8 +286,11 @@ type requestContext struct {
 	} `json:"client"`
 }
 
-func (c *Client) context() requestContext {
+func (c *Client) context(s *identity) requestContext {
 	var rc requestContext
+	if s != nil {
+		rc.User.OnBehalfOfUser = s.user
+	}
 	rc.Client.ClientName, rc.Client.ClientVersion = cmp.Or(c.ClientName, clientName), c.ClientVersion
 	if rc.Client.ClientVersion == "" {
 		rc.Client.ClientVersion = "1." + time.Now().UTC().Format("20060102") + ".01.00"

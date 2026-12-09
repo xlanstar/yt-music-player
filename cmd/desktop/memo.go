@@ -31,16 +31,13 @@ type viewMemo struct {
 	found      kept[foundKey, foundText]
 	holds      kept[holdsKey, bool]
 	themesHint kept[settings.Dir, string]
-	// noCredentials is whether the sign-in sheet's text cleans to nothing.
-	noCredentials kept[string, bool]
 	// current and upNext are the Mirror's, never copied per build.
-	current      kept[playingKey, catalog.Song]
-	upNext       kept[playingKey, []catalog.Song]
-	queue        kept[queueKey, string] // the Queue page's line under the title
-	banner       kept[remote.Link, bannerText]
-	lyrics       kept[feedKey, []lyricText] // by the lyrics' lines
-	devtoolsStep string
-	rows         map[string]*rowText
+	current kept[playingKey, catalog.Song]
+	upNext  kept[playingKey, []catalog.Song]
+	queue   kept[queueKey, string] // the Queue page's line under the title
+	banner  kept[remote.Link, bannerText]
+	lyrics  kept[feedKey, []lyricText] // by the lyrics' lines
+	rows    map[string]*rowText
 }
 
 // maxRowTexts bounds rows: a session sees a few thousand songs at most.

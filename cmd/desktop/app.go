@@ -63,7 +63,7 @@ type app struct {
 	actions  actions
 
 	session *session.Session
-	sheet   sheetState
+	signIn  signInState
 	// notices wait for a build to be told: the daemon's, the failed
 	// controls' and switches', the settings' and the themes'.
 	notices []notice.Notice
@@ -256,7 +256,6 @@ func (a *app) view(c *ui.Context) {
 		ui.Box(c).Absolute().Top(0).Left(0).Right(0).Height(layout.Gutter).DragWindow()
 	}
 	a.banner(c)
-	a.signInSheet(c)
 	a.appearanceSheet(c)
 	a.endRowMenu()
 }

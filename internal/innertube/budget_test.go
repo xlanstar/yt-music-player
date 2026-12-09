@@ -3,7 +3,6 @@ package innertube
 import (
 	"net/http"
 	"testing"
-	"unsafe"
 	"yt-music-player/internal/budget"
 )
 
@@ -11,17 +10,13 @@ func TestBudgetPayload(t *testing.T) {
 	c := benchClient()
 	body := benchBodies[0].body
 	// 7 allocs today: the encoding.
-	budget.Allocs(t, 8, 100, func() { sinkBytes, _ = c.payload(body) })
+	budget.Allocs(t, 8, 100, func() { sinkBytes, _ = c.payload(body, nil) })
 }
 
 func TestBudgetContext(t *testing.T) {
-	var rc requestContext
-	if got, want := unsafe.Sizeof(rc), unsafe.Sizeof(rc.Client); got != want {
-		t.Errorf("context is %d bytes, client is %d; keep User before Client", got, want)
-	}
 	c := benchClient()
 	// 0 allocs today: a pinned version.
-	budget.Allocs(t, 0, 100, func() { sinkCtx = c.context() })
+	budget.Allocs(t, 0, 100, func() { sinkCtx = c.context(nil) })
 }
 
 func TestBudgetAuthSet(t *testing.T) {

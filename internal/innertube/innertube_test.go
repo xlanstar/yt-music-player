@@ -55,10 +55,10 @@ func TestCallRequest(t *testing.T) {
 	})
 	c.VisitorID = "visitor"
 	c.Auth = &Auth{}
-	c.Auth.Set(func(r *http.Request) error {
+	c.Auth.SetAs(func(r *http.Request) error {
 		r.Header.Set("Authorization", "SAPISIDHASH test")
 		return nil
-	})
+	}, "brand")
 	in := map[string]any{"browseId": "MPREb_x"}
 	out, err := callBody(t.Context(), c, "browse", in)
 	if err != nil {
@@ -88,7 +88,11 @@ func TestCallRequest(t *testing.T) {
 	if got.body["browseId"] != "MPREb_x" {
 		t.Errorf("browseId = %v", got.body["browseId"])
 	}
-	client, _ := got.body["context"].(map[string]any)["client"].(map[string]any)
+	ctxBody, _ := got.body["context"].(map[string]any)
+	if user, _ := ctxBody["user"].(map[string]any); user["onBehalfOfUser"] != "brand" {
+		t.Errorf("context.user = %v", ctxBody["user"])
+	}
+	client, _ := ctxBody["client"].(map[string]any)
 	if client["clientName"] != "WEB_REMIX" || client["hl"] != "en" || client["gl"] != "US" {
 		t.Errorf("context.client = %v", client)
 	}
@@ -101,7 +105,7 @@ func TestCallRequest(t *testing.T) {
 // Another client sends its own name and version.
 func TestClientName(t *testing.T) {
 	c := &Client{ClientName: "ANDROID_MUSIC", ClientVersion: "7.21.50"}
-	if got := c.context().Client; got.ClientName != "ANDROID_MUSIC" || got.ClientVersion != "7.21.50" {
+	if got := c.context(nil).Client; got.ClientName != "ANDROID_MUSIC" || got.ClientVersion != "7.21.50" {
 		t.Errorf("context.client = %+v", got)
 	}
 }
@@ -116,11 +120,11 @@ func TestPayload(t *testing.T) {
 		bodies = append(bodies, tc.body)
 	}
 	for _, body := range bodies {
-		got, err := c.payload(body)
+		got, err := c.payload(body, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
-		withContext := map[string]any{"context": c.context()}
+		withContext := map[string]any{"context": c.context(nil)}
 		maps.Copy(withContext, body)
 		want, err := json.Marshal(withContext)
 		if err != nil {

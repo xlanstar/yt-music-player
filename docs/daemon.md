@@ -81,7 +81,7 @@ AF_UNIX stream sockets on every OS (Windows 10 1803+), one gob stream per direct
 - **Parts** wait for their call in ytmd's reader, 128 at most a connection, more closing it, and for their reply in the front-end's; a closed connection drops them. A call in parts canceled still goes whole, its parts first.
 - **Order:** a reply precedes the events its request causes, but for sign-in and sign-out, whose account event comes first.
 - **Backpressure:** each connection queues up to 128 frames, replies' too: twice a front-end's most at once (a queue's songs, the library, Liked music, a playlist). A newer playback state replaces a queued one. A full queue closes the connection, and the front-end reconnects to a snapshot.
-- **Errors** travel as codes: not found, signed out, invalid credentials (with the reason, which the sign-in form shows) and internal (anything else, logged by ytmd at debug). A front-end that needs `errors.Is` on a new daemon error adds a code (`TestErrorCodes`). Nothing on the wire holds cookies, headers, visitorData or stream URLs.
+- **Errors** travel as codes: not found, signed out, invalid credentials (with the reason, which the sign-in's failure shows) and internal (anything else, logged by ytmd at debug). A front-end that needs `errors.Is` on a new daemon error adds a code (`TestErrorCodes`). Nothing on the wire holds cookies, headers, visitorData or stream URLs.
 - **Notices** travel as codes and arguments; front-ends word them (`noticetext`), so ytmd links no `locales`.
 
 ## Saved state

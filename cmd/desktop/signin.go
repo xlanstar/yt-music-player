@@ -1,9 +1,6 @@
 package main
 
 import (
-	"runtime"
-	"strconv"
-	"yt-music-player/internal/api"
 	"yt-music-player/internal/fetchstate"
 	"yt-music-player/internal/session"
 	"yt-music-player/internal/theme"
@@ -12,12 +9,6 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-const musicURL = "https://music.youtube.com"
-
-// maxCookieLength holds a whole pasted Cookie header, a few KiB, many
-// times over, and keeps a stray paste of a file out.
-const maxCookieLength = 64 << 10
-
 // accountButton shows nothing while the account loads or after it
 // failed: the library page reports that.
 func (a *app) accountButton(c *ui.Context) {
@@ -25,11 +16,7 @@ func (a *app) accountButton(c *ui.Context) {
 		if a.fetches.Get(session.AccountRes).State != fetchstate.SignedOut {
 			return
 		}
-		signIn := pill(c, "sign-in", nil, locales.SignIn(), pillOpts{style: pillLight, size: pillMedium}).
-			Margin(0, 0, 0, th.Space(1.5))
-		if signIn.Clicked() {
-			a.openSignIn()
-		}
+		a.signInButton(c, "sign-in", pillMedium).Margin(0, 0, 0, th.Space(1.5))
 		return
 	}
 	user, name := a.session.Account(), a.session.DisplayName()
@@ -53,101 +40,23 @@ func (a *app) accountButton(c *ui.Context) {
 	}, endMenu)
 }
 
-var devtoolsKeys = func() string {
-	if runtime.GOOS == "darwin" {
-		return "⌥⌘I"
-	}
-	return "Ctrl+Shift+I"
-}()
-
-// devtoolsStep is formatted once per language, not per build.
-func (a *app) devtoolsStep() string {
-	m := &a.memo.devtoolsStep
-	if *m == "" {
-		*m = locales.SignInDevtools(devtoolsKeys)
-	}
-	return *m
-}
-
-// signInSheet asks for the Cookie header of a signed-in YouTube Music
-// tab: the only credentials usable without Google's sign-in flow.
-func (a *app) signInSheet(c *ui.Context) {
+// signInButton opens the sign-in window; it waits while ytmd checks the
+// session the window got.
+func (a *app) signInButton(c *ui.Context, key string, size pillSize) ui.Element {
 	busy := a.session.IsSigningIn()
-	ty, col := &th.Type, &th.Color
-	ui.DialogBase(c, &a.sheet.isOpen, func(back, panel ui.Element) {
-		sheetFrame(back, panel, 540, locales.SignInTitle()).Gap(th.Space(4.5))
-		sheetHeader(c, locales.SignInTitle(), locales.SignInIntro())
-		ui.Column(c).Gap(th.Space(2)).Children(func() {
-			step(c, 1, "", func() {
-				ui.Text(c, locales.SignInOpenBefore())
-				ui.Link(c, "music.youtube.com", musicURL)
-				ui.Text(c, locales.SignInOpenAfter())
-			})
-			step(c, 2, a.devtoolsStep(), nil)
-			step(c, 3, locales.SignInPickRequest(), nil)
-			step(c, 4, locales.SignInPaste(), nil)
-		})
-		field := ui.TextArea(c.Key(a.sheet.attempt), &a.sheet.credentials).Lines(3, 6).FontSize(ty.Sub).
-			Label(locales.CookieHeader()).Placeholder(locales.CookiePlaceholder()).AutoFocus().ReadOnly(busy).
-			MaxLength(maxCookieLength)
-		submit := field.Shortcut(ui.Cmd, ui.KeyEnter)
-		if a.sheet.failure != "" {
-			ui.Text(c, locales.SignInFailedReason(a.sheet.failure)).FontSize(ty.Detail).TextColor(col.Error).MaxLines(4)
-		}
-		ui.Text(c, locales.SignInPrivacy()).FontSize(ty.Small).TextColor(col.Faint)
-		ui.Row(c).Gap(th.Space(2.5)).Justify(ui.End).AlignItems(ui.Center).Children(func() {
-			if busy {
-				ui.Text(c, locales.SigningIn()).FontSize(ty.Detail).TextColor(col.Muted).Role(ui.RoleStatus).Grow(1)
-			}
-			if pill(c, "cancel", nil, locales.Cancel(), pillOpts{style: pillGhost}).Clicked() {
-				a.sheet.isOpen = false
-			}
-			label := locales.SignIn()
-			if busy {
-				label = locales.SigningIn()
-			}
-			submitOpts := pillOpts{style: pillLight, isDisabled: busy || a.noCredentials()}
-			if pill(c, "sign-in-submit", nil, label, submitOpts).Clicked() {
-				submit = true
-			}
-		})
-		if submit && !busy {
-			a.signIn()
-		}
-	})
-}
-
-// noCredentials cleans once per edit: cleaning a pasted header copies it.
-func (a *app) noCredentials() bool {
-	m := &a.memo.noCredentials
-	if m.stale(a.sheet.credentials) {
-		m.v = api.CleanCredentials(a.sheet.credentials) == ""
+	label := locales.SignIn()
+	if busy {
+		label = locales.SigningIn()
 	}
-	return m.v
-}
-
-// step shows text, or the rich-text runs builds. Plain text is one
-// ui.Text, as a paragraph copies its runs' text in every build.
-func step(c *ui.Context, number int, text string, runs func()) {
-	ui.Row(c).Gap(th.Space(2.5)).AlignItems(ui.Start).Children(func() {
-		ui.Box(c).Size(22, 22).Shrink(0).Radius(11).Center().Background(th.Color.Raised).Children(func() {
-			ui.Text(c, strconv.Itoa(number)).FontSize(th.Type.Small).FontWeight(700)
-		})
-		if runs == nil {
-			ui.Text(c, text).FontSize(th.Type.Label).LineHeight(1.45).TextColor(th.Color.Text).Grow(1).MinWidth(0)
-			return
-		}
-		ui.RichText(c).FontSize(th.Type.Label).LineHeight(1.45).TextColor(th.Color.Text).Grow(1).MinWidth(0).
-			Children(runs)
-	})
+	b := pill(c, key, nil, label, pillOpts{style: pillLight, size: size, isDisabled: busy})
+	if b.Clicked() {
+		a.openSignIn()
+	}
+	return b
 }
 
 func (a *app) signedOutPage(c *ui.Context, icon *ui.SVG, title, body string) {
-	signIn := func() {
-		if pill(c, "sign-in-page", nil, locales.SignIn(), pillOpts{style: pillLight}).MarginTop(th.Space(3)).Clicked() {
-			a.openSignIn()
-		}
-	}
+	signIn := func() { a.signInButton(c, "sign-in-page", pillLarge).MarginTop(th.Space(3)) }
 	scrollPage(c, func() { message(c, icon, title, body, 1, signIn) })
 }
 

@@ -116,8 +116,29 @@ func TestRedacted(t *testing.T) {
 	}
 }
 
+// A sign-in window sends the session's visitorData and the account it
+// chose beside the cookies; requests carry them.
+func TestParseSession(t *testing.T) {
+	for _, in := range []string{
+		`{"cookie":"` + fakeCookie + `","x-goog-authuser":"1","x-goog-visitor-id":"CgtWaXNpdG9y","on-behalf-of-user":"brand"}`,
+		"Cookie: " + fakeCookie + "\nX-Goog-AuthUser: 1\nX-Goog-Visitor-Id: CgtWaXNpdG9y\nOn-Behalf-Of-User: brand\n",
+	} {
+		c, err := Parse(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c.authUser != "1" || c.visitorID != "CgtWaXNpdG9y" || c.OnBehalfOfUser() != "brand" {
+			t.Errorf("Parse(%q): authuser %q, visitor %q, user %q", in, c.authUser, c.visitorID, c.OnBehalfOfUser())
+		}
+	}
+	c, err := Parse(`{"cookie":"` + fakeCookie + `","x-goog-visitor-id":"bad\nvalue"}`)
+	if err != nil || c.visitorID != "" {
+		t.Errorf("a broken visitor ID kept: %q (%v)", c.visitorID, err)
+	}
+}
+
 func TestSecretRoundTrip(t *testing.T) {
-	c, err := Parse("X-Goog-AuthUser: 2\nCookie: " + fakeCookie)
+	c, err := Parse("X-Goog-AuthUser: 2\nX-Goog-Visitor-Id: v\nOn-Behalf-Of-User: u\nCookie: " + fakeCookie)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +174,7 @@ func TestCredentialsID(t *testing.T) {
 }
 
 func TestDecorator(t *testing.T) {
-	c, err := Parse("X-Goog-AuthUser: 1\nCookie: " + fakeCookie)
+	c, err := Parse("X-Goog-AuthUser: 1\nX-Goog-Visitor-Id: visitor\nCookie: " + fakeCookie)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,9 +190,10 @@ func TestDecorator(t *testing.T) {
 	}
 	// sha1("1700000000 fakeSAPISID/abc https://music.youtube.com"), computed apart.
 	want := map[string]string{
-		"Authorization":   "SAPISIDHASH 1700000000_e3fb513d320124d12054787545ecfa2502fd6de2",
-		"X-Origin":        "https://music.youtube.com",
-		"X-Goog-AuthUser": "1",
+		"Authorization":     "SAPISIDHASH 1700000000_e3fb513d320124d12054787545ecfa2502fd6de2",
+		"X-Origin":          "https://music.youtube.com",
+		"X-Goog-AuthUser":   "1",
+		"X-Goog-Visitor-Id": "visitor",
 		// The session's SOCS wins over the transport's; PREF is kept.
 		"Cookie": fakeCookie + "; PREF=hl=en",
 	}

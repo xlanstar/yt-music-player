@@ -833,7 +833,7 @@ func TestSignIn(t *testing.T) {
 	signIn.signedIn(catalog.Account{}, errors.New("these cookies are signed out"))
 	wantNotices(t, f, notice.Notice{
 		Kind: notice.KindSignInError, Title: notice.SignInFailed, Detail: notice.Reason,
-		Args: []string{"these cookies are signed out"},
+		Args: []string{"these cookies are signed out"}, Topic: notice.TopicSignIn,
 	})
 	if f.s.IsSignedIn() || f.s.IsSigningIn() || f.changed() {
 		t.Error("a failed sign-in signed in")
@@ -844,7 +844,7 @@ func TestSignIn(t *testing.T) {
 	signIn = f.d.next(t, "signin SID=good")
 	f.s.ApplyAccount(api.AccountEvent{Account: ada, SignedIn: true, Switched: true})
 	signIn.signedIn(ada, nil)
-	wantNotices(t, f, notice.Notice{Kind: notice.KindSignedIn, Title: notice.SignedInAs, Args: []string{"Ada Lovelace"}})
+	wantNotices(t, f, notice.Notice{Kind: notice.KindSignedIn, Title: notice.SignedInAs, Args: []string{"Ada Lovelace"}, Topic: notice.TopicSignIn})
 	if !f.s.IsSignedIn() || f.s.Account() != ada || !f.changed() || f.s.IsSigningIn() {
 		t.Error("not signed in as Ada")
 	}
@@ -888,7 +888,7 @@ func TestCancelSignIn(t *testing.T) {
 	wantNotices(t, f)
 	f.s.CancelSignIn()
 	third.signedIn(ada, nil)
-	wantNotices(t, f, notice.Notice{Kind: notice.KindSignedIn, Title: notice.SignedInAs, Args: []string{"Ada Lovelace"}})
+	wantNotices(t, f, notice.Notice{Kind: notice.KindSignedIn, Title: notice.SignedInAs, Args: []string{"Ada Lovelace"}, Topic: notice.TopicSignIn})
 }
 
 func TestSignOut(t *testing.T) {

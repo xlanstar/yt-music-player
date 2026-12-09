@@ -50,7 +50,7 @@ To patch it, cherry-pick fixes into `X.Y` (or open a pull request against it), n
 - **Linux**: `ytmd`, `ytm` and `ytmd.service` (`packaging/linux/`, for the packages' `/opt/yt-music-player`; `ytm autostart on` writes the real one) beside the app. `mygo.json`'s `linux.command` links `ytm` on the PATH to the app, which runs the `ytm` beside it when started under that name.
 - **Windows**: `ytmd.exe` (`-H=windowsgui`, no console) and `ytm.exe` beside the app. The installer can neither stop ytmd nor remove the login entry or the `Path` entry: before uninstalling, choose *Quit and Stop Playback* and turn both settings off.
 
-`scripts/build.sh` also adds the tag [`mygo_nowebview`](https://mygo.egoist.dev/docs/ui/windows.md#no-webview) to `GOFLAGS`: every window is native UI, so the Windows app links no WebView2 (the Desktop's `TestDeps`).
+`ytm login` runs the app beside it with `--sign-in` for its sign-in window ([architecture.md](architecture.md#the-desktop)): `Contents/MacOS/YT Music Player` on macOS, `yt-music-player` on Linux, `YT Music Player.exe` on Windows. The window is the app's only web page: the Windows app links WebView2, and `mygo.json`'s `linux.webview` has the Linux packages depend on WebKitGTK.
 
 ## Security
 

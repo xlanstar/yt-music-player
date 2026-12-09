@@ -43,10 +43,11 @@ const (
 type env struct {
 	stdin          io.Reader
 	stdout, stderr io.Writer
-	// isTerminal reports stdin a terminal; rawInput puts it in raw mode
-	// (no echo, no line editing) until restore.
+	// isTerminal reports stdin a terminal.
 	isTerminal func() bool
-	rawInput   func() (restore func(), err error)
+	// signInWindow runs the Desktop's sign-in window and returns the
+	// credentials it got (runSignInWindow).
+	signInWindow func(ctx context.Context) (string, error)
 
 	paths ipc.Paths
 	// dialer reaches the daemon; its DialOrSpawn starts one through spawn.
@@ -111,12 +112,8 @@ func processEnv(paths ipc.Paths) *env {
 		stdout:     os.Stdout,
 		stderr:     os.Stderr,
 		isTerminal: func() bool { return term.IsTerminal(fd) },
-		rawInput: func() (func(), error) {
-			old, err := term.MakeRaw(fd)
-			if err != nil {
-				return nil, err
-			}
-			return func() { _ = term.Restore(fd, old) }, nil
+		signInWindow: func(ctx context.Context) (string, error) {
+			return runSignInWindow(ctx, os.Stderr)
 		},
 		paths:      paths,
 		dialer:     &ipc.Dialer{Socket: paths.Socket, Spawn: ipc.SpawnDaemon},

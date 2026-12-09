@@ -61,11 +61,11 @@ func BenchmarkPayload(b *testing.B) {
 	c := benchClient()
 	for _, tc := range benchBodies {
 		b.Run(tc.name, func(b *testing.B) {
-			data, _ := c.payload(tc.body)
+			data, _ := c.payload(tc.body, nil)
 			b.SetBytes(int64(len(data)))
 			b.ReportAllocs()
 			for b.Loop() {
-				sinkBytes, _ = c.payload(tc.body)
+				sinkBytes, _ = c.payload(tc.body, nil)
 			}
 		})
 	}
@@ -80,14 +80,14 @@ func BenchmarkContext(b *testing.B) {
 			c := &Client{HL: "en", GL: "US", ClientVersion: tc.version}
 			b.ReportAllocs()
 			for b.Loop() {
-				sinkCtx = c.context()
+				sinkCtx = c.context(nil)
 			}
 		})
 	}
 }
 
 func BenchmarkNewRequest(b *testing.B) {
-	data, _ := benchClient().payload(benchBodies[0].body)
+	data, _ := benchClient().payload(benchBodies[0].body, nil)
 	const url = DefaultBaseURL + "browse?prettyPrint=false"
 	for _, tc := range []struct {
 		name  string
@@ -106,7 +106,7 @@ func BenchmarkNewRequest(b *testing.B) {
 			ctx := b.Context()
 			b.ReportAllocs()
 			for b.Loop() {
-				sinkReq, sinkBool, _ = c.newRequest(ctx, "browse", url, data)
+				sinkReq, sinkBool, _ = c.newRequest(ctx, "browse", url, data, c.Auth.load())
 			}
 		})
 	}

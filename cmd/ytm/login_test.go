@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -106,42 +109,106 @@ func TestLoginInvalid(t *testing.T) {
 	noCookie(t, w, logged())
 }
 
-// TestLoginTerminal checks a sign-in typed into a terminal: the steps,
-// the input read raw, and never echoed.
-func TestLoginTerminal(t *testing.T) {
+// TestLoginWindow checks a sign-in from a terminal: the Desktop's
+// sign-in window gets the credentials, which nothing shows.
+func TestLoginWindow(t *testing.T) {
 	logged := logAtDebug(t)
 	d := newDaemon("1.0.0", 7)
 	w := newWorld(d)
-	w.env.stdin = strings.NewReader(cookie + "\r")
+	cache := withAccountCache(t, w)
 	w.env.isTerminal = func() bool { return true }
-	isRaw := false
-	w.env.rawInput = func() (func(), error) {
-		isRaw = true
-		return func() { isRaw = false }, nil
-	}
+	w.env.signInWindow = func(context.Context) (string, error) { return cookie, nil }
 	if code := w.run(t, "login"); code != exitOK {
 		t.Fatalf("exit %d; stderr %q", code, w.stderr)
 	}
-	if isRaw {
-		t.Error("the terminal stays raw")
-	}
 	if got := d.last(t).SignIn.Credentials; got != cookie {
-		t.Errorf("sent %d bytes, want the line", len(got))
+		t.Errorf("sent %d bytes, want the window's", len(got))
 	}
-	for _, want := range []string{locales.SignInTitle(), locales.SignInPickRequest(), locales.CliCookiePrompt()} {
-		if !strings.Contains(w.stderr.String(), want) {
-			t.Errorf("stderr lacks %q", want)
-		}
+	if !strings.Contains(w.stderr.String(), locales.CliLoginWindow()) {
+		t.Errorf("stderr %q", w.stderr)
 	}
+	cacheGone(t, cache)
 	noCookie(t, w, logged())
 }
 
-func TestLoginTerminalFails(t *testing.T) {
-	w := newWorld(nil, newDaemon("1.0.0", 7))
-	w.env.isTerminal = func() bool { return true }
-	w.env.rawInput = func() (func(), error) { return nil, errors.New("inappropriate ioctl") }
-	if code := w.run(t, "login"); code != exitFailed {
-		t.Errorf("exit %d, want %d", code, exitFailed)
+func TestLoginWindowFails(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want string
+	}{
+		{errWindowClosed, locales.CliWhyCanceled()},
+		{errNoDesktop, locales.CliLoginNoDesktop()},
+	} {
+		w := newWorld(nil, newDaemon("1.0.0", 7))
+		w.env.isTerminal = func() bool { return true }
+		w.env.signInWindow = func(context.Context) (string, error) { return "", tc.err }
+		if code := w.run(t, "login"); code != exitFailed {
+			t.Errorf("%v: exit %d, want %d", tc.err, code, exitFailed)
+		}
+		if w.dialer.spawned() != 0 {
+			t.Errorf("%v: connected without credentials", tc.err)
+		}
+		if !strings.Contains(w.stderr.String(), tc.want) {
+			t.Errorf("%v: stderr %q lacks %q", tc.err, w.stderr, tc.want)
+		}
+	}
+}
+
+// fakeDesktopEnv makes the test binary a Desktop run with --sign-in,
+// which writes the variable's value and exits; "fail" fails.
+const fakeDesktopEnv = "YTM_FAKE_DESKTOP"
+
+func fakeDesktop(out string) int {
+	if len(os.Args) != 2 || os.Args[1] != signInArg {
+		fmt.Fprintf(os.Stderr, "args %q\n", os.Args[1:])
+		return 2
+	}
+	if out == "fail" {
+		fmt.Fprintln(os.Stderr, "no web view")
+		return 1
+	}
+	fmt.Print(out)
+	return 0
+}
+
+// runSignInWindow reads the window's credentials from its stdout, and
+// tells its closing and its failures apart.
+func TestRunSignInWindow(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(desktopEnv, exe)
+	for _, tc := range []struct {
+		out, want, stderr string
+		err               error
+	}{
+		{out: cookie, want: cookie},
+		{out: "", err: errWindowClosed},
+		{out: "fail", stderr: "no web view\n"},
+	} {
+		t.Setenv(fakeDesktopEnv, tc.out)
+		var stderr bytes.Buffer
+		got, err := runSignInWindow(t.Context(), &stderr)
+		if got != tc.want || (tc.err != nil && !errors.Is(err, tc.err)) || (tc.stderr != "") != (err != nil && tc.err == nil) {
+			t.Errorf("%q: got %q, %v", tc.out, got, err)
+		}
+		if stderr.String() != tc.stderr {
+			t.Errorf("%q: stderr %q, want %q", tc.out, stderr.String(), tc.stderr)
+		}
+	}
+}
+
+func TestDesktopBeside(t *testing.T) {
+	dir := filepath.Join("opt", "app")
+	for goos, want := range map[string]string{
+		"darwin":  filepath.Join("opt", "MacOS", "YT Music Player"),
+		"windows": filepath.Join(dir, "YT Music Player.exe"),
+		"linux":   filepath.Join(dir, "yt-music-player"),
+	} {
+		if got := desktopBeside(dir, goos); got != want {
+			t.Errorf("%s: %q, want %q", goos, got, want)
+		}
 	}
 }
 
@@ -153,32 +220,6 @@ func noCookie(t *testing.T, w *world, logged string) {
 		if strings.Contains(text, "s3cr3t") {
 			t.Errorf("%s holds the cookie: %q", name, text)
 		}
-	}
-}
-
-func TestReadHidden(t *testing.T) {
-	for _, tc := range []struct {
-		name, in, want string
-		err            error
-	}{
-		{"enter", "SID=a\rrest", "SID=a", nil},
-		{"newline", "SID=a\n", "SID=a", nil},
-		{"eof", "SID=a", "SID=a", nil},
-		{"ctrl-d", "SID=a\x04", "SID=a", nil},
-		{"backspace", "SID=ab\x7f\x7fa\r", "SID=a", nil},
-		{"backspace a rune", "é\x08x\r", "x", nil},
-		{"backspace nothing", "\x7fa\r", "a", nil},
-		{"ctrl-c", "SID=a\x03\r", "", errInterrupted},
-		{"empty", "\r", "", errNoInput},
-		{"spaces", "  \r", "", errNoInput},
-		{"over", strings.Repeat("a", 9) + "\rnext", "", errTooLong},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got, err := readHidden(strings.NewReader(tc.in), 8)
-			if got != tc.want || !errors.Is(err, tc.err) {
-				t.Errorf("readHidden = %q, %v; want %q, %v", got, err, tc.want, tc.err)
-			}
-		})
 	}
 }
 

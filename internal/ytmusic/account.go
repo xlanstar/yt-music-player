@@ -11,8 +11,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-var errRejected = errors.New("ytmusic: YouTube Music did not accept these credentials; " +
-	"copy them again from a signed-in music.youtube.com tab")
+var errRejected = errors.New("ytmusic: YouTube Music did not accept this sign-in; sign in again")
 
 // loadStored signs in with the stored credentials; c.load runs it once.
 // A failed load (none saved, a denied Keychain prompt, a corrupt entry)
@@ -34,7 +33,12 @@ func (c *Client) loadStored() {
 		}
 	}
 	c.id = creds.ID()
-	c.api.Auth.Set(creds.Decorator(nil))
+	signWith(c.api.Auth, creds)
+}
+
+// signWith has a's calls signed with creds, as the account they chose.
+func signWith(a *innertube.Auth, creds auth.Credentials) {
+	a.SetAs(creds.Decorator(nil), creds.OnBehalfOfUser())
 }
 
 // signInID returns the ID of the credentials in use, "" for none.
@@ -107,10 +111,9 @@ func (c *Client) SignIn(ctx context.Context, credentials string) (catalog.Accoun
 		return catalog.Account{}, fmt.Errorf("ytmusic: sign in: %w", err)
 	}
 	creds = creds.WithNewID()
-	decorator := creds.Decorator(nil)
 	trial := *c.api
 	trial.Auth = &innertube.Auth{}
-	trial.Auth.Set(decorator)
+	signWith(trial.Auth, creds)
 	acct, err := account(ctx, &trial)
 	switch {
 	case errors.Is(err, catalog.ErrSignedOut):
@@ -126,7 +129,7 @@ func (c *Client) SignIn(ctx context.Context, credentials string) (catalog.Accoun
 			return catalog.Account{}, fmt.Errorf("ytmusic: sign in: %w", err)
 		}
 	}
-	c.api.Auth.Set(decorator)
+	signWith(c.api.Auth, creds)
 	c.id = creds.ID()
 	acct.ID = c.id
 	return acct, nil

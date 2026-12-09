@@ -16,7 +16,7 @@ import { textLinkClass } from "@/lib/utils";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead({
-      description: `${tagline} Native and drawn on the GPU, no webview; songs play on in the background when the window closes.`,
+      description: `${tagline} Native and drawn on the GPU, no Electron; songs play on in the background when the window closes.`,
       path: "/",
     }),
   component: Home,
@@ -60,7 +60,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 const doors: { name: string; body: ReactNode; commands?: string[]; link: { href: string; label: string } }[] = [
   {
     name: "The Desktop",
-    body: "Home, Explore, search, albums, playlists, your library and liked songs; queue, shuffle, repeat and media keys. Native and drawn on the GPU with MyGo: no webview, no Electron.",
+    body: "Home, Explore, search, albums, playlists, your library and liked songs; queue, shuffle, repeat and media keys. Native and drawn on the GPU with MyGo: no Electron, no webview but the sign-in window.",
     link: { href: githubBlob("docs/theme.md"), label: "Themes, or your own" },
   },
   {
@@ -242,10 +242,9 @@ function Home() {
           <div className="bg-card mt-16 max-w-3xl rounded-xl border p-6">
             <h3 className="font-semibold">Sign in</h3>
             <p className="text-muted-foreground mt-2 text-sm leading-6">
-              In your browser's developer tools, copy the <code className="font-mono">Cookie</code> header of any{" "}
-              <code className="font-mono">music.youtube.com</code> request and paste it into the app's sign-in sheet, or
-              pipe it to <code className="font-mono">ytm login</code>. It stays on your computer: in the macOS Keychain,
-              or a private file in your config directory elsewhere.
+              <em>Sign in</em> opens Google's sign-in in a window of its own, and{" "}
+              <code className="font-mono">ytm login</code> the same from a terminal: nothing to copy. The session stays
+              on your computer: in the macOS Keychain, or a private file in your config directory elsewhere.
             </p>
           </div>
         </div>

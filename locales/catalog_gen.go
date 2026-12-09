@@ -1288,94 +1288,6 @@ func (msgs Messages) SignInTitle() string {
 	return Catalog.Format(msgs.locale, "signInTitle", nil)
 }
 
-// SignInIntro says "Your library and likes come from your account, through your browser’s session."
-// in the language the app shows.
-func SignInIntro() string { return In(i18n.Locale()).SignInIntro() }
-
-// SignInIntro says "Your library and likes come from your account, through your browser’s session."
-// in the language of msgs.
-func (msgs Messages) SignInIntro() string {
-	return Catalog.Format(msgs.locale, "signInIntro", nil)
-}
-
-// SignInOpenBefore says "Open "
-// in the language the app shows.
-//
-// The sign-in's first step, before the link to music.youtube.com.
-func SignInOpenBefore() string { return In(i18n.Locale()).SignInOpenBefore() }
-
-// SignInOpenBefore says "Open "
-// in the language of msgs.
-//
-// The sign-in's first step, before the link to music.youtube.com.
-func (msgs Messages) SignInOpenBefore() string {
-	return Catalog.Format(msgs.locale, "signInOpenBefore", nil)
-}
-
-// SignInOpenAfter says " in your browser, signed in."
-// in the language the app shows.
-//
-// The sign-in's first step, after the link to music.youtube.com.
-func SignInOpenAfter() string { return In(i18n.Locale()).SignInOpenAfter() }
-
-// SignInOpenAfter says " in your browser, signed in."
-// in the language of msgs.
-//
-// The sign-in's first step, after the link to music.youtube.com.
-func (msgs Messages) SignInOpenAfter() string {
-	return Catalog.Format(msgs.locale, "signInOpenAfter", nil)
-}
-
-// SignInDevtools says "Open its developer tools ({keys}), then the Network tab, and reload."
-// in the language the app shows.
-func SignInDevtools(keys string) string { return In(i18n.Locale()).SignInDevtools(keys) }
-
-// SignInDevtools says "Open its developer tools ({keys}), then the Network tab, and reload."
-// in the language of msgs.
-func (msgs Messages) SignInDevtools(keys string) string {
-	return Catalog.Format(msgs.locale, "signInDevtools", map[string]any{"keys": keys})
-}
-
-// SignInPickRequest says "Pick any request to music.youtube.com and copy the value of its Cookie request header."
-// in the language the app shows.
-func SignInPickRequest() string { return In(i18n.Locale()).SignInPickRequest() }
-
-// SignInPickRequest says "Pick any request to music.youtube.com and copy the value of its Cookie request header."
-// in the language of msgs.
-func (msgs Messages) SignInPickRequest() string {
-	return Catalog.Format(msgs.locale, "signInPickRequest", nil)
-}
-
-// SignInPaste says "Paste it here."
-// in the language the app shows.
-func SignInPaste() string { return In(i18n.Locale()).SignInPaste() }
-
-// SignInPaste says "Paste it here."
-// in the language of msgs.
-func (msgs Messages) SignInPaste() string {
-	return Catalog.Format(msgs.locale, "signInPaste", nil)
-}
-
-// CookieHeader says "Cookie header"
-// in the language the app shows.
-func CookieHeader() string { return In(i18n.Locale()).CookieHeader() }
-
-// CookieHeader says "Cookie header"
-// in the language of msgs.
-func (msgs Messages) CookieHeader() string {
-	return Catalog.Format(msgs.locale, "cookieHeader", nil)
-}
-
-// CookiePlaceholder says "Paste the Cookie header"
-// in the language the app shows.
-func CookiePlaceholder() string { return In(i18n.Locale()).CookiePlaceholder() }
-
-// CookiePlaceholder says "Paste the Cookie header"
-// in the language of msgs.
-func (msgs Messages) CookiePlaceholder() string {
-	return Catalog.Format(msgs.locale, "cookiePlaceholder", nil)
-}
-
 // SignInFailedReason says "Couldn’t sign in: {reason}"
 // in the language the app shows.
 func SignInFailedReason(reason string) string { return In(i18n.Locale()).SignInFailedReason(reason) }
@@ -1386,14 +1298,20 @@ func (msgs Messages) SignInFailedReason(reason string) string {
 	return Catalog.Format(msgs.locale, "signInFailedReason", map[string]any{"reason": reason})
 }
 
-// SignInPrivacy says "It stays on this computer, and goes only to YouTube Music."
+// SignInNeedsWebView says "signing in needs {webView}: install it, then try again"
 // in the language the app shows.
-func SignInPrivacy() string { return In(i18n.Locale()).SignInPrivacy() }
+//
+// Why the sign-in window didn’t open. webView names the system’s web
+// view, untranslated.
+func SignInNeedsWebView(webView string) string { return In(i18n.Locale()).SignInNeedsWebView(webView) }
 
-// SignInPrivacy says "It stays on this computer, and goes only to YouTube Music."
+// SignInNeedsWebView says "signing in needs {webView}: install it, then try again"
 // in the language of msgs.
-func (msgs Messages) SignInPrivacy() string {
-	return Catalog.Format(msgs.locale, "signInPrivacy", nil)
+//
+// Why the sign-in window didn’t open. webView names the system’s web
+// view, untranslated.
+func (msgs Messages) SignInNeedsWebView(webView string) string {
+	return Catalog.Format(msgs.locale, "signInNeedsWebView", map[string]any{"webView": webView})
 }
 
 // LikesSignInTitle says "Sign in to see your likes"
@@ -2606,11 +2524,11 @@ func (msgs Messages) CliHelpVolume() string {
 	return Catalog.Format(msgs.locale, "cliHelpVolume", nil)
 }
 
-// CliHelpLogin says "Sign in with a Cookie header, pasted or piped in"
+// CliHelpLogin says "Sign in through the app’s window, or with a session’s cookies piped in"
 // in the language the app shows.
 func CliHelpLogin() string { return In(i18n.Locale()).CliHelpLogin() }
 
-// CliHelpLogin says "Sign in with a Cookie header, pasted or piped in"
+// CliHelpLogin says "Sign in through the app’s window, or with a session’s cookies piped in"
 // in the language of msgs.
 func (msgs Messages) CliHelpLogin() string {
 	return Catalog.Format(msgs.locale, "cliHelpLogin", nil)
@@ -2982,50 +2900,60 @@ func (msgs Messages) CliSignedOut() string {
 	return Catalog.Format(msgs.locale, "cliSignedOut", nil)
 }
 
-// CliCookiePrompt says "Cookie header (hidden as you paste): "
-// in the language the app shows.
-//
-// Where `ytm login` waits for the Cookie header, which the terminal doesn't
-// show. Ends with a space.
-func CliCookiePrompt() string { return In(i18n.Locale()).CliCookiePrompt() }
-
-// CliCookiePrompt says "Cookie header (hidden as you paste): "
-// in the language of msgs.
-//
-// Where `ytm login` waits for the Cookie header, which the terminal doesn't
-// show. Ends with a space.
-func (msgs Messages) CliCookiePrompt() string {
-	return Catalog.Format(msgs.locale, "cliCookiePrompt", nil)
-}
-
-// CliLoginTooLong says "the input is longer than 64 KiB; paste only the Cookie header"
+// CliLoginTooLong says "the input is longer than 64 KiB"
 // in the language the app shows.
 func CliLoginTooLong() string { return In(i18n.Locale()).CliLoginTooLong() }
 
-// CliLoginTooLong says "the input is longer than 64 KiB; paste only the Cookie header"
+// CliLoginTooLong says "the input is longer than 64 KiB"
 // in the language of msgs.
 func (msgs Messages) CliLoginTooLong() string {
 	return Catalog.Format(msgs.locale, "cliLoginTooLong", nil)
 }
 
-// CliLoginEmpty says "nothing was pasted"
+// CliLoginEmpty says "no credentials came in"
 // in the language the app shows.
 func CliLoginEmpty() string { return In(i18n.Locale()).CliLoginEmpty() }
 
-// CliLoginEmpty says "nothing was pasted"
+// CliLoginEmpty says "no credentials came in"
 // in the language of msgs.
 func (msgs Messages) CliLoginEmpty() string {
 	return Catalog.Format(msgs.locale, "cliLoginEmpty", nil)
 }
 
-// CliLoginInvalid says "YouTube Music didn’t take that Cookie header. Copy it again from a signed-in tab, then run “ytm login”."
+// CliLoginInvalid says "YouTube Music didn’t take that sign-in. Run “ytm login” to sign in again."
 // in the language the app shows.
 func CliLoginInvalid() string { return In(i18n.Locale()).CliLoginInvalid() }
 
-// CliLoginInvalid says "YouTube Music didn’t take that Cookie header. Copy it again from a signed-in tab, then run “ytm login”."
+// CliLoginInvalid says "YouTube Music didn’t take that sign-in. Run “ytm login” to sign in again."
 // in the language of msgs.
 func (msgs Messages) CliLoginInvalid() string {
 	return Catalog.Format(msgs.locale, "cliLoginInvalid", nil)
+}
+
+// CliLoginWindow says "Sign in to YouTube Music in the window that opened."
+// in the language the app shows.
+//
+// What `ytm login` says on a terminal as YT Music Player’s sign-in window
+// opens.
+func CliLoginWindow() string { return In(i18n.Locale()).CliLoginWindow() }
+
+// CliLoginWindow says "Sign in to YouTube Music in the window that opened."
+// in the language of msgs.
+//
+// What `ytm login` says on a terminal as YT Music Player’s sign-in window
+// opens.
+func (msgs Messages) CliLoginWindow() string {
+	return Catalog.Format(msgs.locale, "cliLoginWindow", nil)
+}
+
+// CliLoginNoDesktop says "YT Music Player, whose window signs in, isn’t beside ytm; pipe a session’s cookies in instead: ytm login < cookie…"
+// in the language the app shows.
+func CliLoginNoDesktop() string { return In(i18n.Locale()).CliLoginNoDesktop() }
+
+// CliLoginNoDesktop says "YT Music Player, whose window signs in, isn’t beside ytm; pipe a session’s cookies in instead: ytm login < cookie…"
+// in the language of msgs.
+func (msgs Messages) CliLoginNoDesktop() string {
+	return Catalog.Format(msgs.locale, "cliLoginNoDesktop", nil)
 }
 
 // CliAutostartFailed says "Couldn’t change starting at login"

@@ -47,7 +47,7 @@ Compare allocs/op and B/op first, then sec/op, only on a quiet machine (it warns
 
 ## Binary size
 
-`scripts/binsize.sh` builds the Desktop, ytmd and ytm with the release flags (`scripts/build.sh`'s and `mygo build`'s: `-trimpath`, `-s -w`, `mygo_nowebview`, `mygo_nodownload`, `mygo_noinspector`, no cgo) for every platform released, into `perf/binsize-latest.txt`, and compares them with `perf/binsize-baseline.txt`, per program and the three together.
+`scripts/binsize.sh` builds the Desktop, ytmd and ytm with the release flags (`scripts/build.sh`'s and `mygo build`'s: `-trimpath`, `-s -w`, `mygo_nodownload`, `mygo_noinspector`, no cgo) for every platform released, into `perf/binsize-latest.txt`, and compares them with `perf/binsize-baseline.txt`, per program and the three together.
 
 - Sizes are the linker's, exact and the same on any machine for the same Go and code: no runs to repeat. darwin's carry the linker's ad-hoc signature, not `codesign`'s (about 90 KB less on the Desktop); Windows' Desktop lacks mygo's icon and manifest. Linux's match a release byte for byte.
 - It warns when the Go of the two differs: a toolchain moves sizes on its own.

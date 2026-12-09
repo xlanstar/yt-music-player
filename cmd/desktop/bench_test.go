@@ -66,8 +66,6 @@ var pageCases = []struct {
 		)
 	}},
 	{"Home/Appearance", func(a *app) { a.openLook() }},
-	// Every build of the sheet checks the pasted header.
-	{"Home/SignIn", func(a *app) { a.sheet.isOpen, a.sheet.credentials = true, pastedCookie }},
 	{"LikedMusic/2000", func(a *app) {
 		useCatalog(a, bigCatalog())
 		a.session.KeepLikes(a.cat.SongIDs())
@@ -109,26 +107,6 @@ func useBigQueue(a *app) {
 	a.client.Pause()
 	a.router.Push(pathQueue)
 }
-
-// pastedCookie is a Cookie header the size of YouTube Music's, pasted
-// over several lines as a browser's developer tools copy it.
-var pastedCookie = func() string {
-	var b strings.Builder
-	b.WriteString("Cookie: ")
-	for i := range 40 {
-		b.WriteString("NAME")
-		b.WriteString(strconv.Itoa(i))
-		b.WriteRune('=')
-		b.WriteString(strings.Repeat("v", 40))
-		b.WriteRune(';')
-		sep := " "
-		if i%8 == 7 {
-			sep = "\n "
-		}
-		b.WriteString(sep)
-	}
-	return b.String()
-}()
 
 // feedHome is a Home of the size YouTube Music sends, each item with its
 // own thumbnailServer art.

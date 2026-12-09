@@ -12,6 +12,7 @@ import (
 	"yt-music-player/internal/accountcache"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/catalog/catalogtest"
+	"yt-music-player/locales"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -94,14 +95,10 @@ func TestSignedOut(t *testing.T) {
 	if count(tt.Texts(), "Sign in") != 3 {
 		t.Fatalf("no Sign in on the page, texts %q", tt.Texts())
 	}
-	a.openSignIn()
-	tt.Frame()
-	if !tt.HasText("Sign in to YouTube Music") || !tt.Focused("Cookie header") {
-		t.Errorf("no sign-in sheet with its field focused, texts %q", tt.Texts())
-	}
-	tt.Key(0, ui.KeyEscape)
-	if a.sheet.isOpen || tt.HasText("Sign in to YouTube Music") {
-		t.Error("Escape left the sheet open")
+	window := fakeSignInWindow(a)
+	click(t, tt, "Sign in")
+	if window.opened != 1 {
+		t.Errorf("Sign in opened the sign-in window %d times", window.opened)
 	}
 }
 
@@ -116,60 +113,70 @@ func TestSignedOutWithoutAccounts(t *testing.T) {
 	if !tt.HasText("Sign in to see your library") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	a.openSignIn()
-	tt.Frame()
-	tt.Type("SID=any")
-	tt.Key(ui.Cmd, ui.KeyEnter)
-	eventually(t, tt, q, "failed to sign in", func() bool { return a.sheet.failure != "" })
-	if a.session.IsSignedIn() || !hasTextWith(tt, ytmdFailed) {
+	fakeSignInWindow(a).signIn(t, tt, q, "SID=any")
+	eventually(t, tt, q, "failed to sign in", func() bool { return toasted(tt, ytmdFailed) })
+	if a.session.IsSignedIn() {
 		t.Errorf("signed in without accounts, texts %q", tt.Texts())
 	}
 	src.None(t, tt.Frame, 50*time.Millisecond)
 }
 
-// hasTextWith reports whether any text shown contains s.
-func hasTextWith(tt *ui.Tester, s string) bool {
-	return slices.ContainsFunc(tt.Texts(), func(text string) bool { return strings.Contains(text, s) })
+// fakeSignIn stands in for the sign-in window.
+type fakeSignIn struct {
+	opened int
+	done   func(credentials string)
+	err    error
+}
+
+func fakeSignInWindow(a *app) *fakeSignIn {
+	f := &fakeSignIn{}
+	a.signIn.open = func(done func(string)) error {
+		f.opened++
+		f.done = done
+		return f.err
+	}
+	return f
+}
+
+// signIn opens the window and signs in there with credentials.
+func (f *fakeSignIn) signIn(t *testing.T, tt *ui.Tester, q posts, credentials string) {
+	t.Helper()
+	opened := f.opened
+	click(t, tt, "Sign in")
+	if f.opened != opened+1 {
+		t.Fatalf("Sign in did not open the window, texts %q", tt.Texts())
+	}
+	// done posts to the UI thread, as from the window's goroutine.
+	f.done(credentials)
+	runPosts(t, tt, q)
 }
 
 func TestSignIn(t *testing.T) {
 	src, a, q, tt := signedOutApp(t)
-	click(t, tt, "Sign in")
-	if !tt.Focused("Cookie header") {
-		t.Fatalf("the sheet's field is not focused, texts %q", tt.Texts())
+	window := fakeSignInWindow(a)
+	window.signIn(t, tt, q, `{"cookie":"SID=bad"}`)
+	c := src.Next(t, tt.Frame, "signin", `{"cookie":"SID=bad"}`)
+	if !tt.HasText("Signing in…") {
+		t.Errorf("not signing in, texts %q", tt.Texts())
 	}
-	// Tab is trapped in the sheet and reaches its button.
-	tt.Type("Cookie: SID=bad;\n HSID=worse")
-	for range 3 {
-		tt.Key(0, ui.KeyTab)
-		if tt.Focused("Sign in") {
-			break
-		}
-	}
-	if !tt.Focused("Sign in") {
-		t.Fatal("Tab did not reach the sheet's Sign in")
-	}
-	tt.Key(0, ui.KeySpace)
-	c := src.Next(t, tt.Frame, "signin", "SID=bad; HSID=worse")
-	if a.sheet.credentials != "" || !tt.HasText("Signing in…") {
-		t.Errorf("credentials %q kept while signing in, texts %q", a.sheet.credentials, tt.Texts())
+	// The busy button opens no other window.
+	_ = tt.Click("Signing in…")
+	if window.opened != 1 {
+		t.Errorf("opened %d windows while signing in", window.opened)
 	}
 	answer(t, tt, q, c, reply{Err: fmt.Errorf("%w: these cookies are signed out", catalog.ErrInvalidCredentials)})
-	showsErr := hasTextWith(tt, "these cookies are signed out") && toasted(tt, "these cookies are signed out")
-	if !a.sheet.isOpen || !showsErr {
+	if !toasted(tt, "these cookies are signed out") {
 		t.Fatalf("no error, texts %q, announced %q", tt.Texts(), tt.Announcements())
 	}
-	if a.session.IsSignedIn() || count(tt.Texts(), "Sign in") != 2 {
+	if a.session.IsSignedIn() || tt.HasText("Signing in…") {
 		t.Errorf("a failed sign-in signed in, texts %q", tt.Texts())
 	}
 
-	click(t, tt, "Cookie header")
-	tt.Type("SID=good")
-	tt.Key(ui.Cmd, ui.KeyEnter)
+	window.signIn(t, tt, q, "SID=good")
 	c = src.Next(t, tt.Frame, "signin", "SID=good")
 	answer(t, tt, q, c, reply{Account: ada})
-	if a.sheet.isOpen || tt.HasText("Cookie header") || !toasted(tt, "Signed in as Ada Lovelace") {
-		t.Fatalf("the sheet stayed open, texts %q", tt.Texts())
+	if !toasted(tt, "Signed in as Ada Lovelace") {
+		t.Fatalf("no success told, announced %q", tt.Announcements())
 	}
 	if _, ok := tt.Find("Ada Lovelace"); !ok || count(tt.Texts(), "Sign in") != 0 {
 		t.Errorf("the top bar does not show Ada, texts %q", tt.Texts())
@@ -186,25 +193,17 @@ func TestSignIn(t *testing.T) {
 	}
 }
 
-func TestSignInClosedWhileSigningIn(t *testing.T) {
-	src, a, q, tt := signedOutApp(t)
-	a.openSignIn()
+// Where the system has no web view, Sign in says what to install.
+func TestSignInWithoutWebView(t *testing.T) {
+	src, a, _, tt := signedOutApp(t)
+	window := fakeSignInWindow(a)
+	window.err = errNoWebView
+	click(t, tt, "Sign in")
 	tt.Frame()
-	tt.Type("SID=slow")
-	tt.Key(ui.Cmd, ui.KeyEnter)
-	c := src.Next(t, tt.Frame, "signin", "SID=slow")
-	tt.Key(0, ui.KeyEscape)
-	tt.Frame()
-	if a.sheet.isOpen || a.session.IsSigningIn() {
-		t.Fatal("closing the sheet left it signing in")
+	if !tt.HasText(locales.NoticeSignInFailed()) || !tt.HasText(signInError(errNoWebView)) {
+		t.Errorf("not told, texts %q", tt.Texts())
 	}
-	// ytmd's source answers all the same.
-	c.Reply <- reply{Err: errors.New("these cookies are signed out")}
-	runPosts(t, tt, q)
 	src.None(t, tt.Frame, 50*time.Millisecond)
-	if a.session.IsSignedIn() || a.sheet.failure != "" {
-		t.Error("a sign-in given up on still told")
-	}
 }
 
 func TestSignOut(t *testing.T) {
@@ -391,10 +390,7 @@ func TestSignInEmptiesTheQueue(t *testing.T) {
 		t.Fatalf("not playing the placeholder's queue, texts %q", tt.Texts())
 	}
 
-	a.openSignIn()
-	tt.Frame()
-	tt.Type("SID=good")
-	tt.Key(ui.Cmd, ui.KeyEnter)
+	fakeSignInWindow(a).signIn(t, tt, q, "SID=good")
 	answer(t, tt, q, src.Next(t, tt.Frame, "signin", "SID=good"), reply{Account: ada})
 	calls := src.Take(t, tt.Frame, "library", "playlist LM", "home")
 	calls["library"].Reply <- reply{Library: adaLibrary}

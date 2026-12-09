@@ -2,6 +2,7 @@ package ytmusic
 
 import (
 	"bytes"
+	"encoding/json/v2"
 	"errors"
 	"io"
 	"net/http"
@@ -70,12 +71,18 @@ type ytmServer struct {
 	public http.HandlerFunc
 	mu     sync.Mutex
 	log    []served
+	// users are the requests' context.user.onBehalfOfUser and
+	// X-Goog-Visitor-Id, in order.
+	users []string
 	// fail maps a request key to the error status to answer instead.
 	fail map[string]int
 }
 
 func (s *ytmServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	data, _ := io.ReadAll(r.Body)
+	var whole map[string]any
+	_ = json.Unmarshal(data, &whole)
+	user, _ := nav(whole, "context", "user", "onBehalfOfUser").(string)
 	r.Body = io.NopCloser(bytes.NewReader(data))
 	endpoint, body := readRequest(s.t, r)
 	r.Body = io.NopCloser(bytes.NewReader(data))
@@ -83,6 +90,7 @@ func (s *ytmServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	sess := s.session(r)
 	s.mu.Lock()
 	s.log = append(s.log, served{key, sess})
+	s.users = append(s.users, user+" "+r.Header.Get("X-Goog-Visitor-Id"))
 	status := s.fail[key]
 	s.mu.Unlock()
 
@@ -383,6 +391,26 @@ func TestSignInIDs(t *testing.T) {
 	}
 	if acct, err := restarted.SignIn(t.Context(), testCookie); err != nil || acct.ID == second.ID || acct.ID == "" {
 		t.Errorf("signed in again, Account = %+v, %v", acct, err)
+	}
+}
+
+// A sign-in window's session acts as the account it chose, with its
+// visitorData, from the sign-in on and after a restart.
+func TestSignInAsAccount(t *testing.T) {
+	store := &auth.MemoryStore{}
+	c, s := accountClient(t, store)
+	creds := `{"cookie":"` + testCookie + `","x-goog-visitor-id":"visitor","on-behalf-of-user":"brand"}`
+	if _, err := c.SignIn(t.Context(), creds); err != nil {
+		t.Fatal(err)
+	}
+	restarted, s2 := accountClient(t, store)
+	if _, err := restarted.Account(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	for _, users := range [][]string{s.users, s2.users} {
+		if len(users) == 0 || slices.ContainsFunc(users, func(u string) bool { return u != "brand visitor" }) {
+			t.Errorf("sent as %q, want brand visitor", users)
+		}
 	}
 }
 

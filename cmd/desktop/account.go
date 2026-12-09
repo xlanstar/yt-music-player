@@ -1,7 +1,6 @@
 package main
 
 import (
-	"yt-music-player/internal/api"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/notice"
 	"yt-music-player/internal/noticetext"
@@ -10,15 +9,16 @@ import (
 	"yt-music-player/locales"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/rs/zerolog/log"
 )
 
-// sheetState's attempt keys the field so a new one drops the old undo
-// history, which holds the credentials too.
-type sheetState struct {
-	isOpen      bool
-	credentials string
-	attempt     int
-	failure     string
+// signInState is the sign-in window's: open is signInWindow.open in the
+// app, a fake in tests; done hands the session it got to ytmd.
+type signInState struct {
+	open func(done func(credentials string)) error
+	done func(credentials string)
+	// err is why the window did not open, told at the next build.
+	err error
 }
 
 // connectAccount makes the session before the client connects, giving it
@@ -31,36 +31,34 @@ func (a *app) connectAccount(cat *catalog.Catalog, post func(func()), accountCac
 		Post: post, Fetches: &a.fetches, Loader: a.loader, Catalog: cat, AccountCache: accountCache,
 	})
 	a.client.SetAccountEvents(a.session)
+	a.signIn.done = func(credentials string) { a.post(func() { a.session.SignIn(credentials) }) }
 }
 
 func (a *app) syncAccount(c *ui.Context) {
 	for _, n := range a.session.TakeNotices() {
 		a.tell(c, n)
 	}
-	// Escape or a click outside closes the sheet without a callback, so
-	// clear its input and cancel its sign-in here.
-	if !a.sheet.isOpen {
-		a.sheet.credentials, a.sheet.failure = "", ""
-		a.session.CancelSignIn()
+	if err := a.signIn.err; err != nil {
+		a.signIn.err = nil
+		c.AddToast(ui.Toast{
+			ID: string(notice.TopicSignIn), Type: "error",
+			Title: locales.NoticeSignInFailed(), Description: signInError(err),
+		})
 	}
 }
 
-// tell is the one path for every notice: a toast, or the sign-in
-// sheet's error.
+// tell is the one path for every notice: a toast.
 func (a *app) tell(c *ui.Context, n notice.Notice) {
 	title, detail := noticetext.Render(n)
 	t := ui.Toast{ID: string(n.Topic), Title: title, Description: detail}
 	switch n.Kind {
 	case notice.KindFailure:
 		t.Type = "error"
+	case notice.KindSignInError:
+		t.Type = "error"
+		t.Action, t.OnAction = locales.SignIn(), a.openSignIn
 	case notice.KindNeedsAccount:
 		t.Action, t.OnAction = locales.SignIn(), a.openSignIn
-	case notice.KindSignedIn:
-		a.sheet.isOpen = false
-	case notice.KindSignInError:
-		a.sheet.failure = detail
-		c.Announce(locales.Announcement(title, detail))
-		return
 	}
 	c.AddToast(t)
 }
@@ -73,18 +71,13 @@ func (a *app) likedCount() int {
 	return m.v
 }
 
+// openSignIn opens the sign-in window, or brings it forward.
 func (a *app) openSignIn() {
-	a.sheet.isOpen, a.sheet.failure = true, ""
-}
-
-// signIn sends the pasted credentials and forgets them, undo history
-// included.
-func (a *app) signIn() {
-	credentials := a.sheet.credentials
-	a.sheet.credentials = ""
-	a.sheet.attempt++
-	if api.CleanCredentials(credentials) != "" {
-		a.sheet.failure = ""
-		a.session.SignIn(credentials)
+	if a.signIn.open == nil || a.session.IsSigningIn() {
+		return
+	}
+	if err := a.signIn.open(a.signIn.done); err != nil {
+		log.Debug().Err(err).Msg("opening the sign-in window")
+		a.signIn.err = err
 	}
 }

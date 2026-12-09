@@ -86,7 +86,7 @@ type Topic string
 // Notice topics.
 const (
 	TopicPlayback Topic = "playback" // a song failed to play
-	TopicSignIn   Topic = "sign-in"  // something needs an account
+	TopicSignIn   Topic = "sign-in"  // something needs an account, or how signing in went
 	TopicControl  Topic = "control"  // the daemon failed a control or did not answer
 	TopicQueue    Topic = "queue"    // songs were added to or removed from the queue
 

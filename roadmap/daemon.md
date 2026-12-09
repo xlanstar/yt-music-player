@@ -11,4 +11,5 @@ Still to check on real installs:
 - AF_UNIX on Windows 10 and 11, with a Chinese user name in the path;
 - updating Windows while `ytmd.exe` plays and `ytm.exe` runs, and running the installer again then;
 - `YT Music Player Helper.app` absent from Spotlight and Launchpad, its name and icon in Now Playing; App Nap of a paused ytmd started by launchd;
-- focus, Ctrl+C, arrow keys, leaving the alt screen and the cursor in Windows Terminal and conhost.
+- focus, Ctrl+C, arrow keys, leaving the alt screen and the cursor in Windows Terminal and conhost;
+- the sign-in window with Google on each system (WKWebView, WebView2, WebKitGTK): two-step verification, passkeys, a brand account, and whether Google refuses the web view; `ytm login` starting the app beside it while the app runs.
