@@ -67,7 +67,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `startup.go`: starting ytmd at login and, on Windows, ytm on the Path (package `autostart`, through `job.Job.Run`).
 - `app.go`: state, `reconcile` before each build, root layout from `th.Layout`. `memo.go`: `a.memo`, what builds derive, made again when its inputs change.
 - `fetch.go` (router → resource, `syncLoad`; `syncLyrics`: the song of the Lyrics tab or Lyrics view), `account.go` + `signin.go` (the session over ytmd, which gets the account's events, `tell`: the one path for every notice).
-- `signinwindow.go`: the sign-in window, the only web page: Google's sign-in in an ephemeral session. Once on `music.youtube.com` with a `SAPISID` cookie, its cookies and page config go to ytmd as a JSON object of headers (`auth.Parse`), and it closes. With `--sign-in` (`ytm login`), the Desktop is that window alone, writing the credentials to stdout.
+- `signinwindow.go`: the sign-in window, the only web page: Google's sign-in in an ephemeral session, other links in the browser. Once on `music.youtube.com` with a `SAPISID` cookie, it sends its cookies and page config to ytmd (`auth.Parse`) and closes. With `--sign-in` (`ytm login`), the Desktop is that window alone, writing the credentials to stdout.
 - `playback.go`: what plays, from the mirror: the position's and the lyric lines' frames (timed here), the current song and those up next, controls, sliders held while dragged.
 - `appearance.go`: the settings sheet.
 - `routes.go`: `/home`, `/explore`, `/library?tab=`, `/queue`, `/album/{id}`, `/playlist/{id}`, `/liked`, `/search?q=`.

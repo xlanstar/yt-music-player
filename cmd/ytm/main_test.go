@@ -315,7 +315,7 @@ func newWorld(running *daemon, next ...*daemon) *world {
 		stdout:     w.stdout,
 		stderr:     w.stderr,
 		isTerminal: func() bool { return false },
-		signInWindow: func(context.Context) (string, error) {
+		signInWindow: func(context.Context, func()) (string, error) {
 			return "", errors.New("no sign-in window in tests")
 		},
 		paths:      ipc.Paths{Socket: "ytmd.sock", Logs: filepath.Join("cache", "logs")},

@@ -266,7 +266,7 @@
   "cliLoginTooLong": "輸入超過 64 KiB",
   "cliLoginEmpty": "沒有收到任何登入資料",
   "cliLoginInvalid": "YouTube Music 不接受這次登入。請執行「ytm login」重新登入。",
-  "cliLoginWindow": "請在開啟的視窗中登入 YouTube Music。",
+  "cliLoginWindow": "請在即將開啟的視窗中登入 YouTube Music。",
   "cliLoginNoDesktop": "ytm 旁邊沒有用來登入的 YT Music Player；請改從管線輸入工作階段的 Cookie：ytm login < cookies.txt",
   "cliAutostartFailed": "無法變更登入時啟動的設定",
   "cliAutostartOn": "登入時會啟動背景播放器。",

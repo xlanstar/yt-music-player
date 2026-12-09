@@ -40,6 +40,8 @@ func (e *env) login(ctx context.Context) int {
 			writeLine(e.stderr, locales.CliFailed(what, locales.CliLoginEmpty()))
 		case errors.Is(err, errNoDesktop):
 			writeLine(e.stderr, locales.CliFailed(what, locales.CliLoginNoDesktop()))
+		case errors.Is(err, errWindowFailed):
+			// The Desktop said why.
 		case errors.Is(err, errWindowClosed), errors.Is(err, context.Canceled):
 			writeLine(e.stderr, locales.CliFailed(what, locales.CliWhyCanceled()))
 		default:
@@ -87,8 +89,7 @@ func (e *env) readCredentials(ctx context.Context) (string, error) {
 	if !e.isTerminal() {
 		return readAll(e.stdin, maxCredentials)
 	}
-	writeLine(e.stderr, locales.CliLoginWindow())
-	return e.signInWindow(ctx)
+	return e.signInWindow(ctx, func() { writeLine(e.stderr, locales.CliLoginWindow()) })
 }
 
 // readAll reads r to its end, at most limit bytes.

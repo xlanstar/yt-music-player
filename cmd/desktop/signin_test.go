@@ -63,29 +63,29 @@ func TestIsSignedIn(t *testing.T) {
 	}
 }
 
-// The window keeps Google's and YouTube's pages; the user's links to
-// others go to the browser.
-func TestIsGoogleURL(t *testing.T) {
+// The window keeps the sign-in's pages; the user's links to others, as
+// Google's Privacy and Help, go to the browser: the window has no Back.
+func TestIsSignInURL(t *testing.T) {
 	for url, want := range map[string]bool{
 		"https://accounts.google.com/ServiceLogin":    true,
+		"https://accounts.google.com.tw/x":            true,
+		"https://accounts.google.co.uk/x":             true,
+		"https://accounts.google.de/x":                true,
 		"https://music.youtube.com/":                  true,
 		"https://accounts.youtube.com/SetSID":         true,
-		"https://www.google.com.tw/":                  true,
-		"https://google.co.uk/":                       true,
-		"https://www.google.de/":                      true,
-		"https://ssl.gstatic.com/x.js":                true,
-		"https://lh3.googleusercontent.com/a":         true,
+		"https://policies.google.com/privacy":         false,
+		"https://support.google.com/accounts/answer/": false,
+		"https://about.google/":                       false,
 		"http://accounts.google.com/":                 false,
-		"https://google.evil.com/":                    false,
-		"https://notgoogle.com/":                      false,
-		"https://evil.com/?continue=youtube.com":      false,
+		"https://accounts.google.evil.com/":           false,
 		"https://accounts.google.com.evil.example/":   false,
-		"https://support.google.com/accounts/answer/": true,
-		"mailto:a@google.com":                         false,
+		"https://accounts.google.co.uk.evil.example/": false,
+		"https://evil.com/?continue=youtube.com":      false,
 		"https://youtube.com.evil.com/":               false,
+		"mailto:a@google.com":                         false,
 	} {
-		if got := isGoogleURL(url); got != want {
-			t.Errorf("isGoogleURL(%q) = %v", url, got)
+		if got := isSignInURL(url); got != want {
+			t.Errorf("isSignInURL(%q) = %v", url, got)
 		}
 	}
 	if !isMusicURL("https://music.youtube.com/library") || isMusicURL("https://www.youtube.com/") {

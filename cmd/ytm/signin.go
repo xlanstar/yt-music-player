@@ -12,8 +12,12 @@ import (
 	"runtime"
 )
 
-// errNoDesktop: no Desktop beside ytm to sign in with.
-var errNoDesktop = errors.New("ytm: no YT Music Player to sign in with")
+var (
+	// errNoDesktop: no Desktop beside ytm to sign in with.
+	errNoDesktop = errors.New("ytm: no YT Music Player to sign in with")
+	// errWindowFailed: the Desktop could not show the window, and said why.
+	errWindowFailed = errors.New("ytm: the sign-in window failed")
+)
 
 // The Desktop's executable, as `mygo build` names it after mygo.json's
 // name and, on Linux, its slug; signInArg is its sign-in mode
@@ -28,7 +32,8 @@ const (
 
 // runSignInWindow runs the Desktop's sign-in window and returns the
 // credentials it writes, through a pipe only the two processes hold.
-func runSignInWindow(ctx context.Context, stderr io.Writer) (string, error) {
+// started runs once the Desktop does.
+func runSignInWindow(ctx context.Context, stderr io.Writer, started func()) (string, error) {
 	path, err := findDesktop()
 	if err != nil {
 		return "", err
@@ -44,6 +49,7 @@ func runSignInWindow(ctx context.Context, stderr io.Writer) (string, error) {
 	if err := cmd.Start(); err != nil {
 		return "", fmt.Errorf("ytm: the sign-in window: %w", err)
 	}
+	started()
 	credentials, readErr := readAll(out, maxCredentials)
 	if readErr != nil && !errors.Is(readErr, errNoInput) {
 		_ = cmd.Process.Kill()
@@ -54,8 +60,10 @@ func runSignInWindow(ctx context.Context, stderr io.Writer) (string, error) {
 		return "", ctx.Err()
 	case readErr != nil && !errors.Is(readErr, errNoInput):
 		return "", readErr
-	case waitErr != nil:
+	case waitErr != nil && why.Len() > 0:
 		_, _ = why.WriteTo(stderr)
+		return "", fmt.Errorf("%w: %w", errWindowFailed, waitErr)
+	case waitErr != nil:
 		return "", fmt.Errorf("ytm: the sign-in window: %w", waitErr)
 	case readErr != nil:
 		return "", errWindowClosed

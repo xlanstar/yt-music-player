@@ -2930,18 +2930,18 @@ func (msgs Messages) CliLoginInvalid() string {
 	return Catalog.Format(msgs.locale, "cliLoginInvalid", nil)
 }
 
-// CliLoginWindow says "Sign in to YouTube Music in the window that opened."
+// CliLoginWindow says "Sign in to YouTube Music in the window that opens."
 // in the language the app shows.
 //
-// What `ytm login` says on a terminal as YT Music Player’s sign-in window
-// opens.
+// What `ytm login` says on a terminal as it starts YT Music Player’s
+// sign-in window.
 func CliLoginWindow() string { return In(i18n.Locale()).CliLoginWindow() }
 
-// CliLoginWindow says "Sign in to YouTube Music in the window that opened."
+// CliLoginWindow says "Sign in to YouTube Music in the window that opens."
 // in the language of msgs.
 //
-// What `ytm login` says on a terminal as YT Music Player’s sign-in window
-// opens.
+// What `ytm login` says on a terminal as it starts YT Music Player’s
+// sign-in window.
 func (msgs Messages) CliLoginWindow() string {
 	return Catalog.Format(msgs.locale, "cliLoginWindow", nil)
 }

@@ -11,7 +11,10 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-var errRejected = errors.New("ytmusic: YouTube Music did not accept this sign-in; sign in again")
+// errRejected wraps catalog.ErrInvalidCredentials, so that the front-ends
+// tell it as a refused sign-in.
+var errRejected = fmt.Errorf("ytmusic: YouTube Music did not accept this sign-in; sign in again: %w",
+	catalog.ErrInvalidCredentials)
 
 // loadStored signs in with the stored credentials; c.load runs it once.
 // A failed load (none saved, a denied Keychain prompt, a corrupt entry)

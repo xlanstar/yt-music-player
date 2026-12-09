@@ -47,7 +47,7 @@ type env struct {
 	isTerminal func() bool
 	// signInWindow runs the Desktop's sign-in window and returns the
 	// credentials it got (runSignInWindow).
-	signInWindow func(ctx context.Context) (string, error)
+	signInWindow func(ctx context.Context, started func()) (string, error)
 
 	paths ipc.Paths
 	// dialer reaches the daemon; its DialOrSpawn starts one through spawn.
@@ -112,8 +112,8 @@ func processEnv(paths ipc.Paths) *env {
 		stdout:     os.Stdout,
 		stderr:     os.Stderr,
 		isTerminal: func() bool { return term.IsTerminal(fd) },
-		signInWindow: func(ctx context.Context) (string, error) {
-			return runSignInWindow(ctx, os.Stderr)
+		signInWindow: func(ctx context.Context, started func()) (string, error) {
+			return runSignInWindow(ctx, os.Stderr, started)
 		},
 		paths:      paths,
 		dialer:     &ipc.Dialer{Socket: paths.Socket, Spawn: ipc.SpawnDaemon},

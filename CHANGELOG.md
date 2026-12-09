@@ -22,6 +22,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Fixed
 
+- `ytm login` with a session YouTube Music refuses says so, rather than that the background player ran into a problem.
 - On Linux, the `.deb` and `.rpm` now update: installing them adds the app's package repository, from which apt and dnf update them, and removing them removes it. The `.deb` of 0.5.0 and older never updated: add the repository once with the commands in the README's Install section.
 - The app no longer keeps the covers of the pages you left in memory beyond its 32 MB cache of them: after a Home of about 90 covers, another page kept up to 30 MB more.
 

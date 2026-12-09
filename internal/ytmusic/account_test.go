@@ -261,8 +261,9 @@ func TestSignInFailureKeepsAccount(t *testing.T) {
 	} {
 		s.reset()
 		_, err := c.SignIn(t.Context(), tc.creds)
-		if !errors.Is(err, tc.want) || errors.Is(err, catalog.ErrSignedOut) {
-			t.Errorf("%s: err = %v, want %v and not ErrSignedOut", tc.name, err, tc.want)
+		// Front-ends tell a refused sign-in by ErrInvalidCredentials.
+		if !errors.Is(err, tc.want) || !errors.Is(err, catalog.ErrInvalidCredentials) || errors.Is(err, catalog.ErrSignedOut) {
+			t.Errorf("%s: err = %v, want %v, ErrInvalidCredentials and not ErrSignedOut", tc.name, err, tc.want)
 		}
 		if err != nil && (strings.Contains(err.Error(), "fakeSAPISID") || strings.Contains(err.Error(), "fakesid")) {
 			t.Errorf("%s: err leaks the credentials: %v", tc.name, err)

@@ -92,18 +92,20 @@ func newSignInWindow(done func(credentials string)) (*mygo.Window, error) {
 		Width: 480, Height: 680, MinWidth: 380, MinHeight: 520,
 		Page: mygo.PageOptions{Session: session, UserAgent: signInUserAgent},
 	})
+	// Not the app's menu bar (Linux, Windows): its Quit would quit the app.
+	w.SetMenu(mygo.NewMenu(nil))
 	page := w.Page()
 	page.OnPageTitleUpdated(func(e *mygo.TitleEvent) { e.PreventDefault() })
 	page.OnWillNavigate(func(e *mygo.NavigateEvent) {
 		// Redirects and scripts go where they go; the user's own links
-		// leave Google for the browser.
-		if e.UserInitiated && !isGoogleURL(e.URL) {
+		// off the sign-in, which has no way back, open in the browser.
+		if e.UserInitiated && !isSignInURL(e.URL) {
 			e.PreventDefault()
 			go openExternal(e.URL)
 		}
 	})
 	page.SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {
-		if isGoogleURL(req.URL) {
+		if isSignInURL(req.URL) {
 			// Sign-in steps that open a window stay in this one.
 			go func() { _ = page.LoadURL(req.URL) }()
 		} else {
@@ -203,33 +205,28 @@ func openExternal(rawURL string) {
 	}
 }
 
-// isGoogleURL reports an https URL of Google's sign-in or of YouTube's:
-// google.com and its countries' domains, youtube.com, and their assets.
-func isGoogleURL(rawURL string) bool {
+// isSignInURL reports an https URL of the sign-in: Google's accounts, in
+// its countries' domains too (accounts.google.de, accounts.google.com.tw),
+// and YouTube's.
+func isSignInURL(rawURL string) bool {
 	u, err := url.Parse(rawURL)
 	if err != nil || u.Scheme != "https" {
 		return false
 	}
 	host := u.Hostname()
-	for _, domain := range []string{"youtube.com", "gstatic.com", "googleusercontent.com", "google.com"} {
-		if host == domain || strings.HasSuffix(host, "."+domain) {
-			return true
-		}
+	if host == "youtube.com" || strings.HasSuffix(host, ".youtube.com") {
+		return true
 	}
-	// Google's countries: google.de, www.google.co.uk, google.com.tw.
-	labels := strings.Split(host, ".")
-	for i, label := range labels {
-		if label != "google" {
-			continue
-		}
-		switch rest := labels[i+1:]; len(rest) {
-		case 1:
-			return len(rest[0]) == 2
-		case 2:
-			return (rest[0] == "com" || rest[0] == "co") && len(rest[1]) == 2
-		}
+	country, ok := strings.CutPrefix(host, "accounts.google.")
+	if !ok {
+		return false
 	}
-	return false
+	switch first, second, isTwo := strings.Cut(country, "."); {
+	case !isTwo:
+		return first == "com" || len(first) == 2
+	default:
+		return (first == "com" || first == "co") && len(second) == 2 && !strings.Contains(second, ".")
+	}
 }
 
 func isMusicURL(rawURL string) bool {

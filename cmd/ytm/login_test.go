@@ -117,7 +117,10 @@ func TestLoginWindow(t *testing.T) {
 	w := newWorld(d)
 	cache := withAccountCache(t, w)
 	w.env.isTerminal = func() bool { return true }
-	w.env.signInWindow = func(context.Context) (string, error) { return cookie, nil }
+	w.env.signInWindow = func(_ context.Context, started func()) (string, error) {
+		started()
+		return cookie, nil
+	}
 	if code := w.run(t, "login"); code != exitOK {
 		t.Fatalf("exit %d; stderr %q", code, w.stderr)
 	}
@@ -138,18 +141,19 @@ func TestLoginWindowFails(t *testing.T) {
 	}{
 		{errWindowClosed, locales.CliWhyCanceled()},
 		{errNoDesktop, locales.CliLoginNoDesktop()},
+		{errWindowFailed, ""},
 	} {
 		w := newWorld(nil, newDaemon("1.0.0", 7))
 		w.env.isTerminal = func() bool { return true }
-		w.env.signInWindow = func(context.Context) (string, error) { return "", tc.err }
+		w.env.signInWindow = func(context.Context, func()) (string, error) { return "", tc.err }
 		if code := w.run(t, "login"); code != exitFailed {
 			t.Errorf("%v: exit %d, want %d", tc.err, code, exitFailed)
 		}
 		if w.dialer.spawned() != 0 {
 			t.Errorf("%v: connected without credentials", tc.err)
 		}
-		if !strings.Contains(w.stderr.String(), tc.want) {
-			t.Errorf("%v: stderr %q lacks %q", tc.err, w.stderr, tc.want)
+		if !strings.Contains(w.stderr.String(), tc.want) || tc.want == "" && w.stderr.Len() > 0 {
+			t.Errorf("%v: stderr %q, want %q", tc.err, w.stderr, tc.want)
 		}
 	}
 }
@@ -185,13 +189,14 @@ func TestRunSignInWindow(t *testing.T) {
 	}{
 		{out: cookie, want: cookie},
 		{out: "", err: errWindowClosed},
-		{out: "fail", stderr: "no web view\n"},
+		{out: "fail", stderr: "no web view\n", err: errWindowFailed},
 	} {
 		t.Setenv(fakeDesktopEnv, tc.out)
 		var stderr bytes.Buffer
-		got, err := runSignInWindow(t.Context(), &stderr)
-		if got != tc.want || (tc.err != nil && !errors.Is(err, tc.err)) || (tc.stderr != "") != (err != nil && tc.err == nil) {
-			t.Errorf("%q: got %q, %v", tc.out, got, err)
+		started := 0
+		got, err := runSignInWindow(t.Context(), &stderr, func() { started++ })
+		if got != tc.want || !errors.Is(err, tc.err) || started != 1 {
+			t.Errorf("%q: got %q, %v, started %d times", tc.out, got, err, started)
 		}
 		if stderr.String() != tc.stderr {
 			t.Errorf("%q: stderr %q, want %q", tc.out, stderr.String(), tc.stderr)
