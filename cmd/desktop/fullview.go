@@ -83,7 +83,16 @@ func (v *fullViews) isFull() bool { return v.shown != fullPages }
 // syncFull leaves the full views once nothing plays, as they show the
 // song, or once the pages move, as by Back's keys, to show where.
 func (a *app) syncFull() {
-	if a.full.isFull() && (a.currentID() == "" || a.router.Location() != a.full.loc) {
+	if !a.full.isFull() {
+		return
+	}
+	switch {
+	case a.currentID() == "":
+		// The openers are disabled: one asked to take the focus would wait
+		// for the next song, and take it from wherever it went.
+		a.full.hadFocus = false
+		a.full.close()
+	case a.router.Location() != a.full.loc:
 		a.full.close()
 	}
 }

@@ -2,6 +2,7 @@ package main
 
 import (
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 	"yt-music-player/internal/theme"
@@ -287,6 +288,34 @@ func TestCoverViewFocus(t *testing.T) {
 	frames(tt, 2)
 	if !tt.Focused("Now playing") {
 		t.Fatal("left, the focus is not back on the cover")
+	}
+}
+
+// Left as nothing plays, Cover view gives the focus to no control, and
+// none takes it later: the cover, disabled, would as a song plays.
+func TestCoverViewEmptiedFocus(t *testing.T) {
+	a := idleApp(t)
+	tt := newTester(a)
+	a.full.openers[fullCover].Focus()
+	frames(tt, 2)
+	tt.Key(0, ui.KeyEnter)
+	frames(tt, 2)
+	if !tt.Focused("Close Cover view") {
+		t.Fatal("entered, the focus is not on the collapse button")
+	}
+	ids := slices.Clone(a.mirror.Queue())
+	a.client.ClearUpNext()
+	a.client.Remove(0, a.mirror.State().Current)
+	settled(t, a)
+	frames(tt, 2)
+	wantPages(t, tt, true)
+	click(t, tt, "Search")
+
+	a.playAll(ids)
+	settled(t, a)
+	frames(tt, 2)
+	if !tt.Focused("Search") {
+		t.Error("a song played, the focus left the search field")
 	}
 }
 
