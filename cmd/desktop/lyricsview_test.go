@@ -200,10 +200,18 @@ func TestLyricsViewNote(t *testing.T) {
 	settled(t, a)
 	a.enterFull(fullLyrics, false)
 	settleLoads(t, tt, a, ytmdOf(a).q)
-	note := find(t, tt, "Lyrics aren't available for this song")
+	wantNoteMiddle(t, tt, "Lyrics aren't available for this song")
+}
+
+// wantNoteMiddle wants a note's text about the middle of an 860 high
+// window: its icon above it and Retry below take it off by less than a
+// sixteenth.
+func wantNoteMiddle(t *testing.T, tt *ui.Tester, text string) {
+	t.Helper()
 	const h = 860
+	note := find(t, tt, text)
 	if middle := note.Y + note.H/2; math.Abs(float64(middle-h/2)) > h/16 {
-		t.Errorf("the note at %v, not about the window's middle (%v)", note, h/2)
+		t.Errorf("%q at %v, not about the window's middle (%v)", text, note, h/2)
 	}
 }
 

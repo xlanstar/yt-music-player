@@ -432,10 +432,16 @@ func lyricsFailedThenUntimed(t *testing.T, view fullView) {
 	id := a.currentID()
 	answer(t, tt, q, src.Next(t, tt.Frame, "lyrics", id), reply{Err: errors.New("network is down")})
 	wantTexts(t, tt, "Couldn’t load the lyrics", "Retry")
+	if view == fullLyrics {
+		wantNoteMiddle(t, tt, "Couldn’t load the lyrics")
+	}
 
 	click(t, tt, "Retry")
 	c := src.Next(t, tt.Frame, "lyrics", id)
 	wantTexts(t, tt, "Loading…")
+	if view == fullLyrics {
+		wantNoteMiddle(t, tt, "Loading…")
+	}
 	words := catalog.Lyrics{Source: "Source: Somebody", Lines: []catalog.LyricLine{{Text: "Words alone"}, {Text: "Untimed"}}}
 	answer(t, tt, q, c, reply{Lyrics: words})
 	wantTexts(t, tt, "Words alone", "Untimed", "Source: Somebody")
