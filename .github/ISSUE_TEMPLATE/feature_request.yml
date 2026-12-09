@@ -1,0 +1,11 @@
+name: Feature request
+description: Something the player could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like
+      description: What you're trying to do, and how the player could help.
+    validations:
+      required: true

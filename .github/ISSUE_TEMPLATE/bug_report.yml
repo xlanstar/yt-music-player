@@ -1,0 +1,27 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps to reproduce, and what you expected instead.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version and system
+      description: "`ytm version`, and your OS."
+      placeholder: 0.5.0, macOS 15.2
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "From where `ytm logs` prints. Never paste your `Cookie` header."
+      render: text
