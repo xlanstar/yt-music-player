@@ -81,11 +81,37 @@ type app struct {
 // paints are painters made once, reading what the last build set: a
 // closure per build would allocate.
 type paints struct {
-	glow, full ui.Color
-	hero       cover
-	glowFn     func(*ui.Painter, ui.Rect)
-	heroFn     func(*ui.Painter, ui.Rect)
-	fullFn     func(*ui.Painter, ui.Rect)
+	glow   ui.Color
+	hero   cover
+	glowFn func(*ui.Painter, ui.Rect)
+	heroFn func(*ui.Painter, ui.Rect)
+	// panel tints the panel, full a full view.
+	panel, full songTint
+}
+
+// songTint paints an element in its song's color, alpha strong at the top
+// and gone end of the way down, eased as songs change.
+type songTint struct {
+	color      ui.Color
+	paint      func(*ui.Painter, ui.Rect)
+	alpha, end float32
+	// isPanel rounds it as the panels are.
+	isPanel bool
+}
+
+func (t *songTint) draw(e ui.Element, key string, to ui.Color) {
+	t.color = e.AnimateColor(key, to, ui.Smooth)
+	if t.paint == nil {
+		t.paint = func(p *ui.Painter, r ui.Rect) {
+			var radius float32
+			if t.isPanel {
+				radius = th.Layout.PanelRadius
+			}
+			fade := ui.LinearGradient{From: t.color.Alpha(t.alpha), To: t.color.Alpha(0), Angle: 180, End: t.end, Oklab: true}
+			p.FillGradient(r, fade, radius)
+		}
+	}
+	e.Draw(t.paint)
 }
 
 type actions struct {
@@ -151,6 +177,10 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 		cat:    cat,
 		router: r,
 		panel:  panelState{isShown: true},
+		paints: paints{
+			panel: songTint{alpha: 0.35, end: 0.65, isPanel: true},
+			full:  songTint{alpha: 0.45, end: 0.8},
+		},
 	}
 	a.post = a.updates.post
 	if clientPost == nil {

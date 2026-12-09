@@ -334,7 +334,7 @@ func fullTintEases(t *testing.T, view fullView) {
 	a.enterFull(view, false)
 	settleLoads(t, tt, a, q)
 	settleMotion(t, tt)
-	from := a.paints.full
+	from := a.paints.full.color
 	// The queue's next song of another cover.
 	a.client.Next()
 	a.client.Next()
@@ -346,12 +346,12 @@ func fullTintEases(t *testing.T, view fullView) {
 		t.Fatalf("the song's color is the last one's, %v", to)
 	}
 	tt.Advance(frameTime)
-	if mid := a.paints.full; mid == from || mid == to {
+	if mid := a.paints.full.color; mid == from || mid == to {
 		t.Errorf("a frame in, the tint at %v, from %v to %v", mid, from, to)
 	}
 	settleMotion(t, tt)
-	if a.paints.full != to {
-		t.Errorf("settled, the tint at %v, want %v", a.paints.full, to)
+	if a.paints.full.color != to {
+		t.Errorf("settled, the tint at %v, want %v", a.paints.full.color, to)
 	}
 	t.Logf("%d frames for a song's tint", s.builds)
 	tt.Advance(10 * time.Second)

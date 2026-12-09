@@ -105,11 +105,12 @@ func (a *app) syncFull() {
 }
 
 // fullScreen builds the full view shown over the window's base, tinted by
-// the song's cover (fullTint).
+// the cover's main color (coverOf, once per song), as the panel is by its
+// darker one.
 func (a *app) fullScreen(c *ui.Context) {
 	l := &th.Layout
 	root := ui.Row(c).Fill().AlignItems(ui.Stretch).Padding(l.Gutter).Background(th.Color.Base).Bind(&a.full.root)
-	a.fullTint(root)
+	a.paints.full.draw(root, "full-tint", coverOf(a.currentSong().Art).from)
 	a.full.hadFocus = a.full.root.FocusWithin(c)
 	// Escape leaves from the view's controls too, before their tooltips
 	// take it; from nowhere, the window's shortcut does (shortcuts).
@@ -122,21 +123,6 @@ func (a *app) fullScreen(c *ui.Context) {
 			a.lyricsView(c)
 		}
 	})
-}
-
-// fullTint paints e with the cover's main color fading down into the
-// base, as the panel's tint does: computed once per song (coverOf), eased
-// as songs change, then still.
-func (a *app) fullTint(e ui.Element) {
-	pt := &a.paints
-	pt.full = e.AnimateColor("full-tint", coverOf(a.currentSong().Art).from, ui.Smooth)
-	if pt.fullFn == nil {
-		pt.fullFn = func(p *ui.Painter, r ui.Rect) {
-			fade := ui.LinearGradient{From: pt.full.Alpha(0.45), To: pt.full.Alpha(0), Angle: 180, End: 0.8, Oklab: true}
-			p.FillGradient(r, fade, 0)
-		}
-	}
-	e.Draw(pt.fullFn)
 }
 
 // collapseBar heads a full view with the button that leaves it, label

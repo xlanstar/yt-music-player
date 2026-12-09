@@ -166,8 +166,6 @@ func barArt(c *ui.Context, art catalog.Art) {
 type barText struct {
 	seek                   kept[[2]int, string] // by position and length
 	from                   kept[string, string] // by album
-	tint                   ui.Color
-	paintTint              func(*ui.Painter, ui.Rect)
 	seekPaint, volumePaint seekPaint
 	// pos and volume are the sliders' values.
 	pos, volume held

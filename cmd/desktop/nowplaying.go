@@ -20,16 +20,7 @@ func (a *app) nowPlaying(c *ui.Context, offset float32) {
 	if offset != 0 {
 		panel.MarginLeft(offset)
 	}
-	b := &a.bar
-	b.tint = panel.AnimateColor("tint", cv.to, ui.Smooth)
-	if b.paintTint == nil {
-		// Made once, like a.paints.
-		b.paintTint = func(p *ui.Painter, r ui.Rect) {
-			fade := ui.LinearGradient{From: b.tint.Alpha(0.35), To: b.tint.Alpha(0), Angle: 180, End: 0.65, Oklab: true}
-			p.FillGradient(r, fade, th.Layout.PanelRadius)
-		}
-	}
-	panel.Draw(b.paintTint)
+	a.paints.panel.draw(panel, "tint", cv.to)
 	panel.Children(func() {
 		left, right := th.Space(4), th.Space(3.5)
 		if side := a.panelSide(); side == theme.Left {
