@@ -331,17 +331,16 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/komac" komac
           echo "$RUNNER_TEMP/komac" >> "$GITHUB_PATH"
 
-      - name: Publish the release and update Homebrew, the AUR and winget
+      - name: Publish the release and update Homebrew and winget
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           # This job's token can write neither the tap nor winget-pkgs.
           TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
-          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
           # Before publishing, so that a missing secret leaves nothing half done.
-          for secret in TAP_TOKEN AUR_SSH_KEY WINGET_TOKEN; do
+          for secret in TAP_TOKEN WINGET_TOKEN; do
             [ -n "${!secret}" ] || { echo "::error::no $secret in the publish environment"; exit 1; }
           done
           git config --global user.name "github-actions[bot]"

@@ -22,18 +22,13 @@
 #       then update to, then runs channels; one older than the latest
 #       is published without becoming the latest or touching the channels.
 #   scripts/release.sh channels X.Y.Z
-#       Runs tap, aur and winget, each even when another failed; rerun it,
+#       Runs tap and winget, each even when another failed; rerun it,
 #       or the one that failed, when publish published.
 #   scripts/release.sh tap X.Y.Z
 #       Fills packaging/homebrew/yt-music-player.rb with the published disk
 #       image's SHA-256 and pushes it to the Homebrew tap: never an older
 #       version, no commit when nothing changed. With TAP_TOKEN, as in the
 #       workflow, it clones and pushes with it rather than gh's login.
-#   scripts/release.sh aur X.Y.Z
-#       Fills packaging/aur/PKGBUILD with the published RPM packages'
-#       SHA-256s, writes its .SRCINFO and pushes both to the AUR, as tap
-#       does. With AUR_SSH_KEY, as in the workflow, it pushes with that
-#       key rather than ssh's own.
 #   scripts/release.sh winget X.Y.Z
 #       Opens the pull request that adds the published Windows installers
 #       to winget-pkgs, with komac: nothing when winget-pkgs has the
@@ -69,9 +64,6 @@ need() {
 repo=xlanstar/yt-music-player
 tap_repo=xlanstar/homebrew-tap
 cask=yt-music-player
-aur_package=yt-music-player-bin
-# aur.archlinux.org's host key, as its home page lists it.
-aur_host_key='aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN'
 winget_package=xlanstar.YTMusicPlayer
 # GitHub Pages serves it at packaging/linux/yt-music-player.sources' URIs.
 packages_repo=xlanstar/packages
@@ -307,7 +299,7 @@ publish() {
 channels() {
 	valid "$1" || die "$1 is not X.Y.Z"
 	failed=
-	for channel in tap aur winget; do
+	for channel in tap winget; do
 		scripts/release.sh "$channel" "$1" || failed="$failed $channel"
 	done
 	[ -z "$failed" ] || die "failed:$failed; fix, then rerun each: scripts/release.sh <channel> $1"
@@ -363,74 +355,6 @@ tap() {
 	git -C "$tmp/tap" commit --quiet -m "$cask $1"
 	git -C "$tmp/tap" push --quiet origin HEAD
 	echo "Updated $tap_repo: brew install --cask xlanstar/tap/$cask"
-}
-
-# srcinfo prints the .SRCINFO of the PKGBUILD in the current directory, as
-# makepkg --printsrcinfo, which needs Arch Linux, does for a package with
-# no package() overrides: its lists, in its order.
-srcinfo() {
-	bash -ec '
-		. ./PKGBUILD
-		sums="cksums md5sums sha1sums sha224sums sha256sums sha384sums sha512sums b2sums"
-		attr() {
-			local ref="$1[@]" v
-			for v in "${!ref}"; do
-				[ -z "$v" ] || printf "\t%s = %s\n" "$1" "$v"
-			done
-		}
-		printf "pkgbase = %s\n" "$pkgname"
-		for a in pkgdesc pkgver pkgrel epoch url install changelog arch groups license \
-			checkdepends makedepends depends optdepends provides conflicts replaces \
-			noextract options backup source validpgpkeys $sums; do
-			attr "$a"
-		done
-		for arch in "${arch[@]}"; do
-			for a in source provides conflicts depends replaces optdepends makedepends checkdepends $sums; do
-				attr "${a}_$arch"
-			done
-		done
-		printf "\npkgname = %s\n" "$pkgname"
-	'
-}
-
-aur() {
-	need gh git shasum bash ssh
-	published "$1"
-	workdir
-	rpm=YT-Music-Player-$1-linux
-	fetch "$1" "$tmp/published" "$rpm-amd64.rpm" "$rpm-arm64.rpm"
-	gh api "repos/$repo/contents/LICENSE?ref=v$1" -H 'Accept: application/vnd.github.raw' >"$tmp/LICENSE"
-	printf '%s\n' "$aur_host_key" >"$tmp/known_hosts"
-	# git runs it with the shell: mktemp's paths have no spaces.
-	GIT_SSH_COMMAND="ssh -o UserKnownHostsFile=$tmp/known_hosts"
-	if [ -n "${AUR_SSH_KEY-}" ]; then
-		printf '%s\n' "$AUR_SSH_KEY" >"$tmp/aur.key"
-		chmod 600 "$tmp/aur.key"
-		GIT_SSH_COMMAND="$GIT_SSH_COMMAND -i $tmp/aur.key -o IdentitiesOnly=yes"
-	fi
-	export GIT_SSH_COMMAND
-	# A package the AUR has not clones empty, and the push creates it.
-	git clone --quiet "ssh://aur@aur.archlinux.org/$aur_package.git" "$tmp/aur"
-	if [ -f "$tmp/aur/.SRCINFO" ]; then
-		cur=$(awk '$1 == "pkgver" { print $3 }' "$tmp/aur/.SRCINFO")
-		! newer "$cur" "$1" || die "the AUR has $cur, newer than $1"
-	fi
-	sed -e "s/@VERSION@/$1/g" \
-		-e "s/@SHA256_LICENSE@/$(sha256 "$tmp/LICENSE")/g" \
-		-e "s/@SHA256_AMD64@/$(sha256 "$tmp/published/$rpm-amd64.rpm")/g" \
-		-e "s/@SHA256_ARM64@/$(sha256 "$tmp/published/$rpm-arm64.rpm")/g" \
-		packaging/aur/PKGBUILD >"$tmp/aur/PKGBUILD"
-	! grep -n '@[A-Z0-9_]*@' "$tmp/aur/PKGBUILD" || die "packaging/aur/PKGBUILD has a placeholder left"
-	(cd "$tmp/aur" && srcinfo >.SRCINFO)
-	git -C "$tmp/aur" add PKGBUILD .SRCINFO
-	if git -C "$tmp/aur" diff --cached --quiet; then
-		echo "The AUR already has $aur_package $1."
-		return
-	fi
-	git -C "$tmp/aur" commit --quiet -m "$aur_package $1"
-	# The AUR takes only master.
-	git -C "$tmp/aur" push --quiet origin HEAD:master
-	echo "Updated the AUR: yay -S $aur_package"
 }
 
 winget() {
@@ -535,7 +459,7 @@ patch | minor | major)
 	[ $# -eq 1 ] || usage
 	release "$1"
 	;;
-check | notes | publish | channels | tap | aur | winget | packages)
+check | notes | publish | channels | tap | winget | packages)
 	[ $# -eq 2 ] || usage
 	"$1" "$2"
 	;;

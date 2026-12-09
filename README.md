@@ -19,10 +19,10 @@ A lightweight YouTube Music desktop player for macOS, Linux and Windows. Native,
 | System | How |
 |---|---|
 | macOS 12+ | `brew install --cask xlanstar/tap/yt-music-player`, or the `.dmg` |
-| Linux (amd64, arm64) | `curl -fsSL https://github.com/xlanstar/yt-music-player/releases/latest/download/install.sh \| sh`, the `.deb` or `.rpm`, or on Arch `yay -S yt-music-player-bin` |
+| Linux (amd64, arm64) | `curl -fsSL https://github.com/xlanstar/yt-music-player/releases/latest/download/install.sh \| sh`, the `.deb` or `.rpm` |
 | Windows 10+ (x64, Arm) | `winget install xlanstar.YTMusicPlayer`, or the `-setup.exe` |
 
-Downloads are on [Releases](../../releases). The app updates itself; apt and dnf update the `.deb` and `.rpm` from the package repository that installing them adds, and pacman the AUR package.
+Downloads are on [Releases](../../releases). The app updates itself; apt and dnf update the `.deb` and `.rpm` from the package repository that installing them adds.
 
 The `.deb` of 0.5.0 and older doesn't add the repository: add it once, which also installs the latest version.
 
