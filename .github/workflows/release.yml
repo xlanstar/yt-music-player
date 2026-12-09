@@ -296,6 +296,8 @@ jobs:
     environment: publish
     permissions:
       contents: write # publishes the release
+    outputs:
+      latest: ${{ steps.latest.outputs.latest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -318,3 +320,22 @@ jobs:
           else
             scripts/release.sh publish "$version"
           fi
+
+      # An older version's patch is published without becoming the latest.
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          latest=$(gh release view --json tagName --jq .tagName)
+          echo "latest=$([ "$latest" = "$GITHUB_REF_NAME" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  # Only the latest release: the site's downloads are its files (docs/website.md#deploying).
+  website:
+    needs: publish
+    if: needs.publish.outputs.latest == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/website.yml
+    with:
+      ref: ${{ github.ref_name }}

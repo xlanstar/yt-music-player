@@ -1,0 +1,132 @@
+@import "tailwindcss";
+/* Inter's optical sizes: large text takes its Display cut, the wordmark's (docs/brand.md#type). */
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* docs/brand.md#color: Bone day, Ink night, one Amber accent. Dusk is lightened or darkened to keep 4.5:1. */
+:root {
+  --accent: --alpha(var(--color-ink) / 5%);
+  --accent-foreground: var(--color-ink);
+  --background: var(--color-bone);
+  --border: --alpha(var(--color-ink) / 10%);
+  --card: color-mix(in srgb, var(--color-bone) 50%, var(--color-white));
+  --card-foreground: var(--color-ink);
+  --destructive: var(--color-red-600);
+  --destructive-foreground: var(--color-red-700);
+  --foreground: var(--color-ink);
+  --input: --alpha(var(--color-ink) / 14%);
+  --muted: --alpha(var(--color-ink) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-dusk) 75%, var(--color-ink));
+  --popover: var(--card);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-amber);
+  --primary-foreground: var(--color-ink);
+  /* Amber is under 3:1 on Bone; focus rings need it (WCAG 1.4.11). */
+  --ring: var(--muted-foreground);
+  --secondary: --alpha(var(--color-ink) / 5%);
+  --secondary-foreground: var(--color-ink);
+  /* The scene (components/home/horizon.tsx), as assets/repo-images/base.css. */
+  --art-line: --alpha(var(--color-ink) / 30%);
+  --art-tick: --alpha(var(--color-ink) / 22%);
+  --art-water: --alpha(var(--color-ink) / 5%);
+  --art-glow: --alpha(var(--color-amber) / 12%);
+  --window-shadow: drop-shadow(0 28px 44px rgb(46 32 14 / 0.26)) drop-shadow(0 4px 10px rgb(46 32 14 / 0.16));
+}
+
+.dark {
+  --accent: --alpha(var(--color-bone) / 5%);
+  --accent-foreground: var(--color-bone);
+  --background: var(--color-ink);
+  --border: --alpha(var(--color-bone) / 9%);
+  --card: var(--color-graphite);
+  --card-foreground: var(--color-bone);
+  --destructive: var(--color-red-500);
+  --destructive-foreground: var(--color-red-400);
+  --foreground: var(--color-bone);
+  --input: --alpha(var(--color-bone) / 12%);
+  --muted: --alpha(var(--color-bone) / 5%);
+  --muted-foreground: color-mix(in srgb, var(--color-dusk) 85%, var(--color-bone));
+  --popover: var(--color-graphite);
+  --popover-foreground: var(--color-bone);
+  --ring: var(--muted-foreground);
+  --secondary: --alpha(var(--color-bone) / 6%);
+  --secondary-foreground: var(--color-bone);
+  --art-line: --alpha(var(--color-bone) / 26%);
+  --art-tick: --alpha(var(--color-bone) / 18%);
+  --art-water: --alpha(var(--color-bone) / 5%);
+  --art-glow: --alpha(var(--color-amber) / 8%);
+  --window-shadow: drop-shadow(0 28px 56px rgb(0 0 0 / 0.62)) drop-shadow(0 0 0.5px rgb(238 231 217 / 0.45));
+}
+
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-background: var(--background);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-foreground: var(--foreground);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-art-line: var(--art-line);
+  --color-art-tick: var(--art-tick);
+  --color-art-water: var(--art-water);
+  --color-art-glow: var(--art-glow);
+}
+
+@theme {
+  --font-sans: "Inter Variable", -apple-system, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --color-ink: #0e0d0b;
+  --color-graphite: #1d1b18;
+  --color-bone: #eee7d9;
+  --color-amber: #ffa630;
+  --color-dusk: #6f7a88;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-optical-sizing: auto;
+  }
+
+  ::selection {
+    @apply bg-amber/30;
+  }
+
+  /* Links and plain buttons; coss components draw their own ring and win as utilities. */
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+}
+
+@utility label {
+  /* Labels: upper case mono, tracked wide, in Dusk (docs/brand.md#type). */
+  @apply text-muted-foreground font-mono text-xs tracking-[0.16em] uppercase;
+}

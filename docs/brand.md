@@ -48,7 +48,7 @@ Use:
 - On dark grounds Bone rows and an Amber middle row (`mark.svg`); on light grounds Ink rows (`mark-light.svg`). In one color, every row in that color.
 - Never: rotate or mirror it, change the row count or ratios, light another row, outline it, or set it in a play-button frame.
 
-The mark is drawn in four places, which change together: `scripts/brandkit.py` (`mark`), `assets/icon/icon.svg`, the sidebar's `paintMark` (`cmd/desktop/sidebar.go`, rows in the theme's Text and Accent) and `assets/brand/*.svg`, which the script writes.
+The mark is drawn in four places, which change together: `scripts/brandkit.py` (`mark`), `assets/icon/icon.svg`, the sidebar's `paintMark` (`cmd/desktop/sidebar.go`, rows in the theme's Text and Accent) and `assets/brand/*.svg`, `assets/brand/mark.json` (the website's mark) and `website/public/favicon.svg`, which the script writes.
 
 ## Wordmark
 
@@ -97,3 +97,4 @@ Album art carries color in the app; the brand's images stay in Ink, Graphite and
 | Terminal captures | kitty in Ink, Bone and Amber | `assets/repo-images/kitty.conf` |
 | README and social preview | The image direction drawn as a figure: the windows on the water below the sun; in the social preview, *Plays on.* beside a sun standing at 1:24 on a timeline | `assets/repo-images/` (its philosophy in `philosophy.md`), rendered by `scripts/repo-images.sh` |
 | The board | The 3 × 3 identity board | `scripts/brandkit.py` |
+| Website | Bone by day, Ink by night; the essence over the social preview's sun, and the captures | `website/` ([website.md](website.md#look)); images by `scripts/repo-images.sh -website` |

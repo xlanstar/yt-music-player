@@ -1,0 +1,39 @@
+# Run from the repo root by `prek` (workspace mode); hooks run in website/,
+# after `bun install` and `bun run build` (typecheck needs routeTree.gen.ts).
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "oxfmt"
+name = "Website formatting (oxfmt)"
+language = "system"
+entry = "bunx oxfmt"
+files = '\.(ts|tsx|css|json|jsonc)$'
+exclude = '^(src/components/ui/|src/routeTree\.gen\.ts$)'
+
+[[repos.hooks]]
+id = "oxlint"
+name = "Website lint (oxlint)"
+language = "system"
+entry = "bunx oxlint --deny-warnings"
+files = '\.(ts|tsx)$'
+exclude = '^(src/components/ui/|src/routeTree\.gen\.ts$)'
+
+# Not a `check` script in package.json: `bun check` would run it instead.
+[[repos.hooks]]
+id = "typecheck"
+name = "Website typecheck"
+language = "system"
+entry = "bun check"
+files = '\.(ts|tsx)$'
+pass_filenames = false
+
+# The tests also read perf/ and scripts/release.sh, outside this project:
+# CI runs them on every change (.github/workflows/ci.yml).
+[[repos.hooks]]
+id = "test"
+name = "Website tests (bun test)"
+language = "system"
+entry = "bun test"
+files = '(\.tsx?|^public/og\.jpg)$'
+pass_filenames = false

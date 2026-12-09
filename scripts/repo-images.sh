@@ -7,9 +7,12 @@
 #   readme-hero-light.jpg   README's top image, GitHub's light mode
 #   readme-hero-dark.jpg    README's top image, GitHub's dark mode
 #
-#   scripts/repo-images.sh [-readme] [-again | [-terminal terminal.png] [window.png]]
+#   scripts/repo-images.sh [-readme] [-website] [-again | [-terminal terminal.png] [window.png]]
 #
 #   -readme      copy readme-hero-*.jpg to docs/images/, which README shows
+#   -website     write the website's images: public/og.jpg, the social
+#                preview at 1280×640, and the two captures as WebP into
+#                src/assets/ (needs cwebp: brew install webp)
 #   -again       render from the last run's captures, kept in build/repo-images/:
 #                for changes to the pages alone
 #   window.png   the window to show; without it, the placeholder build is
@@ -30,18 +33,20 @@ set -eu
 cd "$(dirname "$0")/.."
 
 usage() {
-	sed -n '2,28s/^# \{0,1\}//p' "$0" >&2
+	sed -n '2,31s/^# \{0,1\}//p' "$0" >&2
 	exit 2
 }
 
 out=build/repo-images
 readme=
+website=
 window=
 terminal=
 again=
 while [ $# -gt 0 ]; do
 	case $1 in
 	-readme) readme=1 ;;
+	-website) website=1 ;;
 	-again) again=1 ;;
 	-terminal)
 		[ $# -gt 1 ] || usage
@@ -62,6 +67,10 @@ fi
 chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 [ -x "$chrome" ] || {
 	echo "repo-images.sh: needs Google Chrome in /Applications" >&2
+	exit 1
+}
+[ -z "$website" ] || command -v cwebp >/dev/null || {
+	echo "repo-images.sh: -website needs cwebp (brew install webp)" >&2
 	exit 1
 }
 for f in "$window" "$terminal"; do
@@ -213,4 +222,13 @@ if [ -n "$readme" ]; then
 	mkdir -p docs/images
 	cp "$out/readme-hero-light.jpg" "$out/readme-hero-dark.jpg" docs/images/
 	echo "docs/images/readme-hero-{light,dark}.jpg updated"
+fi
+
+if [ -n "$website" ]; then
+	mkdir -p website/src/assets
+	# The captures at twice the width the home page shows them at.
+	sips -Z 1280 "$out/social-preview.jpg" --out website/public/og.jpg >/dev/null
+	cwebp -quiet -q 82 -resize 1600 0 "$tmp/app-window.png" -o website/src/assets/app-window.webp
+	cwebp -quiet -q 82 -resize 960 0 "$tmp/app-terminal.png" -o website/src/assets/app-terminal.webp
+	echo "website/public/og.jpg and website/src/assets/app-{window,terminal}.webp updated"
 fi

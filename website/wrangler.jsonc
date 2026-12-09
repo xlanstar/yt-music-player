@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "yt-music-player-website",
+  "compatibility_date": "2026-11-02",
+  // Static only: no Worker runs.
+  "assets": {
+    "directory": "dist/client",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "routes": [{ "pattern": "yt-music-player.lanstar.dev", "custom_domain": true }],
+}

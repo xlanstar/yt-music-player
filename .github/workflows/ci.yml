@@ -59,8 +59,9 @@ jobs:
             ci-${{ runner.os }}-${{ hashFiles('.tool-versions', 'go.sum', 'prek.toml') }}-
             ci-${{ runner.os }}-
 
+      # website/ has its own job, on Linux.
       - if: github.event_name != 'schedule'
-        run: prek run --all-files --show-diff-on-failure
+        run: prek run --all-files --show-diff-on-failure --skip website/
 
       - if: github.event_name == 'schedule'
         run: prek run govulncheck --all-files
@@ -74,3 +75,34 @@ jobs:
             ~/.cache/golangci-lint
             ~/.cache/prek
           key: ${{ steps.cache.outputs.cache-primary-key }}
+
+  # Builds before prek: typecheck needs the generated routeTree.gen.ts. The
+  # build reads mygo.json and perf/, so it runs on every change (docs/website.md#checks).
+  website:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        with:
+          install_args: bun prek
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run build
+
+      - working-directory: .
+        run: prek run --all-files --show-diff-on-failure website/
+
+      - run: bun test
+
+      - run: bunx playwright install --with-deps --only-shell chromium
+
+      - run: bun run e2e

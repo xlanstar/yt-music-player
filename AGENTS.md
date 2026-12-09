@@ -29,5 +29,6 @@ An efficient, lightweight YouTube Music desktop player with a modern UI, written
 - `docs/theme.md`: themes and theme files
 - `docs/brand.md`: the identity
 - `docs/release.md`: releasing, signing, updates, Homebrew
+- `docs/website.md`: the website: its pages, look, hosting, checks and deploying
 - `roadmap/daemon.md`: what ytmd still needs checked on real installs
 - `CHANGELOG.md`: changes users notice, by version

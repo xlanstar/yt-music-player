@@ -35,3 +35,6 @@ iconutil -c icns "$set_" -o "$out/icon.icns"
 # Windows and favicons.
 magick "$png/icon-16.png" "$png/icon-32.png" "$png/icon-48.png" \
 	"$png/icon-64.png" "$png/icon-128.png" "$png/icon-256.png" "$out/icon.ico"
+
+# The website's, from its favicon (scripts/brandkit.py), whose corners iOS rounds.
+rsvg-convert -w 180 -h 180 website/public/favicon.svg -o website/public/apple-touch-icon.png

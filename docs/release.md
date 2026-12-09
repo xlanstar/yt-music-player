@@ -23,6 +23,7 @@ The tag starts `.github/workflows/release.yml` (`gh run watch` follows it):
 4. **linux-windows**, a job per system on Ubuntu, in the `release` environment: `scripts/build.sh -platform linux/amd64,linux/arm64` (or `windows/…`) cross-compiles everything, MyGo needing no cgo, and signs the updates; NSIS makes the Windows installers. It checks each executable's architecture, the consoles (none for `ytmd.exe`) and the Debian package's `/opt/yt-music-player/ytmd` and `/usr/bin/ytm`, and keeps the `.deb`s, `-setup.exe`s, Linux's `install.sh` and the update files.
 5. **draft**: gathers the build jobs' files, refusing a name two of them made, writes `SHA256SUMS` of them all, attests their provenance (public repositories), then creates the **draft** release with the files and the notes.
 6. **publish**, in the `publish` environment, waits for its reviewer's approval, then runs `scripts/release.sh publish X.Y.Z` (below) on macOS, for `brew style`.
+7. **website**, once `publish` made it the latest release, deploys the site at the tag ([website.md](website.md#deploying)).
 
 Before approving, check the draft: download its files, `shasum -a 256 -c SHA256SUMS`, and on each system:
 
@@ -77,6 +78,7 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 - Settings → General → Releases: turn on release immutability, so that a published release's files and tag cannot change.
 - Settings → Environments: `release`, its deployment branches and tags limited to the tag rule `v*`, with the secrets of [signing](#signing-and-notarization) and [updates](#updates).
 - Settings → Environments: `publish`, limited to `v*` likewise, *Required reviewers* yourself, and the secret `TAP_TOKEN`: a fine-grained token with *Contents: Read and write* on `xlanstar/homebrew-tap` only. Renew it before it expires.
+- Settings → Environments: `website`, limited to `main` and `v*`, with the secrets `CLOUDFLARE_API_TOKEN` (an account API token from the *Edit Cloudflare Workers* template, limited to this account and the zone `lanstar.dev`) and `CLOUDFLARE_ACCOUNT_ID`.
 - Anyone can check a download: `gh attestation verify YT-Music-Player-X.Y.Z-macos-universal.dmg --repo xlanstar/yt-music-player`.
 
 ## Signing and notarization

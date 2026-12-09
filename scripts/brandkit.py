@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Renders the identity into assets/brand/: brandkit.svg (the 3x3 board) and
-the mark on dark and light grounds (docs/brand.md). Python's standard
-library only."""
+"""Renders the identity into assets/brand/: brandkit.svg (the 3x3 board), the
+mark on dark and light grounds and its rows as JSON; and the website's
+favicon (docs/brand.md). Python's standard library only."""
 
+import json
 import math
 import os
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "brand")
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OUT = os.path.join(ROOT, "assets", "brand")
 os.makedirs(OUT, exist_ok=True)
 
 INK, GRAPHITE, BONE, AMBER, DUSK = "#0E0D0B", "#1D1B18", "#EEE7D9", "#FFA630", "#6F7A88"
@@ -454,5 +456,27 @@ open(f"{OUT}/mark.svg", "w").write(
 open(f"{OUT}/mark-light.svg", "w").write(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">'
     + mark(0, 0, 120, fg=INK, accent=AMBER)
+    + "</svg>\n"
+)
+
+# The website draws the mark from its rows, in its theme's text color.
+with open(f"{OUT}/mark.json", "w") as f:
+    json.dump(
+        {
+            "viewBox": "0 0 120 120",
+            "width": W,
+            "rows": [{"x1": X0, "x2": round(x1, 2), "y": ry, "playing": k == 0} for k, ry, x1 in rows()],
+        },
+        f,
+        indent=2,
+    )
+    f.write("\n")
+
+# The favicon: the mark on Ink, the corners iOS rounds its home screen
+# icons to; scripts/render-app-icon.sh renders it as apple-touch-icon.png.
+open(os.path.join(ROOT, "website", "public", "favicon.svg"), "w").write(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">'
+    f'<rect width="120" height="120" rx="27" fill="{INK}"/>'
+    + mark(12 + 96 * 14 / 540, 12, 96)  # right of center, as the app icon
     + "</svg>\n"
 )
