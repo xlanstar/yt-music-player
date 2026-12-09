@@ -37,7 +37,9 @@ Each binary's `TestDeps` (and `session`'s) holds the last column; the test binar
 
 ## Starting and stopping
 
-**On demand.** A front-end that cannot connect, whatever the failure, starts ytmd, then dials every 50 ms for up to 5 s. It looks for ytmd at `$YTMD_PATH`, else beside itself, symlinks resolved: `ytmd` (`ytmd.exe`), on macOS in `Contents/Resources/YT Music Player Helper.app`. ytmd starts detached, its streams on the null device, in its own directory, with the front-end's environment.
+**On demand.** A front-end that cannot connect, whatever the failure, starts ytmd, then dials every 50 ms for up to 5 s. It looks for ytmd at `$YTMD_PATH`, else beside itself, symlinks resolved: `ytmd` (`ytmd.exe`), on macOS in `Contents/Resources/YT Music Player Helper.app`.
+
+ytmd starts detached, its streams on the null device, in its own directory, with the front-end's environment; on macOS with `MallocSpaceEfficient=1` too unless set, as the LaunchAgent gives it ([performance.md](performance.md#memory-on-macos)).
 
 **Single instance.** ytmd takes the lock without waiting, or exits 0 when another holds it; loads `daemon.json`; listens, removing a stale socket; resumes after a hand-off; fetches who is signed in (`ytm status` shows it), again for a subscriber after a failure; front-ends fetch the library and likes through it. Stopping releases the lock, else the OS does.
 

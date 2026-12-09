@@ -33,6 +33,11 @@ const wantPlist = `<?xml version="1.0" encoding="UTF-8"?>
 		<string>[ -x "$0" ] &amp;&amp; exec "$0"; rm -f '@HOME@/Library/LaunchAgents/dev.lanstar.ytmusicplayer.daemon.plist'; launchctl disable gui/$(id -u)/dev.lanstar.ytmusicplayer.daemon</string>
 		<string>/Applications/YT Music Player.app/Contents/Resources/YT Music Player Helper.app/Contents/MacOS/ytmd</string>
 	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>MallocSpaceEfficient</key>
+		<string>1</string>
+	</dict>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>LimitLoadToSessionType</key>

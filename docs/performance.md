@@ -47,6 +47,7 @@ Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360
 - The Go heap grows by GOGC percent of what is live before a GC, and the scavenger returns free pages over minutes: `internal/quiet` runs `debug.FreeOSMemory` (0.6–5 ms, off the UI thread) after 3 s without a build, if the heap allocated 1 MB since. With thumbnails, idle ~96 → 77 MB, after every page ~121 → 96 MB.
 - The Desktop's GOGC is 50 (`cmd/desktop/main.go`), as [ytmd's](#the-background-player): loading Home's feed and a library page, ~130 covers, the heap peaks at ~83 MB, not ~115, for twice the GCs (0.16 s of GC CPU, not 0.08) and the same frame times.
 - Its GOMAXPROCS stays Go's: capped at 4, the covers' decoders starve, and the same loads take ~300 frames, not ~160.
+- The app runs with libmalloc's `MallocSpaceEfficient=1` (`LSEnvironment` in `mygo.json`, which `go run` and a bare binary miss), against the system frameworks' ~6 MB of fragments in the default malloc zone: idle 70 → 66 MB, paused 70 → 64, after every page 78 → 70, the same frame times. ytmd gets it however started (`ipc.Spawn`, the LaunchAgent).
 
 ## The background player
 
@@ -54,6 +55,7 @@ Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt
 
 - ytmd's footprint: ~6.5 MB idle (RSS ~13.5 MB), ~7.0 MB playing, ~7.4 MB paused, ~7.8 MB after a Desktop toured every page (RSS ~15.1 MB). A real engine adds about 2 MB of heap while it holds a stream (below) and MyGo's audio output, which closes 5 s into a pause. The window's numbers above hold no player.
 - A real ytmd (`-daemon -live`): ~8.1 MB idle (RSS ~17 MB), ~17 MB playing and paused after (RSS ~49 MB, ~32 MB of it frameworks' shared pages). The Go runtime holds about half the footprint ("Untagged"), CoreAudio's malloc (~3.8 MB, kept once closed) and the frameworks' dirty data (~2.8 MB) most of the rest.
+- `MallocSpaceEfficient=1` ([above](#memory-on-macos)) packs that malloc: a real ytmd ~7.5 MB idle, not ~8.0, and ~14.5 playing and paused, not ~16.2, for the same CPU (~1.0 s in 30 s playing); a placeholder one 0.1–0.5 MB less.
 - A front-end shows the library and likes it kept on disk (`accountcache`; 1.5 MB for 5000 liked) as soon as ytmd tells who is signed in, read in 4 ms off the UI thread, then the fetch's: 5000 liked take about 50 requests.
 - ytmd keeps its queue's songs, never the library or likes, which each front-end fetches through it and keeps: 5000 liked cost ytmd nothing and a front-end 1.8 MB (`TestBudgetLiveLikes`, `daemon` and `session`).
 - A queue replaced leaves the catalog and its index sized for the new songs, not both; the player's arrays too, for a list a quarter as long or less.

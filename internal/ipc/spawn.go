@@ -75,7 +75,7 @@ func isFile(path string) bool {
 
 // Spawn starts the daemon at path detached from this process: in its own
 // session or process group, its standard streams on the null device, with
-// this process's environment (YT_LOG too).
+// this process's environment (YT_LOG too), plus spawnEnv's.
 func Spawn(path string) error {
 	path, err := filepath.Abs(path)
 	if err != nil {
@@ -85,6 +85,7 @@ func Spawn(path string) error {
 	// Not this process's directory, which the daemon would keep busy.
 	cmd.Dir = filepath.Dir(path)
 	cmd.SysProcAttr = detached()
+	cmd.Env = spawnEnv(runtime.GOOS)
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("ipc: start ytmd: %w", err)
 	}
@@ -93,6 +94,20 @@ func Spawn(path string) error {
 	// OS, waking for nothing until then.
 	go func() { _ = cmd.Wait() }()
 	return nil
+}
+
+// spawnEnv is ytmd's environment on goos, nil for this process's own: on
+// macOS it adds MallocSpaceEfficient=1 unless set, as the app's
+// LSEnvironment and the LaunchAgent give it, so ytmd mallocs alike however
+// started (docs/performance.md#memory-on-macos).
+func spawnEnv(goos string) []string {
+	if goos != "darwin" {
+		return nil
+	}
+	if _, ok := os.LookupEnv("MallocSpaceEfficient"); ok {
+		return nil
+	}
+	return append(os.Environ(), "MallocSpaceEfficient=1")
 }
 
 // SpawnDaemon finds ytmd and starts it.

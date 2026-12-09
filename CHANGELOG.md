@@ -12,6 +12,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - `ytm` takes less memory: about 11 MB rather than 14 in a 160×48 terminal, and 12 rather than 15 after minutes of playing.
 - The app collects unused memory sooner: loading a page of covers, it peaks at about a quarter less.
+- On macOS, the app takes about 5 MB less memory idle and 8 MB less after browsing, and the background player about 2 MB less while playing.
 
 ### Fixed
 

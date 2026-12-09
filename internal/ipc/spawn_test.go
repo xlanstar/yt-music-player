@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -75,6 +76,26 @@ func TestFindDaemonMissing(t *testing.T) {
 	t.Setenv("YTMD_PATH", filepath.Join(t.TempDir(), "nothing"))
 	if _, err := findDaemon("/x/ytm", "linux"); !errors.Is(err, api.ErrDaemonNotFound) {
 		t.Errorf("YTMD_PATH to nothing: err %v", err)
+	}
+}
+
+// ytmd started from a shell mallocs as the app's on macOS; a value of the
+// environment's own wins, and other systems inherit as is.
+func TestSpawnEnv(t *testing.T) {
+	t.Setenv("MallocSpaceEfficient", "")
+	if err := os.Unsetenv("MallocSpaceEfficient"); err != nil {
+		t.Fatal(err)
+	}
+	env := spawnEnv("darwin")
+	if !slices.Contains(env, "MallocSpaceEfficient=1") || len(env) != len(os.Environ())+1 {
+		t.Errorf("darwin, unset: %q, want this environment and MallocSpaceEfficient=1", env)
+	}
+	if env := spawnEnv("linux"); env != nil {
+		t.Errorf("linux: %q, want nil", env)
+	}
+	t.Setenv("MallocSpaceEfficient", "0")
+	if env := spawnEnv("darwin"); env != nil {
+		t.Errorf("darwin, set: %q, want nil", env)
 	}
 }
 

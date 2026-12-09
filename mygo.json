@@ -18,6 +18,13 @@
     "publicKey": "wRLqR/n4BxqZcAEGgSrKhCyHHOSvzaDB4y5I8yGQ0tw=",
     "github": "xlanstar/yt-music-player"
   },
+  "macos": {
+    "infoPlist": {
+      "LSEnvironment": {
+        "MallocSpaceEfficient": "1"
+      }
+    }
+  },
   "linux": {
     "comment": "A lightweight YouTube Music player",
     "categories": [

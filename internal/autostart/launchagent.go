@@ -54,6 +54,11 @@ const (
 		<string>`
 	plistTail = `</string>
 	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>MallocSpaceEfficient</key>
+		<string>1</string>
+	</dict>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>LimitLoadToSessionType</key>
@@ -65,7 +70,8 @@ const (
 `
 )
 
-// renderPlist is the LaunchAgent at path that starts ytmd.
+// renderPlist is the LaunchAgent at path that starts ytmd, with the app's
+// MallocSpaceEfficient (docs/performance.md#memory-on-macos).
 func renderPlist(path, ytmd string) []byte {
 	// Between single quotes, which keep everything but a single quote: it
 	// closes them, is escaped and opens them again.

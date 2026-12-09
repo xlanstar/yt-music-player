@@ -87,7 +87,8 @@ header() {
 }
 
 # An app bundle at $1, opened as the Finder would: macOS gives the focus
-# to an app the user launches, and keeps it from one a shell starts.
+# to an app the user launches, and keeps it from one a shell starts. It
+# gets the app's LSEnvironment (mygo.json), as the released app does.
 build_app() {
 	mkdir -p "$1/Contents/MacOS"
 	go build -tags "memprof,$tags" -o "$1/Contents/MacOS/yt-music-player" ./cmd/desktop
@@ -104,6 +105,7 @@ build_app() {
 </dict>
 </plist>
 EOF
+	plutil -insert LSEnvironment -json "$(jq -c '.macos.infoPlist.LSEnvironment // {}' mygo.json)" "$1/Contents/Info.plist"
 }
 
 # compare <keys…>: each phase's keys, baseline then latest.
