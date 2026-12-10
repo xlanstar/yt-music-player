@@ -11,10 +11,16 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// errRejected wraps catalog.ErrInvalidCredentials, so that the front-ends
-// tell it as a refused sign-in.
-var errRejected = fmt.Errorf("ytmusic: YouTube Music did not accept this sign-in; sign in again: %w",
-	catalog.ErrInvalidCredentials)
+// errRejected is a sign-in YouTube Music refused. It wraps
+// catalog.ErrInvalidCredentials, so that the front-ends tell it as such,
+// with its text alone: the daemon sends it as the reason.
+var errRejected error = rejectedError{}
+
+type rejectedError struct{}
+
+func (rejectedError) Error() string { return "ytmusic: the session is signed out" }
+
+func (rejectedError) Unwrap() error { return catalog.ErrInvalidCredentials }
 
 // loadStored signs in with the stored credentials; c.load runs it once.
 // A failed load (none saved, a denied Keychain prompt, a corrupt entry)

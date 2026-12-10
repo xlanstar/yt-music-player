@@ -104,13 +104,10 @@ func newSignInWindow(done func(credentials string)) (*mygo.Window, error) {
 			go openExternal(e.URL)
 		}
 	})
+	// Signing in opens no window; the footer's Privacy and Terms do, on
+	// accounts.google.com, and redirect off the sign-in.
 	page.SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {
-		if isSignInURL(req.URL) {
-			// Sign-in steps that open a window stay in this one.
-			go func() { _ = page.LoadURL(req.URL) }()
-		} else {
-			go openExternal(req.URL)
-		}
+		go openExternal(req.URL)
 		return nil
 	})
 	var isDone atomic.Bool
