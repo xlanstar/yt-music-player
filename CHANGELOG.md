@@ -35,6 +35,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - Explore's Trending no longer shows made-up ▲ and ▼ trends beside the ranks: YouTube Music reports none.
 - A theme file with a see-through `contrast.muted` or `contrast.faint` color is refused, as the docs say, rather than drawing High Contrast's text nearly invisible.
 - An album that tells no year no longer shows "0" for it, on its page and in search results.
+- The app, the background player and `ytm` are built with Go 1.27.5, which fixes flaws in Go's HTTP and JSON code (GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052).
 
 ## [0.5.0] - 2026-12-08
 
