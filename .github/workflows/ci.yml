@@ -1,6 +1,6 @@
 # The project's one check, prek, on every push to main or an older
-# version's branch (X.Y) and pull request; the Release workflow calls it
-# too before it builds a tag. Weekly, only
+# version's branch (X.Y) and pull request, split into parallel jobs; the
+# Release workflow waits for its run on the tag's commit. Weekly, only
 # govulncheck, for advisories published while main stands still.
 name: CI
 
@@ -8,7 +8,6 @@ on:
   push:
     branches: [main, "[0-9]+.[0-9]+"]
   pull_request:
-  workflow_call:
   schedule:
     - cron: "0 6 * * 1"
 
@@ -19,62 +18,73 @@ concurrency:
   group: ci-${{ github.workflow_ref }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# macOS: the allocation budgets and the layout tests are measured with
+# CoreText's text, and on Linux MyGo's Pango engine allocates and measures
+# differently. It also lints and tests the darwin-only files (MediaPlayer's
+# bindings, the Keychain); prek lints Linux's and Windows' too.
 jobs:
+  # Every hook but the race tests, which the race jobs share.
   prek:
-    # macOS: the allocation budgets and the layout tests are measured with
-    # CoreText's text, and on Linux MyGo's Pango engine allocates and
-    # measures differently. It also lints and tests the darwin-only files
-    # (MediaPlayer's bindings, the Keychain); prek lints Linux's and
-    # Windows' too.
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Go, prek and Bun at the versions of .tool-versions; mise-action
-      # caches the tools themselves.
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-
-      - id: go-env
-        run: |
-          echo "modcache=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
-          echo "cache=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
-
-      # Modules, Go's build and test cache, golangci-lint's analysis cache
-      # and prek's hook environments. Only main saves (below), so pull
-      # requests and tags start from main's latest instead of filling the
-      # quota; the newest cache for the same tools and go.sum comes first.
-      - id: cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # golangci-lint's analysis cache and prek's hook environments.
+      - id: go
+        uses: ./.github/actions/go
         with:
-          path: |
-            ${{ steps.go-env.outputs.modcache }}
-            ${{ steps.go-env.outputs.cache }}
-            ~/.cache/golangci-lint
+          cache: prek
+          paths: |
+            ~/Library/Caches/golangci-lint
             ~/.cache/prek
-          key: ci-${{ runner.os }}-${{ hashFiles('.tool-versions', 'go.sum', 'prek.toml') }}-${{ github.sha }}
-          restore-keys: |
-            ci-${{ runner.os }}-${{ hashFiles('.tool-versions', 'go.sum', 'prek.toml') }}-
-            ci-${{ runner.os }}-
 
       # website/ has its own job, on Linux.
       - if: github.event_name != 'schedule'
-        run: prek run --all-files --show-diff-on-failure --skip website/
+        run: prek run --all-files --show-diff-on-failure --skip go-test-race --skip website/
 
       - if: github.event_name == 'schedule'
         run: prek run govulncheck --all-files
 
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.go.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            ${{ steps.go-env.outputs.modcache }}
-            ${{ steps.go-env.outputs.cache }}
-            ~/.cache/golangci-lint
-            ~/.cache/prek
-          key: ${{ steps.cache.outputs.cache-primary-key }}
+          path: ${{ steps.go.outputs.paths }}
+          key: ${{ steps.go.outputs.key }}
+
+  # The go-test-race hook in parts (docs/testing.md#race-detector): the
+  # Desktop's take over 10 min on one runner. Four with prek fill the five
+  # macOS runners a free plan runs at once.
+  race:
+    if: github.event_name != 'schedule'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false # every part's failures in one run
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: go
+        uses: ./.github/actions/go
+        with:
+          tools: go
+          cache: race-${{ matrix.part }}
+
+      - run: scripts/test-race.sh "$PART/4"
+        env:
+          PART: ${{ matrix.part }}
+
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.go.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.go.outputs.paths }}
+          key: ${{ steps.go.outputs.key }}
 
   # Builds before prek: typecheck needs the generated routeTree.gen.ts. The
   # build reads mygo.json and perf/, so it runs on every change (docs/website.md#checks).
@@ -103,6 +113,8 @@ jobs:
 
       - run: bun test
 
-      - run: bunx playwright install --with-deps --only-shell chromium
+      # Ubuntu's image has Chromium's libraries; --with-deps only added fonts
+      # the smoke tests never look at, in half a minute of apt.
+      - run: bunx playwright install --only-shell chromium
 
       - run: bun run e2e

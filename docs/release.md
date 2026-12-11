@@ -18,7 +18,7 @@ From a clean `main` equal to `origin/main`, a non-empty Unreleased section and `
 The tag starts `.github/workflows/release.yml` (`gh run watch` follows it):
 
 1. **tag**: `scripts/release.sh check` refuses a tag that is not `vX.Y.Z`, differs from `mygo.json`, has no CHANGELOG section or is on neither `main` nor `X.Y`, and a `mygo.json` without `updates`.
-2. **checks**: the CI workflow, prek on macOS, as on every push and pull request.
+2. **checks**: waits for the CI run of the tag's commit, which the push started, rather than checking twice; the builds run meanwhile, and only the draft waits for it.
 3. **macos**, in the `release` environment: `scripts/build.sh -platform darwin/universal -sign <identity>` builds the helpers for both architectures into one app, signs it with the hardened runtime, notarizes and staples it and the disk image, and signs the update with `MYGO_UPDATER_PRIVATE_KEY`. It checks the signatures, the tickets and that ytmd and ytm are universal, and keeps `YT-Music-Player-X.Y.Z-macos-universal.dmg` and the update files.
 4. **linux-windows**, a job per system on Ubuntu, in the `release` environment: `scripts/build.sh -platform linux/amd64,linux/arm64` (or `windows/…`) cross-compiles everything (MyGo needs no cgo) and signs the updates; NSIS makes the Windows installers; `scripts/subscribe-packages.sh` [subscribes](#the-package-repository) packages. It checks architectures, consoles (none for `ytmd.exe`) and the packages' files, and keeps the `.deb`s, `.rpm`s, `-setup.exe`s, Linux's `install.sh` and the update files.
 5. **draft**: gathers the build jobs' files, refusing a name two of them made, writes `SHA256SUMS` of them all, attests their provenance (public repositories), then creates the **draft** release with the files and the notes.
@@ -65,7 +65,7 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 | Where | What to do |
 |---|---|
 | `release.sh`, before the push | Nothing is pushed. A failed commit restores `mygo.json` and `CHANGELOG.md`; a failed push keeps the commit and tag local, push them again with the command it prints. |
-| The workflow, something flaky | Re-run the failed jobs. A rerun replaces the files of its draft, never of a published release. |
+| The workflow, something flaky | Re-run the failed jobs; for `checks`, CI's run first. A rerun replaces the files of its draft, never of a published release. |
 | The workflow, signing | A secret is missing, expired or revoked: replace it ([signing](#signing-and-notarization), [updates](#updates)) and re-run the failed jobs. |
 | The workflow, notarization | `Invalid`: the job's log has the submission ID, and `xcrun notarytool log <id> --keychain-profile notary` on your Mac says why. Fix on `main` and release the next patch. |
 | The workflow, a real bug | Reject the publish job, delete the draft if there is one, fix on `main`, and release the next patch. The failed tag stays, unreleased. |
