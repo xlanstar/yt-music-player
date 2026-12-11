@@ -291,6 +291,10 @@ func TestEngineFailsMidSong(t *testing.T) {
 		if ev := x.expect(t, StreamFailed, 1); !errors.Is(ev.Err, io.ErrUnexpectedEOF) {
 			t.Errorf("err %v", ev.Err)
 		}
+		// What the output still holds would play on until the next song loads.
+		if x.out().Playing() {
+			t.Error("the output plays on after the failure")
+		}
 	})
 }
 

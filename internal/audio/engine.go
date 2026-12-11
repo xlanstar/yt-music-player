@@ -438,6 +438,11 @@ func (e *engine) fail(n uint64, err error) {
 		return
 	}
 	l.isDone, l.wantsPlay = true, false
+	if l.out != nil {
+		// The output would play what it decoded before the failure, on
+		// through the next song's resolving.
+		l.out.Pause()
+	}
 	stopTimer(l.stallTimer)
 	e.emitLocked(l, Event{Kind: StreamFailed, Err: err})
 	e.mu.Unlock()
