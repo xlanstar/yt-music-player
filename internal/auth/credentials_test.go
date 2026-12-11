@@ -33,6 +33,11 @@ func TestParseForms(t *testing.T) {
 			"  -b '" + fakeCookie + "' \\\n  -H 'x-goog-authuser: 4' \\\n  --data-raw '{\"context\":{}}'", "4"},
 		{"curl header", "curl 'https://music.youtube.com/' \\\n  -H 'Cookie: " + fakeCookie + "' \\\n  -H 'X-Goog-AuthUser: 1'", "1"},
 		{"ytmusicapi json", `{"cookie": "` + fakeCookie + `", "x-goog-authuser": "1", "accept": "*/*"}`, "1"},
+		{"wrapped cookie line", "X-Goog-AuthUser: 2\nCookie: VISITOR_INFO1_LIVE=fakevisitor; SID=fakesid;\n  __Secure-3PSID=fake3psid; SAPISID=fakeSAPISID/abc;\n" +
+			"  __Secure-3PAPISID=fakeSAPISID/abc; SOCS=CAISEwgDEgk\nTE: trailers\n", "2"},
+		{"wrapped cookie value", "Cookie: VISITOR_INFO1_LIVE=fakevisitor; SID=fakesid;\n  __Secure-3PSID=fake3psid; SAPISID=fakeSAPISID/abc;\n" +
+			"  __Secure-3PAPISID=fakeSAPISID/abc; SOCS=CAISEwgDEgk\n", "0"},
+		{"curl data after cookie", "curl 'https://music.youtube.com/' \\\n  -b '" + fakeCookie + "' \\\n  --data-raw 'a=b' \\\n  -H 'x-goog-authuser: 4'", "4"},
 		{"bad authuser", "X-Goog-AuthUser: me\nCookie: " + fakeCookie, "0"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -47,6 +52,14 @@ func TestParseForms(t *testing.T) {
 				t.Errorf("cookie = %q", c.cookie)
 			}
 		})
+	}
+}
+
+// A wrapped Cookie header goes on at a line of cookies even when a value holds a colon.
+func TestParseWrappedCookieColon(t *testing.T) {
+	c, err := Parse("Cookie: SID=a;\n  SAPISID=b:c; HSID=d\nTE: trailers\n")
+	if err != nil || c.sapisid != "b:c" || c.cookie != "SID=a; SAPISID=b:c; HSID=d" {
+		t.Errorf("sapisid %q, cookie %q, err %v", c.sapisid, c.cookie, err)
 	}
 }
 

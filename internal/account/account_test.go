@@ -277,7 +277,7 @@ func TestSignIn(t *testing.T) {
 	f.signIn(" \n ")
 	f.none(t)
 	f.signIn("Cookie: SID=bad;\n HSID=worse")
-	signIn := f.src.Next(t, nil, "signin", "SID=bad; HSID=worse")
+	signIn := f.src.Next(t, nil, "signin", "Cookie: SID=bad;\n HSID=worse")
 	if !f.a.IsSigningIn() || !f.a.IsBusy() {
 		t.Error("not signing in")
 	}
@@ -289,8 +289,10 @@ func TestSignIn(t *testing.T) {
 		t.Error("still signing in")
 	}
 
-	f.signIn("SID=good")
-	f.src.Next(t, nil, "signin", "SID=good").Reply <- catalogtest.Reply{Account: ada}
+	// A block of headers reaches the source whole, its lines kept.
+	const block = "POST /youtubei/v1/browse HTTP/2\nX-Goog-AuthUser: 2\nCookie: SID=good\nTE: trailers\n"
+	f.signIn(block)
+	f.src.Next(t, nil, "signin", block).Reply <- catalogtest.Reply{Account: ada}
 	f.run(t)
 	f.want(t, status(ada, true), signedIn{ada, nil})
 	// The sign-in brings the account: nothing more is fetched.

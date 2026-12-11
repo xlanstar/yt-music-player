@@ -7,8 +7,9 @@ import (
 )
 
 // CleanCredentials normalizes a pasted Cookie header, with or without its
-// name, on one line or several. The daemon signs in with what it returns;
-// a front-end offers to sign in only when that is not "".
+// name, on one line or several. A front-end offers to sign in, and the
+// daemon accepts a sign-in, only when it is not ""; the sign-in itself
+// gets the paste as is, for auth.Parse to read its header lines.
 func CleanCredentials(pasted string) string {
 	const name = "cookie:"
 	cleaned := collapseSpace(pasted)

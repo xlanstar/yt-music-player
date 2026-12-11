@@ -212,8 +212,7 @@ func (a *Account) CanSignIn() bool { return a.accounts != nil }
 // credentials were stored anyway still signs in.
 func (a *Account) SignIn(credentials string, done func(catalog.Account, error)) {
 	accounts := a.accounts
-	creds := api.CleanCredentials(credentials)
-	if accounts == nil || creds == "" {
+	if accounts == nil || api.CleanCredentials(credentials) == "" {
 		return
 	}
 	a.CancelSignIn()
@@ -221,7 +220,7 @@ func (a *Account) SignIn(credentials string, done func(catalog.Account, error)) 
 	a.signInCtx, a.stopSignIn = ctx, cancel
 	post := a.post
 	go func() {
-		account, err := accounts.SignIn(ctx, creds)
+		account, err := accounts.SignIn(ctx, credentials)
 		if ctx.Err() != nil && err != nil {
 			return
 		}

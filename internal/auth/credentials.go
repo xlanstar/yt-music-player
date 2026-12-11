@@ -180,9 +180,11 @@ func (f *fields) set(name, value string) {
 
 // fromHeaders finds the headers of credentials in a block of headers.
 // Chrome may copy a name and its value on separate lines, with or without
-// a colon after the name: pendingName holds the name until its value.
+// a colon after the name: pendingName holds the name until its value. A
+// Cookie header wrapped over lines goes on at each line of cookies after it.
 func fromHeaders(block string) (f fields, ok bool) {
 	var pendingName string
+	var isInCookie bool
 	for line := range strings.Lines(block) {
 		line = curlHeader(strings.TrimSpace(line))
 		if line == "" {
@@ -193,6 +195,9 @@ func fromHeaders(block string) (f fields, ok bool) {
 		switch {
 		case pendingName != "" && (!hasColon || !validName(name)):
 			name, value, pendingName = pendingName, line, ""
+		case isInCookie && isCookiePair(line):
+			f.cookie += " " + line
+			continue
 		case hasColon && strings.TrimSpace(value) == "" && validName(name):
 			pendingName = name
 			continue
@@ -202,13 +207,21 @@ func fromHeaders(block string) (f fields, ok bool) {
 		case !hasColon || name == "":
 			// HTTP/2 pseudo-headers (":authority: …") and other lines.
 			pendingName = ""
+			isInCookie = false
 			continue
 		default:
 			pendingName = ""
 		}
 		f.set(name, strings.TrimSpace(value))
+		isInCookie = strings.EqualFold(name, "cookie")
 	}
 	return f, f.cookie != ""
+}
+
+// isCookiePair reports whether line starts like a cookie, "name=value".
+func isCookiePair(line string) bool {
+	name, _, ok := strings.Cut(line, "=")
+	return ok && validName(strings.TrimSpace(name))
 }
 
 // curlHeader turns a curl argument line ("-H 'cookie: …' \" or "-b '…'")
