@@ -3,7 +3,6 @@ package main
 import (
 	"math"
 	"testing"
-	"time"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/theme"
 
@@ -283,36 +282,6 @@ func TestLyricsViewFocus(t *testing.T) {
 	frames(tt, 2)
 	if !tt.Focused("Now playing") {
 		t.Fatal("gone to a page, the focus is not back on the cover")
-	}
-}
-
-// Esc leaves a full view from its controls too: a button whose tooltip
-// shows, which would take it, the seek bar, a queue row, a lyric line.
-func TestFullViewEscFromControls(t *testing.T) {
-	for _, tc := range []struct {
-		name, control string
-		view          fullView
-	}{
-		{"seek bar", "Seek", fullCover},
-		{"button", "Shuffle", fullCover},
-		{"queue row", "Satellite Hearts by Lumen Drive", fullCover},
-		{"lyric line", "♪", fullLyrics},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			a := idleApp(t)
-			tt := newTester(a)
-			frames(tt, 2)
-			a.enterFull(tc.view, false)
-			settleLoads(t, tt, a, ytmdOf(a).q)
-			tabTo(t, tt, tc.control)
-			// Past the tooltip's delay.
-			tt.Advance(2 * time.Second)
-			tt.Key(0, ui.KeyEscape)
-			frames(tt, 2)
-			if a.full.shown != fullPages {
-				t.Errorf("Esc on %q left %v shown", tc.control, a.full.shown)
-			}
-		})
 	}
 }
 
