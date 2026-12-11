@@ -12,13 +12,14 @@ import (
 )
 
 var (
-	errNoSongs     = fmt.Errorf("%w: no songs", api.ErrInvalid)
-	errStart       = fmt.Errorf("%w: start out of range", api.ErrInvalid)
-	errNoAccounts  = errors.New("daemon: the source signs in no one")
-	errNoCookie    = fmt.Errorf("%w: nothing pasted", catalog.ErrInvalidCredentials)
-	errSuperseded  = errors.New("daemon: another sign-in followed")
-	errNoArguments = fmt.Errorf("%w: no arguments", api.ErrInvalid)
-	errLikeSong    = fmt.Errorf("%w: a like describing another song", api.ErrInvalid)
+	errNoSongs         = fmt.Errorf("%w: no songs", api.ErrInvalid)
+	errStart           = fmt.Errorf("%w: start out of range", api.ErrInvalid)
+	errNoAccounts      = errors.New("daemon: the source signs in no one")
+	errNoCookie        = fmt.Errorf("%w: nothing pasted", catalog.ErrInvalidCredentials)
+	errSuperseded      = errors.New("daemon: another sign-in followed")
+	errSignOutFollowed = errors.New("daemon: a sign-out followed")
+	errNoArguments     = fmt.Errorf("%w: no arguments", api.ErrInvalid)
+	errLikeSong        = fmt.Errorf("%w: a like describing another song", api.ErrInvalid)
 	// errUnknownMethod is a method of this Proto that nothing serves: a bug,
 	// failed loudly rather than answered as done.
 	errUnknownMethod = errors.New("daemon: unknown method")
@@ -329,7 +330,8 @@ func (s *Service) cancelSignIn(p *pendingSignIn) {
 	s.acct.CancelSignIn()
 }
 
-// signOutFor signs out for c; a SignOut in flight answers it too.
+// signOutFor signs out for c; a SignOut in flight answers it too. One
+// that went through fails the sign-in in flight.
 func (s *Service) signOutFor(c *conn, id uint32) {
 	if !s.acct.CanSignIn() {
 		c.fail(id, errNoAccounts)
@@ -342,6 +344,12 @@ func (s *Service) signOutFor(c *conn, id uint32) {
 	s.acct.SignOut(func(err error) {
 		waiting := s.signOuts
 		s.signOuts = nil
+		// A successful sign-out canceled the account's sign-in, which
+		// never answers.
+		if err == nil && s.signIn != nil {
+			s.signIn.fail(errSignOutFollowed)
+			s.signIn = nil
+		}
 		for _, p := range waiting {
 			p.c.fail(p.id, err)
 		}

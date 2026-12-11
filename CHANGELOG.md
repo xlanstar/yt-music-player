@@ -29,6 +29,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - A song whose stream fails partway goes silent at once, no longer playing on for a second while the next one loads.
 - The app no longer keeps the covers of the pages you left in memory beyond its 32 MB cache of them: after a Home of about 90 covers, another page kept up to 30 MB more.
 - `ytm` and the app no longer crash when the background player, newer than them, sends a message they have no words for.
+- Signing out while a sign-in is under way, as from another window, ends that sign-in with a failure rather than leaving it waiting.
 
 ## [0.5.0] - 2026-12-08
 

@@ -1033,6 +1033,29 @@ func TestCancelSignIn(t *testing.T) {
 	}
 }
 
+// A sign-out cancels the sign-in in flight, which the account never
+// answers: its caller hears so from the daemon.
+func TestSignOutEndsSignIn(t *testing.T) {
+	h := newHarness(t, Options{Seed: songs(2)})
+	c := h.connect(true)
+	other := h.connect(false)
+	c.event()
+
+	id := c.send(signIn("SID=1"))
+	pending := h.src.Next(t, nil, "signin", "SID=1")
+	out := other.send(api.Call{Method: api.MethodSignOut})
+	signOut := h.src.Next(t, nil, "signout", "")
+	signOut.Reply <- catalogtest.Reply{}
+	if r := other.reply(out); r.Err != nil {
+		t.Errorf("sign-out: %+v", r)
+	}
+	canceled(t, pending, "a sign-out")
+	pending.Reply <- catalogtest.Reply{Err: pending.Ctx.Err()}
+	if r := c.reply(id); r.Err == nil {
+		t.Errorf("sign-in after a sign-out: %+v", r)
+	}
+}
+
 func TestSignInWithoutAccounts(t *testing.T) {
 	h := &harness{t: t, svc: New(Options{Source: catalogtest.New(t)})}
 	t.Cleanup(h.close)
