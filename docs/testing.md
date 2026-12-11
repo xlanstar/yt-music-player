@@ -34,6 +34,10 @@ Tests show English; `inLanguage(t, "zh-Hant")` switches.
 
 Under `-race` the Desktop's tests run on two Ps (`TestMain`): every frame is rasterized, and MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on. Two keep the goroutines parallel at under half the time: about 4 min on 16 cores, over 10 on CI's runner, hence the hook's 30 min timeout.
 
+The hook runs `scripts/test-race.sh`; `i/n` runs one part of n: every n-th of the Desktop's tests, and in part 1 the other packages too.
+
+Building MyGo without the detector (`-gcflags=…=-race=false`) runs the Desktop's tests in a third of the time, but reports races that are not: memory MyGo writes unseen keeps an earlier owner's accesses.
+
 ## Golden files
 
 The TUI's screens are golden files in `internal/tui/testdata/`, and `cmd/ytm/testdata/status.json` holds `ytm status --json`; `-update` rewrites them (`go test ./internal/tui/ -update`).
