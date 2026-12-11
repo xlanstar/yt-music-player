@@ -3,7 +3,7 @@
   "slug": "yt-music-player",
   "publisher": "xlanstar",
   "identifier": "dev.lanstar.ytmusicplayer",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "MIT",
   "out": "build",
   "main": "./cmd/desktop",
