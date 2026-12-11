@@ -147,6 +147,23 @@ func wantSung(t *testing.T, tt *ui.Tester, line string) {
 	}
 }
 
+// advanceTo moves tt's clock on until a's position is at least pos, once
+// ytmd has sent what it will. The Mirror dates a State by the wall clock,
+// which goes on while tt's stands still: one arriving after tt started
+// shows the position behind, by as much as the test took since.
+func advanceTo(t *testing.T, tt *ui.Tester, a *app, pos float64) {
+	t.Helper()
+	settled(t, a)
+	for range 10 {
+		d := pos - a.mirror.Position(tt.Now())
+		if d <= 0 {
+			return
+		}
+		tt.Advance(time.Duration(math.Ceil(d * float64(time.Second))))
+	}
+	t.Fatalf("the position stays at %v, want %v", a.mirror.Position(tt.Now()), pos)
+}
+
 // wantCentered wants r's middle in the viewport's, within a pixel.
 func wantCentered(t *testing.T, r ui.Rect, viewport *ui.Rect) {
 	t.Helper()
@@ -179,16 +196,18 @@ func lyricsFollowPlayback(t *testing.T, view fullView) {
 	s, viewport := lyricsTester(t, a, q)
 	showLyricsIn(t, s, view)
 	tt := s.tt
+	advanceTo(t, tt, a, 16)
+	settleMotion(t, tt)
 	wantSungCentered(t, tt, viewport, "Coins in my pocket, lights on the ceiling")
 
 	// 18.6 s: the next line, before the step at 20 s.
-	tt.Advance(3 * time.Second)
+	advanceTo(t, tt, a, 19)
 	wantSung(t, tt, "We were the high score nobody was keeping")
 
-	// The Tester's clock is 3 s ahead of the one the State arrives by: the
-	// position shown is 64 s or so.
+	// The Tester's clock is up to 3 s ahead of the one the State arrives
+	// by: the position shown is 62 to 64 s or so.
 	a.client.Seek(61)
-	settled(t, a)
+	advanceTo(t, tt, a, 62)
 	tt.Frame()
 	wantSung(t, tt, "Pixels in the rain, we were brave in the glow")
 	settleMotion(t, tt)
@@ -214,12 +233,13 @@ func lyricsFramesSettle(t *testing.T, view fullView) {
 	tt := s.tt
 	a.enterFull(view, false)
 	tt.Frame()
+	advanceTo(t, tt, a, 20)
 	settleMotion(t, tt)
 	wantSung(t, tt, "We were the high score nobody was keeping")
 
 	// Line 3 starts at 23.1 s; the 5 s step turns at 25.
 	s.builds = 0
-	tt.Advance(3500 * time.Millisecond)
+	advanceTo(t, tt, a, 23.5)
 	wantSung(t, tt, "Neon on your face like a slow-motion sunrise")
 	// The line's start, then lyricsMotion's: docs/performance.md's 24.
 	if s.builds == 0 || s.builds > 24 || tt.FramePending() {
