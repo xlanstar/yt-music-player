@@ -1,0 +1,59 @@
+# The tools of .tool-versions and main's latest cache of Go's modules and
+# build and test cache, plus `paths`. Only main saves it (each job's own
+# step, as composite actions have no post step), so pull requests and tags
+# start from main's instead of filling the quota.
+name: Go
+description: Tools, stable mtimes and the Go cache of a CI job
+inputs:
+  tools:
+    description: mise's install_args; empty for every tool
+    default: ""
+  cache:
+    description: The cache's name, one per job
+    required: true
+  paths:
+    description: Paths cached besides Go's
+    default: ""
+outputs:
+  cache-hit:
+    value: ${{ steps.cache.outputs.cache-hit }}
+  key:
+    value: ${{ steps.cache.outputs.cache-primary-key }}
+  paths:
+    value: ${{ steps.paths.outputs.paths }}
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      with:
+        install_args: ${{ inputs.tools }}
+
+    - id: paths
+      shell: bash
+      env:
+        EXTRA: ${{ inputs.paths }}
+      run: |
+        {
+          echo "paths<<EOF"
+          go env GOMODCACHE GOCACHE
+          [ -z "$EXTRA" ] || echo "$EXTRA"
+          echo EOF
+        } >> "$GITHUB_OUTPUT"
+
+    # Go reuses a test's result only if the files it opened (testdata) keep
+    # their size and mtime, and a checkout's mtimes are new: each file's
+    # comes from its contents instead, and every directory's is the same.
+    - shell: bash
+      run: |
+        git ls-files -s -z | perl -0ne 'chomp; my ($blob, $path) = /^\d+ (\w+) \d+\t(.*)$/s or next;
+          my $t = 946684800 + hex(substr($blob, 0, 7)); -f $path and utime $t, $t, $path'
+        find . -path ./.git -prune -o -type d -exec touch -t 200001010000 {} +
+
+    - id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.paths.outputs.paths }}
+        key: ${{ inputs.cache }}-${{ runner.os }}-${{ hashFiles('.tool-versions', 'go.sum', 'prek.toml') }}-${{ github.sha }}
+        restore-keys: |
+          ${{ inputs.cache }}-${{ runner.os }}-${{ hashFiles('.tool-versions', 'go.sum', 'prek.toml') }}-
+          ${{ inputs.cache }}-${{ runner.os }}-

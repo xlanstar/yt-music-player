@@ -25,7 +25,7 @@ updates:
       - dependency-name: github.com/mattn/go-runewidth
 
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/*] # the workflows and CI's own actions
     schedule:
       interval: weekly
     cooldown:
