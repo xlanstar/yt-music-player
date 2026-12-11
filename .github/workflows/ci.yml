@@ -114,6 +114,8 @@ jobs:
 
       - run: bun test
 
-      - run: bunx playwright install --with-deps --only-shell chromium
+      # Ubuntu's image has Chromium's libraries; --with-deps only added fonts
+      # the smoke tests never look at, in half a minute of apt.
+      - run: bunx playwright install --only-shell chromium
 
       - run: bun run e2e
