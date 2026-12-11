@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 	"yt-music-player/internal/api"
@@ -419,5 +420,35 @@ func TestSearchErrorThenRetry(t *testing.T) {
 	runPosts(t, tt, q)
 	if query := a.loader.Found().Query; query != "zzz" {
 		t.Errorf("a canceled search's results were kept, for %q", query)
+	}
+}
+
+// An album that tells no year shows none, not "0".
+func TestAlbumWithoutYearShowsNone(t *testing.T) {
+	src, a, q := scriptedApp(t)
+	tt := newTester(a)
+	undated := remoteAlbum
+	undated.Year = 0
+	hasZero := func() bool {
+		for _, text := range tt.Texts() {
+			if strings.Contains(text, " 0") {
+				return true
+			}
+		}
+		return false
+	}
+
+	tt.Key(ui.Cmd, ui.KeyK)
+	tt.Type("orbit")
+	answer(t, tt, q, src.Next(t, tt.Frame, "search", "orbit"),
+		reply{Results: catalog.Results{Albums: []catalog.Album{undated}}})
+	if !tt.HasText("Far Signals") || hasZero() {
+		t.Errorf("search card shows a year of 0, texts %q", tt.Texts())
+	}
+
+	click(t, tt, "Far Signals")
+	answer(t, tt, q, src.Next(t, tt.Frame, "album", undated.ID), reply{Album: undated, Songs: remoteTracks})
+	if !tt.HasText("Dead Air") || hasZero() {
+		t.Errorf("album page shows a year of 0, texts %q", tt.Texts())
 	}
 }

@@ -139,17 +139,21 @@ func (a *app) playlistCards() []cardText {
 	return m.v
 }
 
+// albumByline is an album's artist and, when known, its year.
+func albumByline(al catalog.Album) string {
+	if al.Year <= 0 {
+		return al.Artist
+	}
+	return al.Artist + " · " + strconv.Itoa(al.Year)
+}
+
 func (a *app) albumCards() []cardText {
 	albums := a.session.Library().Albums
 	m := &a.memo.libAlbums
 	if m.stale(keyOf(albums)) {
 		m.v = make([]cardText, len(albums))
 		for i, al := range albums {
-			sub := al.Artist
-			if al.Year > 0 {
-				sub = al.Artist + " · " + strconv.Itoa(al.Year)
-			}
-			m.v[i] = cardText{key: al.ID, sub: sub}
+			m.v[i] = cardText{key: al.ID, sub: albumByline(al)}
 		}
 	}
 	return m.v

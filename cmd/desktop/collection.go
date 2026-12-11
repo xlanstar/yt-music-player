@@ -81,9 +81,13 @@ func (a *app) cachedCollection(res fetchstate.Resource) collection {
 	if res.Kind == fetchstate.Album {
 		if al, ok := a.cat.Album(res.ID); ok {
 			songs := a.cat.AlbumTracks(al.ID)
+			meta := totalLength(songs)
+			if al.Year > 0 {
+				meta = fmt.Sprintf("· %d %s", al.Year, meta)
+			}
 			m.v = collection{
 				kind: albumCollection, eyebrow: albumKind(al.Kind), title: al.Title, owner: al.Artist,
-				meta: fmt.Sprintf("· %d %s", al.Year, totalLength(songs)), art: al.Art, songs: songs,
+				meta: meta, art: al.Art, songs: songs,
 			}
 		}
 		return m.v

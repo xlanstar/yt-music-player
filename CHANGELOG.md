@@ -34,6 +34,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - Play on an album or playlist page queues all its songs, from the first, rather than only the first.
 - Explore's Trending no longer shows made-up ▲ and ▼ trends beside the ranks: YouTube Music reports none.
 - A theme file with a see-through `contrast.muted` or `contrast.faint` color is refused, as the docs say, rather than drawing High Contrast's text nearly invisible.
+- An album that tells no year no longer shows "0" for it, on its page and in search results.
 
 ## [0.5.0] - 2026-12-08
 
