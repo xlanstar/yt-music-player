@@ -4,6 +4,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Added
+
+- Drag the gap beside the now-playing panel to make it wider or narrower; the app remembers its width. Appearance's *Use the theme's* puts it back.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

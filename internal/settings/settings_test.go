@@ -208,6 +208,13 @@ func TestResolve(t *testing.T) {
 	if err != nil || !isLayoutErr || got.Layout != studio.Theme().Layout {
 		t.Errorf("layout %+v, %v", got.Layout, layoutErr)
 	}
+	// The panel's width goes over the theme's, within the bounds a file
+	// has.
+	for width, want := range map[float32]float32{0: studio.Theme().Layout.Panel, 400: 400, 100: 240, 9000: 520} {
+		if got, _, _ := Resolve(Settings{Theme: "studio", PanelWidth: width}, users); got.Layout.Panel != want {
+			t.Errorf("panel width %v resolved to %v, want %v", width, got.Layout.Panel, want)
+		}
+	}
 }
 
 func TestSaver(t *testing.T) {

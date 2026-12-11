@@ -61,6 +61,12 @@ var (
 	}
 )
 
+// PanelWidth returns w within the widths a file may give the panel.
+func PanelWidth(w float32) float32 {
+	lim := regionBounds["Panel"]
+	return float32(min(max(float64(w), lim[0]), lim[1]))
+}
+
 // Parse reads a theme file into its name, possibly empty, and its theme,
 // inside sRGB, normalized and legible.
 func Parse(data []byte) (name string, t Theme, err error) {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"strconv"
 	"time"
 	"yt-music-player/internal/artwork"
@@ -364,10 +365,42 @@ func (a *app) panelSlot(c *ui.Context, shown float32) {
 	if layout.PanelSide == theme.Left {
 		// A row overflows only past its end, so a left panel needs a
 		// negative margin to slide out past the window's edge.
-		slot.Children(func() { a.nowPlaying(c, min(0, width-layout.Panel)) })
+		slot.Children(func() {
+			a.nowPlaying(c, min(0, width-layout.Panel))
+			a.panelResizer(c)
+		})
 		return
 	}
-	slot.Justify(ui.End).Children(func() { a.nowPlaying(c, 0) })
+	slot.Justify(ui.End).Children(func() {
+		a.nowPlaying(c, 0)
+		a.panelResizer(c)
+	})
+}
+
+// panelResizer is the gutter between the panel and the main panel, which
+// the pointer drags to resize the panel; the width is saved once let go.
+func (a *app) panelResizer(c *ui.Context) {
+	layout := &th.Layout
+	edge := ui.Box(c).Absolute().Top(0).Bottom(0).Width(max(layout.Gutter, th.Space(1.5))).
+		Cursor(ui.CursorResizeEW)
+	wider := float32(-1)
+	if layout.PanelSide == theme.Left {
+		edge.Right(0)
+		wider = 1
+	} else {
+		edge.Left(0)
+	}
+	set := &a.look.set
+	if dx, _, ok := edge.Dragged(); ok && dx != 0 {
+		// Unclamped while held, so the edge stays under the pointer past
+		// a bound; Resolve clamps what shows.
+		set.PanelWidth = cmp.Or(set.PanelWidth, layout.Panel) + wider*dx
+		a.applyLook()
+	}
+	if _, _, ok := edge.DragEnded(); ok {
+		set.PanelWidth = layout.Panel
+		a.look.saver.Save(*set)
+	}
 }
 
 // titleBarRoom is the width the window controls take from the top of a

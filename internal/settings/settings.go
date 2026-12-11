@@ -28,6 +28,9 @@ type Settings struct {
 	Theme string `json:"theme,omitzero"`
 	// Layout overrides the theme's layout.
 	Layout theme.Arrangement `json:"layout,omitzero"`
+	// PanelWidth is the width the user dragged the panel to, over the
+	// theme's; zero keeps the theme's.
+	PanelWidth float32 `json:"panelWidth,omitzero"`
 	// TerminalPath is the folder the app put on the user's Path for ytm
 	// (Windows), kept to move the entry when the app moves.
 	TerminalPath string `json:"terminalPath,omitzero"`
@@ -165,9 +168,9 @@ func readTheme(path string, buf *bytes.Buffer) (string, theme.Theme, error) {
 func isUserTheme(id string) bool { return strings.EqualFold(filepath.Ext(id), themeExt) }
 
 // Resolve returns the theme prefs chooses among the presets and users,
-// with prefs' layout over it. themeErr reports a missing or broken theme
-// (Default is used instead); layoutErr an unreadable arrangement (the
-// theme's own layout is used instead).
+// with prefs' layout and panel width over it. themeErr reports a missing
+// or broken theme (Default is used instead); layoutErr an unreadable
+// arrangement (the theme's own layout is used instead).
 func Resolve(prefs Settings, users []UserTheme) (t theme.Theme, themeErr, layoutErr error) {
 	if t, themeErr = find(cmp.Or(prefs.Theme, theme.DefaultID), users); themeErr != nil {
 		t = theme.Default()
@@ -175,6 +178,9 @@ func Resolve(prefs Settings, users []UserTheme) (t theme.Theme, themeErr, layout
 	layout, err := prefs.Layout.Apply(t.Layout)
 	if err != nil {
 		layout, layoutErr = t.Layout.Normalized(), fmt.Errorf("layout: %w", err)
+	}
+	if prefs.PanelWidth != 0 {
+		layout.Panel = theme.PanelWidth(prefs.PanelWidth)
 	}
 	t.Layout = layout
 	return t, themeErr, layoutErr

@@ -260,10 +260,11 @@ func (a *app) appearanceSheet(c *ui.Context) {
 			ui.Column(c).Gap(th.Space(3)).Children(func() {
 				ui.Row(c).AlignItems(ui.Center).Children(func() {
 					eyebrow(c, locales.Layout()).Grow(1)
-					if a.look.set.Layout != (theme.Arrangement{}) &&
+					isArranged := a.look.set.Layout != (theme.Arrangement{}) || a.look.set.PanelWidth != 0
+					if isArranged &&
 						pill(c, "reset-layout", nil, locales.UseThemeLayout(), pillOpts{style: pillGhost, size: pillSmall}).
 							Clicked() {
-						a.look.set.Layout = theme.Arrangement{}
+						a.look.set.Layout, a.look.set.PanelWidth = theme.Arrangement{}, 0
 						a.arrange()
 					}
 				})

@@ -2,6 +2,8 @@
 
 Appearance (the palette button in the top bar, or ⌘, / Ctrl+,) picks a theme and arranges the layout. Choices apply at once and are kept in `settings.json` in the player's config directory (`~/Library/Application Support/yt-music-player` on macOS).
 
+Dragging the gutter beside the now-playing panel sets its width, within `regions.panel`'s bounds, over the theme's; it is kept too, until the layout's *Use the theme's*.
+
 Your own themes are JSON files in its `themes/` directory, listed by file name. Each part is optional:
 
 - `name`: shown in Appearance; the file's name otherwise.

@@ -153,6 +153,62 @@ func TestAppearanceArranges(t *testing.T) {
 	}
 }
 
+// Dragging the gutter beside the panel, on either side, resizes it within
+// a theme file's bounds, the edge under the pointer even past them, and
+// keeps the width once let go, until Use the theme's.
+func TestAppearancePanelResizes(t *testing.T) {
+	least, most := theme.PanelWidth(0), theme.PanelWidth(1e6)
+	for _, side := range []theme.Side{theme.Left, theme.Right} {
+		t.Run(side.String(), func(t *testing.T) {
+			a, q, dir := lookApp(t, func(dir settings.Dir) {
+				layout := theme.Arrangement{Sidebar: (theme.Left + theme.Right - side).String(), Panel: side.String()}
+				if err := dir.Save(settings.Settings{Layout: layout}); err != nil {
+					t.Fatal(err)
+				}
+			})
+			tt := newTester(a)
+			l := &a.theme.Layout
+			width := l.Panel
+			// The grip is mid-gutter; out is the way that widens the panel.
+			x, out := find(t, tt, "Panel").X-a.theme.Space(4)-l.Gutter/2, float32(-1)
+			if side == theme.Left {
+				r := find(t, tt, "Hide panel")
+				x, out = r.X+r.W+a.theme.Space(3.5)+l.Gutter/2, 1
+			}
+			const y = 400
+			tt.Press(x, y)
+			tt.Move(x+out*60, y)
+			tt.Frame()
+			if l.Panel != width+60 {
+				t.Fatalf("dragged 60 DIPs out, the panel is %v wide, want %v", l.Panel, width+60)
+			}
+			if got := saved(t, a, dir).PanelWidth; got != 0 {
+				t.Errorf("saved %v while dragged", got)
+			}
+			past := x + out*(most-width+100)
+			tt.Move(past, y)
+			tt.Frame()
+			tt.Move(past-out*20, y)
+			tt.Frame()
+			if l.Panel != most {
+				t.Errorf("back 20 DIPs from 100 past the most width, the panel is %v wide, want %v", l.Panel, most)
+			}
+			tt.Move(x-out*1000, y)
+			tt.Release(x-out*1000, y)
+			frames(tt, 2)
+			if got := saved(t, a, dir).PanelWidth; got != least || l.Panel != least {
+				t.Errorf("let go past the least width, the panel is %v wide, saved %v", l.Panel, got)
+			}
+			openLookSheet(t, tt, q, a)
+			click(t, tt, "Use the theme’s")
+			frames(tt, 2)
+			if got := saved(t, a, dir).PanelWidth; got != 0 || l.Panel != width {
+				t.Errorf("after reset, the panel is %v wide, saved %v", l.Panel, got)
+			}
+		})
+	}
+}
+
 // A user theme that cannot be read says why and cannot be chosen.
 func TestAppearanceUserThemes(t *testing.T) {
 	example, err := os.ReadFile("../../internal/theme/testdata/dusk.json")
