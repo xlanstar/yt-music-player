@@ -376,20 +376,13 @@ func (pb *Playback) command(ev audio.Event) {
 	pb.Follow()
 }
 
+// songEnded moves the player on. The engine paused at the end, so the
+// Follow after it plays a song that stays current (RepeatOne, a one-song
+// queue repeating) as after any pause: from its start, a stream about to
+// expire resolved anew.
 func (pb *Playback) songEnded() {
-	p := pb.player
-	p.Finished()
-	if p.Current() != pb.song {
-		return
-	}
-	// RepeatOne, or a one-song queue repeating: the engine paused at the
-	// end while the player still plays.
-	pb.pos = p.Position()
-	pb.engine.Seek(p.Position())
-	pb.isPlaying = p.IsPlaying()
-	if pb.isPlaying {
-		pb.engine.Play()
-	}
+	pb.isPlaying = false
+	pb.player.Finished()
 }
 
 // playFailed skips an unplayable song and stops after too many in a row.

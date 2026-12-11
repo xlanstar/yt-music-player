@@ -285,12 +285,19 @@ func TestEndedMovesOnOrRepeats(t *testing.T) {
 	x.wantCalls(t)
 }
 
+// end has the song end, as the engine does at its last second.
+func (x *fixture) end(t *testing.T) {
+	t.Helper()
+	x.f.Pos = x.f.Dur
+	x.f.Emit(audio.StreamEnded)
+	x.run(t)
+}
+
 func TestEndOfQueueStops(t *testing.T) {
 	x := newFixture(&instantResolver{})
 	x.player.PlayAll([]string{x.cat.SongIDs()[0]}, 0)
 	x.startPlaying(t)
-	x.f.Emit(audio.StreamEnded)
-	x.run(t)
+	x.end(t)
 	if x.player.IsPlaying() {
 		t.Error("still playing past the end of the queue")
 	}
@@ -300,9 +307,35 @@ func TestEndOfQueueStops(t *testing.T) {
 	x.player.Resume()
 	x.pb.Follow()
 	x.f.TakeCalls()
-	x.f.Emit(audio.StreamEnded)
-	x.run(t)
+	x.end(t)
 	x.wantCalls(t, "seek 0", "play")
+}
+
+// A song replayed with a stream about to expire resolves it anew, as
+// playing it after a pause does.
+func TestRepeatOneResolvesAnExpiringStream(t *testing.T) {
+	res := &instantResolver{expires: time.Now().Add(30 * time.Second)}
+	x := newFixture(res)
+	x.startPlaying(t)
+	setRepeat(x.player, player.RepeatOne)
+	x.end(t)
+	// Its resolve, and the next song's prefetch, in either order.
+	x.run(t)
+	x.run(t)
+	cur := x.player.Current()
+	x.wantCalls(t, "seek 0", "load https://audio/"+cur+" at 0", "play")
+	if n := countOf(res.Asked(), cur); n != 2 {
+		t.Errorf("resolved %q %d times, want twice", cur, n)
+	}
+}
+
+func countOf(s []string, v string) (n int) {
+	for _, e := range s {
+		if e == v {
+			n++
+		}
+	}
+	return n
 }
 
 // A stream failing partway resolves anew from where it failed, not from
