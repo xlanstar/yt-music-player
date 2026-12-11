@@ -524,6 +524,10 @@ func (w *Reader) unlace(kind byte, data []byte) ([][]byte, error) {
 			total += size
 		}
 	case laceEBML:
+		// The last frame's size is implied: a block of one has none to read.
+		if count == 1 {
+			break
+		}
 		first, n := readVint(data, false)
 		if n == 0 {
 			return nil, fmt.Errorf("%w: short EBML lacing", ErrFormat)

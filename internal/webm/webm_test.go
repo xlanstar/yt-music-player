@@ -184,6 +184,9 @@ func TestUnlace(t *testing.T) {
 		{"fixed", laceFixed, []byte("\x02aabbcc"), []string{"aa", "bb", "cc"}},
 		// Sizes 2, then 2+1=3 (a one-byte signed difference, biased by 63).
 		{"EBML", laceEBML, []byte("\x02\x82\xC0aabbbcccc"), []string{"aa", "bbb", "cccc"}},
+		{"EBML two", laceEBML, []byte("\x01\x82aabbb"), []string{"aa", "bbb"}},
+		// A block of one frame has no size to read.
+		{"EBML one", laceEBML, []byte("\x00abcdefghij"), []string{"abcdefghij"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			frames, err := r.unlace(tc.kind, tc.data)
