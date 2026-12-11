@@ -65,14 +65,14 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `network.go` (back online: ytmd and what failed are retried), `ytm_linux.go` (started as `ytm`, runs the `ytm` beside it).
 - `daemon.go`: the remote client and its supervisor; routes notices to `tell`, the daemon's health to `banner.go` (Retry, Restart, View Log); Quit and Stop Playback.
 - `startup.go`: starting ytmd at login and, on Windows, ytm on the Path (package `autostart`, through `job.Job.Run`).
-- `app.go`: state, `reconcile` before each build, root layout from `th.Layout`. `memo.go`: `a.memo`, what builds derive, made again when its inputs change.
+- `app.go`: state, `reconcile` before each build, root layout from `th.Layout`, `songTint` (the panel's and the full views' tint). `memo.go`: `a.memo`, what builds derive, made again when its inputs change.
 - `fetch.go` (router → resource, `syncLoad`; `syncLyrics`: the song of the Lyrics tab or Lyrics view), `account.go` + `signin.go` (the session over ytmd, which gets the account's events, `tell`: the one path for every notice).
 - `signinwindow.go`: the sign-in window, the only web page: Google's sign-in in an ephemeral session, other links in the browser. Signed in on `music.youtube.com`, it reads the page config, hides, and copies the cookies from `robots.txt`, where no script rotates them, for ytmd (`auth.Parse`). With `--sign-in` (`ytm login`), the Desktop is that window alone, writing the credentials to stdout.
 - `playback.go`: what plays, from the mirror: the position's and the lyric lines' frames (timed here), the current song and those up next, controls, sliders held while dragged.
 - `appearance.go`: the settings sheet.
 - `routes.go`: `/home`, `/explore`, `/library?tab=`, `/queue`, `/album/{id}`, `/playlist/{id}`, `/liked`, `/search?q=`.
 - Pages: `home.go`, `explore.go`, `library.go`, `queue.go` (the whole queue, and adding to it), `collection.go`, `search.go`. Chrome: `sidebar.go`, `topbar.go`, `playerbar.go`, `nowplaying.go` (the panel: up next, and the Lyrics tab). `lyrics.go`: the lyrics, the Lyrics tab's and Lyrics view's, each line centered, the one sung in the viewport's middle (`lyricsViewport`).
-- Full views fill the window with the song playing, hiding the chrome: `fullview.go` (`fullViews`: the view shown, the one each was entered from and leaves to, the control entering each, `opensFull`; `collapseBar`, `syncFull`; `songTint`, the panel's too), `cover.go` (Cover view) and `lyricsview.go` (Lyrics view: the lyrics scaled to the window). The pages build `Hidden` behind them, keeping their state.
+- Full views fill the window with the song playing, hiding the chrome: `fullview.go` (`fullViews`: the view shown, the one each was entered from and leaves to, the control entering each, `opensFull`; `fullScreen`, `collapseBar`, `syncFull`), `cover.go` (Cover view) and `lyricsview.go` (Lyrics view: the lyrics scaled to the window). The pages build `Hidden` behind them, keeping their state.
 - `rows.go` (the one song row), `access.go` (what screen readers read of a song row), `widgets.go`, `theme.go` (`th`), `art.go`, `phrase.go` (messages of string arguments in one allocation).
 - `icons.go` + `icons/`: Lucide SVGs, embedded; `mygo.json` ships them too.
 
