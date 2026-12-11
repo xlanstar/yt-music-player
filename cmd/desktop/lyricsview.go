@@ -22,7 +22,7 @@ func (a *app) lyricsView(c *ui.Context) {
 	w, h := c.Size()
 	ui.Column(c).Grow(1).MinWidth(0).Padding(0, 0, th.Layout.Header).Children(func() {
 		a.collapseBar(c, locales.CloseLyricsView())
-		a.lyricsViewport(c, &a.full.lyrics, "lyrics-view", lyricsViewLook(w, h))
+		a.lyricsViewport(c, &a.lyrics.view, "lyrics-view", lyricsViewLook(w, h))
 	})
 }
 

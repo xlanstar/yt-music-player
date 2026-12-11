@@ -136,7 +136,7 @@ func (a *app) lyricsTab(c *ui.Context) {
 		height: max(0, a.panelHeight(c)-th.Layout.Header-lyricsHeadHeight()),
 		inset:  th.Space(6),
 	}
-	a.lyricsViewport(c, &a.lyrics, tabLyrics, look)
+	a.lyricsViewport(c, &a.lyrics.tab, tabLyrics, look)
 }
 
 func (b *barText) fromAlbum(album string) string {

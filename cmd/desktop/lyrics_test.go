@@ -47,9 +47,9 @@ func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) 
 		s.builds++
 		y.runClient()
 		a.view(c)
-		st := &a.lyrics
+		st := &a.lyrics.tab
 		if a.full.shown == fullLyrics {
-			st = &a.full.lyrics
+			st = &a.lyrics.view
 		}
 		*viewport = st.scroll.Bounds(c)
 	}, 1360, 860)

@@ -68,10 +68,10 @@ func (a *app) syncLyrics(c *ui.Context) {
 		id = a.currentID()
 	}
 	if !a.lyricsTabShown(c) {
-		a.lyrics.unplace()
+		a.lyrics.tab.unplace()
 	}
 	if a.full.shown != fullLyrics {
-		a.full.lyrics.unplace()
+		a.lyrics.view.unplace()
 	}
 	a.loader.ShowLyrics(id)
 }

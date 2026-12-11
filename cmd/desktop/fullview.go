@@ -33,8 +33,6 @@ type fullViews struct {
 	openers [fullViewCount]ui.Handle
 	// collapse is the view shown's collapseBar's button.
 	collapse ui.Handle
-	// lyrics is Lyrics view's, centered apart from the Lyrics tab's.
-	lyrics lyricsState
 }
 
 // enterFull shows view to over the pages where they are; isFocused tells

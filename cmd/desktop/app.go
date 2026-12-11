@@ -48,10 +48,11 @@ type app struct {
 	// art is nil until the first build.
 	art *artwork.Loader
 
-	search  searchState
-	panel   panelState
-	full    fullViews
-	lyrics  lyricsState
+	search searchState
+	panel  panelState
+	full   fullViews
+	// lyrics are the Lyrics tab's and Lyrics view's, each centered apart.
+	lyrics  struct{ tab, view lyricsState }
 	page    pageState
 	seen    seenState
 	rowMenu rowMenu
