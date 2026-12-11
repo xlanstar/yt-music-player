@@ -86,24 +86,30 @@ func TestNextAndPrevKeepPaused(t *testing.T) {
 	}
 }
 
-func TestSkipWrapsAndStopsUnlessRepeating(t *testing.T) {
+func TestSkipStopsOnTheLastSongUnlessRepeating(t *testing.T) {
 	p := New(abcd)
-	p.Play("d")
-	p.Skip()
-	if p.Current() != "a" || p.isPlaying {
-		t.Errorf("past the end without repeat: at %q playing %v", p.Current(), p.isPlaying)
+	p.Play("c")
+	if !p.Skip() || p.Current() != "d" || !p.isPlaying {
+		t.Errorf("skip: at %q playing %v", p.Current(), p.isPlaying)
+	}
+	p.position = 100
+	if p.Skip() || p.Current() != "d" || p.isPlaying || p.position != 0 {
+		t.Errorf("past the end without repeat: at %q playing %v at %v", p.Current(), p.isPlaying, p.position)
 	}
 	p.repeat = RepeatAll
+	p.Play("a")
 	p.Play("d")
-	p.Skip()
-	if p.Current() != "a" || !p.isPlaying {
+	if !p.Skip() || p.Current() != "a" || !p.isPlaying {
 		t.Errorf("past the end repeating: at %q playing %v", p.Current(), p.isPlaying)
 	}
 	p.repeat = RepeatOff
 	p.Play("d")
 	p.Finished()
-	if p.Current() != "a" || p.isPlaying {
-		t.Errorf("finished past the end: at %q playing %v", p.Current(), p.isPlaying)
+	if p.Current() != "d" || p.isPlaying || p.position != 0 {
+		t.Errorf("finished past the end: at %q playing %v at %v", p.Current(), p.isPlaying, p.position)
+	}
+	if New(nil).Skip() {
+		t.Error("an empty queue moved on")
 	}
 }
 

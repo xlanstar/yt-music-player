@@ -295,18 +295,19 @@ func (x *fixture) end(t *testing.T) {
 
 func TestEndOfQueueStops(t *testing.T) {
 	x := newFixture(&instantResolver{})
-	x.player.PlayAll([]string{x.cat.SongIDs()[0]}, 0)
+	ids := x.cat.SongIDs()[:2]
+	x.player.PlayAll(ids, 1)
 	x.startPlaying(t)
 	x.end(t)
-	if x.player.IsPlaying() {
-		t.Error("still playing past the end of the queue")
+	if x.player.Current() != ids[1] || x.player.IsPlaying() || x.player.Position() != 0 {
+		t.Errorf("past the end at %q playing %v at %v, want the last song paused at its start",
+			x.player.Current(), x.player.IsPlaying(), x.player.Position())
 	}
 	x.wantCalls(t, "seek 0")
 
+	x.player.PlayAll(ids[:1], 0)
 	setRepeat(x.player, player.RepeatAll)
-	x.player.Resume()
-	x.pb.Follow()
-	x.f.TakeCalls()
+	x.startPlaying(t)
 	x.end(t)
 	x.wantCalls(t, "seek 0", "play")
 }

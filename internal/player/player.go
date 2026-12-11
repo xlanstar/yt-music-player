@@ -647,27 +647,29 @@ func (p *Player) SetVolume(v float64) {
 // itself stops (Finished, Skip).
 func (p *Player) Next() { p.advance() }
 
-// Skip moves past a song that cannot play: as Next, but past the end it
-// stops unless repeating.
-func (p *Player) Skip() {
-	if p.advance() && p.repeat == RepeatOff {
-		p.isPlaying = false
-	}
-}
-
-// advance moves to the next song and reports whether it wrapped past the
-// end.
-func (p *Player) advance() (wrapped bool) {
+// Skip moves past a song that cannot play, as Finished past one that
+// ended, and reports whether it moved on: past the end only when
+// repeating, else the last song stays current, paused at its start, so
+// the queue's end shows what played last and Prev goes back from it.
+func (p *Player) Skip() bool {
 	if len(p.order) == 0 {
 		return false
 	}
-	p.position = 0
-	if p.at+1 < len(p.order) {
-		p.at++
+	if p.at+1 == len(p.order) && p.repeat == RepeatOff {
+		p.position, p.isPlaying = 0, false
 		return false
 	}
-	p.at = 0
+	p.advance()
 	return true
+}
+
+// advance moves to the next song, wrapping past the end.
+func (p *Player) advance() {
+	if len(p.order) == 0 {
+		return
+	}
+	p.position = 0
+	p.at = (p.at + 1) % len(p.order)
 }
 
 // Prev restarts a song under way, else goes back one song; from the first
@@ -687,8 +689,8 @@ func (p *Player) Prev() {
 }
 
 // Finished moves on when the current song ends by itself. Unlike Next, it
-// replays the song under RepeatOne and stops past the end unless
-// repeating.
+// replays the song under RepeatOne and, as Skip, stops on the last song
+// unless repeating.
 func (p *Player) Finished() {
 	if p.repeat == RepeatOne {
 		p.position = 0

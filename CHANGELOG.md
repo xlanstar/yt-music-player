@@ -20,6 +20,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - `ytm` takes less memory: about 11 MB rather than 14–15 in a 160×48 terminal, and under 12 after minutes of playing.
 - The app collects unused memory sooner: loading a page of covers, it peaks at about a quarter less.
 - On macOS, the app takes about 5 MB less memory idle and 8 MB less after browsing, and the background player about 1.5 MB less while playing.
+- Once the queue has played through without repeat, its last song stays current, paused at its start, rather than the first: Previous goes back from it and Play plays it again; Next still goes on to the first.
 
 ### Fixed
 
