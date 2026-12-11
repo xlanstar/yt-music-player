@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"sync"
 
 	"github.com/egoist/mygo/i18n"
 )
@@ -10,11 +11,10 @@ import (
 // one of the catalogs': the source language.
 const fallbackLanguage = "en"
 
-// useLanguage sets the language of every message, once at start: ytm
-// links no MyGo App, which would.
+// useLanguage sets the language of every message, read at the first one:
+// ytm links no MyGo App, which would, and `status --json` says none.
 func useLanguage() {
-	lang := language(os.Getenv, systemLanguages)
-	i18n.SetLocaleFunc(func() string { return lang })
+	i18n.SetLocaleFunc(sync.OnceValue(func() string { return language(os.Getenv, systemLanguages) }))
 }
 
 // language picks the catalogs' language for the first source naming any:
