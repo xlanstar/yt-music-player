@@ -96,6 +96,14 @@ Numbers from `footprint -p` of a placeholder ytm in a 160×48 tmux pane (M4 Max)
 - The encoders are `termimage`'s, not x/ansi's, which box every pixel through `At` and, for Sixel, quantize with maps and pull in a bitset module. For 80 pixels: Sixel 3 allocs and ~40 µs (one pass per band), a Kitty upload 1, without zlib, whose state outweighs a cover, iTerm2's JPEG 8, image/jpeg's. `fill` keeps a cover already the size.
 - A render's scene keeps its spans from frame to frame: drawing allocates nothing, composing the screen's one string (`TestBudgetScene`).
 
+## ytm commands
+
+Numbers from `hyperfine -N` and `/usr/bin/time -l` of a release ytm against a playing ytmd (M4 Max, darwin/arm64).
+
+- Status bars poll `ytm status --json` every second or so: ~5.3 ms and 5.9 MB of peak footprint (RSS ~13 MB), `ytm status` ~6.2 ms and 6.7 MB, against ~7.8 ms and ~8.9 ms before (7.2 MB). A Go program that writes a line takes ~2 ms and 3 MB, so that is the floor of any command.
+- Most of it comes before `main`: crypto/x509, which the covers' TLS links, has macOS load Security and Core Foundation at launch, ~1.5 ms and 3 MB of RSS in a bare program too, and ytm's packages start in ~2 ms more. Connecting, the call and printing take ~1 ms.
+- The language is read at the first message (`useLanguage`), so `--json` reads none; on macOS from AppleLanguages in `~/Library/Preferences/.GlobalPreferences.plist`, in ~0.1 ms. `CFLocaleCopyPreferredLanguages`, the fallback, asks cfprefsd: ~2 ms of every command.
+
 ## Audio
 
 One engine on every system (`internal/audio`): YouTube's Opus in WebM, fetched in ranges, decoded in Go, played through MyGo's `audio` output. Numbers on an M4 Max.

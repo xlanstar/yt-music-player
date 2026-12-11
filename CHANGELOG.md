@@ -16,6 +16,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - The player bar's cover opens Cover view, no longer the queue: Show queue does.
 - Signing in no longer asks you to copy a `Cookie` header out of your browser: *Sign in* opens a window with Google's sign-in, which closes once you're on YouTube Music, signed in. `ytm login` opens the same window; a `Cookie` header piped to it still signs in, as over SSH. A brand account chosen there is the one signed in.
 - On Linux, the packages now install WebKitGTK, which the sign-in window needs; on Windows, the window needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 have. The Windows app is about 190 KB larger.
+- On macOS, `ytm status` takes about a third less time, `ytm status --json` too.
 - `ytm` takes less memory: about 11 MB rather than 14–15 in a 160×48 terminal, and under 12 after minutes of playing.
 - The app collects unused memory sooner: loading a page of covers, it peaks at about a quarter less.
 - On macOS, the app takes about 5 MB less memory idle and 8 MB less after browsing, and the background player about 1.5 MB less while playing.
