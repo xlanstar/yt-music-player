@@ -16,7 +16,7 @@ cask "yt-music-player" do
 
   # The app updates itself; brew upgrades only an app that did not.
   auto_updates true
-  depends_on macos: :monterey
+  depends_on macos: :ventura
 
   app "YT Music Player.app"
   binary "#{appdir}/YT Music Player.app/Contents/Resources/ytm"

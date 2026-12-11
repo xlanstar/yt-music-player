@@ -2,6 +2,7 @@
 
 One command to release, one workflow on GitHub, one approval to publish to GitHub, Homebrew, winget, apt and dnf. Releases are for macOS (universal), Linux and Windows (amd64 and arm64 each), with ytmd and ytm. The macOS app is signed with a Developer ID and notarized; no certificate signs the Windows app, so SmartScreen warns at first run.
 
+- **The minimum macOS** is `macos.minimumSystemVersion` in `mygo.json` (13.0, Ventura), which sets the app's `LSMinimumSystemVersion` and, through `scripts/build.sh`, the Helper's. It matches what the Go toolchain targets (Go 1.27: macOS 13), whose programs do not run on older systems. The README, the cask (`depends_on macos:`) and the website (`src/lib/site.ts`) state it too: raise them together.
 - **The version** is `version` in `mygo.json`, the only place it is written: the app reads it, `mygo build` puts it in `Info.plist`, the disk image's name and the update manifest, `scripts/build.sh` in ytmd and ytm. `0.0.0` means never released.
 - **A release** is an annotated tag `vX.Y.Z` on `main` or [a branch `X.Y`](#older-versions), made only by `scripts/release.sh`. Tags are never moved, deleted or reused.
 - **Semantic Versioning**, before 1.0: `minor` for features and changes of behavior, `patch` for fixes only. From `0.0.0`, `minor` makes `v0.1.0`.

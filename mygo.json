@@ -19,6 +19,7 @@
     "github": "xlanstar/yt-music-player"
   },
   "macos": {
+    "minimumSystemVersion": "13.0",
     "infoPlist": {
       "LSEnvironment": {
         "MallocSpaceEfficient": "1"

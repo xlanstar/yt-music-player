@@ -30,6 +30,7 @@ done
 
 version=$(jq -r .version mygo.json)
 identifier=$(jq -r .identifier mygo.json).daemon
+minimum_macos=$(jq -r .macos.minimumSystemVersion mygo.json)
 # ytmd's bundle, which internal/ipc looks for (daemonBundle).
 bundle="YT Music Player Helper"
 
@@ -65,7 +66,7 @@ info_plist() {
 	<key>CFBundleVersion</key>
 	<string>$version</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>12.0</string>
+	<string>$minimum_macos</string>
 	<key>LSUIElement</key>
 	<true/>
 </dict>

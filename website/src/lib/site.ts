@@ -40,7 +40,7 @@ export function systems(v = version): System[] {
     {
       id: "macos",
       name: "macOS",
-      requires: "macOS 12 or later, Apple silicon or Intel",
+      requires: "macOS 13 or later, Apple silicon or Intel",
       command: "brew install --cask xlanstar/tap/yt-music-player",
       downloads: [{ label: "Universal", file: file("macos-universal.dmg") }],
       notes: ["Signed and notarized."],
