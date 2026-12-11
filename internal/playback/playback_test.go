@@ -305,6 +305,19 @@ func TestEndOfQueueStops(t *testing.T) {
 	x.wantCalls(t, "seek 0", "play")
 }
 
+// A stream failing partway resolves anew from where it failed, not from
+// where the last request found it.
+func TestRetryFromWhereItFailed(t *testing.T) {
+	x := newFixture(&instantResolver{})
+	x.startPlaying(t)
+	x.turn(10)
+	x.f.Pos = 120
+	x.f.Fail(errors.New("403"))
+	x.run(t)
+	x.run(t)
+	x.wantCalls(t, "load https://audio/"+x.player.Current()+" at 120", "play")
+}
+
 // failAll runs posted failures, following each, until none comes.
 func (x *fixture) failAll() {
 	for {
@@ -471,6 +484,13 @@ func TestPositionStandsStill(t *testing.T) {
 	x.run(t)
 	if x.turn(41); x.player.Position() != 41 {
 		t.Errorf("playing on at %v, want 41", x.player.Position())
+	}
+	// A stall stops it where it got to since the last request.
+	x.f.Pos = 60
+	x.f.Emit(audio.StreamBuffering)
+	x.run(t)
+	if x.turn(70); x.player.Position() != 60 {
+		t.Errorf("stalled at %v, want 60", x.player.Position())
 	}
 }
 

@@ -334,6 +334,9 @@ func (pb *Playback) audioEvent(ev audio.Event) {
 	if ev.Load != pb.loads || pb.state < loading {
 		return
 	}
+	// The position is read only while the song moves: read where it got to
+	// before a stall, failure or end stops it, as Prev and a retry go by it.
+	pb.follow()
 	switch ev.Kind {
 	case audio.StreamReady:
 		pb.state, pb.isStalled, pb.failures, pb.hasRetried = loaded, false, 0, false
