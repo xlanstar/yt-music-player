@@ -193,7 +193,7 @@ func (a *app) collectionActions(c *ui.Context, songs []catalog.Song) {
 			if holdsCurrent {
 				a.client.Toggle()
 			} else {
-				a.playSong(&songs[0])
+				a.client.PlayAll(songIDs(songs), songs)
 			}
 		}
 		ui.Box(c).Width(th.Space(1.5))

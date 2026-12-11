@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 	"yt-music-player/internal/catalog"
 
@@ -70,4 +71,28 @@ func TestCollectionMenuPlaysNext(t *testing.T) {
 	if tt.Menu() != nil {
 		t.Errorf("Escape left the menu open: %q", tt.Menu())
 	}
+}
+
+// Play on an album queues all its songs, from the first, rather than
+// only the first after what was playing.
+func TestCollectionPlayQueuesAllSongs(t *testing.T) {
+	a := idleApp(t)
+	a.panel.isShown = false
+	tt := newTester(a)
+	album := a.cat.Albums[1]
+	a.router.Push(albumPath(album.ID))
+	frames(tt, 3)
+	click(t, tt, "Play")
+	settled(t, a)
+	var want []string
+	for _, s := range a.cat.AlbumTracks(album.ID) {
+		want = append(want, s.ID)
+	}
+	if len(want) < 2 {
+		t.Fatalf("album %q has too few songs", want)
+	}
+	if got := a.mirror.Queue(); !slices.Equal(got, want) {
+		t.Errorf("queue %q, want %q", got, want)
+	}
+	wantPlaying(t, a, want[0])
 }

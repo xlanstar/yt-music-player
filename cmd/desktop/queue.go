@@ -233,11 +233,7 @@ func (a *app) enqueueAll(c *ui.Context, songs []catalog.Song) {
 		return
 	}
 	a.tell(c, remote.QueuedSongsNotice(a.mirror.Queue(), songs))
-	ids := make([]string, len(songs))
-	for i := range songs {
-		ids[i] = songs[i].ID
-	}
-	a.client.Enqueue(ids, false, songs)
+	a.client.Enqueue(songIDs(songs), false, songs)
 }
 
 // enqueueNext plays s after the current song, moving it there if queued.
@@ -253,11 +249,7 @@ func (a *app) enqueueAllNext(c *ui.Context, songs []catalog.Song) {
 		return
 	}
 	a.tell(c, remote.QueuedNextSongsNotice(a.currentID(), songs))
-	ids := make([]string, len(songs))
-	for i := range songs {
-		ids[i] = songs[i].ID
-	}
-	a.client.Enqueue(ids, true, songs)
+	a.client.Enqueue(songIDs(songs), true, songs)
 }
 
 // dequeue takes s, at index in play order as the page shows it, out of
@@ -280,4 +272,12 @@ func (a *app) dequeueFocused(c *ui.Context, index int, s *catalog.Song) {
 		a.page.queue.focus = queue[next]
 	}
 	a.dequeue(c, index, s)
+}
+
+func songIDs(songs []catalog.Song) []string {
+	ids := make([]string, len(songs))
+	for i := range songs {
+		ids[i] = songs[i].ID
+	}
+	return ids
 }
