@@ -339,6 +339,20 @@ func countOf(s []string, v string) (n int) {
 	return n
 }
 
+// A last song that cannot play stops there, and says so.
+func TestLastSongFailsStops(t *testing.T) {
+	res := &instantResolver{err: stream.ErrUnplayable}
+	x := newFixture(res)
+	ids := x.cat.SongIDs()[:3]
+	x.player.PlayAll(ids, 2)
+	x.pb.Follow()
+	x.failAll()
+	n, _ := x.pb.TakeNotice()
+	if x.player.Current() != ids[2] || x.player.IsPlaying() || n.Detail != notice.PlaybackStopped {
+		t.Errorf("at %q playing %v, notice %+v", x.player.Current(), x.player.IsPlaying(), n)
+	}
+}
+
 // A stream failing partway resolves anew from where it failed, not from
 // where the last request found it.
 func TestRetryFromWhereItFailed(t *testing.T) {

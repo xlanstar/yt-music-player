@@ -36,6 +36,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - Explore's Trending no longer shows made-up ▲ and ▼ trends beside the ranks: YouTube Music reports none.
 - A theme file with a see-through `contrast.muted` or `contrast.faint` color is refused, as the docs say, rather than drawing High Contrast's text nearly invisible.
 - An album that tells no year no longer shows "0" for it, on its page and in search results.
+- A song at the end of the queue that can't play says playback stopped, no longer that it skipped to the next song.
 - With Repeat one, a song whose stream is about to expire is fetched anew as it starts over, rather than replayed until the stream fails and goes silent for a moment.
 - While a song buffers, the app and `ytm` show where it stopped, no longer jumping back to where it was at the last control; Previous goes by that too, restarting the song rather than going back one, and a stream failing partway picks up where it failed.
 - The app, the background player and `ytm` are built with Go 1.27.5, which fixes flaws in Go's HTTP and JSON code (GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052).

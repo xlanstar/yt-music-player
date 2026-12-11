@@ -406,17 +406,17 @@ func (pb *Playback) playFailed(err error) {
 	if errors.Is(err, stream.ErrUnplayable) {
 		heading = notice.Unplayable
 	}
-	if pb.failures >= min(maxSkips, p.Len()) {
-		pb.notice = failure(heading, notice.PlaybackStopped, title)
-		if pb.failures > 1 {
-			pb.notice.Detail, pb.notice.N = notice.PlaybackStoppedAfter, pb.failures
-		}
-		pb.failures = 0
-		p.Pause()
+	// Skip stops on the queue's last song unless repeating.
+	if pb.failures < min(maxSkips, p.Len()) && p.Skip() {
+		pb.notice = failure(heading, notice.Skipped, title)
 		return
 	}
-	pb.notice = failure(heading, notice.Skipped, title)
-	p.Skip()
+	pb.notice = failure(heading, notice.PlaybackStopped, title)
+	if pb.failures > 1 {
+		pb.notice.Detail, pb.notice.N = notice.PlaybackStoppedAfter, pb.failures
+	}
+	pb.failures = 0
+	p.Pause()
 }
 
 func failure(title, detail notice.Code, args ...string) notice.Notice {
