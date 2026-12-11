@@ -29,14 +29,34 @@ jobs:
           persist-credentials: false
       - run: scripts/release.sh check "$GITHUB_REF_NAME"
 
+  # CI's run of the tag's commit, which scripts/release.sh pushed with it:
+  # the release checks nothing twice, and builds meanwhile; only the draft
+  # waits for it.
   checks:
     needs: tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
-      contents: read
-    uses: ./.github/workflows/ci.yml
+      actions: read
+    steps:
+      - name: Wait for CI on the tag's commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            run=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -z "$run" ] || break
+            sleep 10
+          done
+          if [ -z "$run" ]; then
+            echo "::error::no CI run of $GITHUB_SHA: push it to main or its X.Y branch"
+            exit 1
+          fi
+          gh run watch "$run" --exit-status --compact --interval 30
 
   macos:
-    needs: checks
+    needs: tag
     runs-on: macos-latest
     timeout-minutes: 90 # two notarizations, the app and the disk image: usually minutes, sometimes far longer
     environment: release
@@ -137,7 +157,7 @@ jobs:
   # for each system and both its architectures; Ubuntu's NSIS makes the
   # Windows installers. No certificate signs them: SmartScreen warns.
   linux-windows:
-    needs: checks
+    needs: tag
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: release
@@ -243,7 +263,7 @@ jobs:
           retention-days: 7
 
   draft:
-    needs: [macos, linux-windows]
+    needs: [checks, macos, linux-windows]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
