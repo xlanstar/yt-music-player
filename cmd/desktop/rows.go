@@ -13,10 +13,14 @@ const (
 	likeColumn     = 36
 	queueColumn    = 36
 	durationColumn = 48
+	tableArt       = 40 // a table's cover
 )
 
 // tableGap is between a table's columns.
 func tableGap() float32 { return th.Space(4) }
+
+// tableCoverGap is between a table row's cover and title.
+func tableCoverGap() float32 { return th.Space(3.5) }
 
 // actionsColumn holds Like and the queue's button: one cell, not one each,
 // as every table row builds it, empty or not.
@@ -85,7 +89,7 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 			switch {
 			case opts.isInTable:
 				a.trackNumber(c, opts.index, isCurrent, hovered)
-				ui.Row(c).Grow(1).MinWidth(0).Gap(th.Space(3.5)).AlignItems(ui.Center).Children(func() {
+				ui.Row(c).Grow(1).MinWidth(0).Gap(tableCoverGap()).AlignItems(ui.Center).Children(func() {
 					if opts.art > 0 {
 						coverArt(c, s.Art, opts.art, th.Radius.Thumb)
 					}

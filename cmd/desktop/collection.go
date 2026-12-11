@@ -327,10 +327,9 @@ type tableRows struct {
 // songTable lists t under header and the table's head, and returns the
 // song whose row has the keyboard focus, "" for none.
 func (a *app) songTable(c *ui.Context, state *ui.ListState, t *songTable, w, top float32, header func()) string {
-	albumWidth := min(max(w*0.24, 120), 260)
 	r := tableRows{t: *t, opts: songRowOpts{isInTable: true, hasActions: true, isQueued: t.queue != nil}}
 	if t.showAlbum {
-		r.opts.art, r.opts.albumWidth = 40, albumWidth
+		r.opts.art, r.opts.albumWidth = tableColumns(w)
 	}
 	n := t.len()
 	key := func(i int) any {
@@ -348,7 +347,7 @@ func (a *app) songTable(c *ui.Context, state *ui.ListState, t *songTable, w, top
 		head.Children(func() {
 			header()
 			if n > 0 {
-				tableHead(c, r.t.showAlbum, albumWidth)
+				tableHead(c, r.opts.albumWidth)
 			}
 		})
 	}, func(i int) {
@@ -363,13 +362,33 @@ func (a *app) songTable(c *ui.Context, state *ui.ListState, t *songTable, w, top
 	return r.focused
 }
 
-func tableHead(c *ui.Context, showAlbum bool, albumWidth float32) {
+// titleMinWidth is the room a table keeps for its titles, which tableColumns
+// takes from the album, then the cover.
+const titleMinWidth = 96
+
+// tableColumns sizes the cover and album of a table w wide, 0 for a column
+// left out. Rows' padding and their bleed past the page ([rowBleed]) cancel,
+// so w is the room of a row's cells.
+func tableColumns(w float32) (art, album float32) {
+	room := w - numberColumn - actionsColumn() - durationColumn - 3*tableGap() - titleMinWidth
+	album = min(max(w*0.24, 120), 260)
+	switch {
+	case room >= tableArt+tableCoverGap()+album+tableGap():
+		return tableArt, album
+	case room >= tableArt+tableCoverGap():
+		return tableArt, 0
+	}
+	return 0, 0
+}
+
+// tableHead names the columns; albumWidth is 0 for a table without Album.
+func tableHead(c *ui.Context, albumWidth float32) {
 	ui.Row(c).Height(36).Padding(0, th.Space(3)).Gap(th.Space(4)).AlignItems(ui.Center).
 		BorderWidth(0, 0, 1, 0).BorderColor(th.Color.Line).MarginBottom(th.Space(2)).
 		TextColor(th.Color.Faint).FontSize(th.Type.Small).FontWeight(600).Children(func() {
 		ui.Text(c, "#").Width(numberColumn).TextAlign(ui.Center)
 		ui.Text(c, locales.ColumnTitle()).LetterSpacing(1).Grow(1)
-		if showAlbum {
+		if albumWidth > 0 {
 			ui.Text(c, locales.ColumnAlbum()).LetterSpacing(1).Width(albumWidth)
 		}
 		ui.Box(c).Width(actionsColumn())

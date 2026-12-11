@@ -8,6 +8,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - Drag the gap beside the now-playing panel to make it wider or narrower; the app remembers its width. Appearance's *Use the theme's* puts it back.
 
+### Fixed
+
+- In a narrow window with the now-playing panel open, song tables on playlists and the Queue show every title and artist again; the Album column and, if still short, the covers give up their room, and Sign in no longer slips under the panel.
+
 ## [0.6.0] - 2026-12-12
 
 ### Added

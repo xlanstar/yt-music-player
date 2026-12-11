@@ -85,6 +85,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - Every word the user reads comes from `locales` (`locales.Play()`); names from YouTube and keys stay as they are. Text kept between builds is dropped when the language changes (`syncLanguage`); a message of string arguments said often is a `phrase`.
 - Icons only from Lucide, under Lucide's names, through `scripts/fetch-lucide-icons.sh`; a filled one is `mustFilledIcon`, never drawn by hand.
 - Long lists are one `ui.List` with the header as row 0.
+- A song table keeps `titleMinWidth` for its titles: where the fixed columns leave less, `tableColumns` drops the album, head and cells together, then the cover.
 
 ## ytm and the TUI
 

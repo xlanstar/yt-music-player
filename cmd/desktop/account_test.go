@@ -63,6 +63,26 @@ func toasted(tt *ui.Tester, s string) bool {
 	return slices.ContainsFunc(tt.Announcements(), func(a string) bool { return strings.Contains(a, s) })
 }
 
+// In the minimum window, with the panel open, the top bar's Sign in stays
+// clear of the panel.
+func TestSignInFitsNarrowTopBar(t *testing.T) {
+	_, a, _, tt := signedOutApp(t)
+	const width = 1040
+	tt.SetSize(width, 680)
+	frames(tt, 3)
+	if !a.panelOpen() {
+		t.Fatal("the panel is shut")
+	}
+	button, ok := tt.AccessByRole(ui.RoleButton, "Sign in")
+	if !ok {
+		t.Fatalf("no Sign in in %q", tt.Texts())
+	}
+	l := &a.theme.Layout
+	if end, panelStart := button.Bounds.X+button.Bounds.W, width-l.Panel-l.Gutter; end > panelStart {
+		t.Errorf("Sign in %v ends at %v, past the panel at %v", button.Bounds, end, panelStart)
+	}
+}
+
 func TestSignedOut(t *testing.T) {
 	src, a, _, tt := signedOutApp(t)
 	if count(tt.Texts(), "Sign in") != 1 || tt.HasText("Ada") {

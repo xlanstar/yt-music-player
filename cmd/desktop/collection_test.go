@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 	"yt-music-player/internal/catalog"
@@ -95,4 +96,65 @@ func TestCollectionPlayQueuesAllSongs(t *testing.T) {
 		t.Errorf("queue %q, want %q", got, want)
 	}
 	wantPlaying(t, a, want[0])
+}
+
+// Whatever the window's width, a table's titles keep their room, and no
+// column reaches over another: the album, then the cover, give theirs up.
+func TestTableKeepsTitles(t *testing.T) {
+	for _, page := range []struct {
+		name string
+		open func(a *app) []catalog.Song
+	}{
+		{"Queue", func(a *app) []catalog.Song {
+			a.router.Push(pathQueue)
+			return queued(t, a)
+		}},
+		{"Playlist", func(a *app) []catalog.Song {
+			pl := a.cat.Playlists[0]
+			a.router.Push(playlistPath(pl.ID))
+			return a.cat.SongsByID(pl.Songs)
+		}},
+	} {
+		// The minimum window with the panel open leaves 380 px, the
+		// narrowest a table gets.
+		for _, width := range []int{1040, 1100, 1160, 1360} {
+			t.Run(fmt.Sprint(page.name, "/", width), func(t *testing.T) {
+				a := idleApp(t)
+				tt := ui.NewTester(a.view, width, 680)
+				tt.SetTitleBar(ui.TitleBar{Height: a.theme.Layout.TitleBar, Left: 78})
+				songs := page.open(a)
+				frames(tt, 3)
+				settle(t, tt, "the page change's motions", func() bool { return !tt.FramePending() })
+				if !a.panelOpen() {
+					t.Fatal("the panel is shut")
+				}
+				s := songs[0]
+				button, ok := tt.AccessByRole(ui.RoleButton, rowLabel(s))
+				if !ok {
+					t.Fatalf("no row for %q in %q", s.Title, tt.Texts())
+				}
+				title, duration := find(t, tt, s.Title), find(t, tt, clock(s.Seconds))
+				if title.W < titleMinWidth {
+					t.Errorf("title %v, want at least %v wide", title, float32(titleMinWidth))
+				}
+				if title.X < button.Bounds.X+numberColumn+tableGap() {
+					t.Errorf("title %v over the number, row's cells from %v", title, button.Bounds)
+				}
+				end := title.X + title.W
+				if album, ok := tt.Find(s.Album); ok {
+					if album.X < end {
+						t.Errorf("album %v over the title ending at %v", album, end)
+					}
+					end = album.X + album.W
+				}
+				if duration.X < end {
+					t.Errorf("duration %v over what ends at %v", duration, end)
+				}
+				_, hasAlbumHead := tt.Find("ALBUM")
+				if _, hasAlbum := tt.Find(s.Album); hasAlbum != hasAlbumHead {
+					t.Errorf("album column head %v, cells %v", hasAlbumHead, hasAlbum)
+				}
+			})
+		}
+	}
 }

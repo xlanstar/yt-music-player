@@ -43,7 +43,7 @@ func (a *app) topBar(c *ui.Context, width, panelShown float32) {
 }
 
 func (a *app) searchBox(c *ui.Context, roomy bool) {
-	box := ui.Row(c).Height(40).Width(440).Shrink(1).MinWidth(150).Padding(0, th.Space(1.5), 0, th.Space(4)).
+	box := ui.Row(c).Height(40).Width(440).Shrink(1).MinWidth(110).Padding(0, th.Space(1.5), 0, th.Space(4)).
 		Gap(th.Space(2.5)).Radius(th.Radius.Pill).AlignItems(ui.Center).Cursor(ui.CursorText)
 	focused := a.search.field.Focused(c)
 	switch {
