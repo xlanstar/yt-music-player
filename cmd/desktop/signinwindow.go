@@ -23,6 +23,11 @@ import (
 const (
 	signInURL = "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
 	musicHost = "music.youtube.com"
+	// scriptlessURL, a page that runs no script, is where the window copies
+	// the cookies: YouTube's pages rotate them, and a copy taken before
+	// then signs in no more (yt-dlp's wiki, Extractors: exporting YouTube
+	// cookies).
+	scriptlessURL = "https://" + musicHost + "/robots.txt"
 )
 
 // signInUserAgent is a browser's of the web view's engine: Google refuses
@@ -111,34 +116,57 @@ func newSignInWindow(done func(credentials string)) (*mygo.Window, error) {
 		return nil
 	})
 	var isDone atomic.Bool
+	var cfg atomic.Pointer[ytConfig]
+	finish := func() {
+		credentials, ok := harvest(session, cfg.Load())
+		switch {
+		case !ok:
+			w.Show()
+			if err := page.LoadURL(signInURL); err != nil {
+				log.Debug().Err(err).Msg("sign-in window: back to the sign-in")
+			}
+		case isDone.CompareAndSwap(false, true):
+			done(credentials)
+			w.Close()
+		}
+	}
 	page.OnDidFinishLoad(func() {
 		go func() {
-			credentials, ok := harvest(page, session)
-			if ok && isDone.CompareAndSwap(false, true) {
-				done(credentials)
-				w.Close()
+			switch u := page.URL(); {
+			case u == scriptlessURL:
+				finish()
+			case isMusicURL(u):
+				c, ok := musicConfig(page, session)
+				if !ok {
+					return
+				}
+				cfg.Store(&c)
+				// Hidden, not to show robots.txt on the way.
+				w.Hide()
+				if err := page.LoadURL(scriptlessURL); err != nil {
+					log.Debug().Err(err).Msg("sign-in window: leaving YouTube Music")
+					finish()
+				}
 			}
 		}()
+	})
+	page.OnDidFailLoad(func(e *mygo.LoadError) {
+		if e.URL == scriptlessURL {
+			go finish()
+		}
 	})
 	return w, nil
 }
 
-// harvest reads the page's session once it is signed in to YouTube Music.
-func harvest(page *mygo.Page, session *mygo.Session) (string, bool) {
-	if !isMusicURL(page.URL()) {
-		return "", false
-	}
-	cookies, err := session.Cookies.List(mygo.CookieFilter{URL: "https://" + musicHost})
-	if err != nil {
-		log.Debug().Err(err).Msg("sign-in window: listing cookies")
-		return "", false
-	}
-	if !isSignedIn(cookies) {
-		return "", false
+// musicConfig reads the YouTube Music page's config, once the session
+// is signed in.
+func musicConfig(page *mygo.Page, session *mygo.Session) (ytConfig, bool) {
+	var cfg ytConfig
+	if _, ok := signedInCookies(session); !ok {
+		return cfg, false
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), harvestTimeout)
 	defer cancel()
-	var cfg ytConfig
 	if v, err := page.EvalContext(ctx, ytConfigScript); err != nil {
 		// The cookies sign in without it.
 		log.Debug().Err(err).Msg("sign-in window: reading the page's config")
@@ -147,7 +175,31 @@ func harvest(page *mygo.Page, session *mygo.Session) (string, bool) {
 		cfg.DataSyncID, _ = m["dataSyncId"].(string)
 		cfg.SessionIndex, _ = m["sessionIndex"].(string)
 	}
-	return signInCredentials(cookies, cfg), true
+	return cfg, true
+}
+
+// harvest reads the session's credentials, with the page's config cfg,
+// if it is signed in.
+func harvest(session *mygo.Session, cfg *ytConfig) (string, bool) {
+	cookies, ok := signedInCookies(session)
+	if !ok {
+		return "", false
+	}
+	if cfg == nil {
+		cfg = &ytConfig{}
+	}
+	return signInCredentials(cookies, *cfg), true
+}
+
+// signedInCookies returns the session's YouTube Music cookies, if they
+// sign in.
+func signedInCookies(session *mygo.Session) ([]mygo.Cookie, bool) {
+	cookies, err := session.Cookies.List(mygo.CookieFilter{URL: "https://" + musicHost})
+	if err != nil {
+		log.Debug().Err(err).Msg("sign-in window: listing cookies")
+		return nil, false
+	}
+	return cookies, isSignedIn(cookies)
 }
 
 // signInArg runs the Desktop as `ytm login` does: the sign-in window

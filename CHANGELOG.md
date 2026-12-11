@@ -22,6 +22,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Fixed
 
+- Signed in, the app no longer signs out after a few songs: a `Cookie` header copied from a browser whose YouTube tab stayed open stopped working once the tab replaced it. The sign-in window's session is the app's alone, copied once YouTube Music's page is gone; to pipe a header to `ytm login`, copy it from a private window and close it.
 - `ytm login` with a session YouTube Music refuses says so, rather than that the background player ran into a problem.
 - On Linux, the `.deb` and `.rpm` now update: installing them adds the app's package repository, from which apt and dnf update them, and removing them removes it. The `.deb` of 0.5.0 and older never updated: add the repository once with the commands in the README's Install section.
 - The app no longer keeps the covers of the pages you left in memory beyond its 32 MB cache of them: after a Home of about 90 covers, another page kept up to 30 MB more.

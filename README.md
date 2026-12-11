@@ -46,7 +46,7 @@ sudo dnf install yt-music-player
 
 *Sign in* opens a window with Google's sign-in; once you're on YouTube Music there, the window closes and the app is signed in. Nothing to copy: the app keeps the window's session, which is kept in the macOS Keychain, or a private file in your config directory elsewhere, and goes only to YouTube Music. The window starts signed out and forgets everything when it closes. On Windows it needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 have.
 
-`ytm login` opens the same window from a terminal. Where no window can open, as over SSH, pipe in a signed-in session's `Cookie` header, copied from a browser's developer tools: `pbpaste | ytm login`. After upgrading from 0.1 on macOS, sign in once more: the background player can't read the app's Keychain item.
+`ytm login` opens the same window from a terminal. Where no window can open, as over SSH, pipe in a signed-in session's `Cookie` header, copied from a browser's developer tools: `pbpaste | ytm login`. Copy it from a private window, then close the window: a YouTube tab that stays open replaces its session's cookies within minutes, and the copy stops working. After upgrading from 0.1 on macOS, sign in once more: the background player can't read the app's Keychain item.
 
 If [yt-dlp](https://github.com/yt-dlp/yt-dlp) is installed (with Homebrew, pipx, or on your `PATH`), it plays songs the app can't play on its own, such as those made for kids. Installed other than with Homebrew, it also needs [Deno](https://deno.com).
 
