@@ -28,7 +28,7 @@ type songRowOpts struct {
 	albumWidth float32 // album column width, 0 for none
 	// isInTable lays the row out in songList's columns.
 	isInTable bool
-	// isRanked leads with a chart position and its trend.
+	// isRanked leads with a chart position.
 	isRanked   bool
 	showsAlbum bool // "artist · album" under the title, not just the artist
 	// hasActions shows Like, Add to queue and More on hover or focus; liked
@@ -290,17 +290,8 @@ func (a *app) trackNumber(c *ui.Context, index int, isCurrent, hovered bool) {
 	})
 }
 
-// chartRank shows placeholder trends that cycle until the API reports
-// real ones.
+// chartRank is a song's position in a chart: no source reports a trend.
 func chartRank(c *ui.Context, index int) {
 	ui.Text(c, numeral(index+1)).FontSize(th.Type.Minor).FontWeight(700).TextColor(th.Color.Muted).FontFeatures("tnum").
 		Width(26).TextAlign(ui.Center)
-	trend, col := "▲", th.Color.Rise
-	switch index % 3 {
-	case 1:
-		trend, col = "▼", th.Color.Fall
-	case 2:
-		trend, col = "–", th.Color.Faint
-	}
-	ui.Text(c, trend).FontSize(th.Type.Micro).TextColor(col).Width(10)
 }

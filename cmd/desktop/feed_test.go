@@ -275,6 +275,12 @@ func TestExploreLoadsThenShows(t *testing.T) {
 	if moods := a.loader.Explore().Moods; len(moods) != 1 {
 		t.Errorf("a repeated mood was kept: %+v", moods)
 	}
+	// No source reports a trend, so the chart shows ranks alone.
+	for _, text := range tt.Texts() {
+		if text == "▲" || text == "▼" || text == "–" {
+			t.Errorf("the chart shows an invented trend %q", text)
+		}
+	}
 	// Moods open nothing yet; the chart plays and releases open.
 	click(t, tt, "Night drive")
 	wantPath(t, a, pathExplore)

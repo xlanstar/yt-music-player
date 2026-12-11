@@ -32,6 +32,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - Signing out while a sign-in is under way, as from another window, ends that sign-in with a failure rather than leaving it waiting.
 - `ytm login` with a block of request headers piped to it, as copied from a browser's developer tools or curl, uses its `X-Goog-AuthUser` account rather than the session's first, and no longer fails when `SAPISID` is the last cookie.
 - Play on an album or playlist page queues all its songs, from the first, rather than only the first.
+- Explore's Trending no longer shows made-up ▲ and ▼ trends beside the ranks: YouTube Music reports none.
 
 ## [0.5.0] - 2026-12-08
 
