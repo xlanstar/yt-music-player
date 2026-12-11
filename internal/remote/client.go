@@ -232,6 +232,11 @@ func (c *Client) keepAhead(l *link, id uint32, a *api.Ahead) {
 func (c *Client) take(l *link, id uint32) *pending {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.untake(l, id)
+}
+
+// untake is take with c.mu held.
+func (c *Client) untake(l *link, id uint32) *pending {
 	p := l.pending[id]
 	if p == nil {
 		return nil
@@ -286,14 +291,15 @@ func (c *Client) send(l *link, call *api.Call, p *pending) (*link, uint32, error
 	case p.ch == nil && p.done == nil:
 		p.timer = time.AfterFunc(controlTimeout, func() { c.expire(l, id) })
 	}
-	c.mu.Unlock()
+	// Sent before unlocking, so the reader, abandon and expire never end
+	// a call not yet sent, nor this one fail it a second time: Send only
+	// queues.
 	if err := sendCall(l.conn, id, call, ahead); err != nil {
-		if c.take(l, id) == nil {
-			// The reader failed it already.
-			return nil, 0, api.ErrDisconnected
-		}
+		c.untake(l, id)
+		c.mu.Unlock()
 		return nil, 0, fmt.Errorf("%w: %w", api.ErrDisconnected, err)
 	}
+	c.mu.Unlock()
 	return l, id, nil
 }
 

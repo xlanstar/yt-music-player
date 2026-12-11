@@ -6,6 +6,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -661,4 +662,48 @@ func TestConnect(t *testing.T) {
 			t.Errorf("calls %v; never a hand-off", got)
 		}
 	})
+}
+
+// A Go sent as the connection closes ends once: the reader's failing it
+// and send's own failure must not both tell done.
+func TestGoDoneOnceOnClose(t *testing.T) {
+	for range 300 {
+		d := newDaemon("1.0.0")
+		d.answer = func(*api.Call) *api.Reply { return nil }
+		f := newFront()
+		attach(t, f, d)
+		l := f.client.current()
+		var mu sync.Mutex
+		var counts []int
+		sent := make(chan struct{})
+		go func() {
+			defer close(sent)
+			for i := 0; ; i++ {
+				mu.Lock()
+				counts = append(counts, 0)
+				mu.Unlock()
+				f.client.Go(t.Context(), api.Call{Method: api.MethodHome}, func(*api.Reply, error) {
+					mu.Lock()
+					counts[i]++
+					mu.Unlock()
+				})
+				select {
+				case <-l.closed:
+					return
+				default:
+				}
+			}
+		}()
+		d.exit()
+		<-sent
+		f.client.Close()
+		f.ui.run()
+		mu.Lock()
+		for i, n := range counts {
+			if n != 1 {
+				t.Fatalf("Go %d of %d: done ran %d times, want 1", i, len(counts), n)
+			}
+		}
+		mu.Unlock()
+	}
 }
