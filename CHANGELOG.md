@@ -33,6 +33,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - `ytm login` with a block of request headers piped to it, as copied from a browser's developer tools or curl, uses its `X-Goog-AuthUser` account rather than the session's first, and no longer fails when `SAPISID` is the last cookie.
 - Play on an album or playlist page queues all its songs, from the first, rather than only the first.
 - Explore's Trending no longer shows made-up ▲ and ▼ trends beside the ranks: YouTube Music reports none.
+- A theme file with a see-through `contrast.muted` or `contrast.faint` color is refused, as the docs say, rather than drawing High Contrast's text nearly invisible.
 
 ## [0.5.0] - 2026-12-08
 

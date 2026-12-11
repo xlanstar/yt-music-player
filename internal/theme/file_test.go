@@ -134,6 +134,8 @@ func TestParseErrors(t *testing.T) {
 		{"bad density", `{"layout": {"density": "cozy"}}`, "density"},
 		{"number as string", `{"type": {"title": "14"}}`, `JSON string into Go float64 within "/type/title"`},
 		{"translucent surface", `{"color": {"panel": "#13131680"}}`, "color.panel: must be opaque"},
+		{"translucent contrast text", `{"contrast": {"muted": "#FFFFFF10"}}`, "contrast.muted: must be opaque"},
+		{"translucent contrast faint", `{"contrast": {"faint": "#FFFFFF10"}}`, "contrast.faint: must be opaque"},
 		{"light surfaces", `{"color": {"base": "#FFFFFF", "panel": "#FFFFFF", "raised": "#FFFFFF"}}`, "cannot keep 4.5:1"},
 		{"too large", `{"name": "` + strings.Repeat("a", MaxFileSize) + `"}`, "larger than"},
 	} {

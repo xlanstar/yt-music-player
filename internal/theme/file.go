@@ -125,15 +125,17 @@ func readable(t Theme) (Theme, error) {
 		name string
 		c    ui.Color
 	}{
-		{"base", colors.Base},
-		{"panel", colors.Panel},
-		{"raised", colors.Raised},
-		{"text", colors.Text},
-		{"muted", colors.Muted},
-		{"faint", colors.Faint},
+		{"color.base", colors.Base},
+		{"color.panel", colors.Panel},
+		{"color.raised", colors.Raised},
+		{"color.text", colors.Text},
+		{"color.muted", colors.Muted},
+		{"color.faint", colors.Faint},
+		{"contrast.muted", contrast.Muted},
+		{"contrast.faint", contrast.Faint},
 	} {
 		if opaque.c.A != 255 {
-			return Theme{}, fmt.Errorf("color.%s: must be opaque", opaque.name)
+			return Theme{}, fmt.Errorf("%s: must be opaque", opaque.name)
 		}
 	}
 	surfaces := [...]ui.Color{colors.Base, colors.Panel, colors.Raised}
