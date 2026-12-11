@@ -404,8 +404,14 @@ winget() {
 	fi
 }
 
+# Whether an RPM carries the v4 header signature, the only one rpm before 6
+# sees: rpm 6 writes just the v6 one unless asked (docs/release.md#the-package-repository).
+rpm_v4_signed() {
+	[ "$(rpm -qp --qf '%{RSAHEADER:pgpsig}' "$1")" != "(none)" ]
+}
+
 packages() {
-	need gh git shasum gpg gzip apt-ftparchive createrepo_c rpmsign
+	need gh git shasum gpg gzip apt-ftparchive createrepo_c rpm rpmsign
 	published "$1"
 	workdir
 	packages_key
@@ -424,6 +430,9 @@ packages() {
 		[ "$cur" != "$1" ] || same=true
 		for f in $setup; do
 			cmp -s "$f" "$site/${f##*/}" || same=
+		done
+		for f in "$site"/rpm/*.rpm; do
+			[ ! -e "$f" ] || rpm_v4_signed "$f" || same=
 		done
 		if [ -n "$same" ]; then
 			echo "The package repository already has $1."
@@ -464,10 +473,18 @@ packages() {
 	mkdir "$site/apt" "$site/rpm"
 	cp "$tmp/published/$name"-*.deb "$site/apt/"
 	cp "$tmp/published/$name"-*.rpm "$site/rpm/"
-	# Some rpm builds look for gpg2.
-	rpmsign --addsign --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" "$site/rpm/$name"-*.rpm >/dev/null
 	for dir in apt rpm; do
 		find "$tmp/kept/$dir" -type f -exec mv {} "$site/$dir/" \;
+	done
+	# Some rpm builds look for gpg2. rpm 6 asks for the v4 signature; rpm 4
+	# writes it and has no such option.
+	rpmv4=
+	if rpmsign --help 2>&1 | grep -q -- --rpmv4; then
+		rpmv4=--rpmv4
+	fi
+	rpmsign --addsign $rpmv4 --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" "$site"/rpm/*.rpm >/dev/null
+	for f in "$site"/rpm/*.rpm; do
+		rpm_v4_signed "$f" || die "${f##*/} has no v4 signature, which rpm before 6 needs"
 	done
 	for f in $setup; do
 		cp "$f" "$site/"

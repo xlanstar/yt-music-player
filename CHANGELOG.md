@@ -11,6 +11,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Fixed
 
 - In a narrow window with the now-playing panel open, song tables on playlists and the Queue show every title and artist again; the Album column and, if still short, the covers give up their room, and Sign in no longer slips under the panel.
+- On Fedora 42 and other systems with an rpm older than 6, dnf can install and update the app from its package repository again: it refused the packages as unsigned.
 
 ## [0.6.0] - 2026-12-12
 
