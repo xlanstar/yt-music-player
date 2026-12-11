@@ -40,8 +40,5 @@ func lyricsViewLook(w, h float32) lyricsLook {
 // names it, which the tooltip says plainly.
 func (a *app) lyricsViewButton(c *ui.Context, key any, icon *ui.SVG, label string) {
 	opts := iconOpts{isDisabled: a.currentID() == "", tip: locales.ShowLyricsView()}
-	opener := iconButton(c, key, icon, label, btnChrome, opts).Bind(&a.full.openers[fullLyrics])
-	if opener.Clicked() {
-		a.enterFull(fullLyrics, opener.Focused())
-	}
+	a.opensFull(iconButton(c, key, icon, label, btnChrome, opts), fullLyrics)
 }

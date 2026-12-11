@@ -45,6 +45,14 @@ func (a *app) enterFull(to fullView, isFocused bool) {
 	a.full.enter(to, isFocused)
 }
 
+// opensFull makes opener the control that enters view to, which the focus
+// goes back to on leaving it.
+func (a *app) opensFull(opener ui.Element, to fullView) {
+	if opener.Bind(&a.full.openers[to]).Clicked() {
+		a.enterFull(to, opener.Focused())
+	}
+}
+
 func (v *fullViews) enter(to fullView, isFocused bool) {
 	if to == v.shown {
 		return
