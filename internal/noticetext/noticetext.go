@@ -24,12 +24,16 @@ func render(msgs locales.Messages, n notice.Notice) (title, detail string) {
 }
 
 // say says code, taking its arguments off the front of args, and returns
-// the rest.
+// the rest. A code this build lacks, from a newer daemon of the same
+// protocol, or one short of arguments, says nothing.
 func say(msgs locales.Messages, code notice.Code, args []string, count int) (text string, rest []string) {
-	if code == 0 {
+	if code >= notice.NumCodes || messages[code].say == nil {
 		return "", args
 	}
 	m := messages[code]
+	if len(args) < m.args {
+		return "", args
+	}
 	return m.say(msgs, args[:m.args], count), args[m.args:]
 }
 

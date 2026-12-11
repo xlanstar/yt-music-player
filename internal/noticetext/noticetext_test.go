@@ -46,3 +46,20 @@ func TestRender(t *testing.T) {
 		})
 	}
 }
+
+// TestRenderUnknownCode: a notice from a newer daemon, with a code this build
+// lacks or fewer arguments than its message takes, says nothing, not panics.
+func TestRenderUnknownCode(t *testing.T) {
+	for name, n := range map[string]notice.Notice{
+		"code past the table": {Title: notice.NumCodes, Detail: notice.NumCodes + 1},
+		"missing arguments":   {Title: notice.Queued},
+		"detail unknown":      {Title: notice.Skipped, Detail: notice.NumCodes},
+	} {
+		t.Run(name, func(t *testing.T) {
+			title, detail := render(locales.In("en"), n)
+			if detail != "" || (n.Title != notice.Skipped && title != "") {
+				t.Errorf("said %q, %q; want nothing", title, detail)
+			}
+		})
+	}
+}

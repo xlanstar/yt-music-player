@@ -82,7 +82,7 @@ AF_UNIX stream sockets on every OS (Windows 10 1803+), one gob stream per direct
 - **Order:** a reply precedes the events its request causes, but for sign-in and sign-out, whose account event comes first.
 - **Backpressure:** each connection queues up to 128 frames, replies' too: twice a front-end's most at once (a queue's songs, the library, Liked music, a playlist). A newer playback state replaces a queued one. A full queue closes the connection, and the front-end reconnects to a snapshot.
 - **Errors** travel as codes: not found, signed out, invalid credentials (with the reason, which the sign-in's failure shows) and internal (anything else, logged by ytmd at debug). A front-end that needs `errors.Is` on a new daemon error adds a code (`TestErrorCodes`). Nothing on the wire holds cookies, headers, visitorData or stream URLs.
-- **Notices** travel as codes and arguments; front-ends word them (`noticetext`), so ytmd links no `locales`.
+- **Notices** travel as codes and arguments; front-ends word them (`noticetext`), so ytmd links no `locales`. A newer daemon's code that a front-end lacks says nothing.
 
 ## Saved state
 
