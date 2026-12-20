@@ -35,6 +35,11 @@ type Engine interface {
 	// Load replaces the stream, starting at seconds, paused until Play.
 	// Loads are numbered from 1; their events carry that number.
 	Load(s Media, at float64)
+	// Prepare opens m ahead, paused, for the next Load of its URL to play
+	// at once; one at most, about 2 MB. Another Prepare, a Load of another
+	// URL, Release and Close drop it, Prepare(Media{}) only that; failing,
+	// it is dropped, and its Load opens it anew.
+	Prepare(m Media)
 	Play()
 	Pause()
 	Seek(sec float64)

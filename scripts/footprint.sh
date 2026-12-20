@@ -15,7 +15,8 @@
 #   scripts/footprint.sh -daemon   ytmd alone instead, a placeholder one in a
 #                                  home of its own: its memory and wake-ups
 #                                  idle (after two forced GCs), playing,
-#                                  paused, paused past the stream's release
+#                                  in a song's last seconds, paused,
+#                                  paused past the stream's release
 #                                  a minute in (which only a real engine,
 #                                  -live, holds), and after a Desktop toured
 #                                  every page through it (skipped without a
@@ -269,6 +270,12 @@ EOF
 	measure ytmd-idle no
 	"$ytm" play >/dev/null
 	measure ytmd-playing yes
+	# The song's last seconds, the next one's stream prepared 20 s before
+	# its end (internal/playback), then the next song.
+	dur=$("$ytm" status --json | sed -n 's/.*"duration":\([0-9.]*\).*/\1/p')
+	"$ytm" seek "$(awk -v d="$dur" 'BEGIN { printf "%d", d - 22 }')" >/dev/null
+	measure ytmd-ending yes
+	sleep 8
 	"$ytm" pause >/dev/null
 	paused=$(date +%s)
 	measure ytmd-paused no

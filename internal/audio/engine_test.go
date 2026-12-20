@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -364,15 +365,26 @@ func TestEngineDropsTheLoadItReplaced(t *testing.T) {
 }
 
 // TestEngineFreesWhatItDrops plays through MyGo's output, which opens no
-// device until Play: a stream dropped must be collected, its decoder too.
+// device until Play: a stream dropped must be collected, its decoder too,
+// a prepared one too.
 func TestEngineFreesWhatItDrops(t *testing.T) {
+	load := func(e *engine, url string) { e.Load(Media{URL: url}, 0) }
+	prepare := func(e *engine, url string) { e.Prepare(Media{URL: url}) }
 	for _, tc := range []struct {
 		name string
+		open func(e *engine, url string)
 		drop func(e *engine, url string)
 	}{
-		{"Load", func(e *engine, url string) { e.Load(Media{URL: url}, 0) }},
-		{"Release", func(e *engine, _ string) { e.Release() }},
-		{"Close", func(e *engine, _ string) { e.Close() }},
+		{"Load", load, load},
+		{"Release", load, func(e *engine, _ string) { e.Release() }},
+		{"Close", load, func(e *engine, _ string) { e.Close() }},
+		{"Load the prepared", load, func(e *engine, url string) {
+			prepare(e, url+"/next")
+			synctest.Wait()
+			load(e, url+"/next")
+		}},
+		{"prepared/Prepare", prepare, func(e *engine, _ string) { e.Prepare(Media{}) }},
+		{"prepared/Load", prepare, func(e *engine, url string) { e.Load(Media{URL: url + "/other"}, 0) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -382,18 +394,15 @@ func TestEngineFreesWhatItDrops(t *testing.T) {
 					stream weak.Pointer[opusStream]
 				}
 				outs := make(chan made, 2)
-				ready := make(chan Event, 4)
-				e := newEngine(func(ev Event) { ready <- ev }, srv.Client(), func(d mygoaudio.Decoder) output {
+				e := newEngine(func(Event) {}, srv.Client(), func(d mygoaudio.Decoder) output {
 					out := newMyGoOutput(d)
 					outs <- made{weak.Make(out.(mygoOutput).Player), weak.Make(d.(*opusStream))}
 					return out
 				})
 				t.Cleanup(e.Close)
-				e.Load(Media{URL: srv.URL}, 0)
-				if ev := <-ready; ev.Kind != StreamReady {
-					t.Fatalf("event %+v", ev)
-				}
+				tc.open(e, srv.URL)
 				first := <-outs
+				synctest.Wait()
 				tc.drop(e, srv.URL)
 				// MyGo's cleanup frees the decoder a GC after the one that
 				// finds the player gone.
@@ -406,6 +415,149 @@ func TestEngineFreesWhatItDrops(t *testing.T) {
 			})
 		})
 	}
+}
+
+// TestEnginePlaysThePrepared: a Load of the stream prepared plays it at
+// once, as it was opened, fetching nothing again.
+func TestEnginePlaysThePrepared(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		srv := serveTone(t)
+		x := newEngineFixture(t, srv.Client())
+		x.Load(Media{URL: srv.URL + "/a"}, 0)
+		x.Play()
+		x.expect(t, StreamReady, 1)
+		playing := x.out()
+		x.SetVolume(0.5)
+		x.Prepare(Media{URL: srv.URL + "/b", LoudnessDB: 6.0206})
+		synctest.Wait()
+		prepared := x.out()
+		if prepared == playing || prepared.Playing() || math.Abs(prepared.volume-0.25) > 1e-4 {
+			t.Fatalf("prepared: playing %v, volume %v", prepared.Playing(), prepared.volume)
+		}
+		// Prepared again, it stays as it is.
+		x.Prepare(Media{URL: srv.URL + "/b"})
+		synctest.Wait()
+		x.none(t)
+		if x.out() != prepared || !playing.Playing() {
+			t.Fatalf("prepared again: another output, or the song playing stopped")
+		}
+		requests := srv.requests.Load()
+		x.Load(Media{URL: srv.URL + "/b"}, 0)
+		x.Play()
+		x.expect(t, StreamReady, 2)
+		if x.out() != prepared || !prepared.Playing() || !playing.isClosed {
+			t.Errorf("loaded: the prepared output playing %v, the last closed %v", prepared.Playing(), playing.isClosed)
+		}
+		if n := srv.requests.Load(); n != requests {
+			t.Errorf("%d requests more for the prepared stream", n-requests)
+		}
+		if d := x.Duration(); d < 6 || d > 6.05 {
+			t.Errorf("duration %v", d)
+		}
+		x.none(t)
+	})
+}
+
+// A Load may take the prepared stream before it is ready; one from a
+// position seeks it.
+func TestEngineTakesThePreparedOpening(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		tone := readFixture(t, toneFixtures[1])
+		release := make(chan struct{})
+		var requests atomic.Int32
+		srv := startServer(t, func(w http.ResponseWriter, r *http.Request) {
+			requests.Add(1)
+			<-release
+			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(tone))
+		})
+		x := newEngineFixture(t, srv.Client())
+		x.Prepare(Media{URL: srv.URL})
+		synctest.Wait()
+		x.Load(Media{URL: srv.URL}, 2)
+		x.Play()
+		close(release)
+		x.expect(t, StreamReady, 1)
+		o := x.out()
+		if !o.Playing() || len(o.seeks) != 1 || o.seeks[0] != 2*time.Second || requests.Load() != 1 {
+			t.Errorf("playing %v, seeks %v, %d requests", o.Playing(), o.seeks, requests.Load())
+		}
+
+		x.Prepare(Media{URL: srv.URL + "/next"})
+		synctest.Wait()
+		x.Load(Media{URL: srv.URL + "/next"}, 3)
+		x.expect(t, StreamReady, 2)
+		if o := x.out(); len(o.seeks) != 1 || o.seeks[0] != 3*time.Second {
+			t.Errorf("ready, then loaded at 3: seeks %v", o.seeks)
+		}
+	})
+}
+
+// TestEngineDropsThePrepared: what replaces or ends the prepared stream
+// closes it, its download too.
+func TestEngineDropsThePrepared(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		drop func(x *engineFixture, url string)
+	}{
+		{"Prepare another", func(x *engineFixture, url string) { x.Prepare(Media{URL: url + "/c"}) }},
+		{"Prepare none", func(x *engineFixture, _ string) { x.Prepare(Media{}) }},
+		{"Load another", func(x *engineFixture, url string) { x.Load(Media{URL: url + "/c"}, 0) }},
+		{"Release", func(x *engineFixture, _ string) { x.Pause(); x.Release() }},
+		{"Close", func(x *engineFixture, _ string) { x.Close() }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				srv := serveTone(t)
+				x := newEngineFixture(t, srv.Client())
+				x.Load(Media{URL: srv.URL + "/a"}, 0)
+				x.Play()
+				x.expect(t, StreamReady, 1)
+				x.Prepare(Media{URL: srv.URL + "/b"})
+				synctest.Wait()
+				prepared, src := x.out(), x.src()
+				tc.drop(x, srv.URL)
+				synctest.Wait()
+				src.mu.Lock()
+				isClosed := src.isClosed
+				src.mu.Unlock()
+				if !prepared.isClosed || !isClosed {
+					t.Errorf("output closed %v, source closed %v", prepared.isClosed, isClosed)
+				}
+				if x.preparedURL() == srv.URL+"/b" {
+					t.Error("still prepared")
+				}
+			})
+		})
+	}
+}
+
+// A prepared stream that fails is dropped, saying nothing; its Load opens
+// it anew.
+func TestEngineLoadsAFailedPreparedAnew(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		tone := readFixture(t, toneFixtures[1])
+		var requests atomic.Int32
+		srv := startServer(t, func(w http.ResponseWriter, r *http.Request) {
+			if requests.Add(1) == 1 {
+				w.WriteHeader(http.StatusForbidden)
+				return
+			}
+			http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(tone))
+		})
+		x := newEngineFixture(t, srv.Client())
+		x.Prepare(Media{URL: srv.URL})
+		synctest.Wait()
+		x.none(t)
+		if x.preparedURL() != "" {
+			t.Fatal("a failed stream stays prepared")
+		}
+		x.Load(Media{URL: srv.URL}, 0)
+		x.Play()
+		x.expect(t, StreamReady, 1)
+		if !x.out().Playing() || requests.Load() != 2 {
+			t.Errorf("playing %v after %d requests", x.out().Playing(), requests.Load())
+		}
+	})
 }
 
 // stallServer sends the file's first bytes, then waits for release before
@@ -627,7 +779,17 @@ func TestEngineReleases(t *testing.T) {
 	})
 }
 
-// src is the current load's source.
+// preparedURL is the prepared stream's, "" for none.
+func (x *engineFixture) preparedURL() string {
+	x.engine.mu.Lock()
+	defer x.engine.mu.Unlock()
+	if x.prepared == nil {
+		return ""
+	}
+	return x.prepared.media.URL
+}
+
+// src is the last output's source.
 func (x *engineFixture) src() *httpSource {
 	x.mu.Lock()
 	defer x.mu.Unlock()

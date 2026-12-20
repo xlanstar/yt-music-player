@@ -8,10 +8,12 @@ package audio
 // to its Opus format and headers.
 
 import (
+	"bytes"
 	"context"
 	"encoding/json/v2"
 	"math"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"runtime"
@@ -149,4 +151,115 @@ func TestLiveStream(t *testing.T) {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
 	t.Logf("heap in use %.1f MB", float64(m.HeapInuse)/(1<<20))
+}
+
+// TestLiveGap measures the silence heard between a song's end and the next
+// song's first sample, the next loaded as the song ends, as playback does,
+// prepared ahead or not: from googlevideo, and from a loopback server
+// answering each request after a delay, as a slow network does.
+func TestLiveGap(t *testing.T) {
+	mygoaudio.SetLatency(mygoaudio.LatencyPlayback)
+	tone := readFixture(t, toneFixtures[1])
+	for _, prepared := range []bool{false, true} {
+		name := "loaded"
+		if prepared {
+			name = "prepared"
+		}
+		t.Run(name, func(t *testing.T) {
+			for _, delay := range []time.Duration{0, 200 * time.Millisecond, 400 * time.Millisecond} {
+				t.Run("loopback "+delay.String(), func(t *testing.T) {
+					srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+						time.Sleep(delay)
+						http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(tone))
+					}))
+					defer srv.Close()
+					for range 3 {
+						measureGap(t, srv.Client(), Media{URL: srv.URL + "/a"}, Media{URL: srv.URL + "/b"}, prepared)
+					}
+				})
+			}
+			t.Run("googlevideo", func(t *testing.T) {
+				s := liveStream(t)
+				for range 3 {
+					measureGap(t, http.DefaultClient, s, s, prepared)
+				}
+			})
+		})
+	}
+}
+
+// measureGap plays a's last 2 s, then b.
+func measureGap(t *testing.T, client *http.Client, a, b Media, prepared bool) {
+	t.Helper()
+	events := make(chan Event, 64)
+	outs := make(chan output, 4)
+	e := newEngine(func(ev Event) { events <- ev }, client, func(d mygoaudio.Decoder) output {
+		o := newMyGoOutput(d)
+		outs <- o
+		return o
+	})
+	defer e.Close()
+	e.SetVolume(0)
+	waitEvent := func(k Kind) {
+		t.Helper()
+		for {
+			select {
+			case ev := <-events:
+				if ev.Kind == StreamFailed {
+					t.Fatalf("failed: %v", ev.Err)
+				}
+				if ev.Kind == k {
+					return
+				}
+			case <-time.After(30 * time.Second):
+				t.Fatalf("no event %d", k)
+			}
+		}
+	}
+	e.Load(a, 0)
+	waitEvent(StreamReady)
+	first := <-outs
+	e.Seek(first.Duration().Seconds() - 2)
+	e.Play()
+	var second output
+	if prepared {
+		e.Prepare(b)
+		second = <-outs
+	}
+	waitEvent(StreamEnded)
+	loaded := time.Now()
+	e.Load(b, 0)
+	e.Play()
+	// The first is heard to its end once its position stops moving.
+	var firstEnd, secondStart, ready time.Time
+	last := first.Position()
+	for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(200 * time.Microsecond) {
+		now := time.Now()
+		if p := first.Position(); p != last {
+			last, firstEnd = p, now
+		}
+		select {
+		case second = <-outs:
+		case ev := <-events:
+			if ev.Kind == StreamReady {
+				ready = now
+			}
+		default:
+		}
+		if secondStart.IsZero() && second != nil && second.Position() > 0 {
+			secondStart = now
+		}
+		if !secondStart.IsZero() && now.Sub(firstEnd) > 500*time.Millisecond {
+			break
+		}
+	}
+	if firstEnd.IsZero() || secondStart.IsZero() {
+		t.Fatal("the end or the next song's start went unheard")
+	}
+	gap := secondStart.Sub(firstEnd)
+	t.Logf("gap heard %v; ready %v after the Load", gap.Round(100*time.Microsecond), ready.Sub(loaded).Round(100*time.Microsecond))
+	// Two output buffers, as the heard clock moves a buffer at a time.
+	if prepared && gap > 22*time.Millisecond {
+		t.Errorf("prepared, a gap of %v", gap)
+	}
 }

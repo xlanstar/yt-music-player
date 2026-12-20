@@ -699,6 +699,22 @@ func (p *Player) Finished() {
 	p.Skip()
 }
 
+// AfterFinished returns the song Finished would play: the current one
+// again under RepeatOne or in a queue of one repeating, "" where the queue
+// stops.
+func (p *Player) AfterFinished() string {
+	n := len(p.order)
+	switch {
+	case n == 0:
+		return ""
+	case p.repeat == RepeatOne:
+		return p.Current()
+	case p.at+1 == n && p.repeat == RepeatOff:
+		return ""
+	}
+	return p.queue[p.order[(p.at+1)%n]]
+}
+
 // AppendUpNext appends to dst up to n songs Next would go through, in
 // shuffle order and wrapping when repeating, excluding the current song.
 // It takes dst because views call it every frame.

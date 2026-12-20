@@ -8,6 +8,7 @@ Still to check on real installs:
 
 - headphone and Bluetooth media buttons (keyboard media keys work);
 - loudness heard turned down on a loud song beside a quiet one, the same volume set (the player response's per-format `loudnessDb` is checked, the sound is not);
+- songs following one another without a gap on Linux and Windows (measured on macOS only, `TestLiveGap`);
 - Linux playback on real PulseAudio or PipeWire; the cover in GNOME's, KDE's and Quickshell's player controls, and `file://` copies for those that load only local covers; the whole Windows path, windowless ytmd and WASAPI included;
 - AF_UNIX on Windows 10 and 11, with a Chinese user name in the path;
 - updating Windows while `ytmd.exe` plays and `ytm.exe` runs, and running the installer again then;

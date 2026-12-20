@@ -68,6 +68,11 @@ func (e *clockEngine) Load(m audio.Media, at float64) {
 	go e.events(ready)
 }
 
+func (e *clockEngine) Prepare(m audio.Media) {
+	e.Fake.Prepare(m)
+	e.Calls = nil
+}
+
 func (e *clockEngine) Play() {
 	if e.Playing {
 		return

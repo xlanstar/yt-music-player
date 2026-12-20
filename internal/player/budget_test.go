@@ -22,6 +22,7 @@ func TestBudgetMoves(t *testing.T) {
 			budget.Allocs(t, 0, 100, p.Next)
 			budget.Allocs(t, 0, 100, p.Prev)
 			budget.Allocs(t, 0, 100, p.Finished)
+			budget.Allocs(t, 0, 100, func() { sinkString = p.AfterFinished() })
 		})
 	}
 }

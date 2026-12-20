@@ -224,6 +224,7 @@ func (e *testEngine) do(fn func(f *audio.Fake)) {
 }
 
 func (e *testEngine) Load(s audio.Media, at float64) { e.do(func(f *audio.Fake) { f.Load(s, at) }) }
+func (e *testEngine) Prepare(s audio.Media)          { e.do(func(f *audio.Fake) { f.Prepare(s) }) }
 func (e *testEngine) Play()                          { e.do(func(f *audio.Fake) { f.Play() }) }
 func (e *testEngine) Pause()                         { e.do(func(f *audio.Fake) { f.Pause() }) }
 func (e *testEngine) Seek(sec float64)               { e.do(func(f *audio.Fake) { f.Seek(sec) }) }

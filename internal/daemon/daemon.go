@@ -150,7 +150,7 @@ func newService(opts Options) *Service {
 			Resolver:  opts.Resolver,
 			NewEngine: opts.NewEngine,
 			// Paused, the loop allocates too little for quiet to free on
-			// its own: the released stream's ~2 MB would stay.
+			// its own: a released or dropped stream's ~2 MB would stay.
 			Released: s.quiet.Dropped,
 		},
 	)

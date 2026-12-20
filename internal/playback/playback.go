@@ -1,7 +1,8 @@
 // Package playback drives an audio engine from a player.Player: Follow
 // passes on whatever changed in the player (a request, a media key) and
 // reads where the engine is. It resolves streams off its thread,
-// prefetches the next song near the end, resolves a stream that fails once
+// prefetches the song that follows near the end, which the engine opens
+// ahead so that it plays without a gap, resolves a stream that fails once
 // loaded anew (once), skips unplayable songs, stopping after a few in a
 // row, and has the engine let go of a stream paused for a while. It knows
 // no UI and says no words: failures become notices, and the front-ends
@@ -33,7 +34,8 @@ const (
 	// instead of skipping on, e.g. through a queue while offline.
 	maxSkips = 5
 	// prefetchLead is how many seconds before a song ends the next one's
-	// stream is resolved, so it starts without waiting on the network.
+	// stream is resolved and the engine opens it, so it starts without
+	// waiting on the network (docs/daemon.md#gapless).
 	prefetchLead = 20
 	// expirySlack: a stream expiring sooner is resolved anew instead of
 	// played, as its URL would stop working mid-song.
@@ -96,7 +98,8 @@ type Playback struct {
 	isPlaying bool
 }
 
-// prefetcher resolves the song up next near the end of this one.
+// prefetcher resolves the song that follows near the end of this one, and
+// has the engine prepare it.
 type prefetcher struct {
 	next  prefetch
 	job   job.Job
@@ -107,6 +110,8 @@ type prefetch struct {
 	song       string
 	stream     stream.Stream
 	isResolved bool
+	// isPrepared: the engine holds stream opened (audio.Engine.Prepare).
+	isPrepared bool
 }
 
 // releaser has the engine let go of a stream paused for releaseAfter.
@@ -125,7 +130,7 @@ type Options struct {
 	// NewEngine makes the engine as the first song loads.
 	NewEngine func(events func(audio.Event)) (audio.Engine, error)
 	// Released, if set, runs on the loop once the engine let go of a
-	// stream, whose memory is garbage then (about 2 MB).
+	// stream paused or prepared, whose memory is garbage then (about 2 MB).
 	Released func()
 }
 
@@ -162,6 +167,7 @@ func (pb *Playback) Follow() {
 		pb.pos = p.Position()
 		if pb.state >= released {
 			pb.engine.Seek(p.Position())
+			pb.dropEarlyPrefetch()
 		}
 	}
 	if p.IsPlaying() != pb.isPlaying {
@@ -182,6 +188,7 @@ func (pb *Playback) Follow() {
 	}
 	pb.follow()
 	pb.armRelease()
+	pb.dropStalePrefetch()
 }
 
 // follow reads the engine's position while the song moves on its own.
@@ -270,7 +277,7 @@ func (pb *Playback) resolve() {
 		pb.resolved(pb.stream, nil)
 		return
 	}
-	if s, ok := pb.prefetch.take(pb.song); ok {
+	if s, ok := pb.takePrefetch(pb.song); ok {
 		pb.resolved(s, nil)
 		return
 	}
@@ -298,12 +305,19 @@ func (pb *Playback) resolved(s stream.Stream, err error) {
 		Title: song.Title, Artist: song.Artist, Album: song.Album,
 		Seconds: float64(song.Seconds), ArtURL: artURL(song.Art),
 	})
-	media := audio.Media{URL: s.URL, Seconds: s.Seconds, Header: s.Header, LoudnessDB: s.LoudnessDB}
-	pb.engine.Load(media, p.Position())
+	if next := &pb.prefetch.next; next.isPrepared && next.stream.URL != s.URL {
+		// The Load drops it: prepared again near the end.
+		next.isPrepared = false
+	}
+	pb.engine.Load(media(s), p.Position())
 	pb.pos, pb.release.holds = p.Position(), true
 	if pb.isPlaying {
 		pb.engine.Play()
 	}
+}
+
+func media(s stream.Stream) audio.Media {
+	return audio.Media{URL: s.URL, Seconds: s.Seconds, Header: s.Header, LoudnessDB: s.LoudnessDB}
 }
 
 func (pb *Playback) startEngine() bool {
@@ -379,11 +393,15 @@ func (pb *Playback) command(ev audio.Event) {
 
 // songEnded moves the player on. The engine paused at the end, so the
 // Follow after it plays a song that stays current (RepeatOne, a one-song
-// queue repeating) as after any pause: from its start, a stream about to
-// expire resolved anew.
+// queue repeating) from its start as after any pause, a stream about to
+// expire resolved anew, unless one was prepared for it: that one loads.
 func (pb *Playback) songEnded() {
 	pb.isPlaying = false
-	pb.player.Finished()
+	p, next := pb.player, pb.prefetch.next
+	p.Finished()
+	if p.IsPlaying() && p.Current() == pb.song && next.song == pb.song && next.isPrepared {
+		pb.state = unloaded
+	}
 }
 
 // playFailed skips an unplayable song and stops after too many in a row.
@@ -397,6 +415,10 @@ func (pb *Playback) playFailed(err error) {
 	if retry {
 		pb.hasRetried = true
 		pb.resolver.Forget(pb.song)
+		if pb.prefetch.next.song == pb.song {
+			// Prefetched to play again: the stream that failed.
+			pb.dropPrefetch()
+		}
 		pb.resolve()
 		return
 	}
@@ -460,34 +482,97 @@ func (pb *Playback) prefetchDue() {
 	pb.armPrefetch(pb.engine.Position())
 }
 
+// startPrefetch resolves the song that follows this one's end, the same
+// one again under RepeatOne, then has the engine prepare it. Called at
+// every step near the end.
 func (pb *Playback) startPrefetch() {
-	// Called at every step near the end: keep the buffer on the stack.
-	var buf [1]string
-	upNext := pb.player.AppendUpNext(buf[:0], 1)
+	id := pb.player.AfterFinished()
 	f := &pb.prefetch
-	if len(upNext) == 0 || upNext[0] == pb.song || upNext[0] == f.next.song {
-		return
+	switch {
+	case id == "":
+	case id != f.next.song:
+		pb.dropPrefetch()
+		f.next = prefetch{song: id}
+		// A failure shows later, when the song plays and resolves again.
+		f.job.Run(pb.post, pb.resolveFunc(id), func(s stream.Stream, err error) {
+			if err != nil {
+				log.Debug().Str("song", id).Err(err).Msg("prefetch failed")
+				return
+			}
+			f.next.stream, f.next.isResolved = s, true
+			pb.prepare()
+		})
+	case f.next.isResolved && !f.next.isPrepared:
+		// Released since, or resolved while the song did not play.
+		pb.prepare()
 	}
-	id := upNext[0]
-	f.next = prefetch{song: id}
-	// A failure shows later, when the song plays and resolves again.
-	f.job.Run(pb.post, pb.resolveFunc(id), func(s stream.Stream, err error) {
-		if err != nil {
-			log.Debug().Str("song", id).Err(err).Msg("prefetch failed")
-		}
-		f.next.stream, f.next.isResolved = s, err == nil
-	})
 }
 
-// take takes the stream prefetched for id, unless it expires soon.
-func (f *prefetcher) take(id string) (stream.Stream, bool) {
+// prepare has the engine open the stream prefetched while the song plays
+// on to its end.
+func (pb *Playback) prepare() {
+	next := &pb.prefetch.next
+	if !pb.isAdvancing() || expiring(next.stream) {
+		return
+	}
+	pb.engine.Prepare(media(next.stream))
+	next.isPrepared = true
+}
+
+// takePrefetch takes the stream prefetched for id, unless it expires
+// soon; the engine keeps it prepared for its Load.
+func (pb *Playback) takePrefetch(id string) (stream.Stream, bool) {
+	f := &pb.prefetch
 	next := f.next
 	if next.song != id {
 		return stream.Stream{}, false
 	}
 	f.job.Stop()
 	f.next = prefetch{}
-	return next.stream, next.isResolved && !expiring(next.stream)
+	ok := next.isResolved && !expiring(next.stream)
+	if next.isPrepared && !ok {
+		pb.unprepare()
+	}
+	return next.stream, ok
+}
+
+// dropPrefetch forgets the song prefetched, and has the engine let go of
+// it.
+func (pb *Playback) dropPrefetch() {
+	f := &pb.prefetch
+	f.job.Stop()
+	if f.next.isPrepared {
+		pb.unprepare()
+	}
+	f.next = prefetch{}
+}
+
+// unprepare has the engine let go of the stream prepared.
+func (pb *Playback) unprepare() {
+	pb.engine.Prepare(audio.Media{})
+	if pb.released != nil {
+		pb.released()
+	}
+}
+
+// dropStalePrefetch drops the song prefetched once it no longer follows,
+// the queue, its order or repeat having changed, unless it became the
+// song to load.
+func (pb *Playback) dropStalePrefetch() {
+	song := pb.prefetch.next.song
+	isToLoad := song == pb.song && pb.state == unloaded
+	if song == "" || isToLoad || song == pb.player.AfterFinished() {
+		return
+	}
+	pb.dropPrefetch()
+}
+
+// dropEarlyPrefetch drops the song prefetched after a seek back from the
+// end, which prefetches it again.
+func (pb *Playback) dropEarlyPrefetch() {
+	if pb.prefetch.next.song != "" && pb.seconds-pb.pos > prefetchLead {
+		pb.dropPrefetch()
+	}
 }
 
 func (f *prefetcher) stop() {
@@ -525,6 +610,7 @@ func (pb *Playback) releaseDue() {
 	}
 	pb.release.isArmed, pb.release.holds = false, false
 	pb.engine.Release()
+	pb.prefetch.next.isPrepared = false
 	if pb.state >= loading {
 		pb.state, pb.isStalled = released, false
 	}

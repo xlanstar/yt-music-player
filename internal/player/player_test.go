@@ -156,6 +156,34 @@ func TestFinishedHonorsRepeatOne(t *testing.T) {
 	}
 }
 
+// AfterFinished names the song Finished plays, in every mode and place.
+func TestAfterFinished(t *testing.T) {
+	for _, queue := range [][]string{nil, {"a"}, abcd} {
+		for _, repeat := range []Repeat{RepeatOff, RepeatAll, RepeatOne} {
+			for _, shuffled := range []bool{false, true} {
+				p := New(queue)
+				p.repeat = repeat
+				if shuffled {
+					p.ToggleShuffle()
+				}
+				for at := range max(len(queue), 1) {
+					p.at, p.isPlaying = at, true
+					got := p.AfterFinished()
+					after := *p
+					after.Finished()
+					want := ""
+					if after.IsPlaying() {
+						want = after.Current()
+					}
+					if got != want {
+						t.Errorf("%q at %d, repeat %d, shuffled %v: %q, want %q", queue, at, repeat, shuffled, got, want)
+					}
+				}
+			}
+		}
+	}
+}
+
 func TestUpNext(t *testing.T) {
 	p := New(abcd)
 	p.Play("c")

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	mygoaudio "github.com/egoist/mygo/audio"
+	"github.com/rs/zerolog/log"
 )
 
 const (
@@ -55,12 +56,15 @@ type engine struct {
 	newOutput func(mygoaudio.Decoder) output
 	controls  controls
 
-	// mu guards cur through isClosed, including the current load's mutable fields.
-	mu     sync.Mutex
-	cur    *load
-	loads  uint64
-	volume float64
-	info   Info
+	// mu guards cur through isClosed, including the loads' mutable fields.
+	mu  sync.Mutex
+	cur *load
+	// prepared is the load Prepare opened, nil without one.
+	prepared *load
+	// loads counts Loads; opened counts the loads opened, Prepare's too.
+	loads, opened uint64
+	volume        float64
+	info          Info
 	// released preserves position and duration while isReleased, until the next Load.
 	released   place
 	isReleased bool
@@ -70,9 +74,11 @@ type engine struct {
 // place is where a stream is, in seconds, and how long it is.
 type place struct{ at, seconds float64 }
 
-// load is one Load's stream.
+// load is one Load's or Prepare's stream.
 type load struct {
-	n      uint64
+	// n numbers its Load for events, 0 while prepared; id names it to the
+	// callbacks of what it opens.
+	n, id  uint64
 	media  Media
 	gain   float64     // scales the volume: loudnessGain(media.LoudnessDB)
 	src    *httpSource // set once opening starts
@@ -113,27 +119,83 @@ func (e *engine) Load(media Media, at float64) {
 	e.dropLocked()
 	e.isReleased = false
 	e.loads++
-	l := &load{n: e.loads, media: media, gain: loudnessGain(media.LoudnessDB), startAt: max(at, 0)}
-	e.cur = l
+	l := e.prepared
+	e.prepared = nil
+	isPrepared := l != nil && l.media.URL == media.URL
+	if !isPrepared {
+		dropLoad(l)
+		l = e.newLoadLocked(media)
+	}
+	l.n, e.cur = e.loads, l
+	isReady := l.isReady
+	switch {
+	case !isReady:
+		l.startAt = max(at, 0)
+	case at > 0:
+		l.out.Seek(seconds(at))
+	}
 	e.mu.Unlock()
 	e.controls.claim()
 	e.publish()
+	switch {
+	case !isPrepared:
+		go e.open(l)
+	case isReady:
+		go e.announce(l)
+	}
+}
+
+// Prepare opens media as Load does, but for later: the output stays
+// paused and quiet until a Load of its URL takes it.
+func (e *engine) Prepare(media Media) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.isClosed || (e.prepared != nil && e.prepared.media.URL == media.URL) {
+		return
+	}
+	e.dropPreparedLocked()
+	if media.URL == "" {
+		return
+	}
+	l := e.newLoadLocked(media)
+	e.prepared = l
 	go e.open(l)
 }
+
+// newLoadLocked returns a load of media, not yet opened; the caller holds
+// mu.
+func (e *engine) newLoadLocked(media Media) *load {
+	e.opened++
+	return &load{id: e.opened, media: media, gain: loudnessGain(media.LoudnessDB)}
+}
+
+// announce tells that a prepared load, ready before its Load, is.
+func (e *engine) announce(l *load) {
+	e.mu.Lock()
+	if !l.isDone {
+		e.emitLocked(l, Event{Kind: StreamReady})
+	}
+	e.mu.Unlock()
+	e.publish()
+}
+
+// isWantedLocked reports whether l is current or prepared; the caller holds
+// mu.
+func (e *engine) isWantedLocked(l *load) bool { return e.cur == l || e.prepared == l }
 
 // open fetches the stream's header and makes its output.
 func (e *engine) open(l *load) {
 	u, err := url.Parse(l.media.URL)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
-		e.fail(l.n, errors.New("audio: bad stream URL"))
+		e.fail(l.id, errors.New("audio: bad stream URL"))
 		return
 	}
-	// What the decoder reaches names l by number: MyGo never frees a player
+	// What the decoder reaches names l by id: MyGo never frees a player
 	// its decoder reaches, and l holds the player.
-	n := l.n
-	src := newHTTPSource(e.client, l.media.URL, l.media.Header, func(waiting bool) { e.sourceWaits(n, waiting) })
+	id := l.id
+	src := newHTTPSource(e.client, l.media.URL, l.media.Header, func(waiting bool) { e.sourceWaits(id, waiting) })
 	e.mu.Lock()
-	if e.cur != l {
+	if !e.isWantedLocked(l) {
 		e.mu.Unlock()
 		_ = src.Close()
 		return
@@ -141,16 +203,16 @@ func (e *engine) open(l *load) {
 	l.src = src
 	e.mu.Unlock()
 
-	stream, err := newOpusStream(src, func(err error) { e.fail(n, err) })
+	stream, err := newOpusStream(src, func(err error) { e.fail(id, err) })
 	if err != nil {
 		_ = src.Close()
-		e.fail(n, err)
+		e.fail(id, err)
 		return
 	}
 	out := e.newOutput(stream)
-	out.onEnd(func() { e.ended(n) })
+	out.onEnd(func() { e.ended(id) })
 	e.mu.Lock()
-	if e.cur != l {
+	if !e.isWantedLocked(l) {
 		e.mu.Unlock()
 		out.Close()
 		_ = stream.Close()
@@ -195,11 +257,21 @@ func seconds(sec float64) time.Duration {
 
 // dropLocked stops the current stream; the caller holds mu.
 func (e *engine) dropLocked() {
-	l := e.cur
+	dropLoad(e.cur)
+	e.cur = nil
+}
+
+// dropPreparedLocked stops the prepared stream; the caller holds mu.
+func (e *engine) dropPreparedLocked() {
+	dropLoad(e.prepared)
+	e.prepared = nil
+}
+
+// dropLoad stops l, if any; the caller holds the engine's mu.
+func dropLoad(l *load) {
 	if l == nil {
 		return
 	}
-	e.cur = nil
 	l.isDone = true
 	stopTimer(l.stallTimer)
 	if l.out != nil {
@@ -275,8 +347,10 @@ func (e *engine) Seek(sec float64) {
 func (e *engine) SetVolume(v float64) {
 	e.mu.Lock()
 	e.volume = min(max(v, 0), 1)
-	if l := e.cur; l != nil && l.out != nil {
-		l.out.setVolume(e.volume * l.gain)
+	for _, l := range [...]*load{e.cur, e.prepared} {
+		if l != nil && l.out != nil {
+			l.out.setVolume(e.volume * l.gain)
+		}
 	}
 	e.mu.Unlock()
 }
@@ -290,6 +364,7 @@ func (e *engine) Release() {
 	}
 	e.released, e.isReleased = place{at: e.positionLocked(), seconds: e.durationLocked()}, true
 	e.dropLocked()
+	e.dropPreparedLocked()
 	e.mu.Unlock()
 	e.publish()
 }
@@ -350,18 +425,19 @@ func (e *engine) Close() {
 	}
 	e.isClosed = true
 	e.dropLocked()
+	e.dropPreparedLocked()
 	e.isReleased = false
 	e.mu.Unlock()
 	e.publish()
 	e.controls.close()
 }
 
-// ended hears from load n's output, on a goroutine of MyGo's, that it
-// mixed its end, which is heard up to the output's latency later. The end
-// pauses, as the system players do.
-func (e *engine) ended(n uint64) {
+// ended hears from the output of the load with id, on a goroutine of
+// MyGo's, that it mixed its end, which is heard up to the output's latency
+// later. The end pauses, as the system players do.
+func (e *engine) ended(id uint64) {
 	e.mu.Lock()
-	l := e.liveLocked(n)
+	l := e.liveLocked(id)
 	if l == nil || !l.wantsPlay || l.out.Playing() {
 		// Paused, or played again since.
 		e.mu.Unlock()
@@ -374,12 +450,13 @@ func (e *engine) ended(n uint64) {
 	e.publish()
 }
 
-// sourceWaits hears from load n's source, on the decoding goroutine, as it
-// starts waiting for the network; the stall timer looks at the rest.
-func (e *engine) sourceWaits(n uint64, waiting bool) {
+// sourceWaits hears from the source of the load with id, on the decoding
+// goroutine, as it starts waiting for the network; the stall timer looks at
+// the rest.
+func (e *engine) sourceWaits(id uint64, waiting bool) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if l := e.liveLocked(n); waiting && l != nil && l.isReady && l.wantsPlay && !l.isStalled {
+	if l := e.liveLocked(id); waiting && l != nil && l.isReady && l.wantsPlay && !l.isStalled {
 		e.watchStallLocked(l)
 	}
 }
@@ -439,11 +516,16 @@ func (e *engine) checkStall(l *load) {
 	e.publish()
 }
 
-// fail reports that load n's stream cannot go on, once.
-func (e *engine) fail(n uint64, err error) {
+// fail reports that the stream of the load with id cannot go on, once; a
+// prepared one is dropped, for its Load to open anew.
+func (e *engine) fail(id uint64, err error) {
 	e.mu.Lock()
-	l := e.liveLocked(n)
+	l := e.liveLocked(id)
 	if l == nil {
+		if p := e.prepared; p != nil && p.id == id {
+			log.Debug().Err(err).Msg("prepared stream failed")
+			e.dropPreparedLocked()
+		}
 		e.mu.Unlock()
 		return
 	}
@@ -459,10 +541,10 @@ func (e *engine) fail(n uint64, err error) {
 	e.publish()
 }
 
-// liveLocked returns load n if it is current and not done, else nil; the
-// caller holds mu.
-func (e *engine) liveLocked(n uint64) *load {
-	if l := e.cur; l != nil && l.n == n && !l.isDone {
+// liveLocked returns the load with id if it is current and not done, else
+// nil; the caller holds mu.
+func (e *engine) liveLocked(id uint64) *load {
+	if l := e.cur; l != nil && l.id == id && !l.isDone {
 		return l
 	}
 	return nil

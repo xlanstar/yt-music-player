@@ -332,14 +332,15 @@ func TestRepeatOneResolvesAnExpiringStream(t *testing.T) {
 	x := newFixture(res)
 	x.startPlaying(t)
 	setRepeat(x.player, player.RepeatOne)
+	x.turn(185)
+	x.run(t) // prefetched, too close to expiry to prepare
 	x.end(t)
-	// Its resolve, and the next song's prefetch, in either order.
-	x.run(t)
 	x.run(t)
 	cur := x.player.Current()
 	x.wantCalls(t, "seek 0", "load https://audio/"+cur+" at 0", "play")
-	if n := countOf(res.Asked(), cur); n != 2 {
-		t.Errorf("resolved %q %d times, want twice", cur, n)
+	// To play, to prefetch, and anew.
+	if n := countOf(res.Asked(), cur); n != 3 {
+		t.Errorf("resolved %q %d times, want 3", cur, n)
 	}
 }
 
@@ -613,6 +614,8 @@ func TestFailedStreamResolvesAnewOnce(t *testing.T) {
 	}
 }
 
+// TestPrefetchesTheNextSong: near the end the next song resolves and the
+// engine prepares it, so at the end it loads at once, as prepared.
 func TestPrefetchesTheNextSong(t *testing.T) {
 	res := &instantResolver{}
 	x := newFixture(res)
@@ -625,13 +628,268 @@ func TestPrefetchesTheNextSong(t *testing.T) {
 	if got := res.Asked(); got[len(got)-1] != next {
 		t.Fatalf("resolved %q, want %q prefetched", got, next)
 	}
+	x.wantCalls(t, "prepare https://audio/"+next)
 	asked := len(res.Asked())
+	x.turn(190)
+	x.wantCalls(t)
 	x.f.Emit(audio.StreamEnded)
 	x.run(t)
 	// Prefetched, the next song loads with no post.
 	x.wantCalls(t, "pause", "load https://audio/"+next+" at 0", "play")
 	if len(res.Asked()) != asked {
 		t.Error("the prefetched song resolved again")
+	}
+}
+
+// prepare plays the current song into its last seconds, where the engine
+// prepares the song that follows, and returns that song.
+func (x *fixture) prepare(t *testing.T) string {
+	t.Helper()
+	x.startPlaying(t)
+	x.turn(185)
+	x.run(t)
+	next := x.player.AfterFinished()
+	x.wantCalls(t, "prepare https://audio/"+next)
+	return next
+}
+
+// A song that plays again at its end plays from the stream prepared for it,
+// as the next song would, not sought back.
+func TestPreparesTheSongRepeating(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		repeat player.Repeat
+		songs  int
+	}{
+		{"RepeatOne", player.RepeatOne, 3},
+		{"a queue of one repeating", player.RepeatAll, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			x := newFixture(&instantResolver{})
+			x.player.PlayAll(x.cat.SongIDs()[:tc.songs], 0)
+			setRepeat(x.player, tc.repeat)
+			cur := x.player.Current()
+			if next := x.prepare(t); next != cur {
+				t.Fatalf("prepared %q, want %q again", next, cur)
+			}
+			x.end(t)
+			x.wantCalls(t, "load https://audio/"+cur+" at 0", "play")
+			if x.player.Current() != cur || x.player.Position() != 0 || !x.player.IsPlaying() {
+				t.Errorf("at %q, %v, playing %v", x.player.Current(), x.player.Position(), x.player.IsPlaying())
+			}
+		})
+	}
+}
+
+// Skipped to, the prepared song plays as at the end; any other drops it.
+func TestSkipToThePreparedSong(t *testing.T) {
+	x := newFixture(&instantResolver{})
+	next := x.prepare(t)
+	x.player.Next()
+	x.pb.Follow()
+	x.wantCalls(t, "pause", "load https://audio/"+next+" at 0", "play")
+
+	x.f.Dur = 200
+	x.f.Emit(audio.StreamReady)
+	x.run(t)
+	x.turn(185)
+	x.run(t)
+	x.wantCalls(t, "prepare https://audio/"+x.player.AfterFinished())
+	x.player.Play(x.cat.SongIDs()[0])
+	x.pb.Follow()
+	x.wantCalls(t, "pause", "drop prepared")
+}
+
+// A Load of another song drops the prepared one in the engine, though it
+// may still follow: it is prepared again in that song's last seconds.
+func TestPreparesAgainAfterAnotherLoad(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		load func(x *fixture)
+	}{
+		{"a song played from outside the queue", func(x *fixture) {
+			x.player.Play("another")
+			x.pb.Follow()
+			x.run(t)
+		}},
+		{"a retry", func(x *fixture) {
+			x.f.Fail(errors.New("403"))
+			x.run(t)
+			x.run(t)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := &instantResolver{}
+			x := newFixture(res)
+			next := x.prepare(t)
+			tc.load(x)
+			if got := x.f.TakeCalls(); !slices.Contains(got, "drop prepared") || x.player.AfterFinished() != next {
+				t.Fatalf("engine calls %q, %q follows; want %q, dropped", got, x.player.AfterFinished(), next)
+			}
+			asked := len(res.Asked())
+			x.f.Dur = 200
+			x.f.Emit(audio.StreamReady)
+			x.run(t)
+			x.turn(185)
+			x.wantCalls(t, "prepare https://audio/"+next)
+			if len(res.Asked()) != asked {
+				t.Error("resolved the song prefetched again")
+			}
+		})
+	}
+}
+
+// TestDropsWhatNoLongerFollows: whatever changes the song that follows
+// drops the one prepared; what leaves it as it is keeps it.
+func TestDropsWhatNoLongerFollows(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		change func(x *fixture, next string)
+		drops  bool
+	}{
+		{"another song queued next", func(x *fixture, _ string) { x.player.Enqueue([]string{x.lastSong()}, true) }, true},
+		{"a song queued last", func(x *fixture, _ string) { x.player.Enqueue([]string{"another"}, false) }, false},
+		{"the prepared song removed", func(x *fixture, next string) { x.player.RemoveSong(next) }, true},
+		{"the prepared song moved", func(x *fixture, next string) { x.player.MoveSong(next, "") }, true},
+		{"up next cleared", func(x *fixture, _ string) { x.player.ClearUpNext() }, true},
+		{"shuffled", func(x *fixture, next string) {
+			// Shuffled anew while the same song would follow.
+			x.player.ToggleShuffle()
+			for x.player.AfterFinished() == next {
+				x.player.ToggleShuffle()
+				x.player.ToggleShuffle()
+			}
+		}, true},
+		{"repeating one", func(x *fixture, _ string) { setRepeat(x.player, player.RepeatOne) }, true},
+		{"repeating all", func(x *fixture, _ string) { setRepeat(x.player, player.RepeatAll) }, false},
+		{"another account's queue", func(x *fixture, _ string) { x.player.Clear() }, true},
+		{"paused", func(x *fixture, _ string) { x.player.Pause() }, false},
+		{"sought in the last seconds", func(x *fixture, _ string) { x.player.Seek(190) }, false},
+		{"sought back", func(x *fixture, _ string) { x.player.Seek(100) }, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			x := newFixture(&instantResolver{})
+			next := x.prepare(t)
+			tc.change(x, next)
+			x.pb.Follow()
+			if got := x.f.TakeCalls(); slices.Contains(got, "drop prepared") != tc.drops {
+				t.Errorf("engine calls %q, want the prepared song dropped: %v", got, tc.drops)
+			}
+			if wasReleased := x.releases == 1; wasReleased != tc.drops {
+				t.Errorf("Released ran %d times", x.releases)
+			}
+		})
+	}
+}
+
+// Dropped, the song that follows is prepared again in the last seconds.
+func TestPreparesAgain(t *testing.T) {
+	x := newFixture(&instantResolver{})
+	next := x.prepare(t)
+	x.player.Seek(100)
+	x.pb.Follow()
+	x.wantCalls(t, "seek 100", "drop prepared")
+	x.turn(150)
+	x.noPost(t, 50*time.Millisecond)
+	x.turn(185)
+	x.run(t)
+	x.wantCalls(t, "prepare https://audio/"+next)
+
+	// The queue changed: the new song that follows is prepared at once.
+	last := x.lastSong()
+	x.player.Enqueue([]string{last}, true)
+	x.pb.Follow()
+	x.wantCalls(t, "drop prepared")
+	x.turn(186)
+	x.run(t)
+	x.wantCalls(t, "prepare https://audio/"+last)
+}
+
+// lastSong is the queue's last song, which follows none but the last but one.
+func (x *fixture) lastSong() string {
+	ids := x.cat.SongIDs()
+	return ids[len(ids)-1]
+}
+
+// A stream paused long enough to be released takes the prepared one with
+// it; playing on near the end prepares it again, resolved already.
+func TestReleaseDropsThePrepared(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		res := &instantResolver{}
+		x := newFixture(res)
+		next := x.prepare(t)
+		x.player.Pause()
+		x.pb.Follow()
+		x.released(t)
+		x.wantCalls(t, "pause", "release")
+		x.player.Resume()
+		x.pb.Follow()
+		asked := len(res.Asked())
+		x.f.Dur = 200
+		x.f.Emit(audio.StreamReady)
+		x.posted(t)
+		x.wantCalls(t, "load https://audio/"+x.player.Current()+" at 185", "play", "prepare https://audio/"+next)
+		if len(res.Asked()) != asked {
+			t.Error("resolved the song prepared again")
+		}
+	})
+}
+
+// A prepared stream that expires is dropped as the song ends, and the next
+// song resolved anew.
+func TestPreparedStreamExpires(t *testing.T) {
+	res := &instantResolver{}
+	x := newFixture(res)
+	next := x.prepare(t)
+	x.pb.prefetch.next.stream.Expires = time.Now().Add(expirySlack / 2)
+	res.expires = time.Now().Add(time.Hour)
+	x.end(t)
+	x.run(t)
+	x.wantCalls(t, "pause", "drop prepared", "load https://audio/"+next+" at 0", "play")
+	if got := res.Asked(); got[len(got)-1] != next || countOf(got, next) != 2 {
+		t.Errorf("resolved %q, want %q anew", got, next)
+	}
+}
+
+// A song prepared to play again that fails is resolved anew, not from the
+// stream prepared for it.
+func TestRetryDropsThePrepared(t *testing.T) {
+	res := &instantResolver{}
+	x := newFixture(res)
+	setRepeat(x.player, player.RepeatOne)
+	cur := x.prepare(t)
+	x.f.Pos = 186
+	x.f.Fail(errors.New("403"))
+	x.run(t)
+	x.wantCalls(t, "drop prepared")
+	x.run(t)
+	x.wantCalls(t, "load https://audio/"+cur+" at 186", "play")
+}
+
+// Paused when the prefetch comes back, the song that follows is prepared
+// only once it plays.
+func TestPreparesOnlyWhilePlaying(t *testing.T) {
+	x := newFixture(&instantResolver{})
+	x.startPlaying(t)
+	next := x.player.AfterFinished()
+	x.turn(185)
+	x.player.Pause()
+	x.pb.Follow()
+	x.run(t)
+	x.wantCalls(t, "pause")
+	x.player.Resume()
+	x.pb.Follow()
+	x.wantCalls(t, "play", "prepare https://audio/"+next)
+}
+
+func TestStopDropsThePrepared(t *testing.T) {
+	x := newFixture(&instantResolver{})
+	x.prepare(t)
+	x.pb.Stop()
+	x.wantCalls(t, "close")
+	x.player.Next()
+	if x.pb.Follow(); len(x.q) != 0 || len(x.f.Calls) != 0 {
+		t.Errorf("stopped: %d posts, calls %q", len(x.q), x.f.Calls)
 	}
 }
 
