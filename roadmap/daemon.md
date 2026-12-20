@@ -10,6 +10,7 @@ Still to check on real installs:
 - loudness heard turned down on a loud song beside a quiet one, the same volume set (the player response's per-format `loudnessDb` is checked, the sound is not);
 - songs following one another without a gap on Linux and Windows (measured on macOS only, `TestLiveGap`);
 - Linux playback on real PulseAudio or PipeWire; the cover in GNOME's, KDE's and Quickshell's player controls, and `file://` copies for those that load only local covers; the whole Windows path, windowless ytmd and WASAPI included;
+- Windows' media controls: the overlay and lock screen showing the song, its cover from its URL and its progress, moving between updates but not while a song loads or buffers (published as Playing, without `PlaybackRate`); the media keys, Stop, and seeking there; the app's name and icon on Windows 10; logout and shutdown with the hidden window open;
 - AF_UNIX on Windows 10 and 11, with a Chinese user name in the path;
 - updating Windows while `ytmd.exe` plays and `ytm.exe` runs, and running the installer again then;
 - `YT Music Player Helper.app` absent from Spotlight and Launchpad, its name and icon in Now Playing; App Nap of a paused ytmd started by launchd;

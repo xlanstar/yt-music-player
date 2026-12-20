@@ -6,6 +6,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Added
 
+- On Windows, the media keys play, pause and skip songs, and the media overlay and lock screen show the song playing, with its cover and progress, under the app's name, and control it.
 - Songs play at an even loudness: one mastered louder than YouTube's level is turned down to it, as on YouTube, and a quieter one is left as it is. The volume you set stays the same.
 - Drag the gap beside the now-playing panel to make it wider or narrower; the app remembers its width. Appearance's *Use the theme's* puts it back.
 

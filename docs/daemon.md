@@ -16,6 +16,7 @@ Each binary's `TestDeps` (and `session`'s) holds the last column; the test binar
 
 - **ytmd:** one loop goroutine (package `loop`) owns the player, playback, account, engine and saved state. Each connection has a reader goroutine, which posts requests to the loop, and a writer goroutine, which encodes what the loop queued: the loop never waits on a socket. Catalog requests run on goroutines of their own; their replies come back through the loop.
 - **macOS:** ytmd's main thread runs the Core Foundation run loop (no NSApplication, no window), so the main dispatch queue serves Now Playing; the engine is made only once it runs.
+- **Windows:** the first song makes the media controls (SystemMediaTransportControls) on a thread of their own, with a hidden window, which a desktop app needs for them; the thread makes every call and waits on the window's message queue.
 - **Front-ends:** the client's reader hands replies to callers and posts each burst of events once to the front-end's thread (the TUI's `Update`), where the playback mirror, `session` and `loader` live.
 
 ## Paths
@@ -43,7 +44,7 @@ ytmd starts detached, its streams on the null device, in its own directory, with
 
 **Single instance.** ytmd takes the lock without waiting, or exits 0 when another holds it; loads `daemon.json`; listens, removing a stale socket; resumes after a hand-off; fetches who is signed in (`ytm status` shows it), again for a subscriber after a failure; front-ends fetch the library and likes through it. Stopping releases the lock, else the OS does.
 
-**Stopping.** Only `ytm daemon stop`, Desktop's *Quit and Stop Playback*, a `Shutdown` request, SIGTERM or SIGINT stop ytmd, never idleness: it pauses, saves, closes the engine, removes the socket, unlocks, then flushes its connections for up to 1 s. Windows has no SIGTERM and kills a windowless process at logout, losing only what [Saved state](#saved-state) had not yet written.
+**Stopping.** Only `ytm daemon stop`, Desktop's *Quit and Stop Playback*, a `Shutdown` request, SIGTERM or SIGINT stop ytmd, never idleness: it pauses, saves, closes the engine, removes the socket, unlocks, then flushes its connections for up to 1 s. Windows has no SIGTERM and ends ytmd at logout, losing only what [Saved state](#saved-state) had not yet written.
 
 ## Versions and hand-off
 
@@ -122,7 +123,6 @@ An app on a disk not mounted at login reads as deleted, and macOS turns starting
 
 ## Known limitations
 
-- Windows has no media keys (SMTC).
 - The TUI wakes while open: Bubble Tea v2.1's renderer runs a 30 fps frame timer (writing nothing when frames match), and on Windows its input loop polls every 10 ms ([ultraviolet #216](https://github.com/charmbracelet/ultraviolet/issues/216)). A paused ytmd and the Desktop wake nothing (`scripts/footprint.sh -daemon`).
 - On macOS, sign in once more after upgrading from 0.1: ytmd, signed as another program, cannot read the Desktop's Keychain item. Linux and Windows keep credentials in a file under `<cfg>`.
 - No remote or network control.

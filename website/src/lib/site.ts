@@ -67,7 +67,7 @@ export function systems(v = version): System[] {
         { label: "x64", file: file("windows-amd64-setup.exe") },
         { label: "Arm", file: file("windows-arm64-setup.exe") },
       ],
-      notes: ["Not code-signed: in SmartScreen, choose More info, then Run anyway.", "No media keys yet."],
+      notes: ["Not code-signed: in SmartScreen, choose More info, then Run anyway."],
     },
   ];
 }

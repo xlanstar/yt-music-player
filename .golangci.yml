@@ -88,8 +88,9 @@ linters:
       - path: _test\.go$
         linters:
           - gosec
-      # Calling Objective-C and the Security framework needs unsafe.
-      - path: _darwin\.go$
+      # Calling Objective-C, the Security framework and the Windows Runtime
+      # needs unsafe.
+      - path: (_darwin|/smtc_windows)\.go$
         linters:
           - gosec
         text: G103

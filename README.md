@@ -40,7 +40,7 @@ sudo dnf install yt-music-player
 ```
 
 - **Linux** needs GTK 3, PulseAudio, PipeWire or ALSA for sound, and WebKitGTK (`webkit2gtk-4.1`) to sign in, which the packages install.
-- **Windows** builds aren't code-signed: in SmartScreen, choose *More info → Run anyway*. No media keys yet.
+- **Windows** builds aren't code-signed: in SmartScreen, choose *More info → Run anyway*.
 
 ## Sign in
 

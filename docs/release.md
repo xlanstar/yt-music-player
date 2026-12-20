@@ -49,7 +49,7 @@ To patch it, cherry-pick fixes into `X.Y` (or open a pull request against it), n
 
 - **macOS**: `Contents/Resources/YT Music Player Helper.app` (ytmd in a bundle of its own, `dev.lanstar.ytmusicplayer.daemon`, `LSUIElement`, the app's icon) and `Contents/Resources/ytm`. Now Playing shows the bundle's name, which is not the app's: LaunchServices registers nested apps too and would find two *YT Music Player*s.
 - **Linux**: `ytmd`, `ytm` and `ytmd.service` (`packaging/linux/`, for the packages' `/opt/yt-music-player`; `ytm autostart on` writes the real one) beside the app. `mygo.json`'s `linux.command` links `ytm` on the PATH to the app, which runs the `ytm` beside it when started under that name.
-- **Windows**: `ytmd.exe` (`-H=windowsgui`, no console) and `ytm.exe` beside the app. The installer can neither stop ytmd nor remove the login entry or the `Path` entry: before uninstalling, choose *Quit and Stop Playback* and turn both settings off.
+- **Windows**: `ytmd.exe` (`-H=windowsgui`, no console) and `ytm.exe` beside the app. The media overlay shows the app's name and icon: ytmd's AppUserModelID is the app's path, its Start menu entry's. The installer can neither stop ytmd nor remove the login entry or the `Path` entry: before uninstalling, choose *Quit and Stop Playback* and turn both settings off.
 
 `ytm login` runs the app beside it with `--sign-in` for its sign-in window ([architecture.md](architecture.md#the-desktop)): `Contents/MacOS/YT Music Player` on macOS, `yt-music-player` on Linux, `YT Music Player.exe` on Windows. The window is the app's only web page: the Windows app links WebView2, and `mygo.json`'s `linux.webview` has the Linux packages depend on WebKitGTK.
 

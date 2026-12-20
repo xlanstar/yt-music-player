@@ -3,7 +3,8 @@
 // stream, a WebM file of Opus, is fetched over HTTP (source.go), read
 // (internal/webm) and decoded in Go (opus.go), and MyGo's audio output
 // plays it (engine.go). The system's media controls are per system:
-// MediaPlayer on macOS, MPRIS on Linux, none on Windows yet.
+// MediaPlayer on macOS, MPRIS on Linux, SystemMediaTransportControls on
+// Windows.
 //
 // On macOS, New waits on the main dispatch queue, which only a main thread
 // running its run loop serves: MyGo's App, or ytmd's CFRunLoopRun
@@ -64,7 +65,8 @@ type Info struct {
 	Title, Artist, Album string
 	// Seconds is the catalog's length, used until the stream reports one.
 	Seconds float64
-	// ArtURL is the cover's, for MPRIS; empty without one.
+	// ArtURL is the cover's, for MPRIS and Windows' controls; empty
+	// without one.
 	ArtURL string
 }
 
