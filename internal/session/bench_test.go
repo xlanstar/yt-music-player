@@ -268,10 +268,11 @@ var retryCases = []struct {
 	// 13 allocs today: the job's context, goroutine and post, the source's
 	// copies, the maps of ShareStrings.
 	{"placeholder", func() (*Session, chan func()) { return newSession(catalog.Placeholder()) }, 15},
-	// 24 allocs today, most of them the map of ShareStrings.
+	// 56 allocs today, most of them the map of ShareStrings, which artist
+	// IDs grow past another step (24 before).
 	{"5000", func() (*Session, chan func()) {
 		return sessionOver(newServedLikes(5000), catalog.New(nil, nil, nil))
-	}, 28},
+	}, 65},
 }
 
 // retrySession makes a Session, signs it in as Lan and fetches its likes

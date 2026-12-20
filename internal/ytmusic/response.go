@@ -15,6 +15,8 @@ type response struct {
 	Contents *contents `json:"contents"`
 	Header   struct {
 		Detail *header `json:"musicDetailHeaderRenderer"`
+		// Immersive is an artist page's.
+		Immersive *header `json:"musicImmersiveHeaderRenderer"`
 	} `json:"header"`
 	ResponseContext responseContext `json:"responseContext"`
 	Alerts          []struct {
@@ -272,6 +274,11 @@ type header struct {
 			} `json:"text"`
 		} `json:"avatarStackViewModel"`
 	} `json:"facepile"`
+	SubscriptionButton struct {
+		Renderer struct {
+			SubscriberCountText text `json:"subscriberCountText"`
+		} `json:"subscribeButtonRenderer"`
+	} `json:"subscriptionButton"`
 }
 
 // timedLyrics are lines whose cues time them, when the song is timed.

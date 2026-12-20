@@ -1,8 +1,8 @@
-// Package loader fetches what pages show (albums, playlists, the home and
-// explore feeds, search results) and the lyrics shown from a Source. Only
-// the shown page and lyrics fetch, each resource once per session, lyrics
-// while among the last keptLyrics songs'; leaving them cancels their fetch
-// and drops its result.
+// Package loader fetches what pages show (albums, playlists, artists, the
+// home and explore feeds, search results) and the lyrics shown from a
+// Source. Only the shown page and lyrics fetch, each resource once per
+// session, lyrics while among the last keptLyrics songs'; leaving them
+// cancels their fetch and drops its result.
 //
 // A Loader belongs to the UI thread, which owns the catalog. Fetches run
 // on goroutines that call only the Source; results are stored on the UI
@@ -60,6 +60,7 @@ type Source interface {
 	Search(ctx context.Context, query string) (catalog.Results, error)
 	Album(ctx context.Context, id string) (catalog.Album, []catalog.Song, error)
 	Playlist(ctx context.Context, id string) (catalog.Playlist, []catalog.Song, error)
+	Artist(ctx context.Context, id string) (catalog.ArtistPage, error)
 	Home(ctx context.Context) (catalog.Home, error)
 	Explore(ctx context.Context) (catalog.Explore, error)
 	Lyrics(ctx context.Context, songID string) (catalog.Lyrics, error)
@@ -197,6 +198,9 @@ func fetch(ctx context.Context, src Source, res fetchstate.Resource) (keep func(
 	case fetchstate.Playlist:
 		playlist, songs, err := src.Playlist(ctx, res.ID)
 		return func(l *Loader) { l.cat.Add(songs, nil, []catalog.Playlist{playlist}) }, err
+	case fetchstate.Artist:
+		page, err := src.Artist(ctx, res.ID)
+		return func(l *Loader) { l.cat.AddArtist(page) }, err
 	case fetchstate.Home:
 		home, err := src.Home(ctx)
 		return func(l *Loader) { l.KeepHome(home) }, err

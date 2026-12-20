@@ -53,8 +53,9 @@ var frameBudgets = map[string]frameBudget{
 	"Queue":      {36, 1460, 1, 3890}, // 31 allocs, 1184 B, 3375 KB today.
 	"Queue/2000": {36, 1460, 1, 5490}, // 31 allocs, 1184 B (as 18 songs), 4771 KB today.
 	// Home builds hidden behind it, keeping its state: Home's allocations.
-	"Cover":        {30, 1160, 1, 3790}, // 26 allocs, 1008 B, 3294 KB today.
-	"Cover/Lyrics": {30, 1160, 1, 3640}, // 26 allocs, 1008 B, 3161 KB today.
+	// Their live KB varies between runs since songs carry their artist's ID.
+	"Cover":        {30, 1160, 1, 4380}, // 26 allocs, 1008 B, 3303 to 3806 KB today.
+	"Cover/Lyrics": {30, 1160, 1, 4260}, // 26 allocs, 1008 B, 3179 to 3702 KB today.
 	// Home/PanelHidden's: Home behind it, no panel.
 	"LyricsView": {25, 980, 1, 3460}, // 21 allocs, 848 B, 3002 KB today.
 }

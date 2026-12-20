@@ -27,6 +27,8 @@ var (
 	sinkSongs    []catalog.Song
 	sinkAlbum    catalog.Album
 	sinkAlbums   []catalog.Album
+	sinkArtists  []catalog.Artist
+	sinkArtist   catalog.ArtistPage
 	sinkPlaylist catalog.Playlist
 	sinkShelves  []catalog.Shelf
 	sinkItem     catalog.Item
@@ -35,7 +37,6 @@ var (
 	sinkArt      catalog.Art
 	sinkTint     catalog.Tint
 	sinkFloat    float64
-	sinkRelease  catalog.Release
 	sinkResults  catalog.Results
 	sinkHome     catalog.Home
 	sinkExplore  catalog.Explore
@@ -92,7 +93,7 @@ func playlistRows(tb testing.TB) []item {
 // BenchmarkDecode is what callWith pays for a response before any parser
 // runs.
 func BenchmarkDecode(b *testing.B) {
-	for _, name := range []string{"search_songs", "album", "playlist", "home", "explore"} {
+	for _, name := range []string{"search_songs", "album", "artist", "playlist", "home", "explore"} {
 		data := readBytes(b, name+".json")
 		b.Run(name, func(b *testing.B) {
 			b.SetBytes(int64(len(data)))
@@ -119,6 +120,22 @@ func BenchmarkSearchAlbums(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		sinkAlbums = parseRows(searchRows(resp), parseAlbumRow)
+	}
+}
+
+func BenchmarkSearchArtists(b *testing.B) {
+	resp := decoded(b, "search_artists.json")
+	b.ReportAllocs()
+	for b.Loop() {
+		sinkArtists = parseRows(searchRows(resp), parseArtist)
+	}
+}
+
+func BenchmarkArtistPage(b *testing.B) {
+	resp := decoded(b, "artist.json")
+	b.ReportAllocs()
+	for b.Loop() {
+		sinkArtist, sinkBool = artistPage(artistID, resp)
 	}
 }
 
@@ -374,7 +391,7 @@ func BenchmarkSubtitle(b *testing.B) {
 	runs := rows[0].ListItem.column(1)
 	b.ReportAllocs()
 	for b.Loop() {
-		sinkRelease, sinkString, sinkInt = subtitle(runs)
+		subtitle(&sinkAlbum, runs)
 	}
 }
 
@@ -436,7 +453,7 @@ func benchBytes(b *testing.B, files ...string) int64 {
 func BenchmarkSearch(b *testing.B) {
 	c := benchClient(b)
 	ctx := b.Context()
-	b.SetBytes(benchBytes(b, "search_songs.json", "search_albums.json"))
+	b.SetBytes(benchBytes(b, "search_songs.json", "search_albums.json", "search_artists.json"))
 	b.ReportAllocs()
 	for b.Loop() {
 		if sinkResults, sinkErr = c.Search(ctx, searchQuery); sinkErr != nil {
@@ -452,6 +469,18 @@ func BenchmarkAlbum(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		if sinkAlbum, sinkSongs, sinkErr = c.Album(ctx, albumID); sinkErr != nil {
+			b.Fatal(sinkErr)
+		}
+	}
+}
+
+func BenchmarkArtist(b *testing.B) {
+	c := benchClient(b)
+	ctx := b.Context()
+	b.SetBytes(benchBytes(b, "artist.json"))
+	b.ReportAllocs()
+	for b.Loop() {
+		if sinkArtist, sinkErr = c.Artist(ctx, artistID); sinkErr != nil {
 			b.Fatal(sinkErr)
 		}
 	}

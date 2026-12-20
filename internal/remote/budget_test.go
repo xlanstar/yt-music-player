@@ -52,9 +52,10 @@ func TestBudgetLiveCall(t *testing.T) {
 	// The daemon keeps what it received in both.
 	runtime.KeepAlive(d)
 	t.Logf("%d KB live", live)
-	// 127 to 132 KB today: gob's buffer for a part of 313 songs (72 KB),
-	// both ends' buffers and decoders; the call whole, 1427.
-	if live > 152 {
-		t.Errorf("%d KB live, budget 152", live)
+	// 160 KB today: gob's buffer for a part of 313 songs, both ends'
+	// buffers and decoders; 127 to 132 before songs held their artist's
+	// ID. The call whole, 1427.
+	if live > 184 {
+		t.Errorf("%d KB live, budget 184", live)
 	}
 }

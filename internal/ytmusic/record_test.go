@@ -52,6 +52,10 @@ func TestRecord(t *testing.T) {
 		rec.start("lyrics")
 		recordLyrics(t, rec, c)
 	})
+	t.Run("artist", func(t *testing.T) {
+		rec.start("artist")
+		recordArtist(t, rec, c)
+	})
 	t.Run("library", recordLibrary)
 }
 
@@ -250,6 +254,39 @@ func recordCatalog(t *testing.T, rec *recorder, c *Client) {
 	}
 }
 
+// recordArtist records the artist page and the artist search, which the
+// catalog's Search reads too.
+func recordArtist(t *testing.T, rec *recorder, c *Client) {
+	ctx := t.Context()
+	resp, err := c.search(ctx, searchQuery, paramsArtists)
+	if err != nil {
+		t.Fatal(err)
+	}
+	artists := parseRows(searchRows(resp), parseArtist)
+	t.Logf("search %q: %d artists, first %+v", searchQuery, len(artists), artists[0])
+	page, err := c.Artist(ctx, artistID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("artist %+v, %q subscribers: %d songs, %d albums, %d singles, %d related",
+		page.Artist, page.Subscribers, len(page.Songs), len(page.Albums), len(page.Singles), len(page.Related))
+	if len(page.Songs) > 0 {
+		t.Logf("  first song %+v", page.Songs[0])
+	}
+
+	rec.write(t)
+
+	fc := fixtureClient(t)
+	page2, err := fc.Artist(ctx, artistID)
+	if err != nil || !reflect.DeepEqual(page, page2) {
+		t.Errorf("artist from fixtures differs (err %v)", err)
+	}
+	resp2, err := fc.search(ctx, searchQuery, paramsArtists)
+	if err != nil || !slices.Equal(artists, parseRows(searchRows(resp2), parseArtist)) {
+		t.Errorf("artist search from fixtures differs (err %v)", err)
+	}
+}
+
 func recordFeeds(t *testing.T, rec *recorder, c *Client) {
 	ctx := t.Context()
 	home, err := c.Home(ctx)
@@ -414,6 +451,8 @@ func (r *recorder) fixtureName(body map[string]any) string {
 		return "search_songs.json"
 	case body["params"] == paramsAlbums:
 		return "search_albums.json"
+	case body["params"] == paramsArtists:
+		return "search_artists.json"
 	case body["continuation"] != nil && r.phase == "feeds":
 		r.continuations++
 		return fmt.Sprintf("home_continuation_%d.json", r.continuations)
@@ -431,6 +470,8 @@ func (r *recorder) fixtureName(body map[string]any) string {
 		return "not_found.json"
 	case strings.HasPrefix(id, "MPRE"):
 		return "album.json"
+	case strings.HasPrefix(id, "UC"):
+		return "artist.json"
 	case r.phase == "feeds":
 		return "chart_playlist.json"
 	default:
@@ -456,8 +497,11 @@ func (r *recorder) write(t *testing.T) {
 		}
 	}
 	trimmer := trimPage
-	if r.phase == "lyrics" {
+	switch r.phase {
+	case "lyrics":
 		trimmer = trimLyrics
+	case "artist":
+		trimmer = trimArtist
 	}
 	for _, rec := range r.log {
 		writeFixture(t, rec.File, rec.response, trimmer)
@@ -528,6 +572,48 @@ var lyricsDropped = func() map[string]bool {
 const fixtureLyricLines = 6
 
 func trimPage(v any) any { return trim(v, dropped) }
+
+// artistSections are the sections of an artist page the fixture keeps:
+// the parsed ones, and two of Videos, which the parser skips.
+var artistSections = map[string]bool{
+	"Top songs": true, albumsTitle: true, singlesTitle: true, relatedTitle: true, skippedTitle: true,
+}
+
+const skippedTitle = "Videos"
+
+// trimArtist trims a page, and an artist page to artistSections; other
+// pages, as the artist search, pass whole.
+func trimArtist(v any) any {
+	v = trimPage(v)
+	path := []any{"contents", "singleColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "sectionListRenderer"}
+	list, _ := nav(v, path...).(map[string]any)
+	sections, _ := list["contents"].([]any)
+	var kept []any
+	for _, sec := range sections {
+		title := ""
+		for _, key := range [][]any{
+			{"musicShelfRenderer", "title", "runs", 0, "text"},
+			{"musicCarouselShelfRenderer", "header", "musicCarouselShelfBasicHeaderRenderer", "title", "runs", 0, "text"},
+		} {
+			if s, ok := nav(sec, key...).(string); ok {
+				title = s
+			}
+		}
+		if !artistSections[title] {
+			continue
+		}
+		if title == skippedTitle {
+			carousel, _ := nav(sec, "musicCarouselShelfRenderer").(map[string]any)
+			cards, _ := carousel["contents"].([]any)
+			carousel["contents"] = cards[:min(len(cards), 2)]
+		}
+		kept = append(kept, sec)
+	}
+	if list != nil {
+		list["contents"] = kept
+	}
+	return v
+}
 
 func trimLyrics(v any) any {
 	v = trim(v, lyricsDropped)

@@ -31,6 +31,19 @@ func TestBudgetSearchAlbums(t *testing.T) {
 	budget.Allocs(t, 2, 100, func() { sinkAlbums = parseRows(searchRows(resp), parseAlbumRow) })
 }
 
+func TestBudgetSearchArtists(t *testing.T) {
+	resp := decoded(t, "search_artists.json")
+	// 2 allocs today, for 4 artists: the rows and the slice.
+	budget.Allocs(t, 2, 100, func() { sinkArtists = parseRows(searchRows(resp), parseArtist) })
+}
+
+func TestBudgetArtistPage(t *testing.T) {
+	resp := decoded(t, "artist.json")
+	// 7 allocs today: the four lists, and the songs of several artists,
+	// whose names are joined.
+	budget.Allocs(t, 8, 100, func() { sinkArtist, sinkBool = artistPage(artistID, resp) })
+}
+
 func TestBudgetAlbumPage(t *testing.T) {
 	resp := decoded(t, "album.json")
 	// 5 allocs today.
@@ -160,7 +173,7 @@ func TestBudgetHelpers(t *testing.T) {
 			sinkString = m.artist()
 		}},
 		// 1 alloc today: the artists.
-		{"subtitle", 1, func() { sinkRelease, sinkString, sinkInt = subtitle(albumRuns) }},
+		{"subtitle", 1, func() { subtitle(&sinkAlbum, albumRuns) }},
 		{"tint", 0, func() { sinkTint = tint(0xff1db954) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) { budget.Allocs(t, tc.limit, 100, tc.f) })

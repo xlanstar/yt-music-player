@@ -3,6 +3,7 @@ package ytmusic
 import (
 	"errors"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"yt-music-player/internal/catalog"
@@ -13,11 +14,12 @@ func TestSearch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(results.Songs) != 20 || len(results.Albums) != 20 {
-		t.Fatalf("found %d songs and %d albums, want 20 and 20", len(results.Songs), len(results.Albums))
+	if len(results.Songs) != 20 || len(results.Albums) != 20 || len(results.Artists) != 4 {
+		t.Fatalf("found %d songs, %d albums and %d artists, want 20, 20 and 4",
+			len(results.Songs), len(results.Albums), len(results.Artists))
 	}
 	want := catalog.Song{
-		ID: "uSFXOBaqiR8", Title: "Veridis Quo (Edit)", Artist: "Daft Punk",
+		ID: "uSFXOBaqiR8", Title: "Veridis Quo (Edit)", Artist: "Daft Punk", ArtistID: artistID,
 		Album: "Veridis Quo", AlbumID: "MPREb_ACdoDdB5hLk", Seconds: 165,
 	}
 	if got := withoutArt(results.Songs[0]); got != want {
@@ -34,11 +36,12 @@ func TestSearch(t *testing.T) {
 	}
 
 	wantAlbum := catalog.Album{
-		ID:     "MPREb_7ltM34kr0mH",
-		Title:  "Discovery",
-		Artist: "Daft Punk",
-		Year:   2001,
-		Kind:   catalog.ReleaseAlbum,
+		ID:       "MPREb_7ltM34kr0mH",
+		Title:    "Discovery",
+		Artist:   "Daft Punk",
+		ArtistID: artistID,
+		Year:     2001,
+		Kind:     catalog.ReleaseAlbum,
 	}
 	if got := results.Albums[1]; withoutAlbumArt(got) != wantAlbum || !strings.Contains(string(got.Art), "w544-h544") {
 		t.Errorf("second album = %+v, want %+v with the 544px art", got, wantAlbum)
@@ -50,6 +53,15 @@ func TestSearch(t *testing.T) {
 	for _, al := range results.Albums {
 		if !strings.HasPrefix(al.ID, "MPREb_") || al.Title == "" || al.Artist == "" || al.Year == 0 || al.Art == "" {
 			t.Errorf("incomplete album %+v", al)
+		}
+	}
+
+	if got := results.Artists[0]; got.ID != artistID || got.Name != "Daft Punk" || got.Art == "" {
+		t.Errorf("first artist = %+v, want Daft Punk with art", got)
+	}
+	for _, ar := range results.Artists {
+		if !strings.HasPrefix(ar.ID, "UC") || ar.Name == "" || ar.Art == "" {
+			t.Errorf("incomplete artist %+v", ar)
 		}
 	}
 }
@@ -66,7 +78,9 @@ func TestAlbum(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := catalog.Album{ID: albumID, Title: "Discovery", Artist: "Daft Punk", Year: 2001, Kind: catalog.ReleaseAlbum}
+	want := catalog.Album{
+		ID: albumID, Title: "Discovery", Artist: "Daft Punk", ArtistID: artistID, Year: 2001, Kind: catalog.ReleaseAlbum,
+	}
 	if withoutAlbumArt(al) != want || !strings.HasSuffix(string(al.Art), "=w544-h544-l90-rj") {
 		t.Errorf("album = %+v, want %+v with the 544px art", al, want)
 	}
@@ -79,13 +93,61 @@ func TestAlbum(t *testing.T) {
 		t.Fatalf("got %d tracks, want %d", len(tracks), len(titles))
 	}
 	for i, s := range tracks {
-		if s.Title != titles[i] || s.Artist != "Daft Punk" || s.Album != "Discovery" || s.AlbumID != albumID ||
+		if s.Title != titles[i] || s.Artist != "Daft Punk" || s.ArtistID != artistID || s.Album != "Discovery" ||
+			s.AlbumID != albumID ||
 			s.Art != al.Art || s.Seconds == 0 || s.ID == "" {
 			t.Errorf("track %d = %+v", i+1, s)
 		}
 	}
 	if tracks[0].ID != "FGBhQbmPwH8" || tracks[0].Seconds != 5*60+21 || tracks[13].Seconds != 10*60+1 {
 		t.Errorf("tracks 1 and 14 = %+v, %+v", tracks[0], tracks[13])
+	}
+}
+
+func TestArtist(t *testing.T) {
+	page, err := fixtureClient(t).Artist(t.Context(), artistID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := page.Artist
+	if a.ID != artistID || a.Name != "Daft Punk" || !strings.HasSuffix(string(a.Art), "=w1080-h450-p-l90-rj") {
+		t.Errorf("artist = %+v, want Daft Punk with the 1080px art", a)
+	}
+	if page.Subscribers != "7.24M" {
+		t.Errorf("subscribers = %q, want 7.24M", page.Subscribers)
+	}
+	// The videos are left out.
+	if len(page.Songs) != 5 || len(page.Albums) != 10 || len(page.Singles) != 10 || len(page.Related) != 10 {
+		t.Fatalf("got %d songs, %d albums, %d singles and %d related, want 5, 10, 10 and 10",
+			len(page.Songs), len(page.Albums), len(page.Singles), len(page.Related))
+	}
+	song := catalog.Song{
+		ID: "khnokW3Mw24", Title: "Instant Crush (feat. Julian Casablancas)", Artist: "Daft Punk, Julian Casablancas",
+		ArtistID: artistID, Album: "Random Access Memories", AlbumID: "MPREb_K8qWMWVqXGi",
+	}
+	if got := withoutArt(page.Songs[0]); got != song {
+		t.Errorf("first song = %+v, want %+v", got, song)
+	}
+	discovery := catalog.Album{
+		ID: albumID, Title: "Discovery", Artist: "Daft Punk", ArtistID: artistID, Year: 2001, Kind: catalog.ReleaseAlbum,
+	}
+	if got := withoutAlbumArt(page.Albums[4]); got != discovery {
+		t.Errorf("fifth album = %+v, want %+v", got, discovery)
+	}
+	single := catalog.Album{
+		ID: "MPREb_ACdoDdB5hLk", Title: "Veridis Quo", Artist: "Daft Punk", ArtistID: artistID, Year: 2024,
+		Kind: catalog.ReleaseSingle,
+	}
+	if got := withoutAlbumArt(page.Singles[0]); got != single {
+		t.Errorf("first single = %+v, want %+v", got, single)
+	}
+	for _, al := range slices.Concat(page.Albums, page.Singles) {
+		if !strings.HasPrefix(al.ID, "MPREb_") || al.Title == "" || al.Year == 0 || al.Art == "" {
+			t.Errorf("incomplete release %+v", al)
+		}
+	}
+	if got := page.Related[1]; got.ID != "UCcJLC91v0A0iD-CMUWdZkig" || got.Name != "Justice" || got.Art == "" {
+		t.Errorf("second related = %+v, want Justice", got)
 	}
 }
 
@@ -112,7 +174,7 @@ func TestPlaylist(t *testing.T) {
 		t.Errorf("first song = %+v, want %+v", got, first)
 	}
 	album := catalog.Song{
-		ID: "F6dMKqiDhGk", Title: "Ouverture", Artist: "Daft Punk", Album: "Daft Club",
+		ID: "F6dMKqiDhGk", Title: "Ouverture", Artist: "Daft Punk", ArtistID: artistID, Album: "Daft Club",
 		AlbumID: songs[37].AlbumID, Seconds: 161,
 	}
 	if got := withoutArt(songs[37]); got != album || !strings.HasPrefix(got.AlbumID, "MPREb_") {
@@ -147,6 +209,11 @@ func TestNotFound(t *testing.T) {
 	}
 	if _, _, err := c.Playlist(t.Context(), "VL"); !errors.Is(err, catalog.ErrNotFound) {
 		t.Errorf("Playlist(VL): err = %v, want ErrNotFound", err)
+	}
+	for _, id := range []string{"", "Daft Punk", albumID} {
+		if _, err := c.Artist(t.Context(), id); !errors.Is(err, catalog.ErrNotFound) {
+			t.Errorf("Artist(%q): err = %v, want ErrNotFound", id, err)
+		}
 	}
 }
 

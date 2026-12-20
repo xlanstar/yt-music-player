@@ -402,6 +402,9 @@ func TestCatalogRequests(t *testing.T) {
 		{api.Call{Method: api.MethodLyrics, Ref: &api.RefArgs{ID: "s1"}}, "lyrics", "s1", catalogtest.Reply{Lyrics: catalog.Lyrics{Lines: []catalog.LyricLine{{Text: "la", Start: 1, End: 2}}, IsTimed: true}}, func(r api.Reply) bool {
 			return r.Lyrics != nil && r.Lyrics.IsTimed && len(r.Lyrics.Lines) == 1 && r.Lyrics.Lines[0].End == 2
 		}},
+		{api.Call{Method: api.MethodArtist, Ref: &api.RefArgs{ID: "UC1"}}, "artist", "UC1", catalogtest.Reply{Artist: catalog.ArtistPage{Artist: catalog.Artist{ID: "UC1", Name: "Ada"}, Subscribers: "1M"}}, func(r api.Reply) bool {
+			return r.Artist != nil && r.Artist.Artist.Name == "Ada" && r.Artist.Subscribers == "1M"
+		}},
 	} {
 		id := c.send(tc.call)
 		h.src.Next(t, nil, tc.kind, tc.id).Reply <- tc.reply

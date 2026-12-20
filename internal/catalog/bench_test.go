@@ -62,24 +62,26 @@ func bigCatalog() *Catalog {
 
 func benchAlbum() (Album, []Song) {
 	album := Album{
-		ID:     "MPREb_bench",
-		Title:  "Bench Album",
-		Artist: "Bench Artist",
-		Year:   2026,
-		Kind:   ReleaseAlbum,
-		Art:    "neon-tide",
+		ID:       "MPREb_bench",
+		Title:    "Bench Album",
+		Artist:   "Bench Artist",
+		ArtistID: "UCbench",
+		Year:     2026,
+		Kind:     ReleaseAlbum,
+		Art:      "neon-tide",
 	}
 	tracks := make([]Song, 12)
 	for i := range tracks {
 		num := strconv.Itoa(i)
 		tracks[i] = Song{
-			ID:      "bench-track-" + num,
-			Title:   "Track " + num,
-			Artist:  album.Artist,
-			Album:   album.Title,
-			AlbumID: album.ID,
-			Seconds: 200 + i,
-			Art:     album.Art,
+			ID:       "bench-track-" + num,
+			Title:    "Track " + num,
+			Artist:   album.Artist,
+			ArtistID: album.ArtistID,
+			Album:    album.Title,
+			AlbumID:  album.ID,
+			Seconds:  200 + i,
+			Art:      album.Art,
 		}
 	}
 	return album, tracks
@@ -161,6 +163,26 @@ func BenchmarkAdd(b *testing.B) {
 			c.Add(nil, nil, mixes)
 		}
 	})
+}
+
+// benchArtist is an artist's page of benchAlbum, as a single too.
+func benchArtist() ArtistPage {
+	album, tracks := benchAlbum()
+	single := album
+	single.ID, single.Kind = "MPREb_bench_single", ReleaseSingle
+	return ArtistPage{
+		Artist: Artist{ID: album.ArtistID, Name: album.Artist},
+		Songs:  tracks[:5], Albums: []Album{album}, Singles: []Album{single},
+	}
+}
+
+func BenchmarkAddArtist(b *testing.B) {
+	c := bigCatalog()
+	page := benchArtist()
+	b.ReportAllocs()
+	for b.Loop() {
+		c.AddArtist(page)
+	}
 }
 
 func BenchmarkAddAlbum(b *testing.B) {

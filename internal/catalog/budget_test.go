@@ -63,6 +63,13 @@ func TestBudgetAddAlbum(t *testing.T) {
 	budget.Allocs(t, 1, 100, func() { c.AddAlbum(album, tracks) })
 }
 
+func TestBudgetAddArtist(t *testing.T) {
+	c := bigCatalog()
+	page := benchArtist()
+	// 1 alloc today: the releases, joined for Add.
+	budget.Allocs(t, 1, 100, func() { c.AddArtist(page) })
+}
+
 func TestBudgetAlbumArtists(t *testing.T) {
 	albums := Placeholder().Albums
 	// 8 allocs today: the seen set, and the artists growing.

@@ -41,13 +41,14 @@ type savedState struct {
 
 // savedSong is a catalog.Song in daemon.json, zero fields left out.
 type savedSong struct {
-	ID      string      `json:"id"`
-	Title   string      `json:"title,omitzero"`
-	Artist  string      `json:"artist,omitzero"`
-	Album   string      `json:"album,omitzero"`
-	AlbumID string      `json:"albumId,omitzero"`
-	Seconds int         `json:"seconds,omitzero"`
-	Art     catalog.Art `json:"art,omitzero"`
+	ID       string      `json:"id"`
+	Title    string      `json:"title,omitzero"`
+	Artist   string      `json:"artist,omitzero"`
+	ArtistID string      `json:"artistId,omitzero"`
+	Album    string      `json:"album,omitzero"`
+	AlbumID  string      `json:"albumId,omitzero"`
+	Seconds  int         `json:"seconds,omitzero"`
+	Art      catalog.Art `json:"art,omitzero"`
 }
 
 // saveMark is what saves the state a delay after it changes.

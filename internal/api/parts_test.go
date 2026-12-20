@@ -71,8 +71,15 @@ func TestSplitReply(t *testing.T) {
 			return &Reply{Album: &AlbumReply{Album: testAlbum(), Songs: testSongs(2*PartItems + 1)}}
 		}, 3},
 		{"long results", func() *Reply {
-			return &Reply{Results: &catalog.Results{Songs: testSongs(PartItems - 1), Albums: []catalog.Album{testAlbum(), testAlbum()}}}
-		}, 2},
+			return &Reply{Results: &catalog.Results{
+				Songs: testSongs(PartItems - 1), Albums: []catalog.Album{testAlbum(), testAlbum()},
+				Artists: []catalog.Artist{testArtist()},
+			}}
+		}, 3},
+		// An artist's page is short: YouTube's carousels hold ten or so.
+		{"artist", func() *Reply {
+			return &Reply{Artist: &catalog.ArtistPage{Artist: testArtist(), Songs: testSongs(5)}}
+		}, 0},
 		// Each list goes ahead once the whole is too long.
 		{"library", func() *Reply { return &Reply{Library: longLibrary(100, 90, 80, 70)} }, 4},
 		{"long library", func() *Reply { return &Reply{Library: longLibrary(5000, 0, 300, 1)} }, MaxParts + 2},

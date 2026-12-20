@@ -2,7 +2,10 @@
 // IDs so routes, queues and likes survive a reload or refetch.
 package catalog
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Art names a release's artwork; the UI resolves it to a thumbnail or a
 // generated cover.
@@ -16,6 +19,8 @@ func (a Art) IsURL() bool {
 // Song is a track.
 type Song struct {
 	ID, Title, Artist string
+	// ArtistID is the first artist's channel; empty when unknown.
+	ArtistID string
 	// AlbumID is empty when the album is not in the catalog.
 	Album, AlbumID string
 	Seconds        int
@@ -35,9 +40,11 @@ const (
 // Album is a release by one artist.
 type Album struct {
 	ID, Title, Artist string
-	Year              int
-	Kind              Release
-	Art               Art
+	// ArtistID is the artist's channel; empty when unknown.
+	ArtistID string
+	Year     int
+	Kind     Release
+	Art      Art
 }
 
 // Playlist is a user's list of songs.
@@ -80,6 +87,22 @@ func (a Artist) Key() string {
 		return a.ID
 	}
 	return a.Name
+}
+
+// ArtistPage is an artist and their music, each list in the source's
+// order.
+type ArtistPage struct {
+	Artist Artist
+	// Subscribers is the count as the source says it, like "7.24M"; empty
+	// when hidden.
+	Subscribers string
+	// Songs are the top songs.
+	Songs  []Song
+	Albums []Album
+	// Singles are the singles and EPs.
+	Singles []Album
+	// Related are artists the artist's fans like.
+	Related []Artist
 }
 
 // ItemKind is the type of a feed Item.
@@ -159,6 +182,7 @@ type Catalog struct {
 	lyrics        map[string]Lyrics
 	// albumTrackIDs keeps the track order of albums added by AddAlbum.
 	albumTrackIDs map[string][]string
+	artists       map[string]ArtistPage
 	gen           uint64
 }
 
@@ -210,25 +234,26 @@ func AlbumArtists(albums []Album) []Artist {
 			continue
 		}
 		seen[album.Artist] = true
-		artists = append(artists, Artist{Name: album.Artist, Art: album.Art})
+		artists = append(artists, Artist{Name: album.Artist, Art: album.Art, ID: album.ArtistID})
 	}
 	return artists
 }
 
 // Add merges music fetched from a Source: items with a known ID are
-// replaced in place, new ones appended. It indexes only what it adds, as
-// it runs for every page fetched.
+// replaced in place, a song keeping its known length over none, new ones
+// appended. It indexes only what it adds, as it runs for every page
+// fetched.
 func (c *Catalog) Add(songs []Song, albums []Album, playlists []Playlist) {
 	c.gen++
-	c.Songs = upsert(c.Songs, c.songIndex, songs, func(s Song) string { return s.ID })
-	c.Albums = upsert(c.Albums, c.albumIndex, albums, func(a Album) string { return a.ID })
+	c.Songs = upsert(c.Songs, c.songIndex, songs, func(s Song) string { return s.ID }, keepLength)
+	c.Albums = upsert(c.Albums, c.albumIndex, albums, func(a Album) string { return a.ID }, nil)
 	for i, playlist := range playlists {
 		// Feeds list playlists without songs; keep the songs already fetched.
 		if known, ok := c.Playlist(playlist.ID); ok && playlist.Songs == nil {
 			playlists[i].Songs = known.Songs
 		}
 	}
-	c.Playlists = upsert(c.Playlists, c.playlistIndex, playlists, func(p Playlist) string { return p.ID })
+	c.Playlists = upsert(c.Playlists, c.playlistIndex, playlists, func(p Playlist) string { return p.ID }, nil)
 	if len(playlists) > 0 {
 		c.indexLibrary()
 	}
@@ -247,14 +272,36 @@ func (c *Catalog) AddAlbum(album Album, tracks []Song) {
 	c.albumTrackIDs[album.ID] = ids
 }
 
-// Gen changes whenever Add, AddAlbum, KeepSongs or SetLibrary changes the
-// music, so the UI can cache what it derives until then.
+// AddArtist adds an artist's page, and its songs and releases as Add
+// does.
+func (c *Catalog) AddArtist(page ArtistPage) {
+	c.Add(page.Songs, slices.Concat(page.Albums, page.Singles), nil)
+	if c.artists == nil {
+		c.artists = map[string]ArtistPage{}
+	}
+	c.artists[page.Artist.ID] = page
+}
+
+// Artist returns the page of the artist with the given ID, once added by
+// AddArtist. Its lists are the catalog's own: don't modify them.
+func (c *Catalog) Artist(id string) (ArtistPage, bool) {
+	page, ok := c.artists[id]
+	return page, ok
+}
+
+// Gen changes whenever Add, AddAlbum, AddArtist, KeepSongs or SetLibrary
+// changes the music, so the UI can cache what it derives until then.
 // Editing the exported slices in place does not change it.
 func (c *Catalog) Gen() uint64 { return c.gen }
 
-func upsert[T any](items []T, index map[string]int, add []T, id func(T) string) []T {
+// upsert replaces the items of add whose ID index knows, by merge's of the
+// known and the new if set, and appends the others.
+func upsert[T any](items []T, index map[string]int, add []T, id func(T) string, merge func(known, item T) T) []T {
 	for _, item := range add {
 		if i, ok := index[id(item)]; ok {
+			if merge != nil {
+				item = merge(items[i], item)
+			}
 			items[i] = item
 			continue
 		}
@@ -262,6 +309,15 @@ func upsert[T any](items []T, index map[string]int, add []T, id func(T) string) 
 		items = append(items, item)
 	}
 	return items
+}
+
+// keepLength keeps a song's known length when s has none: feeds and artist
+// pages leave lengths out.
+func keepLength(known, s Song) Song {
+	if s.Seconds == 0 {
+		s.Seconds = known.Seconds
+	}
+	return s
 }
 
 // KeepSongs drops the songs at the indexes of Songs that keep rejects, the

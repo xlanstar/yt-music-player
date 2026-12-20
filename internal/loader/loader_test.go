@@ -84,6 +84,31 @@ func TestShowFetchesOnce(t *testing.T) {
 	src.None(t, nil, 30*time.Millisecond)
 }
 
+// An artist's page joins the catalog with its music, which then plays and
+// opens like the rest.
+func TestShowArtist(t *testing.T) {
+	src, l, cat, queue := scripted(t)
+	res := fetchstate.Resource{Kind: fetchstate.Artist, ID: "UCnova"}
+	l.Show(res)
+	page := catalog.ArtistPage{
+		Artist: catalog.Artist{ID: "UCnova", Name: "Nova Static"}, Songs: remoteTracks,
+		Albums: []catalog.Album{remoteAlbum},
+	}
+	src.Next(t, nil, "artist", "UCnova").Reply <- catalogtest.Reply{Artist: page}
+	held(t, queue)()
+	wantState(t, l, res, fetchstate.Loaded)
+	got, ok := cat.Artist("UCnova")
+	_, hasAlbum := cat.Album(remoteAlbum.ID)
+	_, hasSong := cat.Song(remoteTracks[0].ID)
+	if !ok || got.Artist.Name != "Nova Static" || !hasAlbum || !hasSong {
+		t.Errorf("artist %+v, %v; album %v, song %v in the catalog", got, ok, hasAlbum, hasSong)
+	}
+	l.Show(fetchstate.Resource{Kind: fetchstate.Artist, ID: "UCgone"})
+	src.Next(t, nil, "artist", "UCgone").Reply <- catalogtest.Reply{Err: catalog.ErrNotFound}
+	held(t, queue)()
+	wantState(t, l, fetchstate.Resource{Kind: fetchstate.Artist, ID: "UCgone"}, fetchstate.Missing)
+}
+
 func TestLeavingCancels(t *testing.T) {
 	src, l, cat, queue := scripted(t)
 	l.Show(remote)

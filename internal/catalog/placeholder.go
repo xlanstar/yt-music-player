@@ -96,6 +96,15 @@ func placeholderTrending() []string {
 	}
 }
 
+// placeholderSubscribers are the artists' subscriber counts, by ID.
+func placeholderSubscribers() map[string]string {
+	return map[string]string{
+		"lumen-drive": "1.2M", "ivy-calder": "845K", "orbit-kids": "312K", "the-velvet-hours": "97K",
+		"fern-folly": "58K", "coastline": "2.4M", "mara-holt": "410K", "saffron": "760K",
+		"nightjar": "129K", "kasette": "36K",
+	}
+}
+
 // PlaceholderLikes returns the IDs of the placeholder user's liked songs.
 func PlaceholderLikes() []string {
 	return []string{"midnight-arcade", "gravity-well", "radio-sunset", "3-am-thoughts"}
@@ -103,39 +112,39 @@ func PlaceholderLikes() []string {
 
 func placeholderSongs() []Song {
 	return []Song{
-		{"midnight-arcade", "Midnight Arcade", "Lumen Drive", "Neon Tide", "neon-tide", 227, "neon-tide"},
-		{"satellite-hearts", "Satellite Hearts", "Lumen Drive", "Neon Tide", "neon-tide", 245, "neon-tide"},
-		{"paper-moons", "Paper Moons", "Ivy Calder", "Paper Moons", "paper-moons", 192, "paper-moons"},
-		{"slow-burn-summer", "Slow Burn Summer", "Ivy Calder", "Paper Moons", "paper-moons", 214, "paper-moons"},
-		{"gravity-well", "Gravity Well", "Orbit Kids", "Low Orbit", "low-orbit", 268, "low-orbit"},
-		{"weightless", "Weightless", "Orbit Kids", "Low Orbit", "low-orbit", 201, "low-orbit"},
-		{"cold-coffee", "Cold Coffee", "The Velvet Hours", "Velvet Static", "velvet-static", 176, "velvet-static"},
-		{"static-bloom", "Static Bloom", "The Velvet Hours", "Velvet Static", "velvet-static", 233, "velvet-static"},
-		{"glass-garden", "Glass Garden", "Fern & Folly", "Glasshouse", "glasshouse", 208, "glasshouse"},
-		{"radio-sunset", "Radio Sunset", "Coastline", "Afterglow FM", "afterglow-fm", 239, "afterglow-fm"},
-		{"northern-lines", "Northern Lines", "Mara Holt", "Northbound", "northbound", 284, "northbound"},
-		{"golden-hour-drive", "Golden Hour Drive", "Saffron", "Saffron Hours", "saffron-hours", 197, "saffron-hours"},
-		{"3-am-thoughts", "3 AM Thoughts", "Nightjar", "Small Hours", "small-hours", 221, "small-hours"},
-		{"copperhead", "Copperhead", "Rust Belt Radio", "Copper Lines", "", 186, "copper-lines"},
-		{"rewind", "Rewind", "Kasette", "Blue Cassette", "blue-cassette", 204, "blue-cassette"},
-		{"ember", "Ember", "Ash Wilder", "Ember & Ash", "", 252, "ember-ash"},
-		{"pale-blue-hour", "Pale Blue Hour", "Mara Holt", "Northbound", "northbound", 236, "northbound"},
-		{"tape-hiss-lullaby", "Tape Hiss Lullaby", "Kasette", "Blue Cassette", "blue-cassette", 189, "blue-cassette"},
+		{"midnight-arcade", "Midnight Arcade", "Lumen Drive", "lumen-drive", "Neon Tide", "neon-tide", 227, "neon-tide"},
+		{"satellite-hearts", "Satellite Hearts", "Lumen Drive", "lumen-drive", "Neon Tide", "neon-tide", 245, "neon-tide"},
+		{"paper-moons", "Paper Moons", "Ivy Calder", "ivy-calder", "Paper Moons", "paper-moons", 192, "paper-moons"},
+		{"slow-burn-summer", "Slow Burn Summer", "Ivy Calder", "ivy-calder", "Paper Moons", "paper-moons", 214, "paper-moons"},
+		{"gravity-well", "Gravity Well", "Orbit Kids", "orbit-kids", "Low Orbit", "low-orbit", 268, "low-orbit"},
+		{"weightless", "Weightless", "Orbit Kids", "orbit-kids", "Low Orbit", "low-orbit", 201, "low-orbit"},
+		{"cold-coffee", "Cold Coffee", "The Velvet Hours", "the-velvet-hours", "Velvet Static", "velvet-static", 176, "velvet-static"},
+		{"static-bloom", "Static Bloom", "The Velvet Hours", "the-velvet-hours", "Velvet Static", "velvet-static", 233, "velvet-static"},
+		{"glass-garden", "Glass Garden", "Fern & Folly", "fern-folly", "Glasshouse", "glasshouse", 208, "glasshouse"},
+		{"radio-sunset", "Radio Sunset", "Coastline", "coastline", "Afterglow FM", "afterglow-fm", 239, "afterglow-fm"},
+		{"northern-lines", "Northern Lines", "Mara Holt", "mara-holt", "Northbound", "northbound", 284, "northbound"},
+		{"golden-hour-drive", "Golden Hour Drive", "Saffron", "saffron", "Saffron Hours", "saffron-hours", 197, "saffron-hours"},
+		{"3-am-thoughts", "3 AM Thoughts", "Nightjar", "nightjar", "Small Hours", "small-hours", 221, "small-hours"},
+		{"copperhead", "Copperhead", "Rust Belt Radio", "rust-belt-radio", "Copper Lines", "", 186, "copper-lines"},
+		{"rewind", "Rewind", "Kasette", "kasette", "Blue Cassette", "blue-cassette", 204, "blue-cassette"},
+		{"ember", "Ember", "Ash Wilder", "ash-wilder", "Ember & Ash", "", 252, "ember-ash"},
+		{"pale-blue-hour", "Pale Blue Hour", "Mara Holt", "mara-holt", "Northbound", "northbound", 236, "northbound"},
+		{"tape-hiss-lullaby", "Tape Hiss Lullaby", "Kasette", "kasette", "Blue Cassette", "blue-cassette", 189, "blue-cassette"},
 	}
 }
 
 func placeholderAlbums() []Album {
 	return []Album{
-		{"neon-tide", "Neon Tide", "Lumen Drive", 2025, ReleaseAlbum, "neon-tide"},
-		{"paper-moons", "Paper Moons", "Ivy Calder", 2024, ReleaseAlbum, "paper-moons"},
-		{"low-orbit", "Low Orbit", "Orbit Kids", 2025, ReleaseEP, "low-orbit"},
-		{"velvet-static", "Velvet Static", "The Velvet Hours", 2023, ReleaseAlbum, "velvet-static"},
-		{"glasshouse", "Glasshouse", "Fern & Folly", 2025, ReleaseSingle, "glasshouse"},
-		{"afterglow-fm", "Afterglow FM", "Coastline", 2024, ReleaseAlbum, "afterglow-fm"},
-		{"northbound", "Northbound", "Mara Holt", 2022, ReleaseAlbum, "northbound"},
-		{"saffron-hours", "Saffron Hours", "Saffron", 2025, ReleaseEP, "saffron-hours"},
-		{"small-hours", "Small Hours", "Nightjar", 2024, ReleaseAlbum, "small-hours"},
-		{"blue-cassette", "Blue Cassette", "Kasette", 2023, ReleaseAlbum, "blue-cassette"},
+		{"neon-tide", "Neon Tide", "Lumen Drive", "lumen-drive", 2025, ReleaseAlbum, "neon-tide"},
+		{"paper-moons", "Paper Moons", "Ivy Calder", "ivy-calder", 2024, ReleaseAlbum, "paper-moons"},
+		{"low-orbit", "Low Orbit", "Orbit Kids", "orbit-kids", 2025, ReleaseEP, "low-orbit"},
+		{"velvet-static", "Velvet Static", "The Velvet Hours", "the-velvet-hours", 2023, ReleaseAlbum, "velvet-static"},
+		{"glasshouse", "Glasshouse", "Fern & Folly", "fern-folly", 2025, ReleaseSingle, "glasshouse"},
+		{"afterglow-fm", "Afterglow FM", "Coastline", "coastline", 2024, ReleaseAlbum, "afterglow-fm"},
+		{"northbound", "Northbound", "Mara Holt", "mara-holt", 2022, ReleaseAlbum, "northbound"},
+		{"saffron-hours", "Saffron Hours", "Saffron", "saffron", 2025, ReleaseEP, "saffron-hours"},
+		{"small-hours", "Small Hours", "Nightjar", "nightjar", 2024, ReleaseAlbum, "small-hours"},
+		{"blue-cassette", "Blue Cassette", "Kasette", "kasette", 2023, ReleaseAlbum, "blue-cassette"},
 	}
 }
 

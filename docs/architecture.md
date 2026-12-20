@@ -20,7 +20,8 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 
 - `catalog`: music types by stable string ID; `Source` (plus `Accounts`, for signing in), the UI-side `Catalog` cache (UI thread only, `Gen()`), the placeholder; `catalogtest`: a `Source` tests answer by hand.
 - `innertube`: InnerTube transport; knows nothing about music.
-- `ytmusic`: `catalog.Source` over InnerTube, after ytmusicapi. Song = videoId, Album = `MPREb_…`, Playlist = playlistId without `VL`. A song's lyrics are its `next` page's Lyrics tab (`MPLYt_…`), browsed signed out as the Android app (`ANDROID_MUSIC`), which alone gets them timed and is refused the web sign-in. Responses decode into the structs of `response.go`. Tests are offline against `testdata/`.
+- `ytmusic`: `catalog.Source` over InnerTube, after ytmusicapi. Song = videoId, Album = `MPREb_…`, Playlist = playlistId without `VL`, Artist = channel ID (`UC…`), its page's carousels told apart by their English titles. Responses decode into the structs of `response.go`. Tests are offline against `testdata/`.
+- A song's lyrics are its `next` page's Lyrics tab (`MPLYt_…`), browsed signed out as the Android app (`ANDROID_MUSIC`), which alone gets them timed and is refused the web sign-in.
 - `auth`: a signed-in session's credentials (its cookies, `visitorData` and the account its `DATASYNC_ID` names), which sign InnerTube calls, and their store (Keychain on macOS).
 - `stream`: resolves a song's Opus stream and its loudness; `webm`: an audio track's frames out of WebM.
 - `audio`: the engine (fetches, decodes Opus in Go, plays through MyGo's `audio`; Now Playing on macOS, MPRIS on Linux, SystemMediaTransportControls on Windows) and `Fake`.
@@ -46,7 +47,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `session`: the account as pages read it (fetch states, the catalog, notices): who is signed in, from ytmd's `account` events, and the library and likes, which it fetches through ytmd and keeps.
 - `session` asks ytmd's account through `remote.Account`; every like goes through `SetLiked`, shown at once and undone on failure.
 - `accountcache`: the library and likes on disk, which a front-end's session shows at start while fetching them.
-- `loader`: page fetches (album, playlist, feeds, search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept.
+- `loader`: page fetches (album, playlist, artist, feeds, search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept.
 - `fetchstate`: `Resource` and `Fetch` state; the `Registry` pages read (`a.fetches`).
 - `job`: one piece of off-thread work whose `done` runs on the UI thread, dropped when stale.
 - `notice`: messages for the user, made by ytmd, the session, playback, the settings and the front-ends' controls, as codes and arguments; `noticetext`: their words, which `tell` shows (`Render`).

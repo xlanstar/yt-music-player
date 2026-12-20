@@ -41,12 +41,15 @@ type Library struct {
 
 // Results are search results, in the source's order.
 type Results struct {
-	Songs  []Song
-	Albums []Album
+	Songs   []Song
+	Albums  []Album
+	Artists []Artist
 }
 
 // IsEmpty reports whether the search found nothing.
-func (r Results) IsEmpty() bool { return len(r.Songs) == 0 && len(r.Albums) == 0 }
+func (r Results) IsEmpty() bool {
+	return len(r.Songs) == 0 && len(r.Albums) == 0 && len(r.Artists) == 0
+}
 
 // Source is where music comes from: YouTube Music or the placeholder.
 // Methods may be slow and are called off the UI thread, so they must be
@@ -58,6 +61,8 @@ type Source interface {
 	// Playlist returns a playlist with its songs in order; the playlist's
 	// Songs holds their IDs.
 	Playlist(ctx context.Context, id string) (Playlist, []Song, error)
+	// Artist returns an artist's page, by the artist's channel.
+	Artist(ctx context.Context, id string) (ArtistPage, error)
 
 	Home(ctx context.Context) (Home, error)
 	Explore(ctx context.Context) (Explore, error)

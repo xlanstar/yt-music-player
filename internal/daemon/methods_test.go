@@ -125,6 +125,11 @@ var methodSteps = []methodStep{
 		reply: func(r api.Reply) bool { return r.Lyrics != nil },
 	},
 	{
+		call:  api.Call{Method: api.MethodArtist, Ref: &api.RefArgs{ID: "UC0"}},
+		serve: answer("artist", "UC0", catalogtest.Reply{}),
+		reply: func(r api.Reply) bool { return r.Artist != nil },
+	},
+	{
 		call:  api.Call{Method: api.MethodLike, Like: &api.LikeArgs{ID: "s0", Liked: true}},
 		serve: answer("like", "+s0", catalogtest.Reply{}),
 		reply: noError,

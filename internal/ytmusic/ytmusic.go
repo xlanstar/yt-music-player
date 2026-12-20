@@ -19,8 +19,9 @@ import (
 
 // Search filters, as ytmusicapi's get_search_params builds them.
 const (
-	paramsSongs  = "EgWKAQIIAWoMEA4QChADEAQQCRAF"
-	paramsAlbums = "EgWKAQIYAWoMEA4QChADEAQQCRAF"
+	paramsSongs   = "EgWKAQIIAWoMEA4QChADEAQQCRAF"
+	paramsAlbums  = "EgWKAQIYAWoMEA4QChADEAQQCRAF"
+	paramsArtists = "EgWKAQIgAWoMEA4QChADEAQQCRAF"
 )
 
 // maxPlaylistSongs caps a playlist fetch: past it, the requests (100
@@ -140,7 +141,8 @@ func alert(resp *response) string {
 	return ""
 }
 
-// Search finds songs and albums, with one filtered search for each.
+// Search finds songs, albums and artists, with one filtered search for
+// each, all at once.
 func (c *Client) Search(ctx context.Context, query string) (catalog.Results, error) {
 	var results catalog.Results
 	query = strings.TrimSpace(query)
@@ -148,7 +150,7 @@ func (c *Client) Search(ctx context.Context, query string) (catalog.Results, err
 		return results, nil
 	}
 	var wg sync.WaitGroup
-	var songErr, albumErr error
+	var songErr, albumErr, artistErr error
 	wg.Go(func() {
 		var resp *response
 		resp, songErr = c.search(ctx, query, paramsSongs)
@@ -159,8 +161,13 @@ func (c *Client) Search(ctx context.Context, query string) (catalog.Results, err
 		resp, albumErr = c.search(ctx, query, paramsAlbums)
 		results.Albums = parseRows(searchRows(resp), parseAlbumRow)
 	})
+	wg.Go(func() {
+		var resp *response
+		resp, artistErr = c.search(ctx, query, paramsArtists)
+		results.Artists = parseRows(searchRows(resp), parseArtist)
+	})
 	wg.Wait()
-	if err := errors.Join(songErr, albumErr); err != nil {
+	if err := errors.Join(songErr, albumErr, artistErr); err != nil {
 		return catalog.Results{}, err
 	}
 	return results, nil
@@ -233,11 +240,11 @@ func albumPage(id string, resp *response) (catalog.Album, []catalog.Song, bool) 
 		return catalog.Album{}, nil, false
 	}
 	album := catalog.Album{ID: id, Title: h.Title.Runs.String(), Art: h.art()}
-	album.Kind, album.Artist, album.Year = subtitle(h.Subtitle.Runs)
+	subtitle(&album, h.Subtitle.Runs)
 	var strapline meta
 	strapline.read(h.StraplineTextOne.Runs, true)
 	if a := strapline.artist(); a != "" {
-		album.Artist = a
+		album.Artist, album.ArtistID = a, strapline.artistID
 	}
 
 	var tracks []catalog.Song
@@ -252,7 +259,7 @@ func albumPage(id string, resp *response) (catalog.Album, []catalog.Song, bool) 
 			}
 			// Tracks by the album's artist leave theirs blank.
 			if s.Artist == "" {
-				s.Artist = album.Artist
+				s.Artist, s.ArtistID = album.Artist, album.ArtistID
 			}
 			s.Album, s.AlbumID = album.Title, album.ID
 			if s.Art == "" {
@@ -290,6 +297,79 @@ func sectionList(resp *response) *sectionListRenderer {
 		return nil
 	}
 	return resp.Contents.SingleColumn.first()
+}
+
+// Artist returns an artist's page, by the artist's channel (UC…), after
+// ytmusicapi's get_artist: the top songs and the releases, not the videos.
+func (c *Client) Artist(ctx context.Context, id string) (catalog.ArtistPage, error) {
+	if !strings.HasPrefix(id, "UC") {
+		err := fmt.Errorf("ytmusic: artist %q: %w (not a channel id)", id, catalog.ErrNotFound)
+		return catalog.ArtistPage{}, err
+	}
+	resp, err := browse(ctx, c.call, "artist", id, map[string]any{"browseId": id})
+	if err != nil {
+		return catalog.ArtistPage{}, err
+	}
+	page, ok := artistPage(id, resp)
+	if !ok {
+		return catalog.ArtistPage{}, fmt.Errorf("ytmusic: artist %q: %w (no header)", id, catalog.ErrNotFound)
+	}
+	return page, nil
+}
+
+// The titles of an artist page's carousels, which, as ytmusicapi does, tell
+// them apart: in English, as the client asks for.
+const (
+	albumsTitle  = "Albums"
+	singlesTitle = "Singles & EPs"
+	relatedTitle = "Fans might also like"
+)
+
+func artistPage(id string, resp *response) (catalog.ArtistPage, bool) {
+	h := resp.Header.Immersive
+	if h == nil || len(h.Title.Runs) == 0 {
+		return catalog.ArtistPage{}, false
+	}
+	artist := catalog.Artist{Name: h.Title.Runs.String(), Art: h.art(), ID: id}
+	page := catalog.ArtistPage{
+		Artist:      artist,
+		Subscribers: h.SubscriptionButton.Renderer.SubscriberCountText.Runs.String(),
+	}
+	for _, sec := range sectionList(resp).sections() {
+		if sec.Shelf != nil && page.Songs == nil {
+			page.Songs = parseRows(sec.Shelf.Contents, parseSong)
+			continue
+		}
+		if sec.Carousel == nil {
+			continue
+		}
+		switch sec.Carousel.Header.Basic.Title.Runs.String() {
+		case albumsTitle:
+			page.Albums = releases(sec.Carousel.Contents, artist)
+		case singlesTitle:
+			page.Singles = releases(sec.Carousel.Contents, artist)
+		case relatedTitle:
+			page.Related = parseRows(sec.Carousel.Contents, parseArtist)
+		}
+	}
+	return page, true
+}
+
+// releases are the albums among an artist page's cards, which leave the
+// artist out.
+func releases(cards []item, artist catalog.Artist) []catalog.Album {
+	albums := slices.Grow([]catalog.Album(nil), len(cards))
+	for _, v := range cards {
+		it, ok := parseItem(v)
+		if !ok || it.Kind != catalog.ItemAlbum {
+			continue
+		}
+		if it.Album.Artist == "" {
+			it.Album.Artist, it.Album.ArtistID = artist.Name, artist.ID
+		}
+		albums = append(albums, it.Album)
+	}
+	return albums
 }
 
 // Playlist returns a playlist, by its ID without "VL", and up to

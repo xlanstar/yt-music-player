@@ -48,11 +48,11 @@ func TestLibrary(t *testing.T) {
 	wantAlbums := []catalog.Album{
 		{
 			ID: "MPREb_fakealbum0001", Title: "Pretend Album", Artist: "The Fictional Band",
-			Year: 2019, Kind: catalog.ReleaseAlbum,
+			ArtistID: "UCfakeartist0001", Year: 2019, Kind: catalog.ReleaseAlbum,
 		},
 		{
 			ID: "MPREb_fakealbum0002", Title: "Imaginary EP", Artist: "Example Singer",
-			Year: 2023, Kind: catalog.ReleaseEP,
+			ArtistID: "UCfakeartist0002", Year: 2023, Kind: catalog.ReleaseEP,
 		},
 	}
 	if len(lib.Albums) != 2 || withoutAlbumArt(lib.Albums[0]) != wantAlbums[0] ||
@@ -87,7 +87,7 @@ func TestLibrary(t *testing.T) {
 		t.Errorf("songs = %v", ids)
 	}
 	wantSong := catalog.Song{
-		ID: "fakevideo01", Title: "Imaginary Song", Artist: "The Fictional Band",
+		ID: "fakevideo01", Title: "Imaginary Song", Artist: "The Fictional Band", ArtistID: "UCfakeartist0001",
 		Album: "Pretend Album", AlbumID: "MPREb_fakealbum0001", Seconds: 205,
 	}
 	if len(lib.Songs) > 0 && withoutArt(lib.Songs[0]) != wantSong {

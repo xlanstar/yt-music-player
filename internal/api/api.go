@@ -61,7 +61,7 @@ type Call struct {
 	Seek   *SeekArgs   // Seek
 	Volume *VolumeArgs // SetVolume
 	Query  *QueryArgs  // Search
-	Ref    *RefArgs    // Album, Playlist, Lyrics
+	Ref    *RefArgs    // Album, Playlist, Lyrics, Artist
 	Like   *LikeArgs   // Like
 	SignIn *SignInArgs // SignIn
 	Hand   *HandoffArgs
@@ -81,6 +81,7 @@ type Reply struct {
 	Library  *catalog.Library
 	Status   *Status
 	Lyrics   *catalog.Lyrics
+	Artist   *catalog.ArtistPage
 }
 
 // Event is what changed in the daemon, sent to subscribed connections:
@@ -136,7 +137,8 @@ type VolumeArgs struct{ Volume float64 }
 // QueryArgs are a search.
 type QueryArgs struct{ Query string }
 
-// RefArgs name an album, a playlist or, for Lyrics, a song by its ID.
+// RefArgs name an album, a playlist, an artist or, for Lyrics, a song by
+// its ID.
 type RefArgs struct{ ID string }
 
 // LikeArgs like or unlike a song.

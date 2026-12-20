@@ -32,13 +32,15 @@ func roundTrip(t *testing.T, f *Frame) Frame {
 func testSong(i int) catalog.Song {
 	n := strconv.Itoa(i)
 	return catalog.Song{
-		ID: "song" + n, Title: "Title " + n, Artist: "Artist " + n,
+		ID: "song" + n, Title: "Title " + n, Artist: "Artist " + n, ArtistID: "UC" + n,
 		Album: "Album " + n, AlbumID: "MPREb_" + n, Seconds: 180 + i, Art: catalog.Art("art" + n),
 	}
 }
 
 func testAlbum() catalog.Album {
-	return catalog.Album{ID: "MPREb_a", Title: "Album", Artist: "Artist", Year: 2024, Kind: catalog.ReleaseEP, Art: "art-a"}
+	return catalog.Album{
+		ID: "MPREb_a", Title: "Album", Artist: "Artist", ArtistID: "UC1", Year: 2024, Kind: catalog.ReleaseEP, Art: "art-a",
+	}
 }
 
 func testPlaylist() catalog.Playlist {
@@ -92,8 +94,10 @@ func fullFrame() *Frame {
 			Hand:   &HandoffArgs{Wait: 5 * time.Second},
 		},
 		Reply: &Reply{
-			Err:      &Error{Code: CodeInvalidCredentials, Detail: "why"},
-			Results:  &catalog.Results{Songs: songs, Albums: []catalog.Album{testAlbum()}},
+			Err: &Error{Code: CodeInvalidCredentials, Detail: "why"},
+			Results: &catalog.Results{
+				Songs: songs, Albums: []catalog.Album{testAlbum()}, Artists: []catalog.Artist{testArtist()},
+			},
 			Album:    &AlbumReply{Album: testAlbum(), Songs: songs},
 			Playlist: &PlaylistReply{Playlist: testPlaylist(), Songs: songs},
 			Home: &catalog.Home{Shelves: []catalog.Shelf{{
@@ -117,6 +121,10 @@ func fullFrame() *Frame {
 			Lyrics: &catalog.Lyrics{
 				Lines:  []catalog.LyricLine{{Text: "Words", Start: 4.5, End: 7.25}},
 				Source: "Source: LyricFind", IsTimed: true,
+			},
+			Artist: &catalog.ArtistPage{
+				Artist: testArtist(), Subscribers: "7.24M", Songs: songs, Albums: []catalog.Album{testAlbum()},
+				Singles: []catalog.Album{testAlbum()}, Related: []catalog.Artist{testArtist()},
 			},
 		},
 		Ahead: &Ahead{
@@ -325,6 +333,7 @@ func TestCallValidate(t *testing.T) {
 		{"handoff", Call{Method: MethodHandoff, Hand: &HandoffArgs{Wait: time.Second}}, true},
 		{"refresh", Call{Method: MethodRefresh}, true},
 		{"lyrics", Call{Method: MethodLyrics, Ref: &RefArgs{ID: "song1"}}, true},
+		{"artist", Call{Method: MethodArtist, Ref: &RefArgs{ID: "UC1"}}, true},
 		{"zero method", Call{}, false},
 		{"unknown method", Call{Method: numMethods}, false},
 		{"missing args", Call{Method: MethodSeek}, false},

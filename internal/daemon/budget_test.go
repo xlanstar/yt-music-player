@@ -78,13 +78,13 @@ func TestBudgetLiveQueue(t *testing.T) {
 		other bool
 		limit int
 	}{
-		// 1683 to 1687 KB today, the songs' strings shared
-		// (catalog.ShareStrings), the queue's IDs theirs; unshared, 2153.
+		// 1794 KB today, the songs' strings shared (catalog.ShareStrings),
+		// the queue's IDs theirs; unshared, 2153 before artist IDs.
 		{"replayed", 5000, false, 1940},
-		// 1604 to 1609 KB today: the catalog's songs and index sized for the
-		// second list, not both.
+		// 1721 KB today: the catalog's songs and index sized for the second
+		// list, not both.
 		{"replaced", 5000, true, 1860},
-		// An album after a long list: 18 to 26 KB today, the long list's
+		// An album after a long list: 18 to 29 KB today, the long list's
 		// arrays gone.
 		{"shortened", 12, true, 30},
 	} {
@@ -145,8 +145,8 @@ func TestBudgetLiveRestored(t *testing.T) {
 	}
 	live := (with - budget.LiveHeap()) / 1024
 	t.Logf("%d KB live", live)
-	// 1605 to 1616 KB today, the songs' strings shared and the queue's
-	// IDs theirs; the IDs apart, 1694.
+	// 1728 KB today, the songs' strings shared and the queue's IDs
+	// theirs; the IDs apart, 1694 before artist IDs.
 	if live > 1860 {
 		t.Errorf("%d KB live, budget 1860", live)
 	}
@@ -179,11 +179,11 @@ func TestBudgetLiveConn(t *testing.T) {
 	leave()
 	live := (with - budget.LiveHeap()) / 1024
 	t.Logf("%d KB live", live)
-	// 127 KB today: 99 any idle connection's (TestBudgetLiveIdle), the
+	// 155 KB today: 99 any idle connection's (TestBudgetLiveIdle), the
 	// rest gob's buffer for an event of 313 songs gone ahead (carry: 5000
-	// in 16).
-	if live > 146 {
-		t.Errorf("%d KB live, budget 146", live)
+	// in 16); 127 before songs carried their artist's ID.
+	if live > 178 {
+		t.Errorf("%d KB live, budget 178", live)
 	}
 }
 
@@ -201,10 +201,11 @@ func TestBudgetLiveReply(t *testing.T) {
 	leave()
 	live := (with - budget.LiveHeap()) / 1024
 	t.Logf("%d KB live", live)
-	// 127 KB today, 28 of them gob's buffer for a part of 313 songs
-	// (api.Ahead: 5000 in 16); the reply whole, 1422.
-	if live > 146 {
-		t.Errorf("%d KB live, budget 146", live)
+	// 156 KB today, from 127 as gob's buffer for a part of 313 songs
+	// (api.Ahead: 5000 in 16) grew with their artists' IDs; the reply
+	// whole, 1422 before them.
+	if live > 179 {
+		t.Errorf("%d KB live, budget 179", live)
 	}
 }
 
@@ -225,7 +226,7 @@ func TestBudgetLiveCall(t *testing.T) {
 	leave()
 	live := (with - budget.LiveHeap()) / 1024
 	t.Logf("%d KB live", live)
-	// 116 to 118 KB today, gob's decoder most of it, holding the call and
+	// 121 to 123 KB today, gob's decoder most of it, holding the call and
 	// its 5000 IDs (60 KB); the call whole, 1214.
 	if live > 136 {
 		t.Errorf("%d KB live, budget 136", live)

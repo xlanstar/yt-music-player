@@ -32,7 +32,9 @@ func TestSetAndForget(t *testing.T) {
 }
 
 func TestKindString(t *testing.T) {
-	for k, want := range map[Kind]string{0: "none", Album: "album", Liked: "liked", 42: "kind(42)"} {
+	for k, want := range map[Kind]string{
+		0: "none", Album: "album", Liked: "liked", Artist: "artist", 42: "kind(42)",
+	} {
 		if got := k.String(); got != want {
 			t.Errorf("Kind(%d) is %q, want %q", k, got, want)
 		}

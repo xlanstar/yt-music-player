@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"reflect"
 	"slices"
 	"strconv"
 	"testing"
@@ -40,6 +41,12 @@ func TestPlaceholderReferencesResolve(t *testing.T) {
 		if _, ok := c.Album(s.AlbumID); s.AlbumID != "" && !ok {
 			t.Errorf("song %q is on unknown album %q", s.ID, s.AlbumID)
 		}
+		if al, ok := c.Album(s.AlbumID); ok && al.ArtistID != s.ArtistID {
+			t.Errorf("song %q is by %q, its album by %q", s.ID, s.ArtistID, al.ArtistID)
+		}
+		if s.ArtistID == "" {
+			t.Errorf("song %q has no artist ID", s.ID)
+		}
 	}
 	seen := map[string]bool{}
 	for _, id := range c.SongIDs() {
@@ -71,13 +78,45 @@ func TestAlbumArtists(t *testing.T) {
 		t.Fatalf("%d artists for %d albums", len(artists), len(c.Albums))
 	}
 	albums := []Album{
-		{ID: "a", Artist: "X", Art: "1"},
+		{ID: "a", Artist: "X", ArtistID: "UCx", Art: "1"},
 		{ID: "b", Artist: "Y", Art: "2"},
-		{ID: "c", Artist: "X", Art: "3"},
+		{ID: "c", Artist: "X", ArtistID: "UCx", Art: "3"},
 	}
-	want := []Artist{{Name: "X", Art: "1"}, {Name: "Y", Art: "2"}}
+	want := []Artist{{Name: "X", Art: "1", ID: "UCx"}, {Name: "Y", Art: "2"}}
 	if got := AlbumArtists(albums); !slices.Equal(got, want) {
 		t.Errorf("artists %v, want %v", got, want)
+	}
+}
+
+// An artist's page adds its songs and releases, for their pages and to
+// play, and is kept whole.
+func TestAddArtist(t *testing.T) {
+	c := New(nil, nil, nil)
+	gen := c.Gen()
+	page := ArtistPage{
+		Artist:      Artist{ID: "UCx", Name: "X"},
+		Subscribers: "1M",
+		Songs:       []Song{{ID: "s1", ArtistID: "UCx"}},
+		Albums:      []Album{{ID: "a1", ArtistID: "UCx"}},
+		Singles:     []Album{{ID: "a2", ArtistID: "UCx", Kind: ReleaseSingle}},
+		Related:     []Artist{{ID: "UCy", Name: "Y"}},
+	}
+	c.AddArtist(page)
+	if c.Gen() == gen {
+		t.Error("Gen stayed")
+	}
+	got, ok := c.Artist("UCx")
+	if !ok || !reflect.DeepEqual(got, page) {
+		t.Errorf("artist %+v, %v; want %+v", got, ok, page)
+	}
+	_, hasSong := c.Song("s1")
+	_, hasAlbum := c.Album("a1")
+	_, hasSingle := c.Album("a2")
+	if !hasSong || !hasAlbum || !hasSingle {
+		t.Errorf("catalog has song %v, album %v, single %v", hasSong, hasAlbum, hasSingle)
+	}
+	if _, ok := c.Artist("UCy"); ok {
+		t.Error("a related artist has a page")
 	}
 }
 
@@ -115,6 +154,23 @@ func TestAddMergesByID(t *testing.T) {
 	}
 	if want := []string{"fresh", renamed.ID}; !slices.Equal(ids, want) {
 		t.Errorf("album tracks = %v, want %v", ids, want)
+	}
+}
+
+// A song listed without its length, as by an artist's page, keeps the one
+// known; one with a length takes it.
+func TestAddKeepsKnownLength(t *testing.T) {
+	c := New([]Song{{ID: "s1", Title: "Old", Seconds: 201}, {ID: "s2", Seconds: 99}}, nil, nil)
+	added := []Song{{ID: "s1", Title: "New"}, {ID: "s2", Seconds: 120}}
+	c.AddArtist(ArtistPage{Artist: Artist{ID: "UCx"}, Songs: added})
+	if s, _ := c.Song("s1"); s.Title != "New" || s.Seconds != 201 {
+		t.Errorf("s1 = %+v, want the new title and the known length", s)
+	}
+	if s, _ := c.Song("s2"); s.Seconds != 120 {
+		t.Errorf("s2 = %+v, want the new length", s)
+	}
+	if added[0].Seconds != 0 {
+		t.Error("Add changed the caller's songs")
 	}
 }
 

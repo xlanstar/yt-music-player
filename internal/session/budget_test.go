@@ -67,9 +67,10 @@ func TestBudgetRetry(t *testing.T) {
 func TestBudgetCacheRead(t *testing.T) {
 	saved := lanCached()
 	next := fresh(21, lanSessions)
-	// 81 allocs and 2.5 MB today for 5000 liked, once a start, into an
-	// empty catalog and the Session's first map of the likes.
-	budget.Within(t, budget.Cost{Allocs: 94, Bytes: 2.87e6}, 20, func() { next().cacheRead(saved, nil) })
+	// 82 allocs and 3.28 MB today for 5000 liked, once a start, into an
+	// empty catalog and the Session's first map of the likes; 2.5 MB
+	// before songs held their artist's ID, which their slices grow by.
+	budget.Within(t, budget.Cost{Allocs: 94, Bytes: 3.77e6}, 20, func() { next().cacheRead(saved, nil) })
 }
 
 func TestBudgetSaveCache(t *testing.T) {
@@ -102,8 +103,9 @@ func TestBudgetLiveLikes(t *testing.T) {
 	}
 	live := (with - budget.LiveHeap()) / 1024
 	t.Logf("%d KB live", live)
-	// 1767 to 1772 KB today; 1850 without catalog.ShareIDs, 2317 without
-	// catalog.ShareStrings either.
+	// 1982 to 1988 KB today, 1768 before artist IDs; 1850 without
+	// catalog.ShareIDs, 2317 without catalog.ShareStrings either (both
+	// before artist IDs).
 	if live > 2040 {
 		t.Errorf("%d KB live, budget 2040", live)
 	}

@@ -586,7 +586,7 @@ func TestLikedPlaylist(t *testing.T) {
 		t.Fatalf("songs = %v", pl.Songs)
 	}
 	want := catalog.Song{
-		ID: "fakevideo02", Title: "Placeholder Anthem", Artist: "Example Singer",
+		ID: "fakevideo02", Title: "Placeholder Anthem", Artist: "Example Singer", ArtistID: "UCfakeartist0002",
 		Album: "Imaginary EP", AlbumID: "MPREb_fakealbum0002", Seconds: 241,
 		Art: "https://lh3.googleusercontent.com/fake-fakevideo02=w120-h120-l90-rj",
 	}

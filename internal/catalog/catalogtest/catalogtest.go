@@ -17,8 +17,8 @@ import (
 
 // Call is a request to a Source; it blocks until the test sends a Reply.
 type Call struct {
-	// Kind is "album", "playlist", "search", "home", "explore", "lyrics",
-	// "account", "library", "like", "signin" or "signout". ID is the ID,
+	// Kind is "album", "playlist", "artist", "search", "home", "explore",
+	// "lyrics", "account", "library", "like", "signin" or "signout". ID is the ID,
 	// the query, "+id" to like or "-id" to unlike, or the credentials.
 	Kind, ID string
 	Ctx      context.Context
@@ -29,6 +29,7 @@ type Call struct {
 type Reply struct {
 	Album    catalog.Album
 	Playlist catalog.Playlist
+	Artist   catalog.ArtistPage
 	Songs    []catalog.Song
 	Results  catalog.Results
 	Home     catalog.Home
@@ -95,6 +96,12 @@ func (s Source) Album(ctx context.Context, id string) (catalog.Album, []catalog.
 func (s Source) Playlist(ctx context.Context, id string) (catalog.Playlist, []catalog.Song, error) {
 	reply := s.ask(ctx, "playlist", id)
 	return reply.Playlist, reply.Songs, reply.Err
+}
+
+// Artist asks for "artist id".
+func (s Source) Artist(ctx context.Context, id string) (catalog.ArtistPage, error) {
+	reply := s.ask(ctx, "artist", id)
+	return reply.Artist, reply.Err
 }
 
 // Home asks for "home".
@@ -226,11 +233,13 @@ func Decoded(n int) []catalog.Song {
 	songs := make([]catalog.Song, n)
 	for i := range songs {
 		id := fmt.Sprintf("v%010d", i)
+		artist := i * 7919 % artists
 		song := catalog.Song{
-			ID:      id,
-			Title:   "Song title number " + strconv.Itoa(i) + " (Remastered)",
-			Artist:  "Artist " + strconv.Itoa(i*7919%artists),
-			Seconds: 221,
+			ID:       id,
+			Title:    "Song title number " + strconv.Itoa(i) + " (Remastered)",
+			Artist:   "Artist " + strconv.Itoa(artist),
+			ArtistID: fmt.Sprintf("UC%022d", artist),
+			Seconds:  221,
 		}
 		if i%10 < 7 {
 			// Primes spread an album's songs over the list.

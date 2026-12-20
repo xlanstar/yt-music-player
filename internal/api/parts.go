@@ -41,7 +41,8 @@ type lists struct {
 func (r *Reply) lists() lists {
 	switch {
 	case r.Results != nil:
-		return lists{songs: &r.Results.Songs, albums: &r.Results.Albums}
+		res := r.Results
+		return lists{songs: &res.Songs, albums: &res.Albums, artists: &res.Artists}
 	case r.Album != nil:
 		return lists{songs: &r.Album.Songs}
 	case r.Playlist != nil:

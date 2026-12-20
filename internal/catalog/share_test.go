@@ -14,7 +14,8 @@ func decodedTracks() []Song {
 	_, tracks := benchAlbum()
 	for i := range tracks {
 		s := &tracks[i]
-		s.Artist, s.Album, s.AlbumID = strings.Clone(s.Artist), strings.Clone(s.Album), strings.Clone(s.AlbumID)
+		s.Artist, s.ArtistID = strings.Clone(s.Artist), strings.Clone(s.ArtistID)
+		s.Album, s.AlbumID = strings.Clone(s.Album), strings.Clone(s.AlbumID)
 		s.Art = Art(strings.Clone(string(s.Art)))
 	}
 	return tracks
@@ -31,7 +32,11 @@ func TestShareStrings(t *testing.T) {
 	first := songs[0]
 	for _, s := range songs[2:] {
 		for _, pair := range [][2]string{
-			{first.Artist, s.Artist}, {first.Album, s.Album}, {first.AlbumID, s.AlbumID}, {string(first.Art), string(s.Art)},
+			{first.Artist, s.Artist},
+			{first.ArtistID, s.ArtistID},
+			{first.Album, s.Album},
+			{first.AlbumID, s.AlbumID},
+			{string(first.Art), string(s.Art)},
 		} {
 			if unsafe.StringData(pair[0]) != unsafe.StringData(pair[1]) {
 				t.Errorf("song %s: %q is a copy of its own", s.ID, pair[1])

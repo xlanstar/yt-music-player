@@ -18,9 +18,9 @@ type PlaceholderSource struct {
 	artists []Artist
 	lyrics  map[string]Lyrics
 	delay   time.Duration
-	// songText and albumText hold Search's lowercased fields by catalog
-	// index, so typing doesn't lowercase the catalog per keystroke.
-	songText, albumText [][]string
+	// songText, albumText and artistText hold Search's lowercased fields
+	// by index, so typing doesn't lowercase the catalog per keystroke.
+	songText, albumText, artistText [][]string
 
 	mu sync.Mutex
 	// likes holds liked song IDs, newest first; guarded by mu.
@@ -46,11 +46,15 @@ func newPlaceholderSource(cat *Catalog, delay time.Duration) *PlaceholderSource 
 		albumText: make([][]string, len(cat.Albums)),
 		likes:     PlaceholderLikes(),
 	}
+	s.artistText = make([][]string, len(s.artists))
 	for i, song := range cat.Songs {
 		s.songText[i] = lower(song.Title, song.Artist, song.Album)
 	}
 	for i, album := range cat.Albums {
 		s.albumText[i] = lower(album.Title, album.Artist)
+	}
+	for i, artist := range s.artists {
+		s.artistText[i] = lower(artist.Name)
 	}
 	return s
 }
@@ -63,9 +67,9 @@ func lower(fields ...string) []string {
 	return fields
 }
 
-// Search implements Source. It matches songs by title, artist or album
-// and albums by title or artist, in catalog order, ignoring case and
-// surrounding space. A blank query finds nothing.
+// Search implements Source. It matches songs by title, artist or album,
+// albums by title or artist and artists by name, in catalog order,
+// ignoring case and surrounding space. A blank query finds nothing.
 func (s *PlaceholderSource) Search(ctx context.Context, query string) (Results, error) {
 	if err := s.wait(ctx); err != nil {
 		return Results{}, err
@@ -87,6 +91,11 @@ func (s *PlaceholderSource) search(query string) Results {
 	for i, fields := range s.albumText {
 		if contains(fields, needle) {
 			results.Albums = append(results.Albums, s.cat.Albums[i])
+		}
+	}
+	for i, fields := range s.artistText {
+		if contains(fields, needle) {
+			results.Artists = append(results.Artists, s.artists[i])
 		}
 	}
 	return results
@@ -127,6 +136,48 @@ func (s *PlaceholderSource) Playlist(ctx context.Context, id string) (Playlist, 
 	// The caller keeps it; don't share songs other goroutines read.
 	playlist.Songs = slices.Clone(playlist.Songs)
 	return playlist, s.cat.SongsByID(playlist.Songs), nil
+}
+
+// relatedArtists is how many artists an artist page relates.
+const relatedArtists = 4
+
+// Artist implements Source: the artist's songs and releases, in catalog
+// order, and the first other artists as related. An artist without
+// albums takes the art of their first song.
+func (s *PlaceholderSource) Artist(ctx context.Context, id string) (ArtistPage, error) {
+	if err := s.wait(ctx); err != nil {
+		return ArtistPage{}, err
+	}
+	page := ArtistPage{Subscribers: placeholderSubscribers()[id]}
+	for _, song := range s.cat.Songs {
+		if song.ArtistID == id {
+			page.Songs = append(page.Songs, song)
+		}
+	}
+	for _, album := range s.cat.Albums {
+		switch {
+		case album.ArtistID != id:
+		case album.Kind == ReleaseAlbum:
+			page.Albums = append(page.Albums, album)
+		default:
+			page.Singles = append(page.Singles, album)
+		}
+	}
+	switch i := slices.IndexFunc(s.artists, func(a Artist) bool { return a.ID == id }); {
+	case i >= 0:
+		page.Artist = s.artists[i]
+	case len(page.Songs) > 0:
+		first := page.Songs[0]
+		page.Artist = Artist{Name: first.Artist, Art: first.Art, ID: id}
+	default:
+		return ArtistPage{}, fmt.Errorf("artist %q: %w", id, ErrNotFound)
+	}
+	for _, artist := range s.artists {
+		if artist.ID != id && len(page.Related) < relatedArtists {
+			page.Related = append(page.Related, artist)
+		}
+	}
+	return page, nil
 }
 
 func (s *PlaceholderSource) wait(ctx context.Context) error {

@@ -1,9 +1,9 @@
 package catalog
 
 // ShareStrings has songs, edited in place, hold one copy of each artist,
-// album and cover they repeat: decoded page by page or frame by frame, each
-// holds its own, which those kept long (ytmd's queue, a front-end's likes)
-// should share.
+// artist ID, album and cover they repeat: decoded page by page or frame by
+// frame, each holds its own, which those kept long (ytmd's queue, a
+// front-end's likes) should share.
 func ShareStrings(songs []Song) {
 	// One song repeats nothing of another.
 	if len(songs) < 2 {
@@ -12,7 +12,8 @@ func ShareStrings(songs []Song) {
 	shared := sharedStrings{size: len(songs)}
 	for i := range songs {
 		song := &songs[i]
-		song.Artist, song.Album, song.AlbumID = shared.of(song.Artist), shared.of(song.Album), shared.of(song.AlbumID)
+		song.Artist, song.ArtistID = shared.of(song.Artist), shared.of(song.ArtistID)
+		song.Album, song.AlbumID = shared.of(song.Album), shared.of(song.AlbumID)
 		song.Art = Art(shared.of(string(song.Art)))
 	}
 }

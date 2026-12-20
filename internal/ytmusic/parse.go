@@ -58,8 +58,10 @@ func release(s string) (catalog.Release, bool) {
 // page, so each run is recognized by its link or shape, not position.
 type meta struct {
 	artists, channels names
-	album, albumID    string
-	seconds, year     int
+	// artistID is the first linked artist's channel.
+	artistID       string
+	album, albumID string
+	seconds, year  int
 }
 
 // names are joined as they are read: most items have one, which then
@@ -118,6 +120,9 @@ func (m *meta) readLink(name string, ep *browseEndpoint) {
 		m.album, m.albumID = name, id
 	case isArtist:
 		m.artists.add(name)
+		if m.artistID == "" {
+			m.artistID = id
+		}
 	case page == "MUSIC_PAGE_TYPE_USER_CHANNEL":
 		m.channels.add(name)
 	}
@@ -196,13 +201,14 @@ func parseSong(row item) (catalog.Song, bool) {
 		m.seconds = seconds(fixed.Runs.String() + fixed.SimpleText)
 	}
 	return catalog.Song{
-		ID:      id,
-		Title:   title,
-		Artist:  m.artist(),
-		Album:   m.album,
-		AlbumID: m.albumID,
-		Seconds: m.seconds,
-		Art:     li.art(),
+		ID:       id,
+		Title:    title,
+		Artist:   m.artist(),
+		ArtistID: m.artistID,
+		Album:    m.album,
+		AlbumID:  m.albumID,
+		Seconds:  m.seconds,
+		Art:      li.art(),
 	}, true
 }
 
@@ -233,21 +239,27 @@ func parseAlbumRow(row item) (catalog.Album, bool) {
 		return catalog.Album{}, false
 	}
 	album := catalog.Album{ID: id, Title: li.column(0).String(), Art: li.art()}
-	album.Kind, album.Artist, album.Year = subtitle(li.column(1))
+	subtitle(&album, li.column(1))
 	return album, true
 }
 
-// subtitle reads "Album • Daft Punk • 2001"; a missing kind is an album,
-// which is what YouTube Music calls anything it does not label.
-func subtitle(rs runs) (catalog.Release, string, int) {
-	rel := catalog.ReleaseAlbum
+// parseArtist reads an artist row of search results or an artist's card.
+func parseArtist(v item) (catalog.Artist, bool) {
+	it, ok := parseItem(v)
+	return it.Artist, ok && it.Kind == catalog.ItemArtist
+}
+
+// subtitle reads "Album • Daft Punk • 2001" into album; a missing kind is
+// an album, which is what YouTube Music calls anything it does not label.
+func subtitle(album *catalog.Album, rs runs) {
+	album.Kind = catalog.ReleaseAlbum
 	if len(rs) > 0 {
 		if found, ok := release(rs[0].Text); ok {
-			rel = found
+			album.Kind = found
 			rs = rs[1:]
 		}
 	}
 	var m meta
 	m.read(rs, true)
-	return rel, m.artist(), m.year
+	album.Artist, album.ArtistID, album.Year = m.artist(), m.artistID, m.year
 }

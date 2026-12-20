@@ -57,6 +57,9 @@ func TestPlaceholderSourceSearch(t *testing.T) {
 	if want := []string{"low-orbit"}; !slices.Equal(albums, want) {
 		t.Errorf("albums %q, want %q", albums, want)
 	}
+	if len(results.Artists) != 1 || results.Artists[0].ID != "orbit-kids" {
+		t.Errorf("artists %+v, want Orbit Kids", results.Artists)
+	}
 	for _, query := range []string{"   ", "zzz"} {
 		if results, err := src.Search(t.Context(), query); err != nil || !results.IsEmpty() {
 			t.Errorf("%q found %+v, err %v", query, results, err)
@@ -130,8 +133,46 @@ func TestPlaceholderSourceExplore(t *testing.T) {
 	}
 }
 
+func TestPlaceholderSourceArtist(t *testing.T) {
+	src := NewPlaceholderSource(0)
+	page, err := src.Artist(t.Context(), "mara-holt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := page.Artist
+	if a.ID != "mara-holt" || a.Name != "Mara Holt" || a.Art != "northbound" || page.Subscribers == "" {
+		t.Errorf("artist %+v, %q subscribers", a, page.Subscribers)
+	}
+	var songs []string
+	for _, s := range page.Songs {
+		songs = append(songs, s.ID)
+	}
+	if want := []string{"northern-lines", "pale-blue-hour"}; !slices.Equal(songs, want) {
+		t.Errorf("songs %q, want %q", songs, want)
+	}
+	if len(page.Albums) != 1 || page.Albums[0].ID != "northbound" || len(page.Singles) != 0 {
+		t.Errorf("albums %+v, singles %+v", page.Albums, page.Singles)
+	}
+	isSelf := func(a Artist) bool { return a.ID == "mara-holt" }
+	if len(page.Related) != relatedArtists || slices.ContainsFunc(page.Related, isSelf) {
+		t.Errorf("related %+v", page.Related)
+	}
+	// An EP is among the singles; an artist of songs alone has a page too.
+	orbit, err := src.Artist(t.Context(), "orbit-kids")
+	if err != nil || len(orbit.Singles) != 1 || len(orbit.Albums) != 0 {
+		t.Errorf("Orbit Kids: %+v, %v", orbit, err)
+	}
+	ash, err := src.Artist(t.Context(), "ash-wilder")
+	if err != nil || ash.Artist.Name != "Ash Wilder" || len(ash.Songs) != 1 {
+		t.Errorf("Ash Wilder: %+v, %v", ash, err)
+	}
+}
+
 func TestPlaceholderSourceNotFound(t *testing.T) {
 	src := NewPlaceholderSource(0)
+	if _, err := src.Artist(t.Context(), "nope"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("artist err %v, want ErrNotFound", err)
+	}
 	if _, _, err := src.Album(t.Context(), "nope"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("album err %v, want ErrNotFound", err)
 	}

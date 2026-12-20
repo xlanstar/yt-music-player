@@ -9,6 +9,13 @@
   {
     "endpoint": "browse",
     "body": {
+      "browseId": "UCRr1xG_2WIDs18a6cIiCxeA"
+    },
+    "file": "artist.json"
+  },
+  {
+    "endpoint": "browse",
+    "body": {
       "browseId": "VLOLAK5uy_k7TCLTpyYJf-tuuxK3NgI7SoEEw_2nvAI"
     },
     "file": "chart_playlist.json"
@@ -118,6 +125,14 @@
       "query": "daft punk"
     },
     "file": "search_albums.json"
+  },
+  {
+    "endpoint": "search",
+    "body": {
+      "params": "EgWKAQIgAWoMEA4QChADEAQQCRAF",
+      "query": "daft punk"
+    },
+    "file": "search_artists.json"
   },
   {
     "endpoint": "search",

@@ -79,12 +79,15 @@ func TestHome(t *testing.T) {
 		t.Errorf("first mix = %+v, want Pop Certified with its artists", mix)
 	}
 	ep := withoutAlbumArt(home.Shelves[1].Items[6].Album)
-	if want := (catalog.Album{ID: "MPREb_ods9q7HQQGq", Title: "27", Artist: "YUQI", Kind: catalog.ReleaseEP}); ep != want {
+	if want := (catalog.Album{
+		ID: "MPREb_ods9q7HQQGq", Title: "27", Artist: "YUQI", ArtistID: "UCbcE5XhKgF5SwHDMXzg2j5A", Kind: catalog.ReleaseEP,
+	}); ep != want {
 		t.Errorf("seventh new release = %+v, want %+v", ep, want)
 	}
 	song := withoutArt(home.Shelves[4].Items[0].Song)
 	if want := (catalog.Song{
-		ID: "nyNm-dVBMoo", Title: "Ain't In LA", Artist: "ADÉLA", Album: "PRIMA", AlbumID: "MPREb_BtXfAQVI3yJ",
+		ID: "nyNm-dVBMoo", Title: "Ain't In LA", Artist: "ADÉLA", ArtistID: "UC0tecxozlRzTMrqvShI8QWg",
+		Album: "PRIMA", AlbumID: "MPREb_BtXfAQVI3yJ",
 	}); song != want {
 		t.Errorf("first quick pick = %+v, want %+v", song, want)
 	}
@@ -180,10 +183,11 @@ func TestExplore(t *testing.T) {
 			len(ex.NewReleases), len(ex.Trending), len(ex.Moods))
 	}
 	first := catalog.Album{
-		ID:     "MPREb_0A7WM2d0SJl",
-		Title:  "自由的你 - Free to Be You",
-		Artist: "G.E.M.",
-		Kind:   catalog.ReleaseSingle,
+		ID:       "MPREb_0A7WM2d0SJl",
+		Title:    "自由的你 - Free to Be You",
+		Artist:   "G.E.M.",
+		ArtistID: "UCBRh2Z_U1Lw9-YJ-XGZ8M2Q",
+		Kind:     catalog.ReleaseSingle,
 	}
 	if got := withoutAlbumArt(ex.NewReleases[0]); got != first {
 		t.Errorf("first new release = %+v, want %+v", got, first)
@@ -396,8 +400,8 @@ func TestParseShelf(t *testing.T) {
 	}
 	want := []catalog.Item{
 		{Kind: catalog.ItemSong, Song: catalog.Song{
-			ID: "FGBhQbmPwH8", Title: "One More Time", Artist: "Daft Punk", Album: "Discovery", AlbumID: "MPREb_d",
-			Art: "l",
+			ID: "FGBhQbmPwH8", Title: "One More Time", Artist: "Daft Punk", ArtistID: "UCx",
+			Album: "Discovery", AlbumID: "MPREb_d", Art: "l",
 		}},
 		{Kind: catalog.ItemArtist, Artist: catalog.Artist{ID: "UCRr1xG_2WIDs18a6cIiCxeA", Name: "Daft Punk"}},
 		{Kind: catalog.ItemPlaylist, Playlist: catalog.Playlist{

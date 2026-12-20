@@ -28,6 +28,12 @@ func (c *Client) Playlist(ctx context.Context, id string) (catalog.Playlist, []c
 	return playlist.Playlist, playlist.Songs, err
 }
 
+// Artist is catalog.Source's Artist, through the daemon.
+func (c *Client) Artist(ctx context.Context, id string) (catalog.ArtistPage, error) {
+	r, err := c.Call(ctx, api.Call{Method: api.MethodArtist, Ref: &api.RefArgs{ID: id}})
+	return resultOf(r, err, func(r *api.Reply) *catalog.ArtistPage { return r.Artist })
+}
+
 // Home is catalog.Source's Home, through the daemon.
 func (c *Client) Home(ctx context.Context) (catalog.Home, error) {
 	r, err := c.Call(ctx, api.Call{Method: api.MethodHome})

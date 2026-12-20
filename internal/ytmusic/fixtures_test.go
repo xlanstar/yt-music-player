@@ -16,6 +16,7 @@ import (
 const (
 	searchQuery       = "daft punk"
 	albumID           = "MPREb_7ltM34kr0mH"                  // Discovery
+	artistID          = "UCRr1xG_2WIDs18a6cIiCxeA"           // Daft Punk
 	playlistID        = "PLw_8I7j6_QFogcNFA-ZgwnDz7X8rvnVUN" // 151 tracks: one continuation
 	missingPlaylistID = "PLdoesnotexist0000000000000000000"
 	// chartPlaylistID is the first chart of charts.json, which the charts

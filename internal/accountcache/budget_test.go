@@ -13,9 +13,10 @@ func TestBudgetLoad(t *testing.T) {
 	if size > 1.9e6 {
 		t.Errorf("%d bytes, budget 1.9 MB", size)
 	}
-	// 34767 allocs, 4.02 MB today, mostly the decoded strings; reading the
-	// file whole first, 5.68 MB.
-	budget.Within(t, budget.Cost{Allocs: 40e3, Bytes: 4.62e6}, 5, func() { sinkSaved, _ = f.Load() })
+	// 40305 allocs, 5.67 MB today, mostly the decoded strings and the
+	// songs' slices growing; 34767 and 4.02 MB before songs held their
+	// artist's ID.
+	budget.Within(t, budget.Cost{Allocs: 46.4e3, Bytes: 6.52e6}, 5, func() { sinkSaved, _ = f.Load() })
 }
 
 func TestBudgetSave(t *testing.T) {

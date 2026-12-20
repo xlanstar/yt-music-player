@@ -79,10 +79,13 @@ func TestSourceReplies(t *testing.T) {
 		album := catalog.Album{ID: "MPREb_a", Title: "Album"}
 		songs := []catalog.Song{song("a"), song("b")}
 		lyrics := catalog.Lyrics{Lines: []catalog.LyricLine{{Text: "la", Start: 1.5, End: 3}}, Source: "Source: x", IsTimed: true}
+		artist := catalog.ArtistPage{Artist: catalog.Artist{ID: "UC1", Name: "Ada"}, Subscribers: "1M", Songs: songs}
 		d.answer = func(c *api.Call) *api.Reply {
 			switch c.Method {
 			case api.MethodAlbum:
 				return &api.Reply{Album: &api.AlbumReply{Album: album, Songs: songs}}
+			case api.MethodArtist:
+				return &api.Reply{Artist: &artist}
 			case api.MethodLyrics:
 				if c.Ref.ID != "a" {
 					return &api.Reply{Err: &api.Error{Code: api.CodeNotFound}}
@@ -104,6 +107,9 @@ func TestSourceReplies(t *testing.T) {
 
 		if al, got, err := f.client.Album(ctx, album.ID); err != nil || al.ID != album.ID || len(got) != 2 {
 			t.Errorf("Album = %+v, %d songs, %v", al, len(got), err)
+		}
+		if got, err := f.client.Artist(ctx, "UC1"); err != nil || !reflect.DeepEqual(got, artist) {
+			t.Errorf("Artist = %+v, %v", got, err)
 		}
 		if got, err := f.client.Lyrics(ctx, "a"); err != nil || !reflect.DeepEqual(got, lyrics) {
 			t.Errorf("Lyrics = %+v, %v", got, err)

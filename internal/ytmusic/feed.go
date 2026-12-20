@@ -123,13 +123,14 @@ func parseCard(c *card) (catalog.Item, bool) {
 		var m meta
 		m.read(skipLabel(c.Subtitle.Runs, typeLabels), true)
 		return catalog.Item{Kind: catalog.ItemSong, Song: catalog.Song{
-			ID:      id,
-			Title:   title,
-			Artist:  m.artist(),
-			Album:   m.album,
-			AlbumID: m.albumID,
-			Seconds: m.seconds,
-			Art:     c.art(),
+			ID:       id,
+			Title:    title,
+			Artist:   m.artist(),
+			ArtistID: m.artistID,
+			Album:    m.album,
+			AlbumID:  m.albumID,
+			Seconds:  m.seconds,
+			Art:      c.art(),
 		}}, true
 	}
 	if id := ep.WatchPlaylist.PlaylistID; isMix(id) && title != "" {
@@ -154,7 +155,7 @@ func browseItem(endpoint *browseEndpoint, title string, thumb catalog.Art, subti
 	switch {
 	case strings.HasPrefix(id, "MPRE"):
 		album := catalog.Album{ID: id, Title: title, Art: thumb}
-		album.Kind, album.Artist, album.Year = subtitle(subtitleRuns)
+		subtitle(&album, subtitleRuns)
 		return catalog.Item{Kind: catalog.ItemAlbum, Album: album}, true
 	case strings.HasPrefix(id, "VL") && (page == "" || page == "MUSIC_PAGE_TYPE_PLAYLIST"):
 		return catalog.Item{Kind: catalog.ItemPlaylist, Playlist: catalog.Playlist{
