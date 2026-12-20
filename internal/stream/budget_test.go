@@ -33,7 +33,7 @@ func okPlayer(t *testing.T) *playerResponse {
 func TestBudgetParsePlayer(t *testing.T) {
 	data := testdata(t, "player_ok.json")
 	var r bytes.Reader
-	// 19 allocs, 4.1 KB today; reading it all first made 28 and 15.4 KB.
+	// 19 allocs, 4.4 KB today; reading it all first made 28 and 15.4 KB.
 	budget.Within(t, budget.Cost{Allocs: 22, Bytes: 4.8e3}, 100, func() {
 		r.Reset(data)
 		sinkPlayer, sinkErr = parsePlayer(&r)

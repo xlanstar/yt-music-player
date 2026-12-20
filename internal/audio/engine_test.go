@@ -219,6 +219,50 @@ func TestEngineLoadsAndPlays(t *testing.T) {
 	})
 }
 
+func TestLoudnessGain(t *testing.T) {
+	for _, tt := range []struct{ db, want float64 }{
+		{0, 1},
+		{6.0206, 0.5},
+		{20, 0.1},
+		{-4, 1}, // quieter than the target: never turned up
+		{math.NaN(), 1},
+	} {
+		if got := loudnessGain(tt.db); math.Abs(got-tt.want) > 1e-4 {
+			t.Errorf("loudnessGain(%v) = %v, want %v", tt.db, got, tt.want)
+		}
+	}
+}
+
+// TestEngineFollowsLoudness scales the output's volume by each song's gain,
+// keeping the user's volume as set.
+func TestEngineFollowsLoudness(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		srv := serveTone(t)
+		x := newEngineFixture(t, srv.Client())
+		wantVolume := func(want float64) {
+			t.Helper()
+			if got := x.out().volume; math.Abs(got-want) > 1e-4 {
+				t.Errorf("output volume %v, want %v", got, want)
+			}
+		}
+		x.SetVolume(0.8)
+		x.Load(Media{URL: srv.URL, LoudnessDB: 20}, 0)
+		x.expect(t, StreamReady, 1)
+		wantVolume(0.08)
+		x.SetVolume(0.5)
+		wantVolume(0.05)
+		x.Load(Media{URL: srv.URL, LoudnessDB: -3}, 0)
+		x.expect(t, StreamReady, 2)
+		wantVolume(0.5)
+		x.Load(Media{URL: srv.URL, LoudnessDB: 6.0206}, 0)
+		x.expect(t, StreamReady, 3)
+		wantVolume(0.25)
+		if x.volume != 0.5 {
+			t.Errorf("engine volume %v, want the user's 0.5", x.volume)
+		}
+	})
+}
+
 func TestEngineEnds(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		srv := serveTone(t)

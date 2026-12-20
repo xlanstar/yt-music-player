@@ -30,6 +30,9 @@ func TestResolve(t *testing.T) {
 		t.Errorf("Bitrate, Size, Seconds = %d, %d, %v; want averageBitrate, contentLength, approxDurationMs",
 			s.Bitrate, s.Size, s.Seconds)
 	}
+	if s.LoudnessDB != -0.10000038 {
+		t.Errorf("LoudnessDB = %v, want the format's loudnessDb", s.LoudnessDB)
+	}
 	if !s.Expires.Equal(okExpires) {
 		t.Errorf("Expires = %v, want %v", s.Expires, okExpires)
 	}

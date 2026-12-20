@@ -2,6 +2,7 @@ package stream
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json/v2"
 	"fmt"
@@ -71,6 +72,11 @@ type playerResponse struct {
 			} `json:"playerErrorMessageRenderer"`
 		} `json:"errorScreen"`
 	} `json:"playabilityStatus"`
+	PlayerConfig struct {
+		AudioConfig struct {
+			LoudnessDB float64 `json:"loudnessDb"`
+		} `json:"audioConfig"`
+	} `json:"playerConfig"`
 	StreamingData struct {
 		ExpiresInSeconds string   `json:"expiresInSeconds"`
 		AdaptiveFormats  []format `json:"adaptiveFormats"`
@@ -113,6 +119,7 @@ type format struct {
 	Type             string `json:"type"`
 	// TargetDurationSec is only set on live segments.
 	TargetDurationSec float64 `json:"targetDurationSec"`
+	LoudnessDB        float64 `json:"loudnessDb"`
 	AudioTrack        *struct {
 		AudioIsDefault bool `json:"audioIsDefault"`
 	} `json:"audioTrack"`
@@ -241,6 +248,9 @@ func (pr *playerResponse) stream(c client, now time.Time) (Stream, error) {
 		Size:     atoi64(f.ContentLength),
 		Seconds:  float64(atoi64(f.ApproxDurationMs)) / 1000,
 		Expires:  expiry(f.URL, atoi64(pr.StreamingData.ExpiresInSeconds), now),
+		// VISIONOS gives it per format only (enablePerFormatLoudness); its
+		// audioConfig's perceptualLoudnessDb is absolute, not against the target.
+		LoudnessDB: cmp.Or(f.LoudnessDB, pr.PlayerConfig.AudioConfig.LoudnessDB),
 	}
 	if s.Bitrate == 0 {
 		s.Bitrate = f.Bitrate

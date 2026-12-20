@@ -298,7 +298,8 @@ func (pb *Playback) resolved(s stream.Stream, err error) {
 		Title: song.Title, Artist: song.Artist, Album: song.Album,
 		Seconds: float64(song.Seconds), ArtURL: artURL(song.Art),
 	})
-	pb.engine.Load(audio.Media{URL: s.URL, Seconds: s.Seconds, Header: s.Header}, p.Position())
+	media := audio.Media{URL: s.URL, Seconds: s.Seconds, Header: s.Header, LoudnessDB: s.LoudnessDB}
+	pb.engine.Load(media, p.Position())
 	pb.pos, pb.release.holds = p.Position(), true
 	if pb.isPlaying {
 		pb.engine.Play()

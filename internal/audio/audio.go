@@ -23,6 +23,9 @@ type Media struct {
 	Seconds float64
 	// Header is sent when fetching URL (e.g. User-Agent).
 	Header http.Header
+	// LoudnessDB is how much louder than YouTube's target the song is, 0
+	// when unknown (docs/architecture.md#music).
+	LoudnessDB float64
 }
 
 // Engine plays one stream at a time. Call its methods from one goroutine,
@@ -35,7 +38,8 @@ type Engine interface {
 	Play()
 	Pause()
 	Seek(sec float64)
-	// SetVolume sets the gain, 0 to 1.
+	// SetVolume sets the user's volume, 0 to 1, which the engine scales by
+	// the song's loudness.
 	SetVolume(v float64)
 	// SetInfo describes what plays to Now Playing.
 	SetInfo(Info)

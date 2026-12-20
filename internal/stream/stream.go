@@ -23,6 +23,9 @@ type Stream struct {
 	Bitrate  int     // bits per second
 	Size     int64   // bytes, 0 when unknown
 	Seconds  float64 // 0 when unknown
+	// LoudnessDB is how much louder than YouTube's target the song is, 0
+	// when unknown (docs/architecture.md#music).
+	LoudnessDB float64
 	// Expires is when URL stops working.
 	Expires time.Time
 	// Header is sent when fetching URL, e.g. the User-Agent of the client

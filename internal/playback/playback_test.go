@@ -25,11 +25,12 @@ type posts chan func()
 // instantResolver answers at once with a stream named after the song, or
 // with err.
 type instantResolver struct {
-	mu      sync.Mutex
-	asked   []string
-	err     error
-	expires time.Time
-	forgot  []string
+	mu         sync.Mutex
+	asked      []string
+	err        error
+	expires    time.Time
+	loudnessDB float64
+	forgot     []string
 }
 
 func (r *instantResolver) Resolve(_ context.Context, id string) (stream.Stream, error) {
@@ -39,7 +40,7 @@ func (r *instantResolver) Resolve(_ context.Context, id string) (stream.Stream, 
 	if r.err != nil {
 		return stream.Stream{}, r.err
 	}
-	return stream.Stream{URL: "https://audio/" + id, Expires: r.expires}, nil
+	return stream.Stream{URL: "https://audio/" + id, Expires: r.expires, LoudnessDB: r.loudnessDB}, nil
 }
 
 func (r *instantResolver) Forget(id string) {
@@ -179,6 +180,18 @@ func TestLoadsAndPlays(t *testing.T) {
 	// The song left is as long as the catalog says.
 	if got := x.pb.SongLength(song); got != float64(song.Seconds) {
 		t.Errorf("length of the song left %v, want the catalog's %d", got, song.Seconds)
+	}
+}
+
+// The engine turns the song down; the player's volume stays the user's.
+func TestPassesTheLoudnessOn(t *testing.T) {
+	x := newFixture(&instantResolver{loudnessDB: 5.71})
+	x.player.Resume()
+	x.pb.Follow()
+	x.run(t)
+	if x.f.Media.LoudnessDB != 5.71 || x.f.Volume != 0.7 || x.player.Volume() != 0.7 {
+		t.Errorf("loudness %v, engine volume %v, player volume %v; want 5.71, 0.7, 0.7",
+			x.f.Media.LoudnessDB, x.f.Volume, x.player.Volume())
 	}
 }
 

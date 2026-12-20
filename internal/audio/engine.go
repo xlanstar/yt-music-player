@@ -74,6 +74,7 @@ type place struct{ at, seconds float64 }
 type load struct {
 	n      uint64
 	media  Media
+	gain   float64     // scales the volume: loudnessGain(media.LoudnessDB)
 	src    *httpSource // set once opening starts
 	stream *opusStream // set with out
 	out    output      // nil until ready
@@ -112,7 +113,7 @@ func (e *engine) Load(media Media, at float64) {
 	e.dropLocked()
 	e.isReleased = false
 	e.loads++
-	l := &load{n: e.loads, media: media, startAt: max(at, 0)}
+	l := &load{n: e.loads, media: media, gain: loudnessGain(media.LoudnessDB), startAt: max(at, 0)}
 	e.cur = l
 	e.mu.Unlock()
 	e.controls.claim()
@@ -156,7 +157,7 @@ func (e *engine) open(l *load) {
 		return
 	}
 	l.stream, l.out, l.isReady = stream, out, true
-	out.setVolume(e.volume)
+	out.setVolume(e.volume * l.gain)
 	if l.startAt > 0 {
 		out.Seek(seconds(l.startAt))
 	}
@@ -166,6 +167,15 @@ func (e *engine) open(l *load) {
 	e.emitLocked(l, Event{Kind: StreamReady})
 	e.mu.Unlock()
 	e.publish()
+}
+
+// loudnessGain scales the volume for a song's loudness, turning it down only
+// (docs/architecture.md#music).
+func loudnessGain(db float64) float64 {
+	if !(db > 0) {
+		return 1
+	}
+	return math.Pow(10, -db/20)
 }
 
 // seconds saturates: converting a float out of int64's range gives what
@@ -266,7 +276,7 @@ func (e *engine) SetVolume(v float64) {
 	e.mu.Lock()
 	e.volume = min(max(v, 0), 1)
 	if l := e.cur; l != nil && l.out != nil {
-		l.out.setVolume(e.volume)
+		l.out.setVolume(e.volume * l.gain)
 	}
 	e.mu.Unlock()
 }

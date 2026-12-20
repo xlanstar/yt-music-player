@@ -62,6 +62,30 @@ func TestPickFormat(t *testing.T) {
 	}
 }
 
+func TestStreamLoudness(t *testing.T) {
+	const opusURL = "https://rr1---sn-fixture.googlevideo.com/videoplayback?expire=1&itag=251"
+	tests := []struct {
+		name           string
+		format, player float64
+		wantLoudnessDB float64
+	}{
+		{"the format's", 5.71, 3, 5.71},
+		{"else the player's", 0, 3, 3},
+		{"unknown", 0, 0, 0},
+	}
+	for _, tt := range tests {
+		var pr playerResponse
+		pr.StreamingData.AdaptiveFormats = []format{
+			{Itag: 251, URL: opusURL, MimeType: `audio/webm; codecs="opus"`, LoudnessDB: tt.format},
+		}
+		pr.PlayerConfig.AudioConfig.LoudnessDB = tt.player
+		s, err := pr.stream(visionOS, time.Unix(0, 0))
+		if err != nil || s.LoudnessDB != tt.wantLoudnessDB {
+			t.Errorf("%s: LoudnessDB = %v (err %v), want %v", tt.name, s.LoudnessDB, err, tt.wantLoudnessDB)
+		}
+	}
+}
+
 func TestExpiry(t *testing.T) {
 	now := time.Unix(1_000_000, 0)
 	tests := []struct {

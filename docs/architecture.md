@@ -22,8 +22,9 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `innertube`: InnerTube transport; knows nothing about music.
 - `ytmusic`: `catalog.Source` over InnerTube, after ytmusicapi. Song = videoId, Album = `MPREb_…`, Playlist = playlistId without `VL`. A song's lyrics are its `next` page's Lyrics tab (`MPLYt_…`), browsed signed out as the Android app (`ANDROID_MUSIC`), which alone gets them timed and is refused the web sign-in. Responses decode into the structs of `response.go`. Tests are offline against `testdata/`.
 - `auth`: a signed-in session's credentials (its cookies, `visitorData` and the account its `DATASYNC_ID` names), which sign InnerTube calls, and their store (Keychain on macOS).
-- `stream`: resolves a song's Opus stream; `webm`: an audio track's frames out of WebM.
+- `stream`: resolves a song's Opus stream and its loudness; `webm`: an audio track's frames out of WebM.
 - `audio`: the engine (fetches, decodes Opus in Go, plays through MyGo's `audio`; Now Playing on macOS, MPRIS on Linux) and `Fake`.
+- Loudness, always on: a song louder than YouTube's target (the format's `loudnessDb`, else `audioConfig`'s) plays at `10^(-loudnessDb/20)` of the user's volume, set as the output's, so no sample costs more; a quieter one is never turned up, which could clip, as on YouTube's web player. Unknown (yt-dlp's) plays as is. Front-ends show the user's volume.
 - `artwork`: thumbnail loader with memory and disk caches; `arturl`: cover URLs sized where the host allows, apart so ytmd sizes MPRIS's cover without image decoders.
 - `httpclient`: a process's HTTP client, tuned for YouTube's hosts, through the system's proxy (MyGo's `netproxy`).
 
