@@ -213,6 +213,97 @@
                     }
                    }
                   }
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Shuffle play"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "MUSIC_SHUFFLE"
+                      },
+                      "navigationEndpoint": {
+                       "watchPlaylistEndpoint": {
+                        "playlistId": "PLfakeplaylist0001",
+                        "params": "wAEB8gECKAE%3D"
+                       }
+                      }
+                     }
+                    },
+                    {
+                     "menuServiceItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play next"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "QUEUE_PLAY_NEXT"
+                      }
+                     }
+                    },
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Delete playlist"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "DELETE"
+                      },
+                      "navigationEndpoint": {
+                       "confirmDialogEndpoint": {
+                        "content": {
+                         "confirmDialogRenderer": {
+                          "title": {
+                           "runs": [
+                            {
+                             "text": "Delete playlist"
+                            }
+                           ]
+                          },
+                          "confirmButton": {
+                           "buttonRenderer": {
+                            "text": {
+                             "runs": [
+                              {
+                               "text": "Delete"
+                              }
+                             ]
+                            },
+                            "command": {
+                             "commandMetadata": {
+                              "webCommandMetadata": {
+                               "sendPost": true,
+                               "apiUrl": "/youtubei/v1/playlist/delete"
+                              }
+                             },
+                             "deletePlaylistEndpoint": {
+                              "playlistId": "PLfakeplaylist0001"
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ]
+                  }
                  }
                 }
                },
@@ -284,6 +375,50 @@
                      "pageType": "MUSIC_PAGE_TYPE_PLAYLIST"
                     }
                    }
+                  }
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Shuffle play"
+                        }
+                       ]
+                      },
+                      "icon": {
+                       "iconType": "MUSIC_SHUFFLE"
+                      }
+                     }
+                    },
+                    {
+                     "toggleMenuServiceItemRenderer": {
+                      "defaultText": {
+                       "runs": [
+                        {
+                         "text": "Remove from library"
+                        }
+                       ]
+                      },
+                      "defaultIcon": {
+                       "iconType": "LIBRARY_SAVED"
+                      },
+                      "toggledText": {
+                       "runs": [
+                        {
+                         "text": "Save to library"
+                        }
+                       ]
+                      },
+                      "toggledIcon": {
+                       "iconType": "LIBRARY_ADD"
+                      }
+                     }
+                    }
+                   ]
                   }
                  }
                 }

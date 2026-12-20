@@ -21,13 +21,15 @@ var ErrInternal = errors.New("api: ytmd failed")
 // receiver reads as CodeInternal.
 type ErrorCode uint16
 
-// The error codes, in the order Encode tries them.
+// The error codes, in the order Encode tries them, CodeInternal aside:
+// it is what none of them is.
 const (
 	_ ErrorCode = iota
 	CodeNotFound
 	CodeSignedOut
 	CodeInvalidCredentials
 	CodeInternal
+	CodeInPlaylist
 	numCodes
 )
 
@@ -37,6 +39,7 @@ var sentinels = [numCodes]error{
 	CodeSignedOut:          catalog.ErrSignedOut,
 	CodeInvalidCredentials: catalog.ErrInvalidCredentials,
 	CodeInternal:           ErrInternal,
+	CodeInPlaylist:         catalog.ErrInPlaylist,
 }
 
 // IsValid reports whether c is a code of this Proto.
@@ -60,8 +63,8 @@ func Encode(err error) *Error {
 	if err == nil {
 		return nil
 	}
-	for code := CodeNotFound; code < CodeInternal; code++ {
-		if errors.Is(err, sentinels[code]) {
+	for code := CodeNotFound; code < numCodes; code++ {
+		if code != CodeInternal && errors.Is(err, sentinels[code]) {
 			e := &Error{Code: code}
 			if code == CodeInvalidCredentials {
 				e.Detail = err.Error()

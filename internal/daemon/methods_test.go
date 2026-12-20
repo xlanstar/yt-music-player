@@ -135,6 +135,26 @@ var methodSteps = []methodStep{
 		reply: noError,
 	},
 	{
+		call: api.Call{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{
+			Name: "Mix", SongID: "s0", Privacy: catalog.PrivacyPrivate,
+		}},
+		serve: answer("create", "Mix/s0/1", catalogtest.Reply{Playlist: catalog.Playlist{ID: "PLnew", Name: "Mix"}}),
+		reply: func(r api.Reply) bool { return r.Playlist != nil && r.Playlist.Playlist.ID == "PLnew" },
+		event: func(ev api.Event) bool { return ev.Playlist != nil && ev.Playlist.Created },
+	},
+	{
+		call:  api.Call{Method: api.MethodAddToPlaylist, Entry: &api.EntryArgs{PlaylistID: "PLnew", SongID: "s1"}},
+		serve: answer("add", "PLnew/s1", catalogtest.Reply{EntryID: "e1"}),
+		event: func(ev api.Event) bool { return ev.Playlist != nil && ev.Playlist.EntryID == "e1" },
+	},
+	{
+		call: api.Call{Method: api.MethodRemoveFromPlaylist, Entry: &api.EntryArgs{
+			PlaylistID: "PLnew", SongID: "s1", EntryID: "e1",
+		}},
+		serve: answer("remove", "PLnew/s1/e1", catalogtest.Reply{}),
+		event: func(ev api.Event) bool { return ev.Playlist != nil && ev.Playlist.Removed },
+	},
+	{
 		call:  api.Call{Method: api.MethodRefresh},
 		serve: answer("account", "", catalogtest.Reply{Account: catalog.Account{Name: "Ada"}}),
 		event: func(ev api.Event) bool { return ev.Account != nil && ev.Account.Account.Name == "Ada" },

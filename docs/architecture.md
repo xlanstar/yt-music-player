@@ -21,6 +21,8 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `catalog`: music types by stable string ID; `Source` (plus `Accounts`, for signing in), the UI-side `Catalog` cache (UI thread only, `Gen()`), the placeholder; `catalogtest`: a `Source` tests answer by hand.
 - `innertube`: InnerTube transport; knows nothing about music.
 - `ytmusic`: `catalog.Source` over InnerTube, after ytmusicapi. Song = videoId, Album = `MPREb_…`, Playlist = playlistId without `VL`, Artist = channel ID (`UC…`), its page's carousels told apart by their English titles. Responses decode into the structs of `response.go`. Tests are offline against `testdata/`.
+- The account's own playlists are editable: a library card whose menu offers to delete it, a page whose header is `musicEditablePlaylistDetailHeaderRenderer` (Liked music aside, whose songs are liked instead).
+- Their songs carry their entries (`setVideoId`), which removing one needs. `playlist/create` and `browse/edit_playlist` (`ACTION_ADD_VIDEO` without duplicates, so an add not made is `catalog.ErrInPlaylist`; `ACTION_REMOVE_VIDEO`) edit them; a 403 there refuses the edit without signing out (`playlist_edit.go`).
 - A song's lyrics are its `next` page's Lyrics tab (`MPLYt_…`), browsed signed out as the Android app (`ANDROID_MUSIC`), which alone gets them timed and is refused the web sign-in.
 - `auth`: a signed-in session's credentials (its cookies, `visitorData` and the account its `DATASYNC_ID` names), which sign InnerTube calls, and their store (Keychain on macOS).
 - `stream`: resolves a song's Opus stream and its loudness; `webm`: an audio track's frames out of WebM.
@@ -34,7 +36,7 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 - `loop`: one goroutine's run queue, the daemon's `post`.
 - `daemon`: ytmd's service (player, playback, account, engine and `daemon.json` on the loop; serves `api` over `ipc`).
 - `player`: queue, shuffle, repeat, volume; `playback`: drives the engine from the player, on ytmd's loop.
-- `account`: ytmd's sign-in/out, fetching who is signed in, sending likes; reports changes as plain values and holds no UI state, so a process without a window can own it.
+- `account`: ytmd's sign-in/out, fetching who is signed in, sending likes and the playlists' edits; reports changes as plain values and holds no UI state, so a process without a window can own it.
 - `api`: the protocol between ytmd and its front-ends (frames, methods, events, error codes), types and pure functions only.
 - `ipc`: ytmd's paths, single-instance lock, listening, dialing and starting ytmd, and the frame stream whose sends never block.
 - `version`: ytmd's and ytm's version (`-ldflags -X`, else `dev`); `logfile`: ytmd's and ytm's size-bounded log files.
@@ -45,7 +47,8 @@ YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ─�
 
 - `remote`: a front-end's side of ytmd: `Client` (the pages' music for `loader`, the session's library and likes, controls, the mirror of playback), `Account` (what the session asks of ytmd's account, over the Client) and `Supervisor` (reconnects, versions, hand-off, the daemon's health).
 - `session`: the account as pages read it (fetch states, the catalog, notices): who is signed in, from ytmd's `account` events, and the library and likes, which it fetches through ytmd and keeps.
-- `session` asks ytmd's account through `remote.Account`; every like goes through `SetLiked`, shown at once and undone on failure.
+- `session` asks ytmd's account through `remote.Account`; every like goes through `SetLiked`, shown at once and undone on failure, as a song removed from a playlist (`RemoveFromPlaylist`). The playlists' edits that went through come as events, which keep the library and the playlists fetched as edited (`playlists.go`).
+- At a sign-in, `session` makes every playlist no one's and refetches the pages fetched: their entries were the old account's.
 - `accountcache`: the library and likes on disk, which a front-end's session shows at start while fetching them.
 - `loader`: page fetches (album, playlist, artist, feeds, search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept.
 - `fetchstate`: `Resource` and `Fetch` state; the `Registry` pages read (`a.fetches`).

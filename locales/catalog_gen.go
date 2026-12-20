@@ -2230,6 +2230,88 @@ func (msgs Messages) NoticeQueuedNextSongs(count int) string {
 	return Catalog.Format(msgs.locale, "noticeQueuedNextSongs", map[string]any{"count": count})
 }
 
+// NoticePlaylistAdded says "Added to “{playlist}”"
+// in the language the app shows.
+//
+// A song was added to one of the user's playlists, or a playlist made with
+// it.
+func NoticePlaylistAdded(playlist string) string {
+	return In(i18n.Locale()).NoticePlaylistAdded(playlist)
+}
+
+// NoticePlaylistAdded says "Added to “{playlist}”"
+// in the language of msgs.
+//
+// A song was added to one of the user's playlists, or a playlist made with
+// it.
+func (msgs Messages) NoticePlaylistAdded(playlist string) string {
+	return Catalog.Format(msgs.locale, "noticePlaylistAdded", map[string]any{"playlist": playlist})
+}
+
+// NoticePlaylistHasSong says "Already in “{playlist}”"
+// in the language the app shows.
+//
+// After Add to playlist: the playlist holds the song already, so nothing
+// was added.
+func NoticePlaylistHasSong(playlist string) string {
+	return In(i18n.Locale()).NoticePlaylistHasSong(playlist)
+}
+
+// NoticePlaylistHasSong says "Already in “{playlist}”"
+// in the language of msgs.
+//
+// After Add to playlist: the playlist holds the song already, so nothing
+// was added.
+func (msgs Messages) NoticePlaylistHasSong(playlist string) string {
+	return Catalog.Format(msgs.locale, "noticePlaylistHasSong", map[string]any{"playlist": playlist})
+}
+
+// NoticePlaylistAddFailed says "Couldn’t add the song to “{playlist}”"
+// in the language the app shows.
+func NoticePlaylistAddFailed(playlist string) string {
+	return In(i18n.Locale()).NoticePlaylistAddFailed(playlist)
+}
+
+// NoticePlaylistAddFailed says "Couldn’t add the song to “{playlist}”"
+// in the language of msgs.
+func (msgs Messages) NoticePlaylistAddFailed(playlist string) string {
+	return Catalog.Format(msgs.locale, "noticePlaylistAddFailed", map[string]any{"playlist": playlist})
+}
+
+// NoticePlaylistCreateFailed says "Couldn’t create “{playlist}”"
+// in the language the app shows.
+func NoticePlaylistCreateFailed(playlist string) string {
+	return In(i18n.Locale()).NoticePlaylistCreateFailed(playlist)
+}
+
+// NoticePlaylistCreateFailed says "Couldn’t create “{playlist}”"
+// in the language of msgs.
+func (msgs Messages) NoticePlaylistCreateFailed(playlist string) string {
+	return Catalog.Format(msgs.locale, "noticePlaylistCreateFailed", map[string]any{"playlist": playlist})
+}
+
+// NoticePlaylistRemoveFailed says "Couldn’t remove the song from “{playlist}”"
+// in the language the app shows.
+func NoticePlaylistRemoveFailed(playlist string) string {
+	return In(i18n.Locale()).NoticePlaylistRemoveFailed(playlist)
+}
+
+// NoticePlaylistRemoveFailed says "Couldn’t remove the song from “{playlist}”"
+// in the language of msgs.
+func (msgs Messages) NoticePlaylistRemoveFailed(playlist string) string {
+	return Catalog.Format(msgs.locale, "noticePlaylistRemoveFailed", map[string]any{"playlist": playlist})
+}
+
+// NoticeSignInForPlaylists says "Sign in to add songs to your playlists"
+// in the language the app shows.
+func NoticeSignInForPlaylists() string { return In(i18n.Locale()).NoticeSignInForPlaylists() }
+
+// NoticeSignInForPlaylists says "Sign in to add songs to your playlists"
+// in the language of msgs.
+func (msgs Messages) NoticeSignInForPlaylists() string {
+	return Catalog.Format(msgs.locale, "noticeSignInForPlaylists", nil)
+}
+
 // QuitAndStop says "Quit and Stop Playback"
 // in the language the app shows.
 //

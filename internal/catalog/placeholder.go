@@ -57,18 +57,14 @@ func placeholderLyrics() map[string]Lyrics {
 // YouTube Music.
 func placeholderMixes() []Playlist {
 	return []Playlist{
-		{"supermix", "My Supermix", "Lumen Drive, Ivy Calder, Orbit Kids and more", "velvet-static", []string{
-			"cold-coffee", "midnight-arcade", "paper-moons", "gravity-well", "radio-sunset", "northern-lines", "glass-garden",
-		}},
-		{"discover", "Discover Mix", "New music picked from what you play", "blue-cassette", []string{
-			"rewind", "copperhead", "tape-hiss-lullaby", "ember", "glass-garden", "pale-blue-hour",
-		}},
-		{"new-release", "New Release Mix", "Fresh drops from artists you follow", "saffron-hours", []string{
-			"golden-hour-drive", "glass-garden", "satellite-hearts", "weightless", "slow-burn-summer",
-		}},
-		{"replay", "Replay Mix", "The songs you can't stop playing", "neon-tide", []string{
-			"midnight-arcade", "3-am-thoughts", "radio-sunset", "gravity-well", "static-bloom",
-		}},
+		placeholderPlaylist("supermix", "My Supermix", "Lumen Drive, Ivy Calder, Orbit Kids and more", "velvet-static", false,
+			"cold-coffee", "midnight-arcade", "paper-moons", "gravity-well", "radio-sunset", "northern-lines", "glass-garden"),
+		placeholderPlaylist("discover", "Discover Mix", "New music picked from what you play", "blue-cassette", false,
+			"rewind", "copperhead", "tape-hiss-lullaby", "ember", "glass-garden", "pale-blue-hour"),
+		placeholderPlaylist("new-release", "New Release Mix", "Fresh drops from artists you follow", "saffron-hours", false,
+			"golden-hour-drive", "glass-garden", "satellite-hearts", "weightless", "slow-burn-summer"),
+		placeholderPlaylist("replay", "Replay Mix", "The songs you can't stop playing", "neon-tide", false,
+			"midnight-arcade", "3-am-thoughts", "radio-sunset", "gravity-well", "static-bloom"),
 	}
 }
 
@@ -150,26 +146,24 @@ func placeholderAlbums() []Album {
 
 func placeholderPlaylists() []Playlist {
 	return []Playlist{
-		{"late-night-drive", "Late Night Drive", "Lan", "neon-tide", []string{
-			"midnight-arcade", "radio-sunset", "golden-hour-drive", "rewind", "satellite-hearts", "3-am-thoughts", "pale-blue-hour",
-		}},
-		{"deep-focus", "Deep Focus", "Lan", "low-orbit", []string{
-			"gravity-well", "weightless", "northern-lines", "pale-blue-hour", "tape-hiss-lullaby", "glass-garden",
-		}},
-		{"sunday-slow", "Sunday Slow", "Lan", "glasshouse", []string{
-			"glass-garden", "paper-moons", "slow-burn-summer", "tape-hiss-lullaby", "cold-coffee",
-		}},
-		{"gym-rotation", "Gym Rotation", "Lan", "ember-ash", []string{
-			"ember", "copperhead", "static-bloom", "satellite-hearts", "midnight-arcade",
-		}},
-		{"rainy-window", "Rainy Window", "Lan", "small-hours", []string{
-			"3-am-thoughts", "cold-coffee", "northern-lines", "pale-blue-hour", "weightless",
-		}},
-		{"summer-24", "Summer '24", "Lan", "afterglow-fm", []string{
-			"radio-sunset", "golden-hour-drive", "slow-burn-summer", "paper-moons", "rewind",
-		}},
-		{"indie-discoveries", "Indie Discoveries", "YT Music", "copper-lines", []string{
-			"copperhead", "static-bloom", "gravity-well", "glass-garden", "ember", "paper-moons",
-		}},
+		placeholderPlaylist("late-night-drive", "Late Night Drive", "Lan", "neon-tide", true,
+			"midnight-arcade", "radio-sunset", "golden-hour-drive", "rewind", "satellite-hearts", "3-am-thoughts", "pale-blue-hour"),
+		placeholderPlaylist("deep-focus", "Deep Focus", "Lan", "low-orbit", true,
+			"gravity-well", "weightless", "northern-lines", "pale-blue-hour", "tape-hiss-lullaby", "glass-garden"),
+		placeholderPlaylist("sunday-slow", "Sunday Slow", "Lan", "glasshouse", true,
+			"glass-garden", "paper-moons", "slow-burn-summer", "tape-hiss-lullaby", "cold-coffee"),
+		placeholderPlaylist("gym-rotation", "Gym Rotation", "Lan", "ember-ash", true,
+			"ember", "copperhead", "static-bloom", "satellite-hearts", "midnight-arcade"),
+		placeholderPlaylist("rainy-window", "Rainy Window", "Lan", "small-hours", true,
+			"3-am-thoughts", "cold-coffee", "northern-lines", "pale-blue-hour", "weightless"),
+		placeholderPlaylist("summer-24", "Summer '24", "Lan", "afterglow-fm", true,
+			"radio-sunset", "golden-hour-drive", "slow-burn-summer", "paper-moons", "rewind"),
+		placeholderPlaylist("indie-discoveries", "Indie Discoveries", "YT Music", "copper-lines", false,
+			"copperhead", "static-bloom", "gravity-well", "glass-garden", "ember", "paper-moons"),
 	}
+}
+
+// placeholderPlaylist is a playlist of the placeholder's.
+func placeholderPlaylist(id, name, owner string, art Art, editable bool, songs ...string) Playlist {
+	return Playlist{ID: id, Name: name, Owner: owner, Art: art, Songs: songs, Editable: editable}
 }

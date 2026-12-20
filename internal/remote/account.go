@@ -31,6 +31,33 @@ func (a *Account) Like(id string, liked bool, song *catalog.Song, done func(erro
 		func(_ *api.Reply, err error) { done(err) })
 }
 
+// CreatePlaylist makes a playlist of the account's holding song songID;
+// done gets it, without songs.
+func (a *Account) CreatePlaylist(name string, privacy catalog.Privacy, songID string, done func(catalog.Playlist, error)) {
+	create := &api.CreatePlaylistArgs{Name: name, SongID: songID, Privacy: privacy}
+	a.c.Go(context.Background(), api.Call{Method: api.MethodCreatePlaylist, Create: create},
+		func(reply *api.Reply, err error) {
+			created, err := resultOf(reply, err, func(r *api.Reply) *api.PlaylistReply { return r.Playlist })
+			done(created.Playlist, err)
+		})
+}
+
+// AddToPlaylist adds song songID at the end of playlist playlistID; song
+// is what the caller knows of it, or nil.
+func (a *Account) AddToPlaylist(playlistID, songID string, song *catalog.Song, done func(error)) {
+	entry := &api.EntryArgs{PlaylistID: playlistID, SongID: songID, Song: song}
+	a.c.Go(context.Background(), api.Call{Method: api.MethodAddToPlaylist, Entry: entry},
+		func(_ *api.Reply, err error) { done(err) })
+}
+
+// RemoveFromPlaylist takes song songID's entry entryID out of playlist
+// playlistID.
+func (a *Account) RemoveFromPlaylist(playlistID, songID, entryID string, done func(error)) {
+	entry := &api.EntryArgs{PlaylistID: playlistID, SongID: songID, EntryID: entryID}
+	a.c.Go(context.Background(), api.Call{Method: api.MethodRemoveFromPlaylist, Entry: entry},
+		func(_ *api.Reply, err error) { done(err) })
+}
+
 // SignIn sends credentials as pasted, canceling the sign-in in flight;
 // the daemon drops a sign-in canceled or replaced.
 func (a *Account) SignIn(credentials string, done func(catalog.Account, error)) {

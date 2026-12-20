@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 	"yt-music-player/internal/api"
 	"yt-music-player/internal/catalog"
@@ -20,6 +21,9 @@ var (
 	errSignOutFollowed = errors.New("daemon: a sign-out followed")
 	errNoArguments     = fmt.Errorf("%w: no arguments", api.ErrInvalid)
 	errLikeSong        = fmt.Errorf("%w: a like describing another song", api.ErrInvalid)
+	errNoPlaylistName  = fmt.Errorf("%w: a playlist without a name, song or privacy", api.ErrInvalid)
+	errEntry           = fmt.Errorf("%w: a playlist's entry without its playlist, song or ID", api.ErrInvalid)
+	errEntrySong       = fmt.Errorf("%w: an entry describing another song", api.ErrInvalid)
 	// errUnknownMethod is a method of this Proto that nothing serves: a bug,
 	// failed loudly rather than answered as done.
 	errUnknownMethod = errors.New("daemon: unknown method")
@@ -57,6 +61,8 @@ func (s *Service) dispatch(c *conn, id uint32, cl *api.Call) {
 			return
 		}
 		s.acct.Like(like.ID, like.Liked, like.Song, func(err error) { c.fail(id, err) })
+	case api.MethodCreatePlaylist, api.MethodAddToPlaylist, api.MethodRemoveFromPlaylist:
+		s.editPlaylist(c, id, cl)
 	case api.MethodSignIn:
 		s.signInFor(c, id, cl.SignIn.Credentials)
 	case api.MethodSignOut:
@@ -78,6 +84,38 @@ func (s *Service) dispatch(c *conn, id uint32, cl *api.Call) {
 	default:
 		log.Debug().Stringer("method", cl.Method).Msg("unknown method")
 		c.fail(id, errUnknownMethod)
+	}
+}
+
+// editPlaylist has the account edit its playlists for c; the edit that
+// went through follows the reply as an event.
+func (s *Service) editPlaylist(c *conn, id uint32, cl *api.Call) {
+	if cl.Method == api.MethodCreatePlaylist {
+		create := cl.Create
+		if strings.TrimSpace(create.Name) == "" || create.SongID == "" || !create.Privacy.IsValid() {
+			c.fail(id, errNoPlaylistName)
+			return
+		}
+		s.acct.CreatePlaylist(create.Name, create.Privacy, create.SongID, func(created catalog.Playlist, err error) {
+			if err != nil {
+				c.fail(id, err)
+				return
+			}
+			c.reply(id, &api.Reply{Playlist: &api.PlaylistReply{Playlist: created}})
+		})
+		return
+	}
+	entry := cl.Entry
+	isRemove := cl.Method == api.MethodRemoveFromPlaylist
+	switch {
+	case entry.PlaylistID == "" || entry.SongID == "" || isRemove && entry.EntryID == "":
+		c.fail(id, errEntry)
+	case entry.Song != nil && entry.Song.ID != entry.SongID:
+		c.fail(id, errEntrySong)
+	case isRemove:
+		s.acct.RemoveFromPlaylist(entry.PlaylistID, entry.SongID, entry.EntryID, func(err error) { c.fail(id, err) })
+	default:
+		s.acct.AddToPlaylist(entry.PlaylistID, entry.SongID, entry.Song, func(err error) { c.fail(id, err) })
 	}
 }
 

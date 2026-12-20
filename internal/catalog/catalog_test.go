@@ -184,6 +184,70 @@ func TestAddKeepsKnownPlaylistSongs(t *testing.T) {
 	}
 }
 
+func TestAddKeepsKnownPlaylistEntries(t *testing.T) {
+	c := New(nil, nil, []Playlist{{ID: "own", Songs: []string{"a"}, EntryIDs: []string{"e1"}, Editable: true}})
+	// A feed's card says nothing of whose; a page says it is another's.
+	c.Add(nil, nil, []Playlist{{ID: "own", Name: "From a feed"}})
+	if got, _ := c.Playlist("own"); !got.Editable || !slices.Equal(got.EntryIDs, []string{"e1"}) {
+		t.Errorf("after a feed: %+v", got)
+	}
+	c.Add(nil, nil, []Playlist{{ID: "own", Songs: []string{"a"}}})
+	if got, _ := c.Playlist("own"); got.Editable || got.EntryIDs != nil {
+		t.Errorf("after a page: %+v", got)
+	}
+}
+
+func TestPlaylistEntries(t *testing.T) {
+	c := New(nil, nil, []Playlist{{ID: "own", Songs: []string{"a", "b"}, EntryIDs: []string{"e1", "e2"}, Editable: true}})
+	c.SetLibrary([]string{"own"})
+	held := c.LibraryPlaylists()[0]
+	gen := c.Gen()
+	if !c.InsertPlaylistEntry("own", 2, "c", "e3") || !c.InsertPlaylistEntry("own", 0, "d", "e4") {
+		t.Fatal("inserting failed")
+	}
+	got, _ := c.Playlist("own")
+	if !slices.Equal(got.Songs, []string{"d", "a", "b", "c"}) || !slices.Equal(got.EntryIDs, []string{"e4", "e1", "e2", "e3"}) {
+		t.Errorf("after inserting: %q, %q", got.Songs, got.EntryIDs)
+	}
+	at, song, ok := c.RemovePlaylistEntry("own", "e2")
+	if !ok || at != 2 || song != "b" {
+		t.Errorf("removed %q at %d, %v", song, at, ok)
+	}
+	got, _ = c.Playlist("own")
+	if !slices.Equal(got.Songs, []string{"d", "a", "c"}) || !slices.Equal(got.EntryIDs, []string{"e4", "e1", "e3"}) {
+		t.Errorf("after removing: %q, %q", got.Songs, got.EntryIDs)
+	}
+	if lib := c.LibraryPlaylists(); !slices.Equal(lib[0].Songs, got.Songs) || c.Gen() == gen {
+		t.Errorf("library %q, gen %d", lib[0].Songs, c.Gen())
+	}
+	// What a caller holds stays as it was.
+	if !slices.Equal(held.Songs, []string{"a", "b"}) || !slices.Equal(held.EntryIDs, []string{"e1", "e2"}) {
+		t.Errorf("held %q, %q", held.Songs, held.EntryIDs)
+	}
+	if _, _, ok := c.RemovePlaylistEntry("own", "e2"); ok {
+		t.Error("removed an entry gone")
+	}
+	if c.InsertPlaylistEntry("own", 9, "x", "e9") || c.InsertPlaylistEntry("none", 0, "x", "e9") {
+		t.Error("inserted out of range, or into no playlist")
+	}
+}
+
+func TestForgetOwned(t *testing.T) {
+	c := New(nil, nil, []Playlist{{ID: "own", Songs: []string{"a"}, EntryIDs: []string{"e1"}, Editable: true}})
+	c.SetLibrary([]string{"own"})
+	gen := c.Gen()
+	c.ForgetOwned()
+	got, _ := c.Playlist("own")
+	if got.Editable || got.EntryIDs != nil || c.LibraryPlaylists()[0].Editable || c.Gen() == gen {
+		t.Errorf("after ForgetOwned: %+v", got)
+	}
+	// Another account's library card no longer keeps it editable.
+	c.Add(nil, nil, []Playlist{{ID: "own"}})
+	if got, _ := c.Playlist("own"); got.Editable {
+		t.Error("editable again from a card")
+	}
+}
+
 func TestLibraryIsSavedPlaylistsOnly(t *testing.T) {
 	c := Placeholder()
 	var ids []string

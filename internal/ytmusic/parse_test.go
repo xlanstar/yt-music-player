@@ -74,7 +74,7 @@ func FuzzParse(f *testing.F) {
 		}
 		albumPage("MPREb_x", resp)
 		_, rows, _ := playlistPage("PLx", resp)
-		playlistSongs(nil, rows)
+		playlistSongs(nil, nil, rows, true)
 		continuation(rows)
 		alert(resp)
 		cont := resp.ContinuationContents.SectionList
@@ -159,7 +159,8 @@ func TestDecodeSkipsChangedFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, rows, _ := playlistPage(playlistID, resp); len(playlistSongs(nil, rows)) != 100 {
-		t.Errorf("got %d songs, want 100", len(playlistSongs(nil, rows)))
+	_, rows, _ := playlistPage(playlistID, resp)
+	if songs, _ := playlistSongs(nil, nil, rows, false); len(songs) != 100 {
+		t.Errorf("got %d songs, want 100", len(songs))
 	}
 }

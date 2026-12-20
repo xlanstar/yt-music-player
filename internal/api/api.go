@@ -65,10 +65,12 @@ type Call struct {
 	Like   *LikeArgs   // Like
 	SignIn *SignInArgs // SignIn
 	Hand   *HandoffArgs
+	Create *CreatePlaylistArgs // CreatePlaylist
+	Entry  *EntryArgs          // AddToPlaylist, RemoveFromPlaylist
 }
 
 // Reply answers a Call: Err, or at most one result. Methods without a
-// result reply with neither. A long result's lists may come first, in
+// result reply with neither; CreatePlaylist's is Playlist, without songs. A long result's lists may come first, in
 // frames of the request's ID with Ahead alone.
 type Reply struct {
 	Err      *Error
@@ -97,6 +99,8 @@ type Event struct {
 	Failed  *FailedEvent
 	Notice  *notice.Notice
 	Handoff *HandoffEvent
+	// Playlist is an edit of the account's playlists that went through.
+	Playlist *PlaylistEdit
 }
 
 // IDsArgs are songs to play or enqueue.
@@ -148,6 +152,23 @@ type LikeArgs struct {
 	// Song describes the song liked when the caller knows it, so that the
 	// other front-ends' Liked music shows it (Likes.Songs); nil otherwise.
 	// Its ID is ID. An unlike needs none.
+	Song *catalog.Song
+}
+
+// CreatePlaylistArgs make a playlist of the account's, named Name,
+// holding song SongID.
+type CreatePlaylistArgs struct {
+	Name, SongID string
+	Privacy      catalog.Privacy
+}
+
+// EntryArgs add song SongID at the end of playlist PlaylistID, one of the
+// account's, or remove its entry EntryID (catalog.Playlist.EntryIDs).
+type EntryArgs struct {
+	PlaylistID, SongID, EntryID string
+	// Song describes the song added when the caller knows it, so that the
+	// other front-ends show it in the playlist (PlaylistEdit.Song); nil
+	// otherwise. Its ID is SongID.
 	Song *catalog.Song
 }
 
@@ -219,6 +240,17 @@ type Queue struct{ IDs []string }
 type Likes struct {
 	Songs          []catalog.Song
 	Added, Removed []string
+}
+
+// PlaylistEdit is an edit of the account's playlists that went through
+// (account.PlaylistEdit): Playlist created, without songs, holding SongID,
+// or SongID added at the end of Playlist.ID, or Removed, as entry EntryID;
+// Song describes the song added when its EntryArgs did. Never coalesced.
+type PlaylistEdit struct {
+	Playlist         catalog.Playlist
+	SongID, EntryID  string
+	Song             *catalog.Song
+	Created, Removed bool
 }
 
 // AccountEvent is who is signed in (account.Status). Switched reports a

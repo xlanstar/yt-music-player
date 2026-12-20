@@ -31,6 +31,11 @@ type (
 		err     error
 	}
 	signedOut struct{ err error }
+	created   struct {
+		playlist catalog.Playlist
+		err      error
+	}
+	edited struct{ err error }
 )
 
 func newFixture(tb testing.TB) *fixture {
@@ -41,6 +46,11 @@ func newFixture(tb testing.TB) *fixture {
 
 func (f *fixture) like(id string, isLiked bool) {
 	f.a.Like(id, isLiked, nil, func(err error) { f.log = append(f.log, liked{err}) })
+}
+
+// add adds song songID to playlist PLnew.
+func (f *fixture) add(songID string, song *catalog.Song) {
+	f.a.AddToPlaylist("PLnew", songID, song, func(err error) { f.log = append(f.log, edited{err}) })
 }
 
 func (f *fixture) signIn(credentials string) {
@@ -266,6 +276,87 @@ func TestStaleLikes(t *testing.T) {
 	like.Reply <- catalogtest.Reply{Err: catalog.ErrSignedOut}
 	f.run(t)
 	f.want(t, liked{catalog.ErrSignedOut})
+}
+
+func TestPlaylistEdits(t *testing.T) {
+	f := newFixture(t)
+	f.a.Fetch()
+	f.src.Next(t, nil, "account", "").Reply <- catalogtest.Reply{Account: ada}
+	f.run(t)
+	f.want(t, status(ada, false))
+
+	// A playlist created is who is signed in's; its answer comes before
+	// the change it causes.
+	f.a.CreatePlaylist("Mix", catalog.PrivacyUnlisted, "far-1", func(pl catalog.Playlist, err error) {
+		f.log = append(f.log, created{pl, err})
+	})
+	made := catalog.Playlist{ID: "PLnew", Name: "Mix", Editable: true}
+	f.src.Next(t, nil, "create", "Mix/far-1/2").Reply <- catalogtest.Reply{Playlist: made}
+	f.run(t)
+	made.Owner = ada.Name
+	f.want(t, created{made, nil}, Change{Playlist: &PlaylistEdit{Playlist: made, SongID: "far-1", Created: true}})
+
+	// What the caller knows of a song added goes with its change.
+	song := catalog.Song{ID: "far-2", Title: "Far 2"}
+	f.add("far-2", &song)
+	f.src.Next(t, nil, "add", "PLnew/far-2").Reply <- catalogtest.Reply{EntryID: "e2"}
+	f.run(t)
+	f.want(t, edited{}, Change{Playlist: &PlaylistEdit{
+		Playlist: catalog.Playlist{ID: "PLnew"}, SongID: "far-2", EntryID: "e2", Song: &song,
+	}})
+	f.a.RemoveFromPlaylist("PLnew", "far-2", "e2", func(err error) { f.log = append(f.log, edited{err}) })
+	f.src.Next(t, nil, "remove", "PLnew/far-2/e2").Reply <- catalogtest.Reply{}
+	f.run(t)
+	f.want(t, edited{}, Change{Playlist: &PlaylistEdit{
+		Playlist: catalog.Playlist{ID: "PLnew"}, SongID: "far-2", EntryID: "e2", Removed: true,
+	}})
+
+	// Only an edit that went through changes anything.
+	quota := errors.New("quota exceeded")
+	f.add("far-3", nil)
+	f.src.Next(t, nil, "add", "PLnew/far-3").Reply <- catalogtest.Reply{Err: quota}
+	f.run(t)
+	f.want(t, edited{quota})
+}
+
+// An edit answered signed out signs out, as a like does.
+func TestPlaylistEditSignedOut(t *testing.T) {
+	f := newFixture(t)
+	f.a.Fetch()
+	fetch := f.src.Next(t, nil, "account", "")
+	f.add("far-1", nil)
+	f.src.Next(t, nil, "add", "PLnew/far-1").Reply <- catalogtest.Reply{Err: catalog.ErrSignedOut}
+	f.run(t)
+	f.want(t, edited{catalog.ErrSignedOut}, noOne)
+	if fetch.Ctx.Err() == nil {
+		t.Error("signing out left the account's fetch running")
+	}
+}
+
+// An edit sent with the previous credentials changes nothing, nor signs
+// the next ones out.
+func TestStalePlaylistEdit(t *testing.T) {
+	f := newFixture(t)
+	f.add("far-1", nil)
+	add := f.src.Next(t, nil, "add", "PLnew/far-1")
+	f.signOut()
+	f.src.Next(t, nil, "signout", "").Reply <- catalogtest.Reply{}
+	f.run(t)
+	f.want(t, noOne, signedOut{})
+	add.Reply <- catalogtest.Reply{EntryID: "e1"}
+	f.run(t)
+	f.want(t, edited{})
+
+	f.add("far-2", nil)
+	add = f.src.Next(t, nil, "add", "PLnew/far-2")
+	f.signIn("SID=grace")
+	grace := catalog.Account{Name: "Grace Hopper"}
+	f.src.Next(t, nil, "signin", "SID=grace").Reply <- catalogtest.Reply{Account: grace}
+	f.run(t)
+	f.want(t, status(grace, true), signedIn{grace, nil})
+	add.Reply <- catalogtest.Reply{Err: catalog.ErrSignedOut}
+	f.run(t)
+	f.want(t, edited{catalog.ErrSignedOut})
 }
 
 func TestSignIn(t *testing.T) {

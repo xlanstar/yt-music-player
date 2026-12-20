@@ -61,6 +61,12 @@ const (
 	Removed                   // Removed “{title}” from the queue
 	QueuedNext                // “{title}” plays next
 	QueuedNextSongs           // {N} songs play next
+	PlaylistAdded             // Added to “{playlist}”
+	PlaylistHasSong           // Already in “{playlist}”
+	PlaylistAddFailed         // Couldn’t add the song to “{playlist}”
+	PlaylistCreateFailed      // Couldn’t create “{playlist}”
+	PlaylistRemoveFailed      // Couldn’t remove the song from “{playlist}”
+	SignInForPlaylists        // Sign in to add songs to your playlists
 
 	// NumCodes is the length of a table indexed by Code.
 	NumCodes
@@ -89,6 +95,7 @@ const (
 	TopicSignIn   Topic = "sign-in"  // something needs an account, or how signing in went
 	TopicControl  Topic = "control"  // the daemon failed a control or did not answer
 	TopicQueue    Topic = "queue"    // songs were added to or removed from the queue
+	TopicPlaylist Topic = "playlist" // a song was added to or removed from a playlist
 
 	TopicSettingsSave Topic = "settings-save" // the settings failed to save
 	TopicSettingsRead Topic = "settings-read" // the settings failed to read

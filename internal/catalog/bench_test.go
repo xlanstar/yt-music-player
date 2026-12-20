@@ -334,14 +334,16 @@ func placeholderCalls(ctx context.Context, src *PlaceholderSource) []sourceCall 
 		{"Search", 4, func() { sinkResults, sinkErr = src.Search(ctx, "lumen") }}, // 3 allocs today.
 		// 2 allocs today: the album's tracks.
 		{"Album", 2, func() { sinkAlbum, sinkSongs, sinkErr = src.Album(ctx, "neon-tide") }},
-		// 2 allocs today: the IDs, and the songs.
-		{"Playlist", 2, func() { sinkPlaylist, sinkSongs, sinkErr = src.Playlist(ctx, "late-night-drive") }},
+		// 3 allocs today: the IDs, the entries, and the songs.
+		{"Playlist", 3, func() { sinkPlaylist, sinkSongs, sinkErr = src.Playlist(ctx, "late-night-drive") }},
 		// 2 allocs today, as Playlist.
 		{"Playlist/liked", 2, func() { sinkPlaylist, sinkSongs, sinkErr = src.Playlist(ctx, LikedID) }},
-		{"Home", 10, func() { sinkHome, sinkErr = src.Home(ctx) }},          // 9 allocs today: shelves of items.
-		{"Explore", 4, func() { sinkExplore, sinkErr = src.Explore(ctx) }},  // 3 allocs today.
-		{"Account", 0, func() { sinkAccount, sinkErr = src.Account(ctx) }},  // 0 allocs today, as Like.
-		{"Library", 13, func() { sinkLibrary, sinkErr = src.Library(ctx) }}, // 11 allocs today: every list copied.
+		{"Home", 10, func() { sinkHome, sinkErr = src.Home(ctx) }},         // 9 allocs today: shelves of items.
+		{"Explore", 4, func() { sinkExplore, sinkErr = src.Explore(ctx) }}, // 3 allocs today.
+		{"Account", 0, func() { sinkAccount, sinkErr = src.Account(ctx) }}, // 0 allocs today, as Like.
+		// 17 allocs today: every list copied, the editable playlists' entries
+		// too.
+		{"Library", 19, func() { sinkLibrary, sinkErr = src.Library(ctx) }},
 		{"Like", 0, func() { sinkErr = src.Like(ctx, "ember", true) }},
 	}
 }

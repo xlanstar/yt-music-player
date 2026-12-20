@@ -117,7 +117,9 @@ func parseCard(c *card) (catalog.Item, bool) {
 	title := c.Title.Runs.String()
 	ep := &c.NavigationEndpoint
 	if ep.Browse != nil {
-		return browseItem(ep.Browse, title, c.art(), c.Subtitle.Runs)
+		it, ok := browseItem(ep.Browse, title, c.art(), c.Subtitle.Runs)
+		it.Playlist.Editable = it.Kind == catalog.ItemPlaylist && bool(c.Menu)
+		return it, ok
 	}
 	if id := ep.Watch.VideoID; id != "" && title != "" {
 		var m meta

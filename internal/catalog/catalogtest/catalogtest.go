@@ -18,8 +18,9 @@ import (
 // Call is a request to a Source; it blocks until the test sends a Reply.
 type Call struct {
 	// Kind is "album", "playlist", "artist", "search", "home", "explore",
-	// "lyrics", "account", "library", "like", "signin" or "signout". ID is the ID,
-	// the query, "+id" to like or "-id" to unlike, or the credentials.
+	// "lyrics", "account", "library", "like", "create", "add", "remove",
+	// "signin" or "signout"; ID is what the call names, as each method of
+	// Source says.
 	Kind, ID string
 	Ctx      context.Context
 	Reply    chan Reply
@@ -37,7 +38,9 @@ type Reply struct {
 	Lyrics   catalog.Lyrics
 	Account  catalog.Account
 	Library  catalog.Library
-	Err      error
+	// EntryID is the entry an "add" made.
+	EntryID string
+	Err     error
 }
 
 // Source hands each request to the test to answer. It answers even after
@@ -140,6 +143,29 @@ func (s Source) Like(ctx context.Context, id string, liked bool) error {
 		return s.ask(ctx, "like", "+"+id).Err
 	}
 	return s.ask(ctx, "like", "-"+id).Err
+}
+
+// CreatePlaylist asks for "create name/song/privacy", the privacy a
+// number; Playlist answers it.
+func (s Source) CreatePlaylist(
+	ctx context.Context,
+	name string,
+	privacy catalog.Privacy,
+	songID string,
+) (catalog.Playlist, error) {
+	reply := s.ask(ctx, "create", name+"/"+songID+"/"+strconv.Itoa(int(privacy)))
+	return reply.Playlist, reply.Err
+}
+
+// AddToPlaylist asks for "add playlist/song"; EntryID answers it.
+func (s Source) AddToPlaylist(ctx context.Context, playlistID, songID string) (string, error) {
+	reply := s.ask(ctx, "add", playlistID+"/"+songID)
+	return reply.EntryID, reply.Err
+}
+
+// RemoveFromPlaylist asks for "remove playlist/song/entry".
+func (s Source) RemoveFromPlaylist(ctx context.Context, playlistID, songID, entryID string) error {
+	return s.ask(ctx, "remove", playlistID+"/"+songID+"/"+entryID).Err
 }
 
 // Accounts is a Source that also signs in and out.

@@ -137,6 +137,11 @@ func (d *fakeDaemon) SignIn(string, func(catalog.Account, error)) {
 func (d *fakeDaemon) CancelSignIn()       {}
 func (d *fakeDaemon) SignOut(func(error)) { d.calls = append(d.calls, "SignOut") }
 
+// ytm edits no playlists.
+func (*fakeDaemon) CreatePlaylist(string, catalog.Privacy, string, func(catalog.Playlist, error)) {}
+func (*fakeDaemon) AddToPlaylist(string, string, *catalog.Song, func(error))                      {}
+func (*fakeDaemon) RemoveFromPlaylist(string, string, string, func(error))                        {}
+
 // harness is a model over fakes and a Source, on the test's goroutine,
 // its UI thread; it renders without colors.
 type harness struct {

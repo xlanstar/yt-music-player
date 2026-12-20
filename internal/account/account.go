@@ -1,12 +1,13 @@
 // Package account signs in and out through catalog.Accounts, fetches who
-// is signed in, and sends likes, reporting those that went through. It
-// holds no UI state, so that a process without a window can own it;
-// package session keeps the library and likes, which front-ends fetch.
+// is signed in, and sends likes and the playlists' edits, reporting those
+// that went through. It holds no UI state, so that a process without a
+// window can own it; package session keeps the library and likes, which
+// front-ends fetch.
 //
 // Any call answering catalog.ErrSignedOut signs out, and so does any
 // other request with the same credentials (Answered): the fetch stops,
-// the likes in flight change nothing, and a Status says no one is signed
-// in.
+// the likes and edits in flight change nothing, and a Status says no one
+// is signed in.
 //
 // An Account belongs to the thread post runs funcs on. Its goroutines call
 // only the Source; results come back through post, and what changed is
@@ -26,8 +27,9 @@ import (
 
 // Change is what an Account reports: exactly one field is set.
 type Change struct {
-	Status *Status
-	Likes  *Likes
+	Status   *Status
+	Likes    *Likes
+	Playlist *PlaylistEdit
 	// Failed is why who is signed in could not be fetched, for another
 	// reason than being signed out.
 	Failed error
@@ -49,6 +51,17 @@ type Likes struct {
 	Added, Removed []string
 }
 
+// PlaylistEdit is an edit of the account's playlists that went through:
+// Playlist created, holding SongID, or song SongID added to or Removed
+// from playlist Playlist.ID as entry EntryID; Song describes the song
+// added when its caller knew it.
+type PlaylistEdit struct {
+	Playlist         catalog.Playlist
+	SongID, EntryID  string
+	Song             *catalog.Song
+	Created, Removed bool
+}
+
 // Account is the credentials the Source holds, and who they sign in.
 type Account struct {
 	src      catalog.Source
@@ -59,10 +72,11 @@ type Account struct {
 	fetchJob job.Job
 	// liking maps songs to their latest likeSeq; stale replies change nothing.
 	// Credential changes clear it so old likes cannot affect the new account.
-	liking      map[string]uint64
-	likeSeq     uint64
-	likeCtx     context.Context
-	cancelLikes context.CancelFunc
+	liking  map[string]uint64
+	likeSeq uint64
+	// sendCtx is the likes' and edits', which Stop cancels.
+	sendCtx     context.Context
+	cancelSends context.CancelFunc
 	// gen counts the credentials' changes (Gen).
 	gen uint64
 
@@ -80,7 +94,7 @@ type Account struct {
 
 // New returns an Account over src. post runs a func on the Account's
 // thread; report gets each change there. post is first called after Fetch,
-// Like, SignIn or SignOut.
+// Like, an edit, SignIn or SignOut.
 func New(src catalog.Source, post func(func()), report func(Change)) *Account {
 	ctx, cancel := context.WithCancel(context.Background())
 	accounts, _ := src.(catalog.Accounts)
@@ -90,8 +104,8 @@ func New(src catalog.Source, post func(func()), report func(Change)) *Account {
 		post:        post,
 		report:      report,
 		liking:      map[string]uint64{},
-		likeCtx:     ctx,
-		cancelLikes: cancel,
+		sendCtx:     ctx,
+		cancelSends: cancel,
 	}
 }
 
@@ -142,7 +156,7 @@ func (a *Account) Like(id string, liked bool, song *catalog.Song, done func(erro
 	a.likeSeq++
 	seq := a.likeSeq
 	a.liking[id] = seq
-	ctx, src, post := a.likeCtx, a.src, a.post
+	ctx, src, post := a.sendCtx, a.src, a.post
 	go func() {
 		err := src.Like(ctx, id, liked)
 		if ctx.Err() != nil {
@@ -174,6 +188,77 @@ func (a *Account) finishLike(id string, liked bool, song *catalog.Song, seq uint
 		a.report(Change{Likes: &Likes{Added: []string{id}}})
 	case err == nil:
 		a.report(Change{Likes: &Likes{Removed: []string{id}}})
+	}
+}
+
+// CreatePlaylist makes a playlist of the account's, named name, holding
+// song songID, off the thread; done gets it, owned by who is signed in,
+// or why not. If it went through with the credentials it was sent with,
+// Playlist reports it after done.
+func (a *Account) CreatePlaylist(name string, privacy catalog.Privacy, songID string, done func(catalog.Playlist, error)) {
+	owner := a.status.Account.Name
+	a.edit(
+		func(ctx context.Context, src catalog.Source) (PlaylistEdit, error) {
+			created, err := src.CreatePlaylist(ctx, name, privacy, songID)
+			if created.Owner == "" {
+				created.Owner = owner
+			}
+			return PlaylistEdit{Playlist: created, SongID: songID, Created: true}, err
+		},
+		func(edit PlaylistEdit, err error) { done(edit.Playlist, err) })
+}
+
+// AddToPlaylist adds song songID at the end of playlist playlistID off the
+// thread, as CreatePlaylist does; song is what the caller knows of it, or
+// nil.
+func (a *Account) AddToPlaylist(playlistID, songID string, song *catalog.Song, done func(error)) {
+	a.edit(
+		func(ctx context.Context, src catalog.Source) (PlaylistEdit, error) {
+			entryID, err := src.AddToPlaylist(ctx, playlistID, songID)
+			return PlaylistEdit{Playlist: catalog.Playlist{ID: playlistID}, SongID: songID, EntryID: entryID, Song: song}, err
+		},
+		func(_ PlaylistEdit, err error) { done(err) })
+}
+
+// RemoveFromPlaylist takes song songID's entry entryID out of playlist
+// playlistID off the thread, as CreatePlaylist does.
+func (a *Account) RemoveFromPlaylist(playlistID, songID, entryID string, done func(error)) {
+	a.edit(
+		func(ctx context.Context, src catalog.Source) (PlaylistEdit, error) {
+			err := src.RemoveFromPlaylist(ctx, playlistID, songID, entryID)
+			return PlaylistEdit{Playlist: catalog.Playlist{ID: playlistID}, SongID: songID, EntryID: entryID, Removed: true}, err
+		},
+		func(_ PlaylistEdit, err error) { done(err) })
+}
+
+// edit runs send off the thread; done gets its answer on the thread, then
+// Playlist reports the edit if it went through with the credentials it
+// was sent with. Like a like's, its catalog.ErrSignedOut signs out.
+func (a *Account) edit(
+	send func(context.Context, catalog.Source) (PlaylistEdit, error),
+	done func(PlaylistEdit, error),
+) {
+	ctx, src, post, gen := a.sendCtx, a.src, a.post, a.gen
+	go func() {
+		edit, err := send(ctx, src)
+		if ctx.Err() != nil {
+			return
+		}
+		post(func() { a.finishEdit(gen, edit, err, done) })
+	}()
+}
+
+func (a *Account) finishEdit(gen uint64, edit PlaylistEdit, err error, done func(PlaylistEdit, error)) {
+	if err != nil {
+		log.Debug().Str("playlist", edit.Playlist.ID).Str("song", edit.SongID).Err(err).Msg("playlist edit failed")
+	}
+	// Before the change it causes, so the caller still knows the edit.
+	done(edit, err)
+	switch {
+	case err != nil:
+		a.Answered(gen, err)
+	case gen == a.gen:
+		a.report(Change{Playlist: &edit})
 	}
 }
 
@@ -287,6 +372,6 @@ func (a *Account) Stop() {
 	a.fetchJob.Stop()
 	a.signOutJob.Stop()
 	a.CancelSignIn()
-	a.cancelLikes()
+	a.cancelSends()
 	clear(a.liking)
 }

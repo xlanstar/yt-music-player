@@ -76,6 +76,12 @@ var messages = [notice.NumCodes]message{
 	notice.Removed:              named(locales.Messages.NoticeRemoved),
 	notice.QueuedNext:           named(locales.Messages.NoticeQueuedNext),
 	notice.QueuedNextSongs:      counted(locales.Messages.NoticeQueuedNextSongs),
+	notice.PlaylistAdded:        named(locales.Messages.NoticePlaylistAdded),
+	notice.PlaylistHasSong:      named(locales.Messages.NoticePlaylistHasSong),
+	notice.PlaylistAddFailed:    named(locales.Messages.NoticePlaylistAddFailed),
+	notice.PlaylistCreateFailed: named(locales.Messages.NoticePlaylistCreateFailed),
+	notice.PlaylistRemoveFailed: named(locales.Messages.NoticePlaylistRemoveFailed),
+	notice.SignInForPlaylists:   plain(locales.Messages.NoticeSignInForPlaylists),
 	// An error's text is in no language of ours.
 	notice.Reason: {args: 1, say: func(_ locales.Messages, args []string, _ int) string { return args[0] }},
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -25,6 +26,10 @@ type PlaceholderSource struct {
 	mu sync.Mutex
 	// likes holds liked song IDs, newest first; guarded by mu.
 	likes []string
+	// library holds the saved playlists, which edits change, newest first;
+	// added counts the entries added, which it names. Guarded by mu.
+	library []Playlist
+	added   int
 }
 
 var _ Source = (*PlaceholderSource)(nil)
@@ -45,6 +50,7 @@ func newPlaceholderSource(cat *Catalog, delay time.Duration) *PlaceholderSource 
 		songText:  make([][]string, len(cat.Songs)),
 		albumText: make([][]string, len(cat.Albums)),
 		likes:     PlaceholderLikes(),
+		library:   placeholderLibrary(cat),
 	}
 	s.artistText = make([][]string, len(s.artists))
 	for i, song := range cat.Songs {
@@ -129,13 +135,57 @@ func (s *PlaceholderSource) Playlist(ctx context.Context, id string) (Playlist, 
 		liked := Playlist{ID: LikedID, Name: "Liked music", Owner: placeholderUser, Songs: ids}
 		return liked, s.cat.SongsByID(ids), nil
 	}
-	playlist, ok := s.cat.Playlist(id)
-	if !ok {
-		return Playlist{}, nil, fmt.Errorf("playlist %q: %w", id, ErrNotFound)
+	s.mu.Lock()
+	i := s.saved(id)
+	var playlist Playlist
+	if i >= 0 {
+		playlist = clonePlaylist(s.library[i])
 	}
-	// The caller keeps it; don't share songs other goroutines read.
-	playlist.Songs = slices.Clone(playlist.Songs)
+	s.mu.Unlock()
+	if i < 0 {
+		var ok bool
+		if playlist, ok = s.cat.Playlist(id); !ok {
+			return Playlist{}, nil, fmt.Errorf("playlist %q: %w", id, ErrNotFound)
+		}
+		// The caller keeps it; don't share songs other goroutines read.
+		playlist = clonePlaylist(playlist)
+	}
 	return playlist, s.cat.SongsByID(playlist.Songs), nil
+}
+
+// saved returns the index in library of playlist id, or -1; s.mu held.
+func (s *PlaceholderSource) saved(id string) int {
+	return slices.IndexFunc(s.library, func(p Playlist) bool { return p.ID == id })
+}
+
+// placeholderLibrary is a copy of cat's library, whose editable
+// playlists' entries are named after the playlist and their place.
+func placeholderLibrary(cat *Catalog) []Playlist {
+	library := clonePlaylists(cat.LibraryPlaylists())
+	for i := range library {
+		p := &library[i]
+		if !p.Editable {
+			continue
+		}
+		p.EntryIDs = make([]string, len(p.Songs))
+		for j := range p.Songs {
+			p.EntryIDs[j] = p.ID + "/" + strconv.Itoa(j)
+		}
+	}
+	return library
+}
+
+func clonePlaylist(p Playlist) Playlist {
+	p.Songs, p.EntryIDs = slices.Clone(p.Songs), slices.Clone(p.EntryIDs)
+	return p
+}
+
+func clonePlaylists(playlists []Playlist) []Playlist {
+	playlists = slices.Clone(playlists)
+	for i := range playlists {
+		playlists[i] = clonePlaylist(playlists[i])
+	}
+	return playlists
 }
 
 // relatedArtists is how many artists an artist page relates.
@@ -276,10 +326,9 @@ func (s *PlaceholderSource) Library(ctx context.Context) (Library, error) {
 	if err := s.wait(ctx); err != nil {
 		return Library{}, err
 	}
-	playlists := slices.Clone(s.cat.LibraryPlaylists())
-	for i := range playlists {
-		playlists[i].Songs = slices.Clone(playlists[i].Songs)
-	}
+	s.mu.Lock()
+	playlists := clonePlaylists(s.library)
+	s.mu.Unlock()
 	return Library{
 		Playlists: playlists,
 		Albums:    slices.Clone(s.cat.Albums),
@@ -303,5 +352,72 @@ func (s *PlaceholderSource) Like(ctx context.Context, songID string, liked bool)
 	if liked {
 		s.likes = slices.Insert(s.likes, 0, songID)
 	}
+	return nil
+}
+
+// CreatePlaylist implements Source: the playlist, the user's, goes first
+// in the library, holding the song.
+func (s *PlaceholderSource) CreatePlaylist(ctx context.Context, name string, privacy Privacy, songID string) (Playlist, error) {
+	if err := s.wait(ctx); err != nil {
+		return Playlist{}, err
+	}
+	if strings.TrimSpace(name) == "" || !privacy.IsValid() {
+		return Playlist{}, fmt.Errorf("playlist %q: no name or privacy", name)
+	}
+	if _, ok := s.cat.Song(songID); !ok {
+		return Playlist{}, fmt.Errorf("song %q: %w", songID, ErrNotFound)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.added++
+	created := Playlist{ID: "created-" + strconv.Itoa(s.added), Name: name, Owner: placeholderUser, Editable: true}
+	saved := created
+	saved.Songs, saved.EntryIDs = []string{songID}, []string{created.ID + "/0"}
+	s.library = slices.Insert(s.library, 0, saved)
+	return created, nil
+}
+
+// AddToPlaylist implements Source, for the user's playlists, which hold a
+// song once.
+func (s *PlaceholderSource) AddToPlaylist(ctx context.Context, playlistID, songID string) (string, error) {
+	if err := s.wait(ctx); err != nil {
+		return "", err
+	}
+	if _, ok := s.cat.Song(songID); !ok {
+		return "", fmt.Errorf("song %q: %w", songID, ErrNotFound)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	i := s.saved(playlistID)
+	switch {
+	case i < 0 || !s.library[i].Editable:
+		return "", fmt.Errorf("playlist %q: not the user's", playlistID)
+	case slices.Contains(s.library[i].Songs, songID):
+		return "", fmt.Errorf("playlist %q: song %q: %w", playlistID, songID, ErrInPlaylist)
+	}
+	s.added++
+	entryID := playlistID + "/added-" + strconv.Itoa(s.added)
+	p := &s.library[i]
+	p.Songs, p.EntryIDs = append(p.Songs, songID), append(p.EntryIDs, entryID)
+	return entryID, nil
+}
+
+// RemoveFromPlaylist implements Source, for the user's playlists.
+func (s *PlaceholderSource) RemoveFromPlaylist(ctx context.Context, playlistID, songID, entryID string) error {
+	if err := s.wait(ctx); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	i := s.saved(playlistID)
+	if i < 0 || !s.library[i].Editable {
+		return fmt.Errorf("playlist %q: not the user's", playlistID)
+	}
+	p := &s.library[i]
+	at := slices.Index(p.EntryIDs, entryID)
+	if at < 0 || p.Songs[at] != songID {
+		return fmt.Errorf("playlist %q: entry %q of %q: %w", playlistID, entryID, songID, ErrNotFound)
+	}
+	p.Songs, p.EntryIDs = slices.Delete(p.Songs, at, at+1), slices.Delete(p.EntryIDs, at, at+1)
 	return nil
 }

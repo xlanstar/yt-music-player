@@ -19,12 +19,14 @@ import (
 // request is one the Session made of its Daemon, which the test answers
 // by calling done or signedIn, on its own goroutine as the UI thread.
 type request struct {
-	// what is "refresh", "like +id" or "like -id", "signin <credentials>"
-	// or "signout".
+	// what is "refresh", "like +id" or "like -id", "signin <credentials>",
+	// "signout", "create <name>/<song>", "add <playlist>/<song>" or
+	// "remove <playlist>/<song>/<entry>".
 	what     string
 	done     func(error)
 	signedIn func(catalog.Account, error)
-	// song is what a like described.
+	created  func(catalog.Playlist, error)
+	// song is what a like or an add described.
 	song *catalog.Song
 }
 
@@ -54,6 +56,18 @@ func (d *fakeDaemon) CancelSignIn() { d.canceled++ }
 
 func (d *fakeDaemon) SignOut(done func(error)) {
 	d.requests = append(d.requests, request{what: "signout", done: done})
+}
+
+func (d *fakeDaemon) CreatePlaylist(name string, _ catalog.Privacy, songID string, done func(catalog.Playlist, error)) {
+	d.requests = append(d.requests, request{what: "create " + name + "/" + songID, created: done})
+}
+
+func (d *fakeDaemon) AddToPlaylist(playlistID, songID string, song *catalog.Song, done func(error)) {
+	d.requests = append(d.requests, request{what: "add " + playlistID + "/" + songID, done: done, song: song})
+}
+
+func (d *fakeDaemon) RemoveFromPlaylist(playlistID, songID, entryID string, done func(error)) {
+	d.requests = append(d.requests, request{what: "remove " + playlistID + "/" + songID + "/" + entryID, done: done})
 }
 
 // take returns the requests made since the last take, which must be want.

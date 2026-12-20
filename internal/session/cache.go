@@ -83,7 +83,7 @@ func (s *Session) saveCache() {
 	// those IDs, maybe stale, rather than fetch them.
 	lib.Playlists = slices.Clone(s.cat.LibraryPlaylists())
 	for i := range lib.Playlists {
-		lib.Playlists[i].Songs = nil
+		lib.Playlists[i].Songs, lib.Playlists[i].EntryIDs = nil, nil
 	}
 	liked := slices.AppendSeq(make([]string, 0, len(s.likeOrder)), s.likedIDs())
 	saved := &accountcache.Saved{Account: s.account, Library: lib, Liked: liked, LikedSongs: s.LikedSongs()}

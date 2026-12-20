@@ -52,7 +52,29 @@ type Playlist struct {
 	ID, Name, Owner string
 	Art             Art
 	Songs           []string
+	// EntryIDs name each of Songs' places in an editable playlist, which
+	// removing it needs: YouTube Music's setVideoId. Nil in the others.
+	EntryIDs []string `json:",omitzero"`
+	// Editable reports a playlist of the signed-in account's, whose songs
+	// it may add and remove. Neither goes in JSON when zero, so that the
+	// account's cache (package accountcache) keeps no more for others'.
+	Editable bool `json:",omitzero"`
 }
+
+// Privacy is who may find a playlist, from 1: 0 is none, as in a Frame
+// that lacks it (package api).
+type Privacy uint8
+
+// Privacy levels, as YouTube Music has them.
+const (
+	_ Privacy = iota
+	PrivacyPrivate
+	PrivacyUnlisted
+	PrivacyPublic
+)
+
+// IsValid reports whether p is one of the levels.
+func (p Privacy) IsValid() bool { return p >= PrivacyPrivate && p <= PrivacyPublic }
 
 // Tint is an OKLCH color, so the catalog needn't import a UI toolkit.
 type Tint struct{ L, C, H float32 }
@@ -248,9 +270,12 @@ func (c *Catalog) Add(songs []Song, albums []Album, playlists []Playlist) {
 	c.Songs = upsert(c.Songs, c.songIndex, songs, func(s Song) string { return s.ID }, keepLength)
 	c.Albums = upsert(c.Albums, c.albumIndex, albums, func(a Album) string { return a.ID }, nil)
 	for i, playlist := range playlists {
-		// Feeds list playlists without songs; keep the songs already fetched.
+		// Feeds and the library list playlists without songs; keep the songs
+		// already fetched, and that a page said the account's own: a feed's
+		// card never says so.
 		if known, ok := c.Playlist(playlist.ID); ok && playlist.Songs == nil {
-			playlists[i].Songs = known.Songs
+			playlists[i].Songs, playlists[i].EntryIDs = known.Songs, known.EntryIDs
+			playlists[i].Editable = playlist.Editable || known.Editable
 		}
 	}
 	c.Playlists = upsert(c.Playlists, c.playlistIndex, playlists, func(p Playlist) string { return p.ID }, nil)
@@ -289,9 +314,10 @@ func (c *Catalog) Artist(id string) (ArtistPage, bool) {
 	return page, ok
 }
 
-// Gen changes whenever Add, AddAlbum, AddArtist, KeepSongs or SetLibrary
-// changes the music, so the UI can cache what it derives until then.
-// Editing the exported slices in place does not change it.
+// Gen changes whenever Add, AddAlbum, AddArtist, KeepSongs, SetLibrary,
+// ForgetOwned or a playlist's entries change the music, so the UI can
+// cache what it derives until then. Editing the exported slices in
+// place does not change it.
 func (c *Catalog) Gen() uint64 { return c.gen }
 
 // upsert replaces the items of add whose ID index knows, by merge's of the
@@ -425,6 +451,56 @@ func (c *Catalog) Playlist(id string) (Playlist, bool) {
 		return Playlist{}, false
 	}
 	return c.Playlists[i], true
+}
+
+// InsertPlaylistEntry puts song songID, as entry entryID, at index at of
+// playlist id's songs (their length appends it), if the catalog has the
+// playlist and at is in range. The slices are new, as callers may hold
+// the old ones.
+func (c *Catalog) InsertPlaylistEntry(id string, at int, songID, entryID string) bool {
+	i, ok := c.playlistIndex[id]
+	if !ok || at < 0 || at > len(c.Playlists[i].Songs) {
+		return false
+	}
+	pl := &c.Playlists[i]
+	if len(pl.EntryIDs) == len(pl.Songs) {
+		pl.EntryIDs = slices.Insert(slices.Clip(pl.EntryIDs), at, entryID)
+	}
+	pl.Songs = slices.Insert(slices.Clip(pl.Songs), at, songID)
+	c.gen++
+	c.indexLibrary()
+	return true
+}
+
+// RemovePlaylistEntry takes entry entryID out of playlist id's songs and
+// returns where it was, if there. The slices are new, as in
+// InsertPlaylistEntry.
+func (c *Catalog) RemovePlaylistEntry(id, entryID string) (at int, songID string, ok bool) {
+	i, ok := c.playlistIndex[id]
+	if !ok {
+		return 0, "", false
+	}
+	pl := &c.Playlists[i]
+	at = slices.Index(pl.EntryIDs, entryID)
+	if entryID == "" || at < 0 || at >= len(pl.Songs) {
+		return 0, "", false
+	}
+	songID = pl.Songs[at]
+	pl.Songs = slices.Delete(slices.Clone(pl.Songs), at, at+1)
+	pl.EntryIDs = slices.Delete(slices.Clone(pl.EntryIDs), at, at+1)
+	c.gen++
+	c.indexLibrary()
+	return at, songID, true
+}
+
+// ForgetOwned makes every playlist another's, without entries: which are
+// editable is the account's to say, and it changed.
+func (c *Catalog) ForgetOwned() {
+	for i := range c.Playlists {
+		c.Playlists[i].EntryIDs, c.Playlists[i].Editable = nil, false
+	}
+	c.gen++
+	c.indexLibrary()
 }
 
 // SetLibrary sets the user's saved playlists, in order.

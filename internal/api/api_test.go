@@ -44,7 +44,10 @@ func testAlbum() catalog.Album {
 }
 
 func testPlaylist() catalog.Playlist {
-	return catalog.Playlist{ID: "PL1", Name: "Mix", Owner: "Owner", Art: "art-p", Songs: []string{"song1", "song2"}}
+	return catalog.Playlist{
+		ID: "PL1", Name: "Mix", Owner: "Owner", Art: "art-p", Songs: []string{"song1", "song2"},
+		EntryIDs: []string{"entry1", "entry2"}, Editable: true,
+	}
 }
 
 func testArtist() catalog.Artist {
@@ -92,6 +95,8 @@ func fullFrame() *Frame {
 			Like:   &LikeArgs{ID: "song1", Liked: true, Song: new(testSong(1))},
 			SignIn: &SignInArgs{Credentials: "SID=x"},
 			Hand:   &HandoffArgs{Wait: 5 * time.Second},
+			Create: &CreatePlaylistArgs{Name: "Mix", SongID: "song1", Privacy: catalog.PrivacyUnlisted},
+			Entry:  &EntryArgs{PlaylistID: "PL1", SongID: "song1", EntryID: "entry1", Song: new(testSong(1))},
 		},
 		Reply: &Reply{
 			Err: &Error{Code: CodeInvalidCredentials, Detail: "why"},
@@ -144,6 +149,10 @@ func fullFrame() *Frame {
 				Args: []string{"Title", "why"}, N: 3, Topic: notice.TopicPlayback,
 			},
 			Handoff: &HandoffEvent{By: 4242, Wait: 5 * time.Second},
+			Playlist: &PlaylistEdit{
+				Playlist: testPlaylist(), SongID: "song1", EntryID: "entry1", Song: new(testSong(1)),
+				Created: true, Removed: true,
+			},
 		},
 	}
 }

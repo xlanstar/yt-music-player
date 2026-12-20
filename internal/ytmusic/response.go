@@ -1,6 +1,7 @@
 package ytmusic
 
 import (
+	"bytes"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
@@ -32,6 +33,15 @@ type response struct {
 			Items []item `json:"continuationItems"`
 		} `json:"appendContinuationItemsAction"`
 	} `json:"onResponseReceivedActions"`
+	// PlaylistID is playlist/create's.
+	PlaylistID string `json:"playlistId"`
+	// Status and PlaylistEditResults are browse/edit_playlist's.
+	Status              string `json:"status"`
+	PlaylistEditResults []struct {
+		Added struct {
+			SetVideoID string `json:"setVideoId"`
+		} `json:"playlistEditVideoAddedResultData"`
+	} `json:"playlistEditResults"`
 	Actions []struct {
 		OpenPopup struct {
 			Popup struct {
@@ -244,8 +254,13 @@ type listItem struct {
 			Text text `json:"text"`
 		} `json:"musicCustomIndexColumnRenderer"`
 	} `json:"customIndexColumn"`
-	PlaylistItemData   watchEndpoint `json:"playlistItemData"`
-	NavigationEndpoint endpoint      `json:"navigationEndpoint"`
+	PlaylistItemData struct {
+		VideoID string `json:"videoId"`
+		// SetVideoID names the row's place in the playlist, which removing
+		// it needs (catalog.Playlist.EntryIDs).
+		SetVideoID string `json:"playlistSetVideoId"`
+	} `json:"playlistItemData"`
+	NavigationEndpoint endpoint `json:"navigationEndpoint"`
 }
 
 func (li *listItem) column(i int) runs {
@@ -260,6 +275,47 @@ type card struct {
 	Title              text     `json:"title"`
 	Subtitle           text     `json:"subtitle"`
 	NavigationEndpoint endpoint `json:"navigationEndpoint"`
+	Menu               ownMenu  `json:"menu"`
+}
+
+// ownMenu is a card's menu, read only for whether it offers to delete
+// the playlist, as YouTube Music does on the account's own.
+type ownMenu bool
+
+// UnmarshalJSONFrom implements json.UnmarshalerFrom: a menu without a
+// DELETE icon, as nearly every card's, is skipped unread.
+func (m *ownMenu) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	v, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+	*m = false
+	if !bytes.Contains(v, []byte(`"DELETE"`)) {
+		return nil
+	}
+	type icon struct {
+		Icon struct {
+			Type string `json:"iconType"`
+		} `json:"icon"`
+	}
+	var menu struct {
+		Renderer struct {
+			Items []struct {
+				Navigation *icon `json:"menuNavigationItemRenderer"`
+				Service    *icon `json:"menuServiceItemRenderer"`
+			} `json:"items"`
+		} `json:"menuRenderer"`
+	}
+	// A menu of another shape offers nothing.
+	_ = json.Unmarshal(v, &menu, lenient)
+	for _, it := range menu.Renderer.Items {
+		for _, i := range [...]*icon{it.Navigation, it.Service} {
+			if i != nil && i.Icon.Type == "DELETE" {
+				*m = true
+			}
+		}
+	}
+	return nil
 }
 
 type header struct {

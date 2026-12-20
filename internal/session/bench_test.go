@@ -40,6 +40,14 @@ func (instantDaemon) SignIn(_ string, done func(catalog.Account, error)) {
 func (instantDaemon) CancelSignIn()            {}
 func (instantDaemon) SignOut(done func(error)) { done(nil) }
 
+func (instantDaemon) CreatePlaylist(_ string, _ catalog.Privacy, _ string, done func(catalog.Playlist, error)) {
+	done(catalog.Playlist{}, nil)
+}
+
+func (instantDaemon) AddToPlaylist(_, _ string, _ *catalog.Song, done func(error)) { done(nil) }
+
+func (instantDaemon) RemoveFromPlaylist(_, _, _ string, done func(error)) { done(nil) }
+
 // newSession is a Session over the placeholder's source, which answers
 // at once, and cat; its fetches' results queue in q.
 func newSession(cat *catalog.Catalog) (*Session, chan func()) {

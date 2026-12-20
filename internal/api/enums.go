@@ -52,6 +52,9 @@ const (
 	MethodRefresh
 	MethodLyrics
 	MethodArtist
+	MethodCreatePlaylist
+	MethodAddToPlaylist
+	MethodRemoveFromPlaylist
 	numMethods
 )
 
@@ -60,39 +63,42 @@ var methods = [numMethods]struct {
 	name string
 	args argKind
 }{
-	MethodPing:          {"Ping", noArgs},
-	MethodHandoff:       {"Handoff", handArgs},
-	MethodShutdown:      {"Shutdown", noArgs},
-	MethodStatus:        {"Status", noArgs},
-	MethodPlay:          {"Play", idsArgs},
-	MethodPlayAll:       {"PlayAll", idsArgs},
-	MethodToggle:        {"Toggle", noArgs},
-	MethodPause:         {"Pause", noArgs},
-	MethodResume:        {"Resume", noArgs},
-	MethodNext:          {"Next", noArgs},
-	MethodPrev:          {"Prev", noArgs},
-	MethodSeek:          {"Seek", seekArgs},
-	MethodSetVolume:     {"SetVolume", volumeArgs},
-	MethodToggleMute:    {"ToggleMute", noArgs},
-	MethodCycleRepeat:   {"CycleRepeat", noArgs},
-	MethodToggleShuffle: {"ToggleShuffle", noArgs},
-	MethodEnqueue:       {"Enqueue", idsArgs},
-	MethodRemove:        {"Remove", indexArgs},
-	MethodMove:          {"Move", moveArgs},
-	MethodClearUpNext:   {"ClearUpNext", noArgs},
-	MethodSearch:        {"Search", queryArgs},
-	MethodAlbum:         {"Album", refArgs},
-	MethodPlaylist:      {"Playlist", refArgs},
-	MethodHome:          {"Home", noArgs},
-	MethodExplore:       {"Explore", noArgs},
-	MethodAccount:       {"Account", noArgs},
-	MethodLibrary:       {"Library", noArgs},
-	MethodLike:          {"Like", likeArgs},
-	MethodSignIn:        {"SignIn", signInArgs},
-	MethodSignOut:       {"SignOut", noArgs},
-	MethodRefresh:       {"Refresh", noArgs},
-	MethodLyrics:        {"Lyrics", refArgs},
-	MethodArtist:        {"Artist", refArgs},
+	MethodPing:               {"Ping", noArgs},
+	MethodHandoff:            {"Handoff", handArgs},
+	MethodShutdown:           {"Shutdown", noArgs},
+	MethodStatus:             {"Status", noArgs},
+	MethodPlay:               {"Play", idsArgs},
+	MethodPlayAll:            {"PlayAll", idsArgs},
+	MethodToggle:             {"Toggle", noArgs},
+	MethodPause:              {"Pause", noArgs},
+	MethodResume:             {"Resume", noArgs},
+	MethodNext:               {"Next", noArgs},
+	MethodPrev:               {"Prev", noArgs},
+	MethodSeek:               {"Seek", seekArgs},
+	MethodSetVolume:          {"SetVolume", volumeArgs},
+	MethodToggleMute:         {"ToggleMute", noArgs},
+	MethodCycleRepeat:        {"CycleRepeat", noArgs},
+	MethodToggleShuffle:      {"ToggleShuffle", noArgs},
+	MethodEnqueue:            {"Enqueue", idsArgs},
+	MethodRemove:             {"Remove", indexArgs},
+	MethodMove:               {"Move", moveArgs},
+	MethodClearUpNext:        {"ClearUpNext", noArgs},
+	MethodSearch:             {"Search", queryArgs},
+	MethodAlbum:              {"Album", refArgs},
+	MethodPlaylist:           {"Playlist", refArgs},
+	MethodHome:               {"Home", noArgs},
+	MethodExplore:            {"Explore", noArgs},
+	MethodAccount:            {"Account", noArgs},
+	MethodLibrary:            {"Library", noArgs},
+	MethodLike:               {"Like", likeArgs},
+	MethodSignIn:             {"SignIn", signInArgs},
+	MethodSignOut:            {"SignOut", noArgs},
+	MethodRefresh:            {"Refresh", noArgs},
+	MethodLyrics:             {"Lyrics", refArgs},
+	MethodArtist:             {"Artist", refArgs},
+	MethodCreatePlaylist:     {"CreatePlaylist", createArgs},
+	MethodAddToPlaylist:      {"AddToPlaylist", entryArgs},
+	MethodRemoveFromPlaylist: {"RemoveFromPlaylist", entryArgs},
 }
 
 // IsValid reports whether m is a method of this Proto.
@@ -121,6 +127,8 @@ const (
 	likeArgs
 	signInArgs
 	handArgs
+	createArgs
+	entryArgs
 )
 
 // Validate reports why c is not a call of this Proto: an unknown method,
@@ -140,6 +148,8 @@ func (c *Call) Validate() error {
 		likeArgs - 1:   c.Like != nil,
 		signInArgs - 1: c.SignIn != nil,
 		handArgs - 1:   c.Hand != nil,
+		createArgs - 1: c.Create != nil,
+		entryArgs - 1:  c.Entry != nil,
 	}
 	got, n := noArgs, 0
 	for i, isSet := range set {

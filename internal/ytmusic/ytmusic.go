@@ -396,7 +396,7 @@ func (c *Client) Playlist(ctx context.Context, id string) (catalog.Playlist, []c
 	var songs []catalog.Song
 	seen := map[string]bool{}
 	for {
-		songs = playlistSongs(songs, rows)
+		songs, playlist.EntryIDs = playlistSongs(songs, playlist.EntryIDs, rows, playlist.Editable)
 		token := continuation(rows)
 		if token == "" || seen[token] || len(songs) >= maxPlaylistSongs {
 			break
@@ -424,7 +424,9 @@ func (c *Client) Playlist(ctx context.Context, id string) (catalog.Playlist, []c
 // of its first page.
 func playlistPage(id string, resp *response) (catalog.Playlist, []item, bool) {
 	var h *header
+	editable := false
 	if sections := headerColumn(resp); len(sections) > 0 {
+		editable = sections[0].EditableHeader.Header.Header != nil
 		h = cmp.Or(sections[0].Header, sections[0].EditableHeader.Header.Header)
 	}
 	h = cmp.Or(h, resp.Header.Detail)
@@ -441,23 +443,37 @@ func playlistPage(id string, resp *response) (catalog.Playlist, []item, bool) {
 		h = &header{}
 	}
 	playlist := catalog.Playlist{ID: id, Name: h.Title.Runs.String(), Owner: owner(h), Art: h.art()}
+	// The account's own playlists have an editable header, as ytmusicapi's
+	// get_playlist reads; Liked music's songs are liked or unliked instead.
+	playlist.Editable = editable && id != catalog.LikedID
 	if playlistShelf == nil {
 		return playlist, nil, true
 	}
 	return playlist, playlistShelf.Contents, true
 }
 
-func playlistSongs(songs []catalog.Song, rows []item) []catalog.Song {
-	songs = slices.Grow(songs, min(len(rows), maxPlaylistSongs-len(songs)))
+// playlistSongs appends rows' songs to songs and, for an editable
+// playlist, their entries to entries.
+func playlistSongs(songs []catalog.Song, entries []string, rows []item, editable bool) ([]catalog.Song, []string) {
+	n := min(len(rows), maxPlaylistSongs-len(songs))
+	songs = slices.Grow(songs, n)
+	if editable {
+		entries = slices.Grow(entries, n)
+	}
 	for _, row := range rows {
 		if len(songs) == maxPlaylistSongs {
 			break
 		}
-		if s, ok := parseSong(row); ok {
-			songs = append(songs, s)
+		s, ok := parseSong(row)
+		if !ok {
+			continue
+		}
+		songs = append(songs, s)
+		if editable {
+			entries = append(entries, row.ListItem.PlaylistItemData.SetVideoID)
 		}
 	}
-	return songs
+	return songs, entries
 }
 
 // continuationItems are the rows of a newer-style continuation page.

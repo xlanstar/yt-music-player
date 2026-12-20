@@ -71,7 +71,7 @@ func TestBudgetPlaylistSongs(t *testing.T) {
 		{"2000_songs", scaledRows(songRows(first), 2000), 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			budget.Allocs(t, tc.limit, 20, func() { sinkSongs = playlistSongs(nil, tc.rows) })
+			budget.Allocs(t, tc.limit, 20, func() { sinkSongs, _ = playlistSongs(nil, nil, tc.rows, false) })
 		})
 	}
 }

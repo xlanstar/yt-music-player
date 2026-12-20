@@ -1,0 +1,24 @@
+{
+ "responseContext": {
+  "serviceTrackingParams": [
+   {
+    "service": "GFEEDBACK",
+    "params": [
+     {
+      "key": "logged_in",
+      "value": "1"
+     }
+    ]
+   }
+  ]
+ },
+ "status": "STATUS_SUCCEEDED",
+ "playlistEditResults": [
+  {
+   "playlistEditVideoAddedResultData": {
+    "videoId": "fakevideo03",
+    "setVideoId": "FAKESETVIDEO0003"
+   }
+  }
+ ]
+}

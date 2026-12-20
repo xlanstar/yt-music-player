@@ -170,7 +170,7 @@ func BenchmarkPlaylistSongs(b *testing.B) {
 		b.Run(tc.name, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				sinkSongs = playlistSongs(nil, tc.rows)
+				sinkSongs, _ = playlistSongs(nil, nil, tc.rows, false)
 			}
 		})
 	}

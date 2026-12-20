@@ -25,6 +25,8 @@ func newAccountFixture(t *testing.T) *accountFixture {
 		switch {
 		case c.Method == api.MethodSignOut:
 			return &api.Reply{Err: &api.Error{Code: api.CodeSignedOut}}
+		case c.Method == api.MethodCreatePlaylist:
+			return &api.Reply{Playlist: &api.PlaylistReply{Playlist: catalog.Playlist{ID: "PLnew", Name: c.Create.Name}}}
 		case c.Method != api.MethodSignIn:
 			return &api.Reply{}
 		case c.SignIn.Credentials == "SID=x":
@@ -70,6 +72,41 @@ func TestAccountRequests(t *testing.T) {
 		}
 		if c := calls[2].Call; c.Method != api.MethodSignOut {
 			t.Errorf("SignOut sent %+v", c)
+		}
+	})
+}
+
+func TestAccountPlaylistEdits(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		af := newAccountFixture(t)
+		var created catalog.Playlist
+		var errs []error
+		keep := func(err error) { errs = append(errs, err) }
+		af.a.CreatePlaylist("Mix", catalog.PrivacyPublic, "a", func(pl catalog.Playlist, err error) {
+			created = pl
+			keep(err)
+		})
+		af.a.AddToPlaylist("PLnew", "b", &catalog.Song{ID: "b", Title: "B"}, keep)
+		af.a.RemoveFromPlaylist("PLnew", "a", "e1", keep)
+		af.settle()
+		if len(errs) != 3 || errs[0] != nil || errs[1] != nil || errs[2] != nil || created.ID != "PLnew" {
+			t.Errorf("done got %+v, %v", created, errs)
+		}
+		calls := af.d.received()
+		if len(calls) != 3 {
+			t.Fatalf("daemon got %d frames, want 3", len(calls))
+		}
+		if c := calls[0].Call; c.Method != api.MethodCreatePlaylist ||
+			*c.Create != (api.CreatePlaylistArgs{Name: "Mix", SongID: "a", Privacy: catalog.PrivacyPublic}) {
+			t.Errorf("CreatePlaylist sent %+v", c)
+		}
+		if c := calls[1].Call; c.Method != api.MethodAddToPlaylist || c.Entry.PlaylistID != "PLnew" ||
+			c.Entry.SongID != "b" || c.Entry.Song.Title != "B" {
+			t.Errorf("AddToPlaylist sent %+v", c)
+		}
+		if c := calls[2].Call; c.Method != api.MethodRemoveFromPlaylist ||
+			*c.Entry != (api.EntryArgs{PlaylistID: "PLnew", SongID: "a", EntryID: "e1"}) {
+			t.Errorf("RemoveFromPlaylist sent %+v", c)
 		}
 	})
 }

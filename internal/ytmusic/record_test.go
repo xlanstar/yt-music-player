@@ -148,6 +148,19 @@ func recordLibrary(t *testing.T) {
 	}
 	t.Logf("library: %d playlists, %d albums, %d artists, %d songs in %d requests",
 		len(lib.Playlists), len(lib.Albums), len(lib.Artists), len(lib.Songs), counter.n.Load())
+	// Whether the cards' menus still tell the account's own playlists
+	// (ownMenu), and their pages agree (playlistPage).
+	var editable, pagesAgree int
+	for _, pl := range lib.Playlists {
+		if !pl.Editable {
+			continue
+		}
+		editable++
+		if page, _, err := c.Playlist(ctx, pl.ID); err == nil && page.Editable && len(page.EntryIDs) == len(page.Songs) {
+			pagesAgree++
+		}
+	}
+	t.Logf("  editable playlists: %d, whose pages say so with every entry: %d", editable, pagesAgree)
 	for i, s := range lib.Songs {
 		if s.ID == "" || s.Title == "" || s.Seconds == 0 {
 			t.Errorf("song %d lacks fields: ID %v, title %v, seconds %v", i, s.ID != "", s.Title != "", s.Seconds != 0)

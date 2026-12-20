@@ -336,6 +336,50 @@ func TestPlaceholderSourceLikes(t *testing.T) {
 	}
 }
 
+func TestPlaceholderSourcePlaylistEdits(t *testing.T) {
+	src := NewPlaceholderSource(0)
+	ctx := t.Context()
+	created, err := src.CreatePlaylist(ctx, "Road Trip", PrivacyPrivate, "ember")
+	if err != nil || !created.Editable || created.Owner != placeholderUser || created.Songs != nil {
+		t.Fatalf("created %+v, %v", created, err)
+	}
+	entry, err := src.AddToPlaylist(ctx, created.ID, "rewind")
+	if err != nil {
+		t.Fatal(err)
+	}
+	library, _ := src.Library(ctx)
+	if library.Playlists[0].ID != created.ID {
+		t.Errorf("library starts with %q, want the playlist created", library.Playlists[0].ID)
+	}
+	got, songs, err := src.Playlist(ctx, created.ID)
+	if err != nil || !slices.Equal(got.Songs, []string{"ember", "rewind"}) || len(songs) != 2 || got.EntryIDs[1] != entry {
+		t.Fatalf("playlist %+v, %v", got, err)
+	}
+	if err := src.RemoveFromPlaylist(ctx, created.ID, "ember", got.EntryIDs[0]); err != nil {
+		t.Fatal(err)
+	}
+	if got, _, _ := src.Playlist(ctx, created.ID); !slices.Equal(got.Songs, []string{"rewind"}) {
+		t.Errorf("after removing: %q", got.Songs)
+	}
+
+	// Another's playlist, an unknown song or entry, and no name fail.
+	if _, err := src.AddToPlaylist(ctx, "indie-discoveries", "ember"); err == nil {
+		t.Error("added to another's playlist")
+	}
+	if _, err := src.AddToPlaylist(ctx, created.ID, "rewind"); !errors.Is(err, ErrInPlaylist) {
+		t.Errorf("adding a song again: %v", err)
+	}
+	if _, err := src.AddToPlaylist(ctx, "deep-focus", "nope"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("adding an unknown song: %v", err)
+	}
+	if err := src.RemoveFromPlaylist(ctx, "deep-focus", "ember", "deep-focus/0"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("removing another song's entry: %v", err)
+	}
+	if _, err := src.CreatePlaylist(ctx, " ", PrivacyPrivate, "ember"); err == nil {
+		t.Error("created a playlist without a name")
+	}
+}
+
 func TestPlaceholderSourceConcurrentLikes(t *testing.T) {
 	src := NewPlaceholderSource(0)
 	songs := Placeholder().SongIDs()

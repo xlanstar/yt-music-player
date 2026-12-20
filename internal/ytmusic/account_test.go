@@ -47,6 +47,11 @@ var signedInRoutes = map[string]string{
 	`browse {"continuation":"FAKE_LIKED_CONTINUATION"}`:          "liked_music_continuation.json",
 	`like/like {"target":{"videoId":"fakevideo01"}}`:             "like.json",
 	`like/removelike {"target":{"videoId":"fakevideo01"}}`:       "like.json",
+	`browse {"browseId":"VLPLfakeplaylist0001"}`:                 "own_playlist.json",
+	createKey:   "playlist_create.json",
+	addKey:      "playlist_add.json",
+	removeKey:   "playlist_remove.json",
+	addAgainKey: "playlist_edit_failed.json",
 }
 
 type session int

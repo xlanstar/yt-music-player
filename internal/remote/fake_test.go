@@ -321,9 +321,10 @@ func newFront() *front {
 	return f
 }
 
-func (f *front) ApplyAccount(api.AccountEvent) { f.events = append(f.events, "account") }
-func (f *front) ApplyLikes(api.Likes)          { f.events = append(f.events, "likes") }
-func (f *front) ApplyFailed(api.FailedEvent)   { f.events = append(f.events, "failed") }
+func (f *front) ApplyAccount(api.AccountEvent)      { f.events = append(f.events, "account") }
+func (f *front) ApplyLikes(api.Likes)               { f.events = append(f.events, "likes") }
+func (f *front) ApplyPlaylistEdit(api.PlaylistEdit) { f.events = append(f.events, "playlist") }
+func (f *front) ApplyFailed(api.FailedEvent)        { f.events = append(f.events, "failed") }
 
 // healths returns the healths the front-end was told, in order.
 func (f *front) healths() []Health {

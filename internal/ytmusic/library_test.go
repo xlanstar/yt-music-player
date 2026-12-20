@@ -26,11 +26,12 @@ func TestLibrary(t *testing.T) {
 	}
 
 	// Liked music and Episodes for later are left to the UI; the second
-	// page follows the first.
+	// page follows the first. The cards whose menus offer to delete the
+	// playlist are the account's.
 	wantPlaylists := []catalog.Playlist{
-		{ID: "PLfakeplaylist0001", Name: "Road Trip (Fake)", Owner: "Jane Placeholder"},
+		{ID: "PLfakeplaylist0001", Name: "Road Trip (Fake)", Owner: "Jane Placeholder", Editable: true},
 		{ID: "PLfakeplaylist0002", Name: "Rainy Day Placeholder", Owner: "Fictional Curator"},
-		{ID: "PLfakeplaylist0003", Name: "Late Night Pretend Mix", Owner: "Jane Placeholder"},
+		{ID: "PLfakeplaylist0003", Name: "Late Night Pretend Mix", Owner: "Jane Placeholder", Editable: true},
 	}
 	if len(lib.Playlists) != len(wantPlaylists) {
 		t.Fatalf("playlists = %+v", lib.Playlists)
@@ -118,7 +119,8 @@ func TestLibrary(t *testing.T) {
 }
 
 func equalPlaylist(a, b catalog.Playlist) bool {
-	return a.ID == b.ID && a.Name == b.Name && a.Owner == b.Owner && a.Art == b.Art && slices.Equal(a.Songs, b.Songs)
+	return a.ID == b.ID && a.Name == b.Name && a.Owner == b.Owner && a.Art == b.Art && slices.Equal(a.Songs, b.Songs) &&
+		slices.Equal(a.EntryIDs, b.EntryIDs) && a.Editable == b.Editable
 }
 
 func TestLibraryPartialFailure(t *testing.T) {

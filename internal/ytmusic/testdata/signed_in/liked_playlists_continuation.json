@@ -74,6 +74,97 @@
          }
         }
        }
+      },
+      "menu": {
+       "menuRenderer": {
+        "items": [
+         {
+          "menuNavigationItemRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "Shuffle play"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "MUSIC_SHUFFLE"
+           },
+           "navigationEndpoint": {
+            "watchPlaylistEndpoint": {
+             "playlistId": "PLfakeplaylist0003",
+             "params": "wAEB8gECKAE%3D"
+            }
+           }
+          }
+         },
+         {
+          "menuServiceItemRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "Play next"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "QUEUE_PLAY_NEXT"
+           }
+          }
+         },
+         {
+          "menuNavigationItemRenderer": {
+           "text": {
+            "runs": [
+             {
+              "text": "Delete playlist"
+             }
+            ]
+           },
+           "icon": {
+            "iconType": "DELETE"
+           },
+           "navigationEndpoint": {
+            "confirmDialogEndpoint": {
+             "content": {
+              "confirmDialogRenderer": {
+               "title": {
+                "runs": [
+                 {
+                  "text": "Delete playlist"
+                 }
+                ]
+               },
+               "confirmButton": {
+                "buttonRenderer": {
+                 "text": {
+                  "runs": [
+                   {
+                    "text": "Delete"
+                   }
+                  ]
+                 },
+                 "command": {
+                  "commandMetadata": {
+                   "webCommandMetadata": {
+                    "sendPost": true,
+                    "apiUrl": "/youtubei/v1/playlist/delete"
+                   }
+                  },
+                  "deletePlaylistEndpoint": {
+                   "playlistId": "PLfakeplaylist0003"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
       }
      }
     }

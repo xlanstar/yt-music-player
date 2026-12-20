@@ -207,6 +207,12 @@
   "noticeRemoved": "已將〈{title}〉移出待播清單",
   "noticeQueuedNext": "〈{title}〉將接著播放",
   "noticeQueuedNextSongs": "{count, plural, other {# 首歌曲}}將接著播放",
+  "noticePlaylistAdded": "已加入〈{playlist}〉",
+  "noticePlaylistHasSong": "已在〈{playlist}〉中",
+  "noticePlaylistAddFailed": "無法將這首歌加入〈{playlist}〉",
+  "noticePlaylistCreateFailed": "無法建立〈{playlist}〉",
+  "noticePlaylistRemoveFailed": "無法將這首歌從〈{playlist}〉移除",
+  "noticeSignInForPlaylists": "登入後即可將歌曲加入你的播放清單",
 
   "quitAndStop": "結束並停止播放",
   "daemonReconnecting": "正在重新連線到背景播放器…",

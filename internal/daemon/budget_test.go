@@ -78,15 +78,16 @@ func TestBudgetLiveQueue(t *testing.T) {
 		other bool
 		limit int
 	}{
-		// 1794 KB today, the songs' strings shared (catalog.ShareStrings),
+		// 1798 KB today, the songs' strings shared (catalog.ShareStrings),
 		// the queue's IDs theirs; unshared, 2153 before artist IDs.
 		{"replayed", 5000, false, 1940},
-		// 1721 KB today: the catalog's songs and index sized for the second
+		// 1725 KB today: the catalog's songs and index sized for the second
 		// list, not both.
 		{"replaced", 5000, true, 1860},
-		// An album after a long list: 18 to 29 KB today, the long list's
-		// arrays gone.
-		{"shortened", 12, true, 30},
+		// An album after a long list: 18 to 33 KB today, the long list's
+		// arrays gone; 4 KB of it the coders gob keeps for the playlists'
+		// edits' types.
+		{"shortened", 12, true, 38},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, c := benchService(t, 3)

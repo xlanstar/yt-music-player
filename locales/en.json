@@ -319,6 +319,23 @@
     "description": "After Play next on an album or playlist: its songs play right after the one playing.",
     "placeholders": { "count": { "type": "int" } }
   },
+  "noticePlaylistAdded": "Added to “{playlist}”",
+  "@noticePlaylistAdded": {
+    "description": "A song was added to one of the user's playlists, or a playlist made with it.",
+    "placeholders": { "playlist": { "type": "String" } }
+  },
+  "noticePlaylistHasSong": "Already in “{playlist}”",
+  "@noticePlaylistHasSong": {
+    "description": "After Add to playlist: the playlist holds the song already, so nothing was added.",
+    "placeholders": { "playlist": { "type": "String" } }
+  },
+  "noticePlaylistAddFailed": "Couldn’t add the song to “{playlist}”",
+  "@noticePlaylistAddFailed": { "placeholders": { "playlist": { "type": "String" } } },
+  "noticePlaylistCreateFailed": "Couldn’t create “{playlist}”",
+  "@noticePlaylistCreateFailed": { "placeholders": { "playlist": { "type": "String" } } },
+  "noticePlaylistRemoveFailed": "Couldn’t remove the song from “{playlist}”",
+  "@noticePlaylistRemoveFailed": { "placeholders": { "playlist": { "type": "String" } } },
+  "noticeSignInForPlaylists": "Sign in to add songs to your playlists",
 
   "quitAndStop": "Quit and Stop Playback",
   "@quitAndStop": { "description": "An item of the app menu, after Quit: quits and stops the background player too, so the music stops. Quit alone leaves it playing." },

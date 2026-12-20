@@ -753,6 +753,27 @@ func TestAccount(t *testing.T) {
 	}
 }
 
+// A playlist's edit lacking what it names, or describing another song,
+// fails without asking the source.
+func TestPlaylistEditInvalid(t *testing.T) {
+	h := newHarness(t, Options{})
+	c := h.connect(false)
+	song := catalog.Song{ID: "s2"}
+	for _, cl := range []api.Call{
+		{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{Name: " ", SongID: "s1", Privacy: catalog.PrivacyPrivate}},
+		{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{Name: "Mix", Privacy: catalog.PrivacyPrivate}},
+		{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{Name: "Mix", SongID: "s1"}},
+		{Method: api.MethodAddToPlaylist, Entry: &api.EntryArgs{SongID: "s1"}},
+		{Method: api.MethodAddToPlaylist, Entry: &api.EntryArgs{PlaylistID: "PL1", SongID: "s1", Song: &song}},
+		{Method: api.MethodRemoveFromPlaylist, Entry: &api.EntryArgs{PlaylistID: "PL1", SongID: "s1"}},
+	} {
+		if r := c.reply(c.send(cl)); r.Err == nil {
+			t.Errorf("%s %+v %+v answered %+v", cl.Method, cl.Create, cl.Entry, r)
+		}
+	}
+	h.src.None(t, nil, 30*time.Millisecond)
+}
+
 // A front-end's fetch answered ErrSignedOut signs ytmd out, as its own
 // do, unless the credentials changed since it was asked.
 func TestFetchSignedOut(t *testing.T) {

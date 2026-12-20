@@ -24,6 +24,11 @@ func likesEvent(l *account.Likes) *api.Likes {
 	return &ev
 }
 
+func playlistEvent(e *account.PlaylistEdit) *api.PlaylistEdit {
+	ev := api.PlaylistEdit(*e)
+	return &ev
+}
+
 func failedEvent(err error) *api.FailedEvent {
 	return &api.FailedEvent{Err: api.Encode(err)}
 }

@@ -12,6 +12,10 @@ var ErrNotFound = errors.New("catalog: not found")
 // while none is signed in.
 var ErrSignedOut = errors.New("catalog: signed out")
 
+// ErrInPlaylist is returned by a Source's AddToPlaylist for a song the
+// playlist holds already.
+var ErrInPlaylist = errors.New("catalog: already in the playlist")
+
 // ErrInvalidCredentials is wrapped by Accounts.SignIn's error for
 // credentials that hold no usable session, so a caller tells them from a
 // failure to check them without knowing the Source.
@@ -70,10 +74,19 @@ type Source interface {
 	// an error.
 	Lyrics(ctx context.Context, songID string) (Lyrics, error)
 
-	// Account, Library and Like return ErrSignedOut when no one is signed in.
+	// Account, Library, Like and the playlists' edits return ErrSignedOut
+	// when no one is signed in.
 	Account(ctx context.Context) (Account, error)
 	Library(ctx context.Context) (Library, error)
 	Like(ctx context.Context, songID string, liked bool) error
+	// CreatePlaylist makes a playlist of the account's holding song songID,
+	// and returns it, Editable, without its songs.
+	CreatePlaylist(ctx context.Context, name string, privacy Privacy, songID string) (Playlist, error)
+	// AddToPlaylist adds a song at the end of an editable playlist and
+	// returns its entry's ID (Playlist.EntryIDs); ErrInPlaylist if there.
+	AddToPlaylist(ctx context.Context, playlistID, songID string) (entryID string, err error)
+	// RemoveFromPlaylist takes a song's entry out of an editable playlist.
+	RemoveFromPlaylist(ctx context.Context, playlistID, songID, entryID string) error
 }
 
 // Accounts signs a Source in and out. Methods are safe for concurrent

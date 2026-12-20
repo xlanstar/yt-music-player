@@ -2,7 +2,9 @@
 // as ytmd's account tells it (api events), and the library and liked
 // songs, which it fetches through ytmd whenever ytmd says who is signed
 // in. SetLiked shows a like at once and undoes it if the daemon says it
-// failed; results come out as notices.
+// failed, as RemoveFromPlaylist does a removal; the playlists' edits that
+// went through come as events (playlists.go); results come out as
+// notices.
 //
 // A Session asks ytmd through a Daemon (remote.Account) and tracks what
 // is not answered yet, relying on an answer coming before the events its
@@ -53,6 +55,15 @@ type Daemon interface {
 	// SignOut clears the stored credentials; done comes after the Account
 	// event that no one is signed in.
 	SignOut(done func(error))
+	// CreatePlaylist makes a playlist of the account's holding song
+	// songID; done gets it, without songs.
+	CreatePlaylist(name string, privacy catalog.Privacy, songID string, done func(catalog.Playlist, error))
+	// AddToPlaylist adds song songID at the end of playlist playlistID;
+	// song is what the Session knows of it, or nil.
+	AddToPlaylist(playlistID, songID string, song *catalog.Song, done func(error))
+	// RemoveFromPlaylist takes song songID's entry entryID out of playlist
+	// playlistID.
+	RemoveFromPlaylist(playlistID, songID, entryID string, done func(error))
 }
 
 // Source is where the library and Liked music come from: ytmd, through
@@ -104,6 +115,11 @@ type Session struct {
 	// Account changes clear it; likeSeq identifies the latest request.
 	pending map[string]pendingLike
 	likeSeq uint64
+	// editing counts the playlists' edits not answered yet; removing holds
+	// the entries taken out at once, by ID, until answered. Account
+	// changes clear it.
+	editing  int
+	removing map[string]removal
 
 	// libraryJob and likesJob fetch the library and Liked music; told are
 	// the likes that went through since, in order, newer than the list
@@ -622,8 +638,9 @@ func (s *Session) forget() {
 	}
 }
 
-// clearLibrary drops the library and likes, and their fetches and the
-// cache's read in flight.
+// clearLibrary drops the library and likes, which playlists are the
+// account's, and their fetches and the cache's read in flight. Playlist
+// pages fetch again, as their entries are the account's.
 func (s *Session) clearLibrary() {
 	s.libraryJob.Stop()
 	s.likesJob.Stop()
@@ -631,7 +648,14 @@ func (s *Session) clearLibrary() {
 	s.isLibraryFresh, s.isLikesFresh = false, false
 	s.library = catalog.Library{}
 	s.cat.SetLibrary(nil)
+	s.cat.ForgetOwned()
+	for _, pl := range s.cat.Playlists {
+		if res := playlistRes(pl.ID); s.fetches.Get(res).State != fetchstate.Idle {
+			s.loader.Forget(res)
+		}
+	}
 	clear(s.pending)
+	clear(s.removing)
 	s.told = s.told[:0]
 	s.seedLikes(nil)
 	for _, res := range [...]fetchstate.Resource{LibraryRes, LikedRes} {
@@ -707,12 +731,13 @@ func (s *Session) finishSignOut(err error) {
 // IsSigningOut reports whether a sign-out is in flight.
 func (s *Session) IsSigningOut() bool { return s.isSigningOut }
 
-// IsBusy reports whether a fetch, a like, a sign-in or sign-out, or the
-// cache's read or write is in flight.
+// IsBusy reports whether a fetch, a like, a playlist's edit, a sign-in or
+// sign-out, or the cache's read or write is in flight.
 func (s *Session) IsBusy() bool {
 	isFetching := s.libraryJob.IsRunning() || s.likesJob.IsRunning()
 	isCaching := s.cacheJob.IsRunning() || s.diskJob.IsRunning()
-	if len(s.pending) > 0 || s.isSigningIn || s.isSigningOut || isFetching || isCaching {
+	isEditing := len(s.pending) > 0 || s.editing > 0
+	if isEditing || s.isSigningIn || s.isSigningOut || isFetching || isCaching {
 		return true
 	}
 	for _, res := range Resources {
