@@ -64,22 +64,26 @@ func toasted(tt *ui.Tester, s string) bool {
 }
 
 // In the minimum window, with the panel open, the top bar's Sign in stays
-// clear of the panel.
+// clear of the panel, in every language.
 func TestSignInFitsNarrowTopBar(t *testing.T) {
 	_, a, _, tt := signedOutApp(t)
 	const width = 1040
 	tt.SetSize(width, 680)
-	frames(tt, 3)
-	if !a.panelOpen() {
-		t.Fatal("the panel is shut")
-	}
-	button, ok := tt.AccessByRole(ui.RoleButton, "Sign in")
-	if !ok {
-		t.Fatalf("no Sign in in %q", tt.Texts())
-	}
-	l := &a.theme.Layout
-	if end, panelStart := button.Bounds.X+button.Bounds.W, width-l.Panel-l.Gutter; end > panelStart {
-		t.Errorf("Sign in %v ends at %v, past the panel at %v", button.Bounds, end, panelStart)
+	for _, lang := range locales.Catalog.Languages() {
+		inLanguage(t, lang)
+		frames(tt, 3)
+		if !a.panelOpen() {
+			t.Fatal("the panel is shut")
+		}
+		signIn := locales.In(lang).SignIn()
+		button, ok := tt.AccessByRole(ui.RoleButton, signIn)
+		if !ok {
+			t.Fatalf("no %s in %q", signIn, tt.Texts())
+		}
+		l := &a.theme.Layout
+		if end, panelStart := button.Bounds.X+button.Bounds.W, width-l.Panel-l.Gutter; end > panelStart {
+			t.Errorf("%s %v ends at %v, past the panel at %v", signIn, button.Bounds, end, panelStart)
+		}
 	}
 }
 

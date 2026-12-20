@@ -11,6 +11,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - Drag the gap beside the now-playing panel to make it wider or narrower; the app remembers its width. Appearance's *Use the theme's* puts it back.
 - Add songs to your playlists: *Add to playlist* in a song's menu, and in the now-playing panel's, lists the playlists you made; *New playlist…* there starts one with the song, private unless you choose Unlisted or Public. On one of your playlists' pages, *Remove from playlist* takes a song out. You need to be signed in.
 - Artist pages: an artist's top songs, with Play, their albums, singles and EPs, and the artists their fans like. Open one from the Library's Artists, an album's artist, *Go to artist* in a song's menu, the home feed's artists, or search, which now finds artists too. In `ytm`, search lists artists, and enter on one shows their top songs, albums and singles.
+- Simplified Chinese and Japanese: the app, its menus and `ytm` follow the system's language (or the app's, in System Settings on macOS).
 
 ### Changed
 

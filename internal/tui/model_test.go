@@ -537,18 +537,26 @@ func TestPaste(t *testing.T) {
 	}
 }
 
-func TestTraditionalChinese(t *testing.T) {
-	inLanguage(t, "zh-Hant")
-	h := placeholderHarness(t)
-	h.mirror.state.Repeat = api.RepeatOne
-	h.send(postedMsg{})
-	h.golden("queue-zh-Hant")
-	h.press("?")
-	h.golden("help-zh-Hant")
-	h.press("?", "shift+tab")
-	h.m.session.ApplyAccount(api.AccountEvent{SignedIn: false})
-	h.send(postedMsg{})
-	h.screenHas("尚未登入", "o 開啟 Desktop")
+func TestLanguages(t *testing.T) {
+	for _, tc := range []struct{ lang, signedOut, openDesktop string }{
+		{"zh-Hant", "尚未登入", "o 開啟 Desktop"},
+		{"zh-Hans", "尚未登录", "o 打开 Desktop"},
+		{"ja", "ログインしていません", "o Desktop を開く"},
+	} {
+		t.Run(tc.lang, func(t *testing.T) {
+			inLanguage(t, tc.lang)
+			h := placeholderHarness(t)
+			h.mirror.state.Repeat = api.RepeatOne
+			h.send(postedMsg{})
+			h.golden("queue-" + tc.lang)
+			h.press("?")
+			h.golden("help-" + tc.lang)
+			h.press("?", "shift+tab")
+			h.m.session.ApplyAccount(api.AccountEvent{SignedIn: false})
+			h.send(postedMsg{})
+			h.screenHas(tc.signedOut, tc.openDesktop)
+		})
+	}
 }
 
 // Titles are cut by their width on screen: wide characters take two

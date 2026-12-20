@@ -19,7 +19,7 @@ func useLanguage() {
 
 // language picks the catalogs' language for the first source naming any:
 // $LC_ALL, $LC_MESSAGES, the system's, then $LANG, which macOS terminals set
-// from the region. One without a catalog ("zh_CN", "ja", "C") falls back to
+// from the region. One without a catalog ("fr_FR", "C") falls back to
 // English, not to the next source.
 func language(getenv func(string) string, system func() []string) string {
 	preferred := userLanguages(getenv, system)

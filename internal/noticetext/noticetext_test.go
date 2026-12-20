@@ -8,29 +8,32 @@ import (
 	"yt-music-player/locales"
 )
 
-// TestNoticeCodes: every code has words in both languages, and they keep
+// TestNoticeCodes: every code has words in every language, and they keep
 // every argument it takes.
 func TestNoticeCodes(t *testing.T) {
-	english, chinese := locales.In("en"), locales.In("zh-Hant")
-	for code := notice.Code(1); code < notice.NumCodes; code++ {
-		m := messages[code]
-		if m.say == nil {
-			t.Errorf("code %d has no message", code)
-			continue
-		}
-		args := make([]string, m.args)
-		for i := range args {
-			args[i] = "<arg " + strconv.Itoa(i) + ">"
-		}
-		en, zh := m.say(english, args, 7), m.say(chinese, args, 7)
-		// An error's text is said as is, in neither language.
-		isTranslated := code == notice.Reason || zh != en
-		if en == "" || !isTranslated {
-			t.Errorf("code %d says %q in English and %q in Chinese", code, en, zh)
-		}
-		for _, arg := range args {
-			if !strings.Contains(en, arg) || !strings.Contains(zh, arg) {
-				t.Errorf("code %d drops %s: %q, %q", code, arg, en, zh)
+	english := locales.In("en")
+	for _, lang := range locales.Catalog.Languages()[1:] {
+		translated := locales.In(lang)
+		for code := notice.Code(1); code < notice.NumCodes; code++ {
+			m := messages[code]
+			if m.say == nil {
+				t.Errorf("code %d has no message", code)
+				continue
+			}
+			args := make([]string, m.args)
+			for i := range args {
+				args[i] = "<arg " + strconv.Itoa(i) + ">"
+			}
+			en, other := m.say(english, args, 7), m.say(translated, args, 7)
+			// An error's text is said as is, in no language.
+			isTranslated := code == notice.Reason || other != en
+			if en == "" || !isTranslated {
+				t.Errorf("code %d says %q in English and %q in %s", code, en, other, lang)
+			}
+			for _, arg := range args {
+				if !strings.Contains(en, arg) || !strings.Contains(other, arg) {
+					t.Errorf("code %d drops %s: %q, %q in %s", code, arg, en, other, lang)
+				}
 			}
 		}
 	}

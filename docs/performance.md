@@ -137,7 +137,7 @@ One `httpclient` client per process; YouTube's hosts speak HTTP/2, one connectio
 
 - A message without arguments is a map lookup once said (MyGo keeps it by language): no allocation, so pages say theirs every build. Reading the language is one atomic load once the app knows it; tests set it the same way (`TestMain`), as MyGo's own path before `App.Run` allocates on each call.
 - A message with arguments goes through ICU formatting, about ten allocations a call. Those said often with string arguments (rows' names, the seek bar's value, search's lines) are `phrase`s: formatted once per language with markers, then filled in with one allocation. Plural ones (song counts, lengths) stay ICU's, on memo misses only.
-- Catalogs and CLDR's data for formatting add about 250 KB to the release binary.
+- Catalogs and CLDR's data for formatting add about 310 KB to the release binary.
 
 ## JSON
 

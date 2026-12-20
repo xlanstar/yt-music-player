@@ -6,7 +6,7 @@ import (
 )
 
 func TestPhrase(t *testing.T) {
-	for _, lang := range []string{"en", "zh-Hant"} {
+	for _, lang := range locales.Catalog.Languages() {
 		inLanguage(t, lang)
 		for _, tc := range []struct{ got, want string }{
 			{songByArtist.say2("Paper Moons", "Ivy Calder"), locales.SongByArtist("Paper Moons", "Ivy Calder")},
