@@ -191,6 +191,31 @@ func TestSearch(t *testing.T) {
 	}
 }
 
+// An artist found opens over the results: Play all plays their top
+// songs, and esc on an album of theirs goes back to them.
+func TestSearchArtist(t *testing.T) {
+	h := placeholderHarness(t)
+	h.press("/")
+	h.typeText("orbit")
+	h.loaded()
+	h.press("esc", "end")
+	h.golden("search-artist")
+	h.press("enter")
+	h.loaded()
+	h.golden("artist")
+	h.press("enter")
+	if got := h.ctl.take(); !reflect.DeepEqual(got, []string{"PlayAll gravity-well,weightless"}) {
+		t.Errorf("enter on Play all sent %q", got)
+	}
+	h.press("end", "enter")
+	h.loaded()
+	h.screenHas("Low Orbit", "EP · Orbit Kids · 2025")
+	h.press("esc")
+	h.screenHas("Orbit Kids", "312K subscribers", "Singles & EPs")
+	h.press("esc")
+	h.screenHas("/ orbit", "Artists")
+}
+
 func TestSearchNone(t *testing.T) {
 	h := placeholderHarness(t)
 	h.press("/")

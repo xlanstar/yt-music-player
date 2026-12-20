@@ -94,6 +94,8 @@ func (m *model) drawRow(g region, y int, it item, isSelected bool) {
 		parts = columns(append(segs[:0], blank), it.album.Title, detail, inner-c.mark)
 	case itemPlaylist:
 		parts = columns(append(segs[:0], blank), it.playlist.Name, it.playlist.Owner, inner-c.mark)
+	case itemArtist:
+		parts = columns(append(segs[:0], blank), it.artist.Name, locales.Artist(), inner-c.mark)
 	}
 	if !isSelected {
 		x := padX + c.cursor

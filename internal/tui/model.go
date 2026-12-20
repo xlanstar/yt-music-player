@@ -83,8 +83,25 @@ type deps struct {
 
 // opened is a collection open over a tab's list; its zero value is none.
 type opened struct {
-	kind itemKind // itemAlbum, itemPlaylist or itemLiked
+	kind itemKind // itemAlbum, itemPlaylist, itemArtist or itemLiked
 	id   string
+	// artist is the artist whose page an album opened from, which back
+	// returns to.
+	artist string
+}
+
+// resource is what the loader fetches for o, the zero Resource for Liked
+// music, which the session fetches.
+func (o opened) resource() fetchstate.Resource {
+	switch o.kind {
+	case itemAlbum:
+		return fetchstate.Resource{Kind: fetchstate.Album, ID: o.id}
+	case itemPlaylist:
+		return fetchstate.Resource{Kind: fetchstate.Playlist, ID: o.id}
+	case itemArtist:
+		return fetchstate.Resource{Kind: fetchstate.Artist, ID: o.id}
+	}
+	return fetchstate.Resource{}
 }
 
 // model is the TUI's state, on the UI thread.
@@ -278,14 +295,7 @@ func (m *model) untilNextSecond() time.Duration {
 // syncLoad tells the loader what the shown tab shows: the collection open
 // over it, the search page's query.
 func (m *model) syncLoad() {
-	var res fetchstate.Resource
-	switch o := m.opened[m.tab]; o.kind {
-	case itemAlbum:
-		res = fetchstate.Resource{Kind: fetchstate.Album, ID: o.id}
-	case itemPlaylist:
-		res = fetchstate.Resource{Kind: fetchstate.Playlist, ID: o.id}
-	}
-	if res != m.shown {
+	if res := m.opened[m.tab].resource(); res != m.shown {
 		m.shown = res
 		m.loader.Show(res)
 	}
@@ -558,7 +568,16 @@ func (m *model) activateOn(p *page) bool {
 		songs := p.songs()
 		m.ctl.PlayAll(songIDs(songs), songs)
 	case itemAlbum:
-		m.open(opened{kind: itemAlbum, id: it.album.ID})
+		o := opened{kind: itemAlbum, id: it.album.ID}
+		if from := m.opened[m.tab]; from.kind == itemArtist {
+			o.artist = from.id
+		}
+		m.open(o)
+	case itemArtist:
+		if it.artist.ID == "" {
+			return false
+		}
+		m.open(opened{kind: itemArtist, id: it.artist.ID})
 	case itemPlaylist:
 		m.open(opened{kind: itemPlaylist, id: it.playlist.ID})
 	case itemLiked:
@@ -627,12 +646,18 @@ func (m *model) like() bool {
 	return true
 }
 
-// back closes the open collection.
+// back closes the open collection, or goes back to the artist an album
+// opened from.
 func (m *model) back() bool {
-	if m.opened[m.tab].kind == 0 {
+	o := m.opened[m.tab]
+	switch {
+	case o.kind == 0:
 		return false
+	case o.artist != "":
+		m.open(opened{kind: itemArtist, id: o.artist})
+	default:
+		m.opened[m.tab] = opened{}
 	}
-	m.opened[m.tab] = opened{}
 	return true
 }
 

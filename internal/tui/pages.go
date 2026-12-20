@@ -20,6 +20,7 @@ const (
 	itemLiked
 	itemPlayAll
 	itemHeading
+	itemArtist
 )
 
 // item is a list's row; only the fields of its kind are set.
@@ -27,6 +28,7 @@ type item struct {
 	song     catalog.Song
 	album    catalog.Album
 	playlist catalog.Playlist
+	artist   catalog.Artist
 	// text is a heading's, or Liked music's count.
 	text string
 	kind itemKind
@@ -149,9 +151,10 @@ func (m *model) searchPage() page {
 		p.title, p.detail = locales.SearchNone(query), locales.SearchNoneHint()
 		return p
 	}
-	songs, albums := results.Songs, results.Albums
-	// The headings' places: songs after 0, albums after albumsAt.
-	albumsAt := -1
+	songs, albums, artists := results.Songs, results.Albums, results.Artists
+	// The headings' places: songs after 0, albums after albumsAt, artists
+	// after artistsAt.
+	albumsAt, artistsAt := -1, -1
 	n := 0
 	if len(songs) > 0 {
 		n += 1 + len(songs)
@@ -160,9 +163,17 @@ func (m *model) searchPage() page {
 		albumsAt = n
 		n += 1 + len(albums)
 	}
+	if len(artists) > 0 {
+		artistsAt = n
+		n += 1 + len(artists)
+	}
 	p.list, p.n = &m.search, n
 	p.at = func(i int) item {
 		switch {
+		case i == artistsAt:
+			return item{kind: itemHeading, text: locales.Artists()}
+		case artistsAt >= 0 && i > artistsAt:
+			return item{kind: itemArtist, artist: artists[i-artistsAt-1]}
 		case i == albumsAt:
 			return item{kind: itemHeading, text: locales.Albums()}
 		case albumsAt >= 0 && i > albumsAt:
@@ -236,7 +247,7 @@ func (m *model) signedOutPage() page {
 }
 
 // collectionPage shows an album, a playlist or Liked music: Play all,
-// then its songs.
+// then its songs; an artist's top songs, then their releases.
 func (m *model) collectionPage(o opened) page {
 	var title, subtitle string
 	switch o.kind {
@@ -246,11 +257,13 @@ func (m *model) collectionPage(o opened) page {
 		}
 		title = locales.LikedMusic()
 	default:
-		kind, failed := fetchstate.Album, locales.AlbumFailed()
-		if o.kind == itemPlaylist {
-			kind, failed = fetchstate.Playlist, locales.PlaylistFailed()
+		res, failed := o.resource(), locales.AlbumFailed()
+		switch o.kind {
+		case itemPlaylist:
+			failed = locales.PlaylistFailed()
+		case itemArtist:
+			failed = locales.ArtistFailed()
 		}
-		res := fetchstate.Resource{Kind: kind, ID: o.id}
 		switch f := m.fetches.Get(res); f.State {
 		case fetchstate.Loaded:
 		case fetchstate.Missing:
@@ -273,6 +286,8 @@ func (m *model) collectionPage(o opened) page {
 	case itemPlaylist:
 		pl, _ := m.cat.Playlist(o.id)
 		title, subtitle, art = pl.Name, playlistLine(pl, songs), pl.Art
+	case itemArtist:
+		return m.artistPage(o.id, songs)
 	default:
 		subtitle = locales.AutoPlaylistSongs(len(songs))
 	}
@@ -294,6 +309,57 @@ func (m *model) collectionPage(o opened) page {
 				return item{kind: itemPlayAll}
 			}
 			return item{kind: itemSong, song: songs[i-1]}
+		},
+		songs: func() []catalog.Song { return songs },
+	}
+}
+
+// artistPage lists Play all and an artist's top songs, songs, then their
+// albums and singles under their headings.
+func (m *model) artistPage(id string, songs []catalog.Song) page {
+	ar, _ := m.cat.Artist(id)
+	subtitle := locales.Artist()
+	if ar.Subscribers != "" {
+		subtitle = locales.ArtistSubscribers(ar.Subscribers)
+	}
+	hd := header{kind: headerCollection, title: ar.Artist.Name, subtitle: subtitle, art: ar.Artist.Art}
+	albums, singles := ar.Albums, ar.Singles
+	// Play all and the songs from 0, the headings at albumsAt and
+	// singlesAt.
+	n, albumsAt, singlesAt := 0, -1, -1
+	if len(songs) > 0 {
+		n = 1 + len(songs)
+	}
+	if len(albums) > 0 {
+		albumsAt = n
+		n += 1 + len(albums)
+	}
+	if len(singles) > 0 {
+		singlesAt = n
+		n += 1 + len(singles)
+	}
+	if n == 0 {
+		return page{header: hd, title: locales.NothingHereYet()}
+	}
+	return page{
+		header: hd,
+		list:   &m.collection[m.tab],
+		n:      n,
+		at: func(i int) item {
+			switch {
+			case i == singlesAt:
+				return item{kind: itemHeading, text: locales.SinglesAndEPs()}
+			case singlesAt >= 0 && i > singlesAt:
+				return item{kind: itemAlbum, album: singles[i-singlesAt-1]}
+			case i == albumsAt:
+				return item{kind: itemHeading, text: locales.Albums()}
+			case albumsAt >= 0 && i > albumsAt:
+				return item{kind: itemAlbum, album: albums[i-albumsAt-1]}
+			case i == 0:
+				return item{kind: itemPlayAll}
+			default:
+				return item{kind: itemSong, song: songs[i-1]}
+			}
 		},
 		songs: func() []catalog.Song { return songs },
 	}
@@ -345,6 +411,9 @@ func (m *model) collectionSongs(o opened) []catalog.Song {
 		case itemPlaylist:
 			pl, _ := m.cat.Playlist(o.id)
 			songs = m.cat.SongsByID(pl.Songs)
+		case itemArtist:
+			ar, _ := m.cat.Artist(o.id)
+			songs = ar.Songs
 		default:
 			songs = m.session.LikedSongs()
 		}

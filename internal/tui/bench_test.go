@@ -13,8 +13,8 @@ import (
 
 // viewCases are screens as Update renders them: a long queue playing
 // (which draws only the rows that show), the queue measured by grapheme,
-// the library, search results, the help and the queue with covers.
-// allocs is each one's budget (TestBudgetView).
+// the library, search results, an artist, the help and the queue with
+// covers; allocs is each one's budget (TestBudgetView).
 var viewCases = []struct {
 	name    string
 	prepare func(h *harness)
@@ -39,6 +39,12 @@ var viewCases = []struct {
 		h.loaded()
 		h.press("esc")
 	}, 35},
+	// 26 allocs today.
+	{"artist", func(h *harness) {
+		h.m.open(opened{kind: itemArtist, id: "orbit-kids"})
+		h.send(postedMsg{})
+		h.loaded()
+	}, 30},
 	// 13 allocs today.
 	{"help", func(h *harness) { h.press("?") }, 15},
 	// 33 allocs today, as without covers: one, encoded once, costs a
