@@ -147,6 +147,8 @@
   "@playNext": { "description": "A menu item: queues a song, or an album's or playlist's songs, right after the one playing." },
   "goToAlbum": "Go to album",
   "@goToAlbum": { "description": "A song's menu item: opens the page of the album the song is on." },
+  "goToArtist": "Go to artist",
+  "@goToArtist": { "description": "A song's menu item: opens the page of the song's artist." },
   "clearUpNext": "Clear up next",
   "@clearUpNext": { "description": "A button on the Queue page: removes the songs after the one playing." },
   "mute": "Mute",
@@ -202,6 +204,18 @@
   "albumEP": "EP",
   "albumSingle": "Single",
   "albumFailed": "Couldn’t load this album",
+  "artistFailed": "Couldn’t load this artist",
+  "artistSubscribers": "{count} subscribers",
+  "@artistSubscribers": {
+    "description": "Under an artist's name. count is YouTube Music's, as it says it.",
+    "placeholders": { "count": { "type": "String", "example": "7.24M" } }
+  },
+  "topSongs": "Top songs",
+  "@topSongs": { "description": "An artist page's heading over the artist's most played songs." },
+  "singlesAndEPs": "Singles & EPs",
+  "@singlesAndEPs": { "description": "An artist page's heading over the artist's singles and EPs." },
+  "fansAlsoLike": "Fans might also like",
+  "@fansAlsoLike": { "description": "An artist page's heading over artists that the artist's fans like." },
   "playlistFailed": "Couldn’t load this playlist",
   "collectionLength": "· {count, plural, one {# song} other {# songs}} · {minutes, plural, one {# min} other {# min}}",
   "@collectionLength": {

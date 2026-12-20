@@ -174,7 +174,6 @@ func (a *app) cardShelf(c *ui.Context, sh *catalog.Shelf, cards []cardText) {
 	})
 }
 
-// feedCard opens nothing for artists until artist pages exist.
 func (a *app) feedCard(c *ui.Context, it *catalog.Item, text cardText, size float32) {
 	switch it.Kind {
 	case catalog.ItemSong:
@@ -193,7 +192,7 @@ func (a *app) feedCard(c *ui.Context, it *catalog.Item, text cardText, size floa
 			a.router.Push(playlistPath(playlist.ID))
 		}
 	case catalog.ItemArtist:
-		mediaCard(c, text.key, it.Artist.Art, it.Artist.Name, text.sub, size*0.82, true)
+		a.artistCard(c, &it.Artist, text, size*0.82)
 	}
 }
 

@@ -16,6 +16,7 @@ var idRoutes = [...]struct {
 }{
 	{albumPrefix, fetchstate.Album},
 	{playlistPrefix, fetchstate.Playlist},
+	{artistPrefix, fetchstate.Artist},
 }
 
 // resourceAt returns what a router location fetches, or the zero

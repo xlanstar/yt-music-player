@@ -114,7 +114,7 @@ func answer(t *testing.T, tt *ui.Tester, q posts, call catalogtest.Call, r reply
 // account or the session.
 func isPage(call catalogtest.Call) bool {
 	switch call.Kind {
-	case "album", "search", "home", "explore", "lyrics":
+	case "album", "artist", "search", "home", "explore", "lyrics":
 		return true
 	case "playlist":
 		return call.ID != catalog.LikedID
@@ -251,7 +251,7 @@ func TestPlaylistErrorThenRetry(t *testing.T) {
 }
 
 func TestNotFound(t *testing.T) {
-	for _, path := range []string{albumPath("nope"), playlistPath("nope")} {
+	for _, path := range []string{albumPath("nope"), playlistPath("nope"), artistPath("nope")} {
 		a, q := testApp(t)
 		tt := newTester(a)
 		a.router.Push(path)

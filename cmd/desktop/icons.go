@@ -73,6 +73,7 @@ var (
 	icTrending     = mustIcon("trending-up")
 	icGrid         = mustIcon("layout-grid")
 	icDisc         = mustIcon("disc")
+	icMicVocal     = mustIcon("mic-vocal")
 	icRadio        = mustIcon("radio")
 	icPalette      = mustIcon("palette")
 	icRefresh      = mustIcon("refresh-cw")
@@ -83,7 +84,7 @@ var (
 // menuIconSet is the drawn menus' icons, as templates: an item's text
 // color tints them, Danger's too.
 type menuIconSet struct {
-	playNext, enqueue, album, like, liked, remove ui.MenuIcon
+	playNext, enqueue, album, artist, like, liked, remove ui.MenuIcon
 }
 
 // menuIcons draws them once, as the first menu opens: drawing them at
@@ -97,7 +98,7 @@ var menuIcons = sync.OnceValue(func() *menuIconSet {
 		return ic
 	}
 	return &menuIconSet{
-		playNext: icon(icListStart), enqueue: icon(icListPlus), album: icon(icDisc),
+		playNext: icon(icListStart), enqueue: icon(icListPlus), album: icon(icDisc), artist: icon(icMicVocal),
 		like: icon(icHeart), liked: icon(icHeartFilled), remove: icon(icClose),
 	}
 })

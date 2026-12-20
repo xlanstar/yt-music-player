@@ -45,7 +45,7 @@ func TestSongRowMenuPlaysNext(t *testing.T) {
 	if a.session.IsLiked(s.ID) {
 		like = "Unlike"
 	}
-	wantMenu(t, tt, "Play next", "Add to queue", "-", "Go to album", like)
+	wantMenu(t, tt, "Play next", "Add to queue", "-", "Go to album", "Go to artist", like)
 	item := find(t, tt, "Play next")
 	tt.Move(item.X+item.W/2, item.Y+item.H/2)
 	frames(tt, 3)
@@ -144,7 +144,28 @@ func TestSongRowMenuGoesToAlbum(t *testing.T) {
 		t.Fatal(err)
 	}
 	frames(tt, 2)
-	wantMenu(t, tt, "Play next", "Add to queue", "-", "Like")
+	wantMenu(t, tt, "Play next", "Add to queue", "-", "Go to artist", "Like")
+}
+
+// Go to artist opens the song's artist, whose own rows go to no artist.
+func TestSongRowMenuGoesToArtist(t *testing.T) {
+	a, q := testApp(t)
+	a.panel.isShown = false
+	tt := newTester(a)
+	settleLoads(t, tt, a, q)
+	s := a.loader.Home().Shelves[0].Items[2].Song
+	if err := tt.RightClick(rowLabel(s)); err != nil {
+		t.Fatal(err)
+	}
+	frames(tt, 2)
+	chooseMenuItem(t, tt, "Go to artist")
+	wantPath(t, a, artistPath(s.ArtistID))
+	settleLoads(t, tt, a, q)
+	if err := tt.RightClick(rowLabel(s)); err != nil {
+		t.Fatal(err)
+	}
+	frames(tt, 2)
+	wantMenu(t, tt, "Play next", "Add to queue", "-", "Go to album", "Like")
 }
 
 // A row on the Queue page offers Remove, not Add to queue; Shift+F10 opens
@@ -157,7 +178,7 @@ func TestQueueRowMenuRemoves(t *testing.T) {
 	frames(tt, 2)
 	tt.Key(ui.Shift, ui.KeyF10)
 	frames(tt, 2)
-	wantMenu(t, tt, "Play next", "-", "Go to album", "Like", "-", "Remove from queue")
+	wantMenu(t, tt, "Play next", "-", "Go to album", "Go to artist", "Like", "-", "Remove from queue")
 	chooseMenuItem(t, tt, "Remove from queue")
 	want := slices.Delete(slices.Clone(songs), 2, 3)
 	if got := queued(t, a); !slices.Equal(got, want) {

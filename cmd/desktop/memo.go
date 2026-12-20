@@ -14,6 +14,7 @@ type viewMemo struct {
 	// parse on every call.
 	loc        kept[string, [2]string]
 	collection kept[collectionKey, collection]
+	artist     kept[artistKey, *artistView]
 	liked      kept[uint64, int]        // by the session's LikesGen
 	likedLine  kept[uint64, string]     // by the session's LikesGen
 	sidebar    kept[uint64, []sideItem] // by the catalog's Gen
@@ -83,13 +84,13 @@ type holdsKey struct {
 type typedText struct{ searching, none string }
 
 type foundKey struct {
-	query  string
-	albums feedKey
+	query           string
+	albums, artists feedKey
 }
 
 type foundText struct {
-	quoted string
-	albums []cardText
+	quoted          string
+	albums, artists []cardText
 }
 
 type kept[K comparable, V any] struct {

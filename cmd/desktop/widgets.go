@@ -123,6 +123,16 @@ func (a *app) albumItem(m *ui.Menu, s *catalog.Song) {
 	}
 }
 
+// artistItem opens the page of s's artist, when known and not shown.
+func (a *app) artistItem(m *ui.Menu, s *catalog.Song) {
+	if s.ArtistID == "" || a.path() == artistPath(s.ArtistID) {
+		return
+	}
+	if m.Item(locales.GoToArtist()).ID("artist").Subtitle(s.Artist).Icon(menuIcons().artist).Chosen() {
+		a.router.Push(artistPath(s.ArtistID))
+	}
+}
+
 // likeItem is likeButton in a menu: Like, or Unlike while liked.
 func (a *app) likeItem(m *ui.Menu, id string) {
 	liked := a.session.IsLiked(id)

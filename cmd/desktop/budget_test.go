@@ -27,10 +27,11 @@ var frameBudgets = map[string]frameBudget{
 	"Library/Songs":     {33, 2060, 1, 3850}, // 28 allocs, 1800 B, 3346 KB today.
 	"Library/Albums":    {29, 1900, 1, 2850}, // 25 allocs, 1648 B, 2471 KB today.
 	"Library/Artists":   {29, 1880, 1, 2840}, // 25 allocs, 1632 B, 2462 KB today.
-	"Album":             {21, 1170, 1, 2450}, // 18 allocs, 1032 B, 2128 KB today.
+	"Album":             {21, 1170, 1, 2450}, // 20 allocs, 1096 B, 2139 KB today, one the artist's link's.
 	"Playlist":          {21, 1170, 1, 3090}, // 18 allocs, 1032 B, 2681 KB today.
+	"Artist":            {15, 670, 1, 2970},  // 13 allocs, 576 B, 2577 KB today.
 	"LikedMusic":        {20, 1100, 1, 2830}, // 17 allocs, 968 B, 2455 KB today.
-	"Search":            {15, 1180, 1, 2530}, // 13 allocs, 1024 B, 2197 KB today.
+	"Search":            {18, 1220, 1, 2580}, // 15 allocs, 1056 B, 2241 KB today, with an artist's card.
 	"Home/PanelHidden":  {25, 980, 1, 4280},  // 21 allocs, 848 B, 3719 KB today.
 	"Home/Lyrics":       {30, 1160, 1, 4420}, // 26 allocs, 1008 B, 3838 KB today.
 	// The equalizer only paints: the frame builds once.
@@ -300,6 +301,7 @@ var idleCases = []struct {
 	{"Explore", thumbScreen(pathExplore), pageQuiet, false},
 	{"Library", thumbScreen(libraryPath(tabAlbums)), pageQuiet, false},
 	{"Search", thumbScreen(searchPath("lumen")), pageQuiet, false},
+	{"Artist", thumbScreen(artistPath("lumen-drive")), pageQuiet, false},
 	// It follows the current song, reading which rows show.
 	{"Queue", thumbScreen(pathQueue), pageQuiet, false},
 	// The next frame is due as the position shown turns 65 s.

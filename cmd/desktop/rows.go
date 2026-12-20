@@ -169,7 +169,7 @@ func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hove
 				a.queueButton(c, s, opts)
 			}
 		})
-		ui.Text(c, clock(s.Seconds)).FontSize(th.Type.Detail).TextColor(th.Color.Muted).FontFeatures("tnum").
+		ui.Text(c, songLength(s)).FontSize(th.Type.Detail).TextColor(th.Color.Muted).FontFeatures("tnum").
 			Width(durationColumn).TextAlign(ui.End)
 		return
 	}
@@ -183,8 +183,17 @@ func (a *app) songActions(c *ui.Context, s *catalog.Song, opts songRowOpts, hove
 	if opts.isCompact {
 		size = th.Type.Small
 	}
-	ui.Text(c, clock(s.Seconds)).FontSize(size).TextColor(th.Color.Faint).FontFeatures("tnum").
+	ui.Text(c, songLength(s)).FontSize(size).TextColor(th.Color.Faint).FontFeatures("tnum").
 		Width(40).TextAlign(ui.End)
+}
+
+// songLength is blank for a song of unknown length, as an artist's top
+// songs are.
+func songLength(s *catalog.Song) string {
+	if s.Seconds <= 0 {
+		return ""
+	}
+	return clock(s.Seconds)
 }
 
 // queueButton adds s to the end of the queue or, on the Queue page, takes
@@ -260,6 +269,7 @@ func (a *app) songMenu(c *ui.Context, m *ui.Menu, s *catalog.Song, opts songRowO
 	}
 	m.Separator()
 	a.albumItem(m, s)
+	a.artistItem(m, s)
 	a.likeItem(m, s.ID)
 	if opts.isQueued {
 		st := &a.page.queue

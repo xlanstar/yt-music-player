@@ -1070,6 +1070,20 @@ func (msgs Messages) GoToAlbum() string {
 	return Catalog.Format(msgs.locale, "goToAlbum", nil)
 }
 
+// GoToArtist says "Go to artist"
+// in the language the app shows.
+//
+// A song's menu item: opens the page of the song's artist.
+func GoToArtist() string { return In(i18n.Locale()).GoToArtist() }
+
+// GoToArtist says "Go to artist"
+// in the language of msgs.
+//
+// A song's menu item: opens the page of the song's artist.
+func (msgs Messages) GoToArtist() string {
+	return Catalog.Format(msgs.locale, "goToArtist", nil)
+}
+
 // ClearUpNext says "Clear up next"
 // in the language the app shows.
 //
@@ -1492,6 +1506,72 @@ func AlbumFailed() string { return In(i18n.Locale()).AlbumFailed() }
 // in the language of msgs.
 func (msgs Messages) AlbumFailed() string {
 	return Catalog.Format(msgs.locale, "albumFailed", nil)
+}
+
+// ArtistFailed says "Couldn’t load this artist"
+// in the language the app shows.
+func ArtistFailed() string { return In(i18n.Locale()).ArtistFailed() }
+
+// ArtistFailed says "Couldn’t load this artist"
+// in the language of msgs.
+func (msgs Messages) ArtistFailed() string {
+	return Catalog.Format(msgs.locale, "artistFailed", nil)
+}
+
+// ArtistSubscribers says "{count} subscribers"
+// in the language the app shows.
+//
+// Under an artist's name. count is YouTube Music's, as it says it.
+func ArtistSubscribers(count string) string { return In(i18n.Locale()).ArtistSubscribers(count) }
+
+// ArtistSubscribers says "{count} subscribers"
+// in the language of msgs.
+//
+// Under an artist's name. count is YouTube Music's, as it says it.
+func (msgs Messages) ArtistSubscribers(count string) string {
+	return Catalog.Format(msgs.locale, "artistSubscribers", map[string]any{"count": count})
+}
+
+// TopSongs says "Top songs"
+// in the language the app shows.
+//
+// An artist page's heading over the artist's most played songs.
+func TopSongs() string { return In(i18n.Locale()).TopSongs() }
+
+// TopSongs says "Top songs"
+// in the language of msgs.
+//
+// An artist page's heading over the artist's most played songs.
+func (msgs Messages) TopSongs() string {
+	return Catalog.Format(msgs.locale, "topSongs", nil)
+}
+
+// SinglesAndEPs says "Singles & EPs"
+// in the language the app shows.
+//
+// An artist page's heading over the artist's singles and EPs.
+func SinglesAndEPs() string { return In(i18n.Locale()).SinglesAndEPs() }
+
+// SinglesAndEPs says "Singles & EPs"
+// in the language of msgs.
+//
+// An artist page's heading over the artist's singles and EPs.
+func (msgs Messages) SinglesAndEPs() string {
+	return Catalog.Format(msgs.locale, "singlesAndEPs", nil)
+}
+
+// FansAlsoLike says "Fans might also like"
+// in the language the app shows.
+//
+// An artist page's heading over artists that the artist's fans like.
+func FansAlsoLike() string { return In(i18n.Locale()).FansAlsoLike() }
+
+// FansAlsoLike says "Fans might also like"
+// in the language of msgs.
+//
+// An artist page's heading over artists that the artist's fans like.
+func (msgs Messages) FansAlsoLike() string {
+	return Catalog.Format(msgs.locale, "fansAlsoLike", nil)
 }
 
 // PlaylistFailed says "Couldn’t load this playlist"

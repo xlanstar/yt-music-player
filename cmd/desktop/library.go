@@ -101,10 +101,9 @@ func (a *app) libraryPage(c *ui.Context, w float32, tab libraryTab) {
 			}
 		})
 	case tabArtists:
-		cards := a.artistCards()
+		cards := a.libraryArtistCards()
 		cardGrid(c, list, w, len(lib.Artists), header, func(i int) {
-			ar := &lib.Artists[i]
-			mediaCard(c, cards[i].key, ar.Art, ar.Name, cards[i].sub, 0, true)
+			a.artistCard(c, &lib.Artists[i], cards[i], 0)
 		})
 	}
 }
@@ -159,14 +158,11 @@ func (a *app) albumCards() []cardText {
 	return m.v
 }
 
-func (a *app) artistCards() []cardText {
+func (a *app) libraryArtistCards() []cardText {
 	artists := a.session.Library().Artists
 	m := &a.memo.libArtists
 	if m.stale(keyOf(artists)) {
-		m.v = make([]cardText, len(artists))
-		for i, ar := range artists {
-			m.v[i] = cardText{key: ar.Key(), sub: locales.Artist()}
-		}
+		m.v = artistCards(artists)
 	}
 	return m.v
 }

@@ -9,6 +9,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - On Windows, the media keys play, pause and skip songs, and the media overlay and lock screen show the song playing, with its cover and progress, under the app's name, and control it.
 - Songs play at an even loudness: one mastered louder than YouTube's level is turned down to it, as on YouTube, and a quieter one is left as it is. The volume you set stays the same.
 - Drag the gap beside the now-playing panel to make it wider or narrower; the app remembers its width. Appearance's *Use the theme's* puts it back.
+- Artist pages: an artist's top songs, with Play, their albums, singles and EPs, and the artists their fans like. Open one from the Library's Artists, an album's artist, *Go to artist* in a song's menu, the home feed's artists, or search, which now finds artists too.
 
 ### Changed
 
@@ -18,6 +19,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Fixed
 
 - In a narrow window with the now-playing panel open, song tables on playlists and the Queue show every title and artist again; the Album column and, if still short, the covers give up their room, and Sign in no longer slips under the panel.
+- Songs whose length YouTube Music doesn't say, as in the home feed's quick picks, no longer show 0:00.
 - On Fedora 42 and other systems with an rpm older than 6, dnf can install and update the app from its package repository again: it refused the packages as unsigned.
 
 ## [0.6.0] - 2026-12-12

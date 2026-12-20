@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"runtime"
 	"slices"
 	"strconv"
@@ -31,6 +32,7 @@ var pageCases = []struct {
 	{"Library/Artists", func(a *app) { a.router.Push(libraryPath(tabArtists)) }},
 	{"Album", func(a *app) { a.router.Push(albumPath(a.cat.Albums[0].ID)) }},
 	{"Playlist", func(a *app) { a.router.Push(playlistPath(a.cat.Playlists[0].ID)) }},
+	{"Artist", func(a *app) { a.router.Push(artistPath(a.cat.Albums[0].ArtistID)) }},
 	{"LikedMusic", func(a *app) { a.router.Push(pathLiked) }},
 	// No debounce: it would only slow the setup.
 	{"Search", func(a *app) {
@@ -559,6 +561,7 @@ var (
 	sinkArt        catalog.Art
 	sinkSong       catalog.Song
 	sinkCollection collection
+	sinkArtistView *artistView
 	sinkSideItems  []sideItem
 	sinkCards      [][]cardText
 	sinkCardRow    []cardText
@@ -689,14 +692,14 @@ var memoCases = []struct {
 	{"SidebarItems", 26, func(a *app) { sinkSideItems = a.sidebarItems() }}, // 22 allocs today.
 	// 134 allocs today: a card's line for each of 90 items.
 	{"HomeCards", 155, func(a *app) { sinkCards = a.homeCards() }},
-	{"ReleaseCards", 25, func(a *app) { sinkCardRow = a.releaseCards() }},    // 21 allocs today.
-	{"MoodKeys", 15, func(a *app) { sinkKeys = a.moodKeys() }},               // 13 allocs today.
-	{"LikedLine", 19, func(a *app) { sinkString = a.likedLine() }},           // 16 allocs today.
-	{"PlaylistCards", 122, func(a *app) { sinkCardRow = a.playlistCards() }}, // 106 allocs today.
-	{"AlbumCards", 36, func(a *app) { sinkCardRow = a.albumCards() }},        // 31 allocs today.
-	{"ArtistCards", 13, func(a *app) { sinkCardRow = a.artistCards() }},      // 11 allocs today.
+	{"ReleaseCards", 25, func(a *app) { sinkCardRow = a.releaseCards() }},      // 21 allocs today.
+	{"MoodKeys", 15, func(a *app) { sinkKeys = a.moodKeys() }},                 // 13 allocs today.
+	{"LikedLine", 19, func(a *app) { sinkString = a.likedLine() }},             // 16 allocs today.
+	{"PlaylistCards", 122, func(a *app) { sinkCardRow = a.playlistCards() }},   // 106 allocs today.
+	{"AlbumCards", 36, func(a *app) { sinkCardRow = a.albumCards() }},          // 31 allocs today.
+	{"ArtistCards", 13, func(a *app) { sinkCardRow = a.libraryArtistCards() }}, // 11 allocs today.
 	{"TypedText", 2, func(a *app) { sinkTyped = a.typedText("lumen") }},
-	{"FoundText", 37, func(a *app) { sinkFound = a.foundText("lumen", a.cat.Albums) }}, // 32 allocs today.
+	{"FoundText", 37, func(a *app) { sinkFound = a.foundText("lumen", &catalog.Results{Albums: a.cat.Albums}) }}, // 32 allocs today.
 	// A scan of 2000 songs, without allocating.
 	{"HoldsCurrent", 0, func(a *app) { sinkBool = a.holdsCurrent(a.cat.Songs) }},
 	{"RowText", 7, func(a *app) { sinkRowText = a.rowText(&a.cat.Songs[0]) }}, // 6 allocs today, the map included.
@@ -710,6 +713,20 @@ var memoCases = []struct {
 	{"CachedCollection/playlist", 25, func(a *app) { // 21 allocs today.
 		sinkCollection = a.cachedCollection(fetchstate.Resource{Kind: fetchstate.Playlist, ID: "late-night-drive"})
 	}},
+	// 15 allocs today: the cards' keys and lines, and the subscribers'.
+	{"ArtistView", 18, func(a *app) { sinkArtistView = a.artistView(shownArtist(a)) }},
+}
+
+// shownArtist is an artist whose page the catalog holds, from the first
+// call.
+func shownArtist(a *app) string {
+	const id = "lumen-drive"
+	if _, ok := a.cat.Artist(id); !ok {
+		page, err := catalog.NewPlaceholderSource(0).Artist(context.Background(), id)
+		must(err)
+		a.cat.AddArtist(page)
+	}
+	return id
 }
 
 // BenchmarkMemo measures each memoized value kept (hit) and remade (miss),

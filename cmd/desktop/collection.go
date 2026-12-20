@@ -18,13 +18,16 @@ const (
 	albumCollection
 	playlistCollection
 	likedMusicCollection // a playlist that says how likes fill it
+	artistCollection     // an artist's top songs, under their round art
 )
 
 type collection struct {
 	kind                        collectionKind
 	eyebrow, title, owner, meta string
-	art                         catalog.Art
-	songs                       []catalog.Song
+	// ownerPath is the owner's page, "" for none: an album's artist's.
+	ownerPath string
+	art       catalog.Art
+	songs     []catalog.Song
 }
 
 func (a *app) likedCollection() collection {
@@ -89,6 +92,9 @@ func (a *app) cachedCollection(res fetchstate.Resource) collection {
 				kind: albumCollection, eyebrow: albumKind(al.Kind), title: al.Title, owner: al.Artist,
 				meta: meta, art: al.Art, songs: songs,
 			}
+			if al.ArtistID != "" {
+				m.v.ownerPath = artistPath(al.ArtistID)
+			}
 		}
 		return m.v
 	}
@@ -116,25 +122,13 @@ func albumKind(k catalog.Release) string {
 }
 
 func (a *app) collectionPage(c *ui.Context, w float32, col collection) {
-	artSize := collectionArt(w)
 	ty := &th.Type
 	// An album's art and title would repeat on every row.
 	t := songTable{songs: col.songs, showAlbum: col.kind != albumCollection, name: col.title}
 	a.songTable(c, nil, &t, w, th.Space(2), func() {
 		ui.Column(c).Padding(0, rowBleed).Children(func() {
-			ui.Row(c).Gap(th.Space(7)).AlignItems(ui.End).Children(func() {
-				coverArt(c, col.art, artSize, th.Radius.Large).Shadow(0, 24, 60, -8, th.Color.Shadow.Alpha(0.6))
-				ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(2.5)).Children(func() {
-					eyebrow(c, col.eyebrow)
-					heading(c, col.title, ty.Display, 1).MaxLines(2).LineHeight(1.05)
-					ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Center).MarginTop(th.Space(1)).Children(func() {
-						ui.Avatar(c, col.owner, nil).Size(22, 22)
-						ui.Text(c, col.owner).FontSize(ty.Label).FontWeight(600).SingleLine()
-						ui.Text(c, col.meta).FontSize(ty.Label).TextColor(th.Color.Muted).SingleLine()
-					})
-				})
-			})
-			a.collectionActions(c, col.songs)
+			collectionHead(c, w, col)
+			a.collectionActions(c, col)
 			if len(col.songs) == 0 {
 				ui.Column(c).Padding(th.Space(12), 0).Gap(th.Space(1.5)).AlignItems(ui.Center).Children(func() {
 					heading(c, locales.NothingHereYet(), ty.Minor, 2)
@@ -143,6 +137,36 @@ func (a *app) collectionPage(c *ui.Context, w float32, col collection) {
 					}
 				})
 			}
+		})
+	})
+}
+
+// collectionHead is a collection's art beside what it is, its title and
+// the line under it: the owner, a link to their page if any, and meta.
+func collectionHead(c *ui.Context, w float32, col collection) {
+	ty := &th.Type
+	radius := th.Radius.Large
+	if col.kind == artistCollection {
+		radius = th.Radius.Pill
+	}
+	ui.Row(c).Gap(th.Space(7)).AlignItems(ui.End).Children(func() {
+		coverArt(c, col.art, collectionArt(w), radius).Shadow(0, 24, 60, -8, th.Color.Shadow.Alpha(0.6))
+		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(2.5)).Children(func() {
+			eyebrow(c, col.eyebrow)
+			heading(c, col.title, ty.Display, 1).MaxLines(2).LineHeight(1.05)
+			ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Center).MarginTop(th.Space(1)).Children(func() {
+				if col.owner != "" {
+					ui.Avatar(c, col.owner, nil).Size(22, 22)
+					var owner ui.Element
+					if col.ownerPath != "" {
+						owner = ui.Link(c, col.owner, col.ownerPath).TextColor(th.Color.Text)
+					} else {
+						owner = ui.Text(c, col.owner)
+					}
+					owner.FontSize(ty.Label).FontWeight(600).SingleLine()
+				}
+				ui.Text(c, col.meta).FontSize(ty.Label).TextColor(th.Color.Muted).SingleLine()
+			})
 		})
 	})
 }
@@ -179,7 +203,10 @@ func collectionSkeleton(c *ui.Context, w float32, label string) {
 	})
 }
 
-func (a *app) collectionActions(c *ui.Context, songs []catalog.Song) {
+// collectionActions are Play, Shuffle, Add to queue and More, with Save to
+// library and Download for an album or playlist.
+func (a *app) collectionActions(c *ui.Context, col collection) {
+	songs := col.songs
 	holdsCurrent := a.holdsCurrent(songs)
 	row := ui.Row(c).Gap(th.Space(2.5)).AlignItems(ui.Center).Margin(th.Space(7), 0, th.Space(3), 0).
 		FocusGroup(ui.Horizontal)
@@ -206,8 +233,10 @@ func (a *app) collectionActions(c *ui.Context, songs []catalog.Song) {
 		if iconButton(c, "enqueue", icListPlus, locales.AddToQueue(), btnAction, enqueue).Clicked() {
 			a.enqueueAll(c, songs)
 		}
-		iconButton(c, "save", icPlus, locales.SaveToLibrary(), btnAction, iconOpts{})
-		iconButton(c, "download", icDownload, locales.Download(), btnAction, iconOpts{})
+		if col.kind != artistCollection {
+			iconButton(c, "save", icPlus, locales.SaveToLibrary(), btnAction, iconOpts{})
+			iconButton(c, "download", icDownload, locales.Download(), btnAction, iconOpts{})
+		}
 		more := iconButton(c, "more", icMore, locales.More(), btnAction, enqueue)
 		more.PopoverMenuButton(func(m *ui.Menu) { a.collectionMenu(c, m, songs) })
 	})

@@ -33,7 +33,7 @@ func (a *app) searchPage(c *ui.Context, w float32, query string) {
 		return
 	}
 
-	text := a.foundText(shownQuery, found.Albums)
+	text := a.foundText(shownQuery, &found)
 	ui.Column(c).Padding(th.Space(1), th.Layout.Page, th.Space(12)).Gap(th.Space(9)).Children(func() {
 		pageTitle(c, title, text.quoted)
 		if len(found.Songs) > 0 {
@@ -41,6 +41,9 @@ func (a *app) searchPage(c *ui.Context, w float32, query string) {
 		}
 		if len(found.Albums) > 0 {
 			a.foundAlbums(c, found.Albums, text.albums)
+		}
+		if len(found.Artists) > 0 {
+			a.artistShelf(c, "found-artists", locales.Artists(), found.Artists, text.artists)
 		}
 	})
 }
@@ -53,14 +56,14 @@ func (a *app) typedText(query string) *typedText {
 	return &m.v
 }
 
-func (a *app) foundText(query string, albums []catalog.Album) *foundText {
+func (a *app) foundText(query string, found *catalog.Results) *foundText {
 	m := &a.memo.found
-	if m.stale(foundKey{query, keyOf(albums)}) {
-		cards := make([]cardText, len(albums))
-		for i, al := range albums {
+	if m.stale(foundKey{query, keyOf(found.Albums), keyOf(found.Artists)}) {
+		cards := make([]cardText, len(found.Albums))
+		for i, al := range found.Albums {
 			cards[i] = cardText{key: al.ID, sub: albumByline(al)}
 		}
-		m.v = foundText{quoted: quoted.say1(query), albums: cards}
+		m.v = foundText{quoted: quoted.say1(query), albums: cards, artists: artistCards(found.Artists)}
 	}
 	return &m.v
 }

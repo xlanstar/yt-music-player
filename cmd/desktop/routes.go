@@ -22,10 +22,12 @@ const (
 	pathSearch     = "/search"
 	albumPrefix    = "/album/"
 	playlistPrefix = "/playlist/"
+	artistPrefix   = "/artist/"
 )
 
 func albumPath(id string) string    { return albumPrefix + url.PathEscape(id) }
 func playlistPath(id string) string { return playlistPrefix + url.PathEscape(id) }
+func artistPath(id string) string   { return artistPrefix + url.PathEscape(id) }
 func searchPath(q string) string    { return pathSearch + "?q=" + url.QueryEscape(q) }
 
 // The routes, in the order of routePatterns.
@@ -39,6 +41,7 @@ const (
 	routeAlbum
 	routePlaylist
 	routeSearch
+	routeArtist
 	routeCount
 )
 
@@ -46,6 +49,7 @@ const (
 // changes no outcome.
 var routePatterns = [routeCount]string{
 	pathHome, "/", pathExplore, pathLibrary, pathLiked, pathQueue, albumPrefix + "{id}", playlistPrefix + "{id}", pathSearch,
+	artistPrefix + "{id}",
 }
 
 // pages builds the routed page, one scroller whose position the router
@@ -75,6 +79,8 @@ func (a *app) pages(c *ui.Context, width float32) {
 		case routeSearch:
 			r.Title(locales.NavSearch())
 			scrollPage(c, func() { a.searchPage(c, width, r.Query("q")) })
+		case routeArtist:
+			a.artistPage(c, width, r, r.Param("id"))
 		default:
 			notFound(c)
 		}
@@ -120,6 +126,8 @@ func routeOf(path string) int {
 		return routeAlbum
 	case strings.HasPrefix(path, playlistPrefix):
 		return routePlaylist
+	case strings.HasPrefix(path, artistPrefix):
+		return routeArtist
 	}
 	return -1
 }
@@ -182,6 +190,11 @@ func (a *app) glowArt() catalog.Art {
 	if id, ok := strings.CutPrefix(current, playlistPrefix); ok {
 		if pl, ok := a.cat.Playlist(id); ok {
 			return pl.Art
+		}
+	}
+	if id, ok := strings.CutPrefix(current, artistPrefix); ok {
+		if page, ok := a.cat.Artist(id); ok {
+			return page.Artist.Art
 		}
 	}
 	return a.currentSong().Art
