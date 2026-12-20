@@ -271,6 +271,10 @@ func (a *app) songMenu(c *ui.Context, m *ui.Menu, s *catalog.Song, opts songRowO
 	a.albumItem(m, s)
 	a.artistItem(m, s)
 	a.likeItem(m, s.ID)
+	a.playlistMenu(m, s)
+	if opts.isInTable && !opts.isQueued {
+		a.removeFromPlaylistItem(m, s, opts.index)
+	}
 	if opts.isQueued {
 		st := &a.page.queue
 		st.menuShown = true

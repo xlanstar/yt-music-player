@@ -7,7 +7,7 @@
 
 A lightweight YouTube Music desktop player for macOS, Linux and Windows. Native, GPU-drawn UI in Go with [MyGo](https://mygo.egoist.dev): no Electron, no webview but the sign-in window, about 65 MB of memory, no frames drawn when idle.
 
-- Home, Explore, search, albums, artists, playlists, your library and liked songs
+- Home, Explore, search, albums, artists, playlists, your library and liked songs; add songs to your playlists, or start new ones
 - Queue, shuffle, repeat, media keys
 - Cover view: the song playing, its cover filling the window, with its lyrics and queue beside it
 - Lyrics view: the song's lyrics alone, in time, filling the window

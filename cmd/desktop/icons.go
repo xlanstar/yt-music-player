@@ -84,7 +84,7 @@ var (
 // menuIconSet is the drawn menus' icons, as templates: an item's text
 // color tints them, Danger's too.
 type menuIconSet struct {
-	playNext, enqueue, album, artist, like, liked, remove ui.MenuIcon
+	playNext, enqueue, album, artist, like, liked, remove, add ui.MenuIcon
 }
 
 // menuIcons draws them once, as the first menu opens: drawing them at
@@ -99,6 +99,6 @@ var menuIcons = sync.OnceValue(func() *menuIconSet {
 	}
 	return &menuIconSet{
 		playNext: icon(icListStart), enqueue: icon(icListPlus), album: icon(icDisc), artist: icon(icMicVocal),
-		like: icon(icHeart), liked: icon(icHeartFilled), remove: icon(icClose),
+		like: icon(icHeart), liked: icon(icHeartFilled), remove: icon(icClose), add: icon(icPlus),
 	}
 })

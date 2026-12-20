@@ -16,7 +16,7 @@ func TestNowPlayingMenuGoesToAlbum(t *testing.T) {
 	if a.session.IsLiked(s.ID) {
 		like = "Unlike"
 	}
-	wantMenu(t, tt, "Go to album", like)
+	wantMenu(t, tt, "Go to album", like, "Add to playlist")
 	chooseMenuItem(t, tt, "Go to album")
 	wantPath(t, a, albumPath(s.AlbumID))
 }

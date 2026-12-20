@@ -27,6 +27,7 @@ type viewMemo struct {
 	libPlaylists kept[uint64, []cardText]
 	libAlbums    kept[feedKey, []cardText]
 	libArtists   kept[feedKey, []cardText]
+	ownPlaylists kept[uint64, []catalog.Playlist] // by the catalog's Gen
 	// typed is by the query typed, found by the query whose results show.
 	typed      kept[string, typedText]
 	found      kept[foundKey, foundText]

@@ -1084,6 +1084,156 @@ func (msgs Messages) GoToArtist() string {
 	return Catalog.Format(msgs.locale, "goToArtist", nil)
 }
 
+// AddToPlaylist says "Add to playlist"
+// in the language the app shows.
+//
+// A song's menu item: a submenu of the user's own playlists, to add the
+// song to one, and New playlist….
+func AddToPlaylist() string { return In(i18n.Locale()).AddToPlaylist() }
+
+// AddToPlaylist says "Add to playlist"
+// in the language of msgs.
+//
+// A song's menu item: a submenu of the user's own playlists, to add the
+// song to one, and New playlist….
+func (msgs Messages) AddToPlaylist() string {
+	return Catalog.Format(msgs.locale, "addToPlaylist", nil)
+}
+
+// RemoveFromPlaylist says "Remove from playlist"
+// in the language the app shows.
+//
+// A song's menu item on the page of one of the user's own playlists: takes
+// the song out of it.
+func RemoveFromPlaylist() string { return In(i18n.Locale()).RemoveFromPlaylist() }
+
+// RemoveFromPlaylist says "Remove from playlist"
+// in the language of msgs.
+//
+// A song's menu item on the page of one of the user's own playlists: takes
+// the song out of it.
+func (msgs Messages) RemoveFromPlaylist() string {
+	return Catalog.Format(msgs.locale, "removeFromPlaylist", nil)
+}
+
+// NewPlaylistItem says "New playlist…"
+// in the language the app shows.
+//
+// The first item of Add to playlist: opens a dialog that makes a playlist
+// holding the song.
+func NewPlaylistItem() string { return In(i18n.Locale()).NewPlaylistItem() }
+
+// NewPlaylistItem says "New playlist…"
+// in the language of msgs.
+//
+// The first item of Add to playlist: opens a dialog that makes a playlist
+// holding the song.
+func (msgs Messages) NewPlaylistItem() string {
+	return Catalog.Format(msgs.locale, "newPlaylistItem", nil)
+}
+
+// NewPlaylistIntro says "“{title}” goes in it first."
+// in the language the app shows.
+//
+// Under the New playlist dialog's title: the song it was opened for starts
+// the playlist.
+func NewPlaylistIntro(title string) string { return In(i18n.Locale()).NewPlaylistIntro(title) }
+
+// NewPlaylistIntro says "“{title}” goes in it first."
+// in the language of msgs.
+//
+// Under the New playlist dialog's title: the song it was opened for starts
+// the playlist.
+func (msgs Messages) NewPlaylistIntro(title string) string {
+	return Catalog.Format(msgs.locale, "newPlaylistIntro", map[string]any{"title": title})
+}
+
+// PlaylistName says "Name"
+// in the language the app shows.
+//
+// The New playlist dialog's field for the playlist's name.
+func PlaylistName() string { return In(i18n.Locale()).PlaylistName() }
+
+// PlaylistName says "Name"
+// in the language of msgs.
+//
+// The New playlist dialog's field for the playlist's name.
+func (msgs Messages) PlaylistName() string {
+	return Catalog.Format(msgs.locale, "playlistName", nil)
+}
+
+// PlaylistPrivacy says "Privacy"
+// in the language the app shows.
+//
+// The New playlist dialog's choice of who may find the playlist, as on
+// YouTube.
+func PlaylistPrivacy() string { return In(i18n.Locale()).PlaylistPrivacy() }
+
+// PlaylistPrivacy says "Privacy"
+// in the language of msgs.
+//
+// The New playlist dialog's choice of who may find the playlist, as on
+// YouTube.
+func (msgs Messages) PlaylistPrivacy() string {
+	return Catalog.Format(msgs.locale, "playlistPrivacy", nil)
+}
+
+// PrivacyPrivate says "Private"
+// in the language the app shows.
+//
+// Only the user sees the playlist, as YouTube says it.
+func PrivacyPrivate() string { return In(i18n.Locale()).PrivacyPrivate() }
+
+// PrivacyPrivate says "Private"
+// in the language of msgs.
+//
+// Only the user sees the playlist, as YouTube says it.
+func (msgs Messages) PrivacyPrivate() string {
+	return Catalog.Format(msgs.locale, "privacyPrivate", nil)
+}
+
+// PrivacyUnlisted says "Unlisted"
+// in the language the app shows.
+//
+// Anyone with the link sees the playlist, as YouTube says it.
+func PrivacyUnlisted() string { return In(i18n.Locale()).PrivacyUnlisted() }
+
+// PrivacyUnlisted says "Unlisted"
+// in the language of msgs.
+//
+// Anyone with the link sees the playlist, as YouTube says it.
+func (msgs Messages) PrivacyUnlisted() string {
+	return Catalog.Format(msgs.locale, "privacyUnlisted", nil)
+}
+
+// PrivacyPublic says "Public"
+// in the language the app shows.
+//
+// Anyone can find the playlist, as YouTube says it.
+func PrivacyPublic() string { return In(i18n.Locale()).PrivacyPublic() }
+
+// PrivacyPublic says "Public"
+// in the language of msgs.
+//
+// Anyone can find the playlist, as YouTube says it.
+func (msgs Messages) PrivacyPublic() string {
+	return Catalog.Format(msgs.locale, "privacyPublic", nil)
+}
+
+// CreatePlaylist says "Create"
+// in the language the app shows.
+//
+// The New playlist dialog's button that makes the playlist.
+func CreatePlaylist() string { return In(i18n.Locale()).CreatePlaylist() }
+
+// CreatePlaylist says "Create"
+// in the language of msgs.
+//
+// The New playlist dialog's button that makes the playlist.
+func (msgs Messages) CreatePlaylist() string {
+	return Catalog.Format(msgs.locale, "createPlaylist", nil)
+}
+
 // ClearUpNext says "Clear up next"
 // in the language the app shows.
 //

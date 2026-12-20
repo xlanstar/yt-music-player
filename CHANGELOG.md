@@ -9,6 +9,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - On Windows, the media keys play, pause and skip songs, and the media overlay and lock screen show the song playing, with its cover and progress, under the app's name, and control it.
 - Songs play at an even loudness: one mastered louder than YouTube's level is turned down to it, as on YouTube, and a quieter one is left as it is. The volume you set stays the same.
 - Drag the gap beside the now-playing panel to make it wider or narrower; the app remembers its width. Appearance's *Use the theme's* puts it back.
+- Add songs to your playlists: *Add to playlist* in a song's menu, and in the now-playing panel's, lists the playlists you made; *New playlist…* there starts one with the song, private unless you choose Unlisted or Public. On one of your playlists' pages, *Remove from playlist* takes a song out. You need to be signed in.
 - Artist pages: an artist's top songs, with Play, their albums, singles and EPs, and the artists their fans like. Open one from the Library's Artists, an album's artist, *Go to artist* in a song's menu, the home feed's artists, or search, which now finds artists too. In `ytm`, search lists artists, and enter on one shows their top songs, albums and singles.
 
 ### Changed

@@ -109,6 +109,7 @@ func (a *app) panelSong(c *ui.Context, s *catalog.Song) {
 func (a *app) nowPlayingMenu(m *ui.Menu, s *catalog.Song) {
 	a.albumItem(m, s)
 	a.likeItem(m, s.ID)
+	a.playlistMenu(m, s)
 }
 
 // lyricsHeadHeight is the song heading the lyrics, fixed so that a build

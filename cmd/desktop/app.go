@@ -64,8 +64,9 @@ type app struct {
 	showLook func()
 	actions  actions
 
-	session *session.Session
-	signIn  signInState
+	session     *session.Session
+	signIn      signInState
+	newPlaylist newPlaylistState
 	// notices wait for a build to be told: the daemon's, the failed
 	// controls' and switches', the settings' and the themes'.
 	notices []notice.Notice
@@ -259,6 +260,7 @@ func (a *app) view(c *ui.Context) {
 	}
 	a.banner(c)
 	a.appearanceSheet(c)
+	a.newPlaylistSheet(c)
 	a.endRowMenu()
 }
 
