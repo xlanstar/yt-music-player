@@ -4,6 +4,8 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
 ### Added
 
 - On Windows, the media keys play, pause and skip songs, and the media overlay and lock screen show the song playing, with its cover and progress, under the app's name, and control it.
