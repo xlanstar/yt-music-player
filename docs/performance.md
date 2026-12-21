@@ -94,7 +94,7 @@ Numbers from `footprint -p` of a placeholder ytm in a 160×48 tmux pane (M4 Max)
 - A line with a wide character (a Japanese title) is repainted whole whenever it changes (ultraviolet's `lineHasDrift`), its image too: at a song's change, up to 30 times a second while scrolling; a tick writes only the time, beside it. At 80 pixels an image is 6.6 KB of Sixel or 2.1 of iTerm2, at 160 20.9 or 4.6.
 - Without synchronized output (mode 2026, which Bubble Tea asks for neither over SSH nor in Apple's Terminal), such an image may flicker as its line repaints.
 - The encoders are `termimage`'s, not x/ansi's, which box every pixel through `At` and, for Sixel, quantize with maps and pull in a bitset module. For 80 pixels: Sixel 3 allocs and ~40 µs (one pass per band), a Kitty upload 1, without zlib, whose state outweighs a cover, iTerm2's JPEG 8, image/jpeg's. `fill` keeps a cover already the size.
-- Bubble Tea's own images (`tea.Image`, since 2.3) are x/ansi's encoders, PNG and zlib: its renderer links them into ytm, which draws none, for ~280 KB that no build tag drops.
+- ytm draws no Bubble Tea images (`tea.Image`, since 2.3): measured, they take more time and memory than `termimage`'s covers. Its renderer links their x/ansi encoders, PNG and zlib anyway, ~280 KB that no build tag drops.
 - A render's scene keeps its spans from frame to frame: drawing allocates nothing, composing the screen's one string (`TestBudgetScene`).
 
 ## ytm commands
