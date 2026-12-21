@@ -276,14 +276,21 @@ func (f vtFrame) wrote(r image.Rectangle) bool {
 // barCover is where the bar's cover shows on an 80×24 screen.
 var barCover = image.Rect(1, 21, 5, 23)
 
-// TestTermWideLine draws the cover again after each tick of a song whose
-// title is wide: the renderer repaints its line whole every frame.
+// wideTitle gives the current song a title of wide characters, which the
+// renderer repaints whole, from the first cell, whenever its line changes.
+func wideTitle(h *harness, title string) {
+	song := h.mirror.songs[h.mirror.state.Current]
+	song.Title = title
+	h.mirror.songs[song.ID] = song
+}
+
+// TestTermWideLine leaves the cover beside a wide title alone while ticks
+// write only the cells they change; a new title repaints its line, and the
+// cover is drawn again.
 func TestTermWideLine(t *testing.T) {
 	h := placeholderHarness(t)
 	h.withCovers(termimage.Sixel, newCoverHost(t))
-	song := h.mirror.songs[h.mirror.state.Current]
-	song.Title = "夜明けのアーケード"
-	h.mirror.songs[song.ID] = song
+	wideTitle(h, "夜明けのアーケード")
 	h.mirror.state.Playing = true
 	tm := runTerm(t, h)
 	at := tm.frameWith("\x1bP", 0)
@@ -291,30 +298,37 @@ func TestTermWideLine(t *testing.T) {
 		tm.do(func() { h.clock = h.clock.Add(time.Second) })
 		at = tm.frameWith("", at)
 	}
+	tm.do(func() { wideTitle(h, "夜更けのアーケード") })
+	tm.frameWith("夜更け", at)
 	v := replay(t, tm.quit(), barCover)
 	if got := v.screen(); got != h.screen() {
 		t.Errorf("the terminal shows\n%s\nwant\n%s", got, h.screen())
 	}
-	ticks := 0
-	for _, f := range v.frames {
-		if strings.Contains(f.text, "夜明け") && len(f.images) == 1 {
+	var ticks, retitled int
+	for i, f := range v.frames[1:] {
+		switch {
+		case strings.Contains(f.text, "夜更け"):
+			if retitled++; len(f.images) != 1 {
+				t.Errorf("frame %d wrote the new title and drew %d covers, want 1", i+1, len(f.images))
+			}
+		case strings.Contains(f.text, "夜明け") || len(f.images) != 0:
+			t.Errorf("frame %d repainted the title or drew the cover:\n%q", i+1, f.text)
+		default:
 			ticks++
 		}
 	}
-	if ticks < 4 {
-		t.Errorf("%d frames wrote the title and drew the cover, want the first and 3 ticks'", ticks)
+	if ticks < 3 || retitled != 1 {
+		t.Errorf("%d frames ticked, %d retitled; want 3, 1", ticks, retitled)
 	}
 }
 
 // TestTermCursor shows the terminal's cursor on the search input's cell
-// while typing, after the covers drawn: the bar's wide line repaints, and
-// its cover is drawn, every frame.
+// while typing, after the covers drawn: a new wide title repaints the
+// bar's line mid-query, and its cover is drawn again.
 func TestTermCursor(t *testing.T) {
 	h := placeholderHarness(t)
 	h.withCovers(termimage.Sixel, newCoverHost(t))
-	song := h.mirror.songs[h.mirror.state.Current]
-	song.Title = "夜明けのアーケード"
-	h.mirror.songs[song.ID] = song
+	wideTitle(h, "夜明けのアーケード")
 	h.mirror.state.Playing = true
 	tm := runTerm(t, h)
 	at := tm.frameWith("\x1bP", 0)
@@ -324,20 +338,19 @@ func TestTermCursor(t *testing.T) {
 		tm.p.Send(tea.KeyPressMsg{Code: r, Text: string(r)})
 	}
 	at = tm.frameWith("の", at)
-	tm.do(func() { h.clock = h.clock.Add(time.Second) })
-	at = tm.frameWith("", at)
+	tm.do(func() { wideTitle(h, "夜更けのアーケード") })
+	at = tm.frameWith("夜更け", at)
 	tm.p.Send(keyMsg("esc"))
 	tm.frameWith(ansi.ResetModeTextCursorEnable, at)
 	v := replay(t, tm.quit(), barCover)
 
 	input := func(x int) image.Point { return image.Pt(x, tabsRows) }
-	var shows, typed, hides int
+	var shows, typed, covered, hides int
 	for i, f := range v.frames {
 		switch {
 		case strings.Contains(f.text, ansi.SetModeTextCursorEnable):
 			shows++
-			overlay := strings.Index(f.text, "\x1b7\x1b[22;2H")
-			if overlay < 0 || overlay > strings.Index(f.text, ansi.SetModeTextCursorEnable) {
+			if overlay := strings.Index(f.text, "\x1b7\x1b[22;2H"); overlay > strings.Index(f.text, ansi.SetModeTextCursorEnable) {
 				t.Errorf("frame %d showed the cursor before drawing the cover:\n%q", i, f.text)
 			}
 			if !f.isCursorShown || f.cursor != input(3) {
@@ -351,14 +364,15 @@ func TestTermCursor(t *testing.T) {
 			}
 		case hides == 0 && strings.Contains(strings.Join(f.cells[tabsRows], ""), "月の"):
 			typed++
-			if !f.isCursorShown || f.cursor != input(7) || len(f.images) != 1 {
-				t.Errorf("frame %d left the cursor at %v, shown %t, drew %d covers; want %v, the cover",
-					i, f.cursor, f.isCursorShown, len(f.images), input(7))
+			covered += len(f.images)
+			if !f.isCursorShown || f.cursor != input(7) {
+				t.Errorf("frame %d left the cursor at %v, shown %t; want %v", i, f.cursor, f.isCursorShown, input(7))
 			}
 		}
 	}
-	if shows != 1 || typed < 2 || hides != 1 {
-		t.Errorf("%d frames showed the cursor, %d typed, %d hid it; want 1, the query's and the tick's, 1", shows, typed, hides)
+	if shows != 1 || typed < 2 || covered != 1 || hides != 1 {
+		t.Errorf("%d frames showed the cursor, %d typed, drawing %d covers, %d hid it; want 1, the query's and the title's, 1, 1",
+			shows, typed, covered, hides)
 	}
 }
 

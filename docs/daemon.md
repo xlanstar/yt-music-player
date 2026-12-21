@@ -123,7 +123,7 @@ An app on a disk not mounted at login reads as deleted, and macOS turns starting
 
 ## Known limitations
 
-- The TUI wakes while open: Bubble Tea v2.1's renderer runs a 30 fps frame timer (writing nothing when frames match), and on Windows its input loop polls every 10 ms ([ultraviolet #216](https://github.com/charmbracelet/ultraviolet/issues/216)). A paused ytmd and the Desktop wake nothing (`scripts/footprint.sh -daemon`).
+- Paused, the TUI wakes nothing: Bubble Tea's renderer stops its 30 fps frame timer after half a second of frames that match, and on Windows its input waits on the console rather than polling ([ultraviolet #216](https://github.com/charmbracelet/ultraviolet/issues/216)). A paused ytmd and the Desktop wake nothing (`scripts/footprint.sh -daemon`).
 - On macOS, sign in once more after upgrading from 0.1: ytmd, signed as another program, cannot read the Desktop's Keychain item. Linux and Windows keep credentials in a file under `<cfg>`.
 - No remote or network control.
 - The TUI's covers take, in order, Kitty's Unicode placeholders (kitty, Ghostty, iTerm2 from 3.7.5 by its XTVERSION; with 256 colors, whose index names the image), iTerm2's inline images (WezTerm, older iTerm2), Sixel or 256 colors; `YTM_IMAGES=off|blocks|sixel|iterm2|kitty` overrides. In tmux, Kitty's need `allow-passthrough on` and iTerm2's are not used; tmux answers XTVERSION, so iTerm2's placeholders are not either.

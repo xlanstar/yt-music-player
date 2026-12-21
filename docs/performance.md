@@ -73,7 +73,7 @@ Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt
 - ytmd's GOGC is 50 (`cmd/ytmd/main.go`): MyGo's audio output allocates 25–35 KB/s while a song plays, which `internal/quiet`, the loop asleep, never frees, so the heap stays at its goal, the live heap plus GOGC percent. 50 keeps ~2 MB less of ~25, for no measurable CPU; a memory limit would not help, the live heap growing with the song.
 - ytmd's GOMAXPROCS is at most 4 (`cmd/ytmd/main.go`), lowered only, the environment's winning. On an M4 Max's 16 cores it keeps ~0.7 MB less playing and paused (~17.9 → 17.2 MB) and 4 threads fewer, for the same CPU. Eight goroutines decoding JSON at once still never starve the audio (longest gap 33 ms of 43); 2 Ps would.
 - System frameworks stay: CoreFoundation's run loop serves Now Playing from start, and Security (the Keychain, read at start) links it anyway; MediaPlayer and AudioToolbox load as the first song plays, and Objective-C images never unload. Most of their pages are shared and clean (RSS, not footprint): CoreFoundation and MediaPlayer cost about 1 MB of footprint each.
-- Front-ends never poll ytmd ([docs/daemon.md](daemon.md#health)); the TUI itself is not idle (Bubble Tea's renderer ticks at 30 fps while it runs).
+- Front-ends never poll ytmd ([docs/daemon.md](daemon.md#health)); paused, the TUI wakes nothing either ([daemon.md](daemon.md#known-limitations)).
 
 ## The TUI
 
@@ -91,9 +91,10 @@ Numbers from `footprint -p` of a placeholder ytm in a 160×48 tmux pane (M4 Max)
 - Covers are fetched at their cells' pixels (artwork's bucket: 80 for 4×2 Retina cells), 2 workers, keeping 64 KB of decoded pixels besides those shown (`artMemory`). They encode off the UI thread, once per cover and size; the scene composes their lines in their cells: a frame with a cover allocates as one without (`TestBudgetView`).
 - Each protocol keeps what it needs again: Kitty's upload goes once, the terminal keeping the pixels under 8 recycled ids (from a random base, so two ytm in a terminal keep theirs); an overlay keeps its Sixel or JPEG for after a repaint, half blocks their lines. Covers off screen keep 64 KB of these, unsent uploads too (`offScreenBytes`).
 - Sixel and iTerm2 images go again only after a frame that wrote over them: each of their lines carries a mark (a PM) in its first cell, which the renderer writes only with that cell, and `termOut` adds the images whose marks a frame carried before its end (`termimage.Splice`, 0 allocs). No timer: an idle screen writes nothing.
-- A line with a wide character (a Japanese title) is repainted whole in every frame (ultraviolet's `lineHasDrift`), its image too: once a second while playing, up to 30 times a second while scrolling. At 80 pixels an image is 6.6 KB of Sixel or 2.1 of iTerm2, at 160 20.9 or 4.6.
+- A line with a wide character (a Japanese title) is repainted whole whenever it changes (ultraviolet's `lineHasDrift`), its image too: at a song's change, up to 30 times a second while scrolling; a tick writes only the time, beside it. At 80 pixels an image is 6.6 KB of Sixel or 2.1 of iTerm2, at 160 20.9 or 4.6.
 - Without synchronized output (mode 2026, which Bubble Tea asks for neither over SSH nor in Apple's Terminal), such an image may flicker as its line repaints.
 - The encoders are `termimage`'s, not x/ansi's, which box every pixel through `At` and, for Sixel, quantize with maps and pull in a bitset module. For 80 pixels: Sixel 3 allocs and ~40 µs (one pass per band), a Kitty upload 1, without zlib, whose state outweighs a cover, iTerm2's JPEG 8, image/jpeg's. `fill` keeps a cover already the size.
+- Bubble Tea's own images (`tea.Image`, since 2.3) are x/ansi's encoders, PNG and zlib: its renderer links them into ytm, which draws none, for ~280 KB that no build tag drops.
 - A render's scene keeps its spans from frame to frame: drawing allocates nothing, composing the screen's one string (`TestBudgetScene`).
 
 ## ytm commands
