@@ -16,6 +16,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Changed
 
 - A song that ends goes straight into the next, without the short silence while the next one loaded, longer on a slow network: the background player gets the next song ready in the last seconds of the one playing. Repeating one song works the same way.
+- In `ytm`, a cover beside a song title in Chinese or Japanese is no longer drawn again every second while the song plays, so it no longer flickers in terminals that draw as they receive, such as over SSH. On Windows, `ytm` no longer checks for keys 100 times a second while it waits.
 - The app needs macOS 13 Ventura or later, as 0.6.0 already did: its programs never ran on macOS 12, though the download page said they would.
 
 ### Fixed

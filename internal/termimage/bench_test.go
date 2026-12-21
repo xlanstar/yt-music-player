@@ -80,7 +80,7 @@ func BenchmarkEncode(b *testing.B) {
 }
 
 // spliceCases are frames as the renderer writes them: a key's without
-// covers, a tick's that repaints the song beside a Sixel cover, and the
+// covers, a small one that repaints the song beside a Sixel cover, and the
 // scaled case, 200 lines repainted with both covers. allocs is each one's
 // budget (TestBudgetSplice).
 var spliceCases = []spliceCase{
