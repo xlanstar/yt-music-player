@@ -428,3 +428,6 @@ jobs:
     uses: ./.github/workflows/website.yml
     with:
       ref: ${{ github.ref_name }}
+    # Else a called workflow reads no secrets, its environment's neither
+    # (actions/runner#4453); the repository keeps none of its own.
+    secrets: inherit

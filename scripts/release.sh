@@ -477,11 +477,16 @@ packages() {
 		find "$tmp/kept/$dir" -type f -exec mv {} "$site/$dir/" \;
 	done
 	# Some rpm builds look for gpg2. rpm 6 asks for the v4 signature; rpm 4
-	# writes it and has no such option.
+	# writes it and has no such option. A package the key signed without it
+	# is skipped as signed already: its signatures go first. The others keep
+	# their bytes, which lists fetched before this push name.
 	rpmv4=
 	if rpmsign --help 2>&1 | grep -q -- --rpmv4; then
 		rpmv4=--rpmv4
 	fi
+	for f in "$site"/rpm/*.rpm; do
+		rpm_v4_signed "$f" || rpmsign --delsign "$f" >/dev/null
+	done
 	rpmsign --addsign $rpmv4 --define "__gpg $(command -v gpg)" --define "_gpg_name $fpr" "$site"/rpm/*.rpm >/dev/null
 	for f in "$site"/rpm/*.rpm; do
 		rpm_v4_signed "$f" || die "${f##*/} has no v4 signature, which rpm before 6 needs"

@@ -72,7 +72,8 @@ Only the workflow's `draft` and `publish` jobs can write to the repository; the 
 | The workflow, a real bug | Reject the publish job, delete the draft if there is one, fix on `main`, and release the next patch. The failed tag stays, unreleased. |
 | `publish`, its checks | Nothing is published: a missing or wrong file is a real bug, as above. Without `TAP_TOKEN` or `WINGET_TOKEN`, add it and re-run the job. |
 | `publish`, Homebrew or winget | The release is published; the log says which channel failed. Fix, then re-run the job, which then only runs `channels`, or run `scripts/release.sh tap\|winget X.Y.Z`. A winget pull request already open for the version is left as it is. The website deploys once the job passes. |
-| `packages` | The release is published; the package repository keeps the last version. Without `PACKAGES_TOKEN` or `PACKAGES_GPG_KEY`, add it; fix, then re-run the job, or run `scripts/release.sh packages X.Y.Z` on Linux. A failed `publish` also skips it: re-run that job first. |
+| `packages` | The release is published; the package repository keeps the last version. Without `PACKAGES_TOKEN` or `PACKAGES_GPG_KEY`, add it and re-run the job. A re-run runs the tag's code: for a fix on `main`, run `scripts/release.sh packages X.Y.Z` on Linux. A failed `publish` also skips it: re-run that job first. |
+| `website` | The release is published. A re-run runs the tag's workflow: for a fix on `main`, run Website by hand from `main` ([website.md](website.md#deploying)). |
 | apt or dnf, just after `packages` | *Hash Sum mismatch* or a missing file: GitHub Pages' cache mixes old and new files for minutes. Run the update again later. |
 | `publish`, GitHub down | Re-run the job, or run `scripts/release.sh publish X.Y.Z` with a `gh` login that can write the repository. |
 | A published release | Never replace its files. Fix on `main` and release the next patch, which installed apps update to; edit the old release's notes to point to it. |
@@ -171,7 +172,7 @@ apt and dnf update the Debian and RPM packages from `xlanstar/packages`, which G
 - Packages of 0.5.0 and older do not subscribe: their users run README's commands once. They write the same files, which the next package then owns.
 - `scripts/release.sh packages X.Y.Z` downloads the published packages, checks them against `SHA256SUMS`, signs the RPM packages (so their bytes differ from the release's) with rpm 6's signature and the v4 one rpm before 6 (Fedora 42) needs (`--rpmv4`; it fails without it), writes and signs the metadata with apt-ftparchive and createrepo_c, and force-pushes it all as one commit.
 - The latest two versions: the one before stays for lists fetched before the push, as `apt update`'s long before `apt upgrade`. Older ones stay on GitHub Releases, to install by hand. `packages` refuses a version older than the repository's and does nothing when it has the version and the same setup files.
-- Rerunning `packages` for the current version re-signs RPMs that lack the v4 signature.
+- Rerunning `packages` for the current version re-signs RPMs that lack the v4 signature, their signatures removed first: rpmsign skips a package its key signed already.
 - It runs on Linux (on Ubuntu, `apt-utils createrepo-c rpm`), with `PACKAGES_TOKEN` and `PACKAGES_GPG_KEY` in the workflow, else with gh's login and the key in gpg's keyring.
 - After a release: `sudo apt update && apt policy yt-music-player`, or `dnf check-update yt-music-player`, shows the new version.
 - Keep the secret key in a password manager too: subscribers trust only it, and a new one reaches them only in a package signed with the old.
