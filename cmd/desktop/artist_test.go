@@ -132,11 +132,42 @@ func TestArtistLinks(t *testing.T) {
 	open(pathHome, ui.RoleButton, artists.Items[0].Artist.Name, artists.Items[0].Artist.ID)
 }
 
+// The artist's name in a button, a song row or the top result, opens their
+// page and plays nothing. Beside it, or on that page, a click plays.
+func TestArtistLinkInButton(t *testing.T) {
+	const playing = "midnight-arcade"
+	for _, tc := range []struct {
+		name, at, line string
+		x              float32 // from the line's start
+		path, current  string
+	}{
+		{"row", pathHome, "Ivy Calder · Paper Moons", 4, artistPath("ivy-calder"), playing},
+		{"beside", pathQueue, "Ivy Calder", 200, pathQueue, "paper-moons"},
+		{"top result", searchPath("orbit"), "Orbit Kids", 4, artistPath("orbit-kids"), playing},
+		{"own page", artistPath("ivy-calder"), "Ivy Calder · Paper Moons", 4, artistPath("ivy-calder"), "paper-moons"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a, q := testApp(t)
+			tt := newTester(a)
+			a.router.Push(tc.at)
+			settleLoads(t, tt, a, q)
+			r := find(t, tt, tc.line)
+			x, y := r.X+tc.x, r.Y+r.H/2
+			tt.Move(x, y)
+			tt.ClickAt(x, y)
+			wantPath(t, a, tc.path)
+			if got := state(t, a).Current; got != tc.current {
+				t.Errorf("%q is current, want %q", got, tc.current)
+			}
+		})
+	}
+}
+
 // A right-to-left name keeps to the right, as its song's title does.
 func TestArtistNameRightToLeft(t *testing.T) {
 	a := idleApp(t)
 	s := catalog.Song{Artist: "עומר אדם"}
-	tt := ui.NewTester(func(c *ui.Context) { a.artistName(c, &s) }, 400, 40)
+	tt := ui.NewTester(func(c *ui.Context) { a.artistName(c, &s, ui.Element{}) }, 400, 40)
 	tt.Frame()
 	if r := find(t, tt, s.Artist); r.X < 200 {
 		t.Errorf("the name at %v, want it at the right", r)

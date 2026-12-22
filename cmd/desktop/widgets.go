@@ -136,16 +136,23 @@ func (a *app) artistItem(m *ui.Menu, s *catalog.Song) {
 }
 
 // artistName is s's artist, a link to their page when known and not shown.
-func (a *app) artistName(c *ui.Context, s *catalog.Song) ui.Element {
-	// As wide as the name, not its column: a click beside it opens nothing.
+// in is the button or row holding the name, zero for none: a button is one
+// leaf to screen readers, so its link is the pointer's alone, built only
+// while the pointer is over in (docs/performance.md#drawing).
+func (a *app) artistName(c *ui.Context, s *catalog.Song, in ui.Element) ui.Element {
+	// As wide as the name, not its column: a click beside it is the row's.
 	name := ui.Text(c, s.Artist).TextColor(th.Color.Muted).SingleLine().AlignSelf(ui.Start)
 	if first, _ := utf8.DecodeRuneInString(s.Artist); isRTL(first) {
 		name.AlignSelf(ui.End)
 	}
-	if s.ArtistID == "" || a.path() == artistPath(s.ArtistID) {
+	inButton := in.Valid()
+	if s.ArtistID == "" || inButton && !in.Hovered() || a.path() == artistPath(s.ArtistID) {
 		return name
 	}
-	name.Cursor(ui.CursorPointer).Focusable().Role(ui.RoleLink)
+	name.Cursor(ui.CursorPointer)
+	if !inButton {
+		name.Focusable().Role(ui.RoleLink)
+	}
 	if name.Hovered() {
 		name.Underline()
 	}

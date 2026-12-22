@@ -6,7 +6,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Added
 
-- Click the name of the artist playing, in the player bar or the now-playing panel, to open their page.
+- Click an artist's name to open their page: under a song's title in lists, in the player bar, in the now-playing panel and in search's top result.
 
 ### Fixed
 

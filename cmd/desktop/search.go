@@ -116,7 +116,7 @@ func (a *app) topResult(c *ui.Context, s catalog.Song) {
 			ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, locales.SongBadge()).FontSize(ty.Badge).FontWeight(700).LetterSpacing(1).
 					Padding(th.Space(0.75), th.Space(2)).Radius(th.Radius.Pill).Background(th.Color.Badge)
-				ui.Text(c, s.Artist).FontSize(ty.Label).TextColor(th.Color.Muted).SingleLine()
+				a.artistName(c, &s, card).FontSize(ty.Label).AlignSelf(ui.Center)
 			})
 		})
 		playBadge(c, 50, hovered).Absolute().Right(th.Space(5)).Bottom(th.Space(5))

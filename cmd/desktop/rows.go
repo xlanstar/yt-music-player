@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/locales"
 
@@ -93,7 +94,7 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 					if opts.art > 0 {
 						coverArt(c, s.Art, opts.art, th.Radius.Thumb)
 					}
-					a.songTitle(c, s, text, opts, isCurrent)
+					a.songTitle(c, s, text, opts, isCurrent, row)
 				})
 			default:
 				if opts.isRanked {
@@ -102,7 +103,7 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 				if opts.art > 0 {
 					a.thumb(c, s, opts.art, th.Radius.Thumb, hovered)
 				}
-				a.songTitle(c, s, text, opts, isCurrent)
+				a.songTitle(c, s, text, opts, isCurrent, row)
 			}
 			if opts.albumWidth > 0 {
 				ui.Text(c, s.Album).FontSize(th.Type.Detail).TextColor(th.Color.Muted).Width(opts.albumWidth).SingleLine()
@@ -131,7 +132,9 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 	return isFocused
 }
 
-func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songRowOpts, isCurrent bool) {
+// songTitle is the song's title over its artist, and its album where
+// shown; row holds it.
+func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songRowOpts, isCurrent bool, row ui.Element) {
 	ty := &th.Type
 	titleSize, subSize, gap := ty.Title, ty.Sub, th.Space(0.75)
 	if opts.isCompact {
@@ -142,11 +145,19 @@ func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songR
 		if isCurrent {
 			title.TextColor(th.Color.Accent)
 		}
-		line := s.Artist
-		if opts.showsAlbum && s.Album != "" {
-			line = text.sub
+		switch {
+		case !opts.showsAlbum || s.Album == "":
+			a.artistName(c, &s, row).FontSize(subSize)
+		case !row.Hovered() || strings.ContainsFunc(text.sub, isRTL):
+			// Whole: cut in two, a right-to-left line would change its order.
+			ui.Text(c, text.sub).FontSize(subSize).TextColor(th.Color.Muted).SingleLine()
+		default:
+			// The artist's link, then the album in the room it leaves.
+			ui.Row(c).Children(func() {
+				a.artistName(c, &s, row).FontSize(subSize)
+				ui.Text(c, text.sub[len(s.Artist):]).FontSize(subSize).TextColor(th.Color.Muted).SingleLine().Grow(1)
+			})
 		}
-		ui.Text(c, line).FontSize(subSize).TextColor(th.Color.Muted).SingleLine()
 	})
 }
 

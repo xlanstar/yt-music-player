@@ -231,8 +231,8 @@ func TestSongRowMenuUnlikes(t *testing.T) {
 	answer(t, tt, q, c, reply{})
 }
 
-// The keys reach a row's More past Like and Add to queue, and Enter opens
-// its menu.
+// The keys go from a hovered row's song to Like, Add to queue and More, no
+// stop at its artist's link, and Enter opens More's menu.
 func TestSongRowMenuOpensWithEnter(t *testing.T) {
 	_, tt, s := quickPick(t, 4)
 	click(t, tt, rowLabel(s))
