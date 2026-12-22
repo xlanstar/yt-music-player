@@ -4,6 +4,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Added
+
+- Click the name of the artist playing, in the player bar or the now-playing panel, to open their page.
+
 ### Fixed
 
 - A song whose album YouTube Music doesn't say no longer shows a dot after its artist.

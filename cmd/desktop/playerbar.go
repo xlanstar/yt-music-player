@@ -54,7 +54,7 @@ func (a *app) songZone(c *ui.Context, song catalog.Song, onTop bool) {
 		a.opensFull(art, fullCover)
 		ui.Column(c).Shrink(1).MinWidth(0).Gap(th.Space(1)).Children(func() {
 			ui.Text(c, song.Title).FontSize(th.Type.Title).FontWeight(600).SingleLine()
-			ui.Text(c, song.Artist).FontSize(th.Type.Sub).TextColor(th.Color.Muted).SingleLine()
+			a.artistName(c, &song).FontSize(th.Type.Sub)
 		})
 		a.likeButton(c, song.ID, btnBar)
 	})

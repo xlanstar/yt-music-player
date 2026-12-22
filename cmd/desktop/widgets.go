@@ -3,6 +3,8 @@ package main
 import (
 	"math"
 	"time"
+	"unicode"
+	"unicode/utf8"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/locales"
 
@@ -132,6 +134,28 @@ func (a *app) artistItem(m *ui.Menu, s *catalog.Song) {
 		a.router.Push(artistPath(s.ArtistID))
 	}
 }
+
+// artistName is s's artist, a link to their page when known and not shown.
+func (a *app) artistName(c *ui.Context, s *catalog.Song) ui.Element {
+	// As wide as the name, not its column: a click beside it opens nothing.
+	name := ui.Text(c, s.Artist).TextColor(th.Color.Muted).SingleLine().AlignSelf(ui.Start)
+	if first, _ := utf8.DecodeRuneInString(s.Artist); isRTL(first) {
+		name.AlignSelf(ui.End)
+	}
+	if s.ArtistID == "" || a.path() == artistPath(s.ArtistID) {
+		return name
+	}
+	name.Cursor(ui.CursorPointer).Focusable().Role(ui.RoleLink)
+	if name.Hovered() {
+		name.Underline()
+	}
+	if name.Clicked() {
+		a.router.Push(artistPath(s.ArtistID))
+	}
+	return name
+}
+
+func isRTL(r rune) bool { return unicode.In(r, unicode.Hebrew, unicode.Arabic) }
 
 // likeItem is likeButton in a menu: Like, or Unlike while liked.
 func (a *app) likeItem(m *ui.Menu, id string) {

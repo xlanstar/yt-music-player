@@ -97,7 +97,7 @@ func (a *app) panelSong(c *ui.Context, s *catalog.Song) {
 	ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Start).Children(func() {
 		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(1.25)).Children(func() {
 			heading(c, s.Title, th.Type.Section, 2).MaxLines(2)
-			ui.Text(c, s.Artist).FontSize(th.Type.Lead).TextColor(th.Color.Muted).SingleLine()
+			a.artistName(c, s).FontSize(th.Type.Lead)
 		})
 		a.likeButton(c, s.ID, btnChrome)
 		more := iconButton(c, "more", icMore, locales.More(), btnChrome, iconOpts{isDisabled: s.ID == ""})
@@ -128,7 +128,7 @@ func (a *app) lyricsTab(c *ui.Context) {
 		coverArt(c, s.Art, th.Layout.Sized().RowArt, th.Radius.Small)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(th.Space(0.75)).Children(func() {
 			ui.Text(c, s.Title).FontSize(ty.Title).FontWeight(600).SingleLine()
-			ui.Text(c, s.Artist).FontSize(ty.Sub).TextColor(th.Color.Muted).SingleLine()
+			a.artistName(c, &s).FontSize(ty.Sub)
 		})
 		a.lyricsViewButton(c, "expand", icExpand, locales.ShowLyricsView())
 	})

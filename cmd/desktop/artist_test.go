@@ -132,8 +132,50 @@ func TestArtistLinks(t *testing.T) {
 	open(pathHome, ui.RoleButton, artists.Items[0].Artist.Name, artists.Items[0].Artist.ID)
 }
 
-// An album whose artist's channel is unknown names the artist without a
-// link.
+// A right-to-left name keeps to the right, as its song's title does.
+func TestArtistNameRightToLeft(t *testing.T) {
+	a := idleApp(t)
+	s := catalog.Song{Artist: "עומר אדם"}
+	tt := ui.NewTester(func(c *ui.Context) { a.artistName(c, &s) }, 400, 40)
+	tt.Frame()
+	if r := find(t, tt, s.Artist); r.X < 200 {
+		t.Errorf("the name at %v, want it at the right", r)
+	}
+}
+
+// The song playing's artist is a link in the player bar and in each of the
+// panel's tabs, which the keys reach, but not on the page it opens.
+func TestPlayingArtistLink(t *testing.T) {
+	a := idleApp(t)
+	tt := newTester(a)
+	s := a.currentSong()
+	links := func() int {
+		n := 0
+		for _, info := range tt.AccessAll() {
+			if info.Role == ui.RoleLink && info.Name == s.Artist {
+				n++
+			}
+		}
+		return n
+	}
+	for _, tab := range []int{tabQueue, tabLyrics} {
+		a.panel.tab = tab
+		a.router.Push(pathLibrary)
+		settleMotion(t, tt)
+		if n := links(); n != 2 {
+			t.Errorf("tab %d: %d links to %q, want the panel's and the bar's", tab, n, s.Artist)
+		}
+		tabTo(t, tt, s.Artist)
+		tt.Key(0, ui.KeyEnter)
+		wantPath(t, a, artistPath(s.ArtistID))
+		if n := links(); n != 0 {
+			t.Errorf("tab %d: %d links to the page shown", tab, n)
+		}
+	}
+}
+
+// An artist whose channel is unknown is named without a link, by the album
+// and, its song playing, by the player bar and the panel.
 func TestAlbumArtistWithoutLink(t *testing.T) {
 	src, a, q := scriptedApp(t)
 	tt := newTester(a)
@@ -142,6 +184,9 @@ func TestAlbumArtistWithoutLink(t *testing.T) {
 	if !tt.HasText("Nova Static") {
 		t.Fatalf("no artist, texts %q", tt.Texts())
 	}
+	click(t, tt, rowLabel(remoteTracks[0]))
+	wantPlaying(t, a, "far-1")
+	frames(tt, 2)
 	if _, ok := tt.AccessByRole(ui.RoleLink, "Nova Static"); ok {
 		t.Error("the artist links to no page")
 	}
