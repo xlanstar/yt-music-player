@@ -40,6 +40,7 @@ func testSong(i int) catalog.Song {
 func testAlbum() catalog.Album {
 	return catalog.Album{
 		ID: "MPREb_a", Title: "Album", Artist: "Artist", ArtistID: "UC1", Year: 2024, Kind: catalog.ReleaseEP, Art: "art-a",
+		ArtistArt: "art-ar",
 	}
 }
 

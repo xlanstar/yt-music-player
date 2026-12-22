@@ -323,7 +323,9 @@ type header struct {
 	Title            text `json:"title"`
 	Subtitle         text `json:"subtitle"`
 	StraplineTextOne text `json:"straplineTextOne"`
-	Facepile         struct {
+	// StraplineThumbnail is an album's artist's picture.
+	StraplineThumbnail thumbnailRenderers `json:"straplineThumbnail"`
+	Facepile           struct {
 		Stack struct {
 			Text struct {
 				Content string `json:"content"`

@@ -84,6 +84,9 @@ func TestAlbum(t *testing.T) {
 	if withoutAlbumArt(al) != want || !strings.HasSuffix(string(al.Art), "=w544-h544-l90-rj") {
 		t.Errorf("album = %+v, want %+v with the 544px art", al, want)
 	}
+	if !strings.HasSuffix(string(al.ArtistArt), "=w544-h544-p-l90-rj") {
+		t.Errorf("artist's picture = %q, want the 544px one", al.ArtistArt)
+	}
 	titles := []string{
 		"One More Time", "Aerodynamic", "Digital Love", "Harder, Better, Faster, Stronger", "Crescendolls",
 		"Nightvision", "Superheroes", "High Life", "Something About Us", "Voyager", "Veridis Quo",
@@ -257,7 +260,7 @@ func withoutArt(s catalog.Song) catalog.Song {
 }
 
 func withoutAlbumArt(al catalog.Album) catalog.Album {
-	al.Art = ""
+	al.Art, al.ArtistArt = "", ""
 	return al
 }
 

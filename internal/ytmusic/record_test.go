@@ -560,7 +560,7 @@ var dropped = map[string]bool{
 	"frameworkUpdates": true, "microformat": true, "background": true, "accessibility": true,
 	"accessibilityData": true, "accessibilityPlayData": true, "accessibilityPauseData": true,
 	"menu": true, "buttons": true, "description": true, "multiSelectCheckbox": true, "playerParams": true,
-	"straplineThumbnail": true, "shelfDivider": true, "displayPriority": true, "badges": true,
+	"shelfDivider": true, "displayPriority": true, "badges": true,
 	"subtitleBadges": true, "contentsMultiSelectable": true, "itemHeight": true, "flexColumnDisplayStyle": true,
 	"thumbnailCrop": true, "thumbnailScale": true, "playIcon": true, "pauseIcon": true, "playingIcon": true,
 	"iconColor": true, "backgroundColor": true, "activeBackgroundColor": true, "loadingIndicatorColor": true,

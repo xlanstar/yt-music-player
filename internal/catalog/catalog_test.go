@@ -174,6 +174,17 @@ func TestAddKeepsKnownLength(t *testing.T) {
 	}
 }
 
+// An album listed again, as by a feed, keeps the artist's picture its page
+// said.
+func TestAddKeepsArtistArt(t *testing.T) {
+	c := New(nil, nil, nil)
+	c.AddAlbum(Album{ID: "a1", Title: "Old", ArtistArt: "picture"}, nil)
+	c.Add(nil, []Album{{ID: "a1", Title: "New"}}, nil)
+	if al, _ := c.Album("a1"); al.Title != "New" || al.ArtistArt != "picture" {
+		t.Errorf("album = %+v, want the new title and the known picture", al)
+	}
+}
+
 func TestAddKeepsKnownPlaylistSongs(t *testing.T) {
 	c := Placeholder()
 	known := c.Playlists[0]

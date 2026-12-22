@@ -26,8 +26,10 @@ type collection struct {
 	eyebrow, title, owner, meta string
 	// ownerPath is the owner's page, "" for none: an album's artist's.
 	ownerPath string
-	art       catalog.Art
-	songs     []catalog.Song
+	// ownerArt is an album's artist's picture, "" when unknown.
+	ownerArt catalog.Art
+	art      catalog.Art
+	songs    []catalog.Song
 }
 
 func (a *app) likedCollection() collection {
@@ -90,7 +92,7 @@ func (a *app) cachedCollection(res fetchstate.Resource) collection {
 			}
 			m.v = collection{
 				kind: albumCollection, eyebrow: albumKind(al.Kind), title: al.Title, owner: al.Artist,
-				meta: meta, art: al.Art, songs: songs,
+				ownerArt: al.ArtistArt, meta: meta, art: al.Art, songs: songs,
 			}
 			if al.ArtistID != "" {
 				m.v.ownerPath = artistPath(al.ArtistID)
@@ -156,7 +158,12 @@ func collectionHead(c *ui.Context, w float32, col collection) {
 			heading(c, col.title, ty.Display, 1).MaxLines(2).LineHeight(1.05)
 			ui.Row(c).Gap(th.Space(2)).AlignItems(ui.Center).MarginTop(th.Space(1)).Children(func() {
 				if col.owner != "" {
-					ui.Avatar(c, col.owner, nil).Size(22, 22)
+					switch {
+					case col.ownerArt != "":
+						coverArt(c, col.ownerArt, ownerAvatar, th.Radius.Pill)
+					case col.kind != albumCollection:
+						ui.Avatar(c, col.owner, nil).Size(ownerAvatar, ownerAvatar)
+					}
 					var owner ui.Element
 					if col.ownerPath != "" {
 						owner = ui.Link(c, col.owner, col.ownerPath).TextColor(th.Color.Text)
@@ -170,6 +177,9 @@ func collectionHead(c *ui.Context, w float32, col collection) {
 		})
 	})
 }
+
+// ownerAvatar is the side of the picture beside a collection's owner.
+const ownerAvatar = 22
 
 func collectionArt(w float32) float32 {
 	if w < 640 {

@@ -45,6 +45,8 @@ type Album struct {
 	Year     int
 	Kind     Release
 	Art      Art
+	// ArtistArt is the artist's picture, which only the album's page says.
+	ArtistArt Art `json:",omitzero"`
 }
 
 // Playlist is a user's list of songs.
@@ -262,13 +264,13 @@ func AlbumArtists(albums []Album) []Artist {
 }
 
 // Add merges music fetched from a Source: items with a known ID are
-// replaced in place, a song keeping its known length over none, new ones
-// appended. It indexes only what it adds, as it runs for every page
-// fetched.
+// replaced in place, a song keeping its known length and an album its
+// artist's picture over none, new ones appended. It indexes only what it
+// adds, as it runs for every page fetched.
 func (c *Catalog) Add(songs []Song, albums []Album, playlists []Playlist) {
 	c.gen++
 	c.Songs = upsert(c.Songs, c.songIndex, songs, func(s Song) string { return s.ID }, keepLength)
-	c.Albums = upsert(c.Albums, c.albumIndex, albums, func(a Album) string { return a.ID }, nil)
+	c.Albums = upsert(c.Albums, c.albumIndex, albums, func(a Album) string { return a.ID }, keepArtistArt)
 	for i, playlist := range playlists {
 		// Feeds and the library list playlists without songs; keep the songs
 		// already fetched, and that a page said the account's own: a feed's
@@ -344,6 +346,15 @@ func keepLength(known, s Song) Song {
 		s.Seconds = known.Seconds
 	}
 	return s
+}
+
+// keepArtistArt keeps an album's known picture of its artist when a has
+// none.
+func keepArtistArt(known, a Album) Album {
+	if a.ArtistArt == "" {
+		a.ArtistArt = known.ArtistArt
+	}
+	return a
 }
 
 // KeepSongs drops the songs at the indexes of Songs that keep rejects, the

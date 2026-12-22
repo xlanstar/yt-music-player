@@ -131,16 +131,16 @@ func placeholderSongs() []Song {
 
 func placeholderAlbums() []Album {
 	return []Album{
-		{"neon-tide", "Neon Tide", "Lumen Drive", "lumen-drive", 2025, ReleaseAlbum, "neon-tide"},
-		{"paper-moons", "Paper Moons", "Ivy Calder", "ivy-calder", 2024, ReleaseAlbum, "paper-moons"},
-		{"low-orbit", "Low Orbit", "Orbit Kids", "orbit-kids", 2025, ReleaseEP, "low-orbit"},
-		{"velvet-static", "Velvet Static", "The Velvet Hours", "the-velvet-hours", 2023, ReleaseAlbum, "velvet-static"},
-		{"glasshouse", "Glasshouse", "Fern & Folly", "fern-folly", 2025, ReleaseSingle, "glasshouse"},
-		{"afterglow-fm", "Afterglow FM", "Coastline", "coastline", 2024, ReleaseAlbum, "afterglow-fm"},
-		{"northbound", "Northbound", "Mara Holt", "mara-holt", 2022, ReleaseAlbum, "northbound"},
-		{"saffron-hours", "Saffron Hours", "Saffron", "saffron", 2025, ReleaseEP, "saffron-hours"},
-		{"small-hours", "Small Hours", "Nightjar", "nightjar", 2024, ReleaseAlbum, "small-hours"},
-		{"blue-cassette", "Blue Cassette", "Kasette", "kasette", 2023, ReleaseAlbum, "blue-cassette"},
+		{"neon-tide", "Neon Tide", "Lumen Drive", "lumen-drive", 2025, ReleaseAlbum, "neon-tide", "neon-tide"},
+		{"paper-moons", "Paper Moons", "Ivy Calder", "ivy-calder", 2024, ReleaseAlbum, "paper-moons", "paper-moons"},
+		{"low-orbit", "Low Orbit", "Orbit Kids", "orbit-kids", 2025, ReleaseEP, "low-orbit", "low-orbit"},
+		{"velvet-static", "Velvet Static", "The Velvet Hours", "the-velvet-hours", 2023, ReleaseAlbum, "velvet-static", "velvet-static"},
+		{"glasshouse", "Glasshouse", "Fern & Folly", "fern-folly", 2025, ReleaseSingle, "glasshouse", "glasshouse"},
+		{"afterglow-fm", "Afterglow FM", "Coastline", "coastline", 2024, ReleaseAlbum, "afterglow-fm", "afterglow-fm"},
+		{"northbound", "Northbound", "Mara Holt", "mara-holt", 2022, ReleaseAlbum, "northbound", "northbound"},
+		{"saffron-hours", "Saffron Hours", "Saffron", "saffron", 2025, ReleaseEP, "saffron-hours", "saffron-hours"},
+		{"small-hours", "Small Hours", "Nightjar", "nightjar", 2024, ReleaseAlbum, "small-hours", "small-hours"},
+		{"blue-cassette", "Blue Cassette", "Kasette", "kasette", 2023, ReleaseAlbum, "blue-cassette", "blue-cassette"},
 	}
 }
 

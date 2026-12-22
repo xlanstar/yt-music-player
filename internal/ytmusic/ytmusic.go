@@ -246,6 +246,7 @@ func albumPage(id string, resp *response) (catalog.Album, []catalog.Song, bool) 
 	if a := strapline.artist(); a != "" {
 		album.Artist, album.ArtistID = a, strapline.artistID
 	}
+	album.ArtistArt = catalog.Art(h.StraplineThumbnail.Music.Thumbnail.largest())
 
 	var tracks []catalog.Song
 	for _, sec := range listColumn(resp) {

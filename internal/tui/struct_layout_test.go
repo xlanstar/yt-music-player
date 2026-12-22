@@ -13,7 +13,7 @@ func TestBudgetLayouts(t *testing.T) {
 		name       string
 		size, want uintptr
 	}{
-		{name: "item", size: unsafe.Sizeof(item{}), want: 416},
+		{name: "item", size: unsafe.Sizeof(item{}), want: 432},
 		{name: "volumeMemo", size: unsafe.Sizeof(volumeMemo{}), want: 32},
 		{name: "probe", size: unsafe.Sizeof(probe{}), want: 144},
 		{name: "covers", size: unsafe.Sizeof(covers{}), want: 1488},

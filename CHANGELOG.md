@@ -8,6 +8,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - Click an artist's name to open their page: under a song's title in lists, in the player bar, in the now-playing panel and in search's top result.
 
+### Changed
+
+- An album's page shows the artist's picture beside their name, instead of their initials.
+
 ### Fixed
 
 - A song whose album YouTube Music doesn't say no longer shows a dot after its artist.

@@ -24,6 +24,38 @@ func TestEmptyPlaylist(t *testing.T) {
 	}
 }
 
+// An album's artist is shown by their picture, never by their initials.
+func TestAlbumArtistPicture(t *testing.T) {
+	s := newImageServer(t)
+	for _, tc := range []struct {
+		name string
+		art  catalog.Art
+	}{
+		{"known", catalog.Art(s.URL + "/green.png")},
+		{"unknown", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src, a, q := scriptedApp(t)
+			tt := newTester(a)
+			album := remoteAlbum
+			album.ArtistArt = tc.art
+			a.router.Push(albumPath(album.ID))
+			answer(t, tt, q, src.Next(t, tt.Frame, "album", album.ID), reply{Album: album, Songs: remoteTracks})
+			if tt.HasText("NS") {
+				t.Error("the artist's initials show")
+			}
+			if tc.art == "" {
+				return
+			}
+			waitPost(t, tt, q)
+			settleMotion(t, tt)
+			if n := pixels(tt, green); n < 300 || n > ownerAvatar*ownerAvatar {
+				t.Errorf("%d pixels of the artist's picture, want a disc %d wide", n, ownerAvatar)
+			}
+		})
+	}
+}
+
 // More opens from the keys too: Enter, then Enter on its first item, Play
 // next, puts the album's songs after the current one, in order.
 func TestCollectionMenuPlaysNext(t *testing.T) {
