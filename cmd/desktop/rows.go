@@ -143,7 +143,7 @@ func (a *app) songTitle(c *ui.Context, s catalog.Song, text *rowText, opts songR
 			title.TextColor(th.Color.Accent)
 		}
 		line := s.Artist
-		if opts.showsAlbum {
+		if opts.showsAlbum && s.Album != "" {
 			line = text.sub
 		}
 		ui.Text(c, line).FontSize(subSize).TextColor(th.Color.Muted).SingleLine()

@@ -4,6 +4,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Fixed
+
+- A song whose album YouTube Music doesn't say no longer shows a dot after its artist.
+
 ## [0.7.0] - 2026-12-21
 
 ### Added

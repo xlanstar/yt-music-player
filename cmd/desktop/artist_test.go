@@ -163,13 +163,14 @@ func TestArtistErrorThenRetry(t *testing.T) {
 
 	click(t, tt, "Retry")
 	page := catalog.ArtistPage{
-		Artist: catalog.Artist{ID: "UCremote", Name: "Nova Static", Art: "neon-tide"},
-		Songs:  remoteTracks, Singles: []catalog.Album{remoteAlbum},
+		Artist:  catalog.Artist{ID: "UCremote", Name: "Nova Static", Art: "neon-tide"},
+		Songs:   []catalog.Song{{ID: "far-1", Title: "Carrier Wave", Artist: "Nova Static"}},
+		Singles: []catalog.Album{remoteAlbum},
 	}
 	answer(t, tt, q, src.Next(t, tt.Frame, "artist", "UCremote"), reply{Artist: page})
-	// No subscriber count, top songs without lengths: neither shows.
+	// No subscriber count, a top song without album or length: none shows.
 	wantTexts(t, tt, "Nova Static", "Carrier Wave", "Singles & EPs", "Far Signals", "EP · 2026")
-	if tt.HasText("subscribers") || tt.HasText("Fans might also like") {
+	if tt.HasText("subscribers") || tt.HasText("Fans might also like") || tt.HasText("Nova Static · ") {
 		t.Errorf("an empty part shows, texts %q", tt.Texts())
 	}
 }
