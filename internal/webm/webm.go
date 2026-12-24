@@ -496,72 +496,25 @@ func (w *Reader) unlace(kind byte, data []byte) ([][]byte, error) {
 	// stream, when YouTube's blocks are never laced.
 	var buf [maxLaced]int
 	sizes := buf[:count]
-	total := 0
+	// The last frame's size is implied: the rest of the data.
+	last := count - 1
+	var total int
+	var err error
 	switch kind {
 	case laceFixed:
-		if len(data)%count != 0 {
-			return nil, fmt.Errorf("%w: uneven fixed lacing", ErrFormat)
-		}
-		for i := range sizes {
-			sizes[i] = len(data) / count
-		}
-		total = len(data)
+		total, err = fixedSizes(sizes[:last], data)
 	case laceXiph:
-		for i := range count - 1 {
-			size := 0
-			for {
-				if len(data) == 0 {
-					return nil, fmt.Errorf("%w: short Xiph lacing", ErrFormat)
-				}
-				b := data[0]
-				data = data[1:]
-				size += int(b)
-				if b != 0xFF {
-					break
-				}
-			}
-			sizes[i] = size
-			total += size
-		}
+		data, total, err = xiphSizes(sizes[:last], data)
 	case laceEBML:
-		// The last frame's size is implied: a block of one has none to read.
-		if count == 1 {
-			break
-		}
-		first, n := readVint(data, false)
-		if n == 0 {
-			return nil, fmt.Errorf("%w: short EBML lacing", ErrFormat)
-		}
-		data = data[n:]
-		if first > math.MaxInt32 {
-			return nil, fmt.Errorf("%w: laced size %d", ErrFormat, first)
-		}
-		size := int64(first)
-		sizes[0], total = int(size), int(size)
-		for i := 1; i < count-1; i++ {
-			raw, n := readVint(data, false)
-			if n == 0 {
-				return nil, fmt.Errorf("%w: short EBML lacing", ErrFormat)
-			}
-			data = data[n:]
-			if raw > math.MaxInt32 {
-				return nil, fmt.Errorf("%w: laced size difference %d", ErrFormat, raw)
-			}
-			// A signed difference from the previous size.
-			size += int64(raw) - (int64(1)<<(7*n-1) - 1)
-			if size < 0 || size > math.MaxInt32 {
-				return nil, fmt.Errorf("%w: negative laced size", ErrFormat)
-			}
-			sizes[i] = int(size)
-			total += int(size)
-		}
+		data, total, err = ebmlSizes(sizes[:last], data)
 	}
-	if kind != laceFixed {
-		if total > len(data) {
-			return nil, fmt.Errorf("%w: laced sizes overflow the block", ErrFormat)
-		}
-		sizes[count-1] = len(data) - total
+	if err != nil {
+		return nil, err
 	}
+	if total > len(data) {
+		return nil, fmt.Errorf("%w: laced sizes overflow the block", ErrFormat)
+	}
+	sizes[last] = len(data) - total
 	frames := w.laced[:0]
 	if cap(frames) < count {
 		frames = make([][]byte, count)
@@ -572,6 +525,78 @@ func (w *Reader) unlace(kind byte, data []byte) ([][]byte, error) {
 		data = data[size:]
 	}
 	return frames, nil
+}
+
+// fixedSizes fills sizes, every laced frame's but the last, with an equal
+// share of data, and returns their total.
+func fixedSizes(sizes []int, data []byte) (total int, err error) {
+	count := len(sizes) + 1
+	if len(data)%count != 0 {
+		return 0, fmt.Errorf("%w: uneven fixed lacing", ErrFormat)
+	}
+	size := len(data) / count
+	for i := range sizes {
+		sizes[i] = size
+	}
+	return size * len(sizes), nil
+}
+
+// xiphSizes reads sizes, every laced frame's but the last, from the start
+// of data, and returns the data after them and their total.
+func xiphSizes(sizes []int, data []byte) (rest []byte, total int, err error) {
+	for i := range sizes {
+		size := 0
+		for {
+			if len(data) == 0 {
+				return nil, 0, fmt.Errorf("%w: short Xiph lacing", ErrFormat)
+			}
+			b := data[0]
+			data = data[1:]
+			size += int(b)
+			if b != 0xFF {
+				break
+			}
+		}
+		sizes[i] = size
+		total += size
+	}
+	return data, total, nil
+}
+
+// ebmlSizes is xiphSizes for EBML lacing: the first size, then each one's
+// difference from the one before.
+func ebmlSizes(sizes []int, data []byte) (rest []byte, total int, err error) {
+	if len(sizes) == 0 {
+		return data, 0, nil
+	}
+	first, n := readVint(data, false)
+	if n == 0 {
+		return nil, 0, fmt.Errorf("%w: short EBML lacing", ErrFormat)
+	}
+	data = data[n:]
+	if first > math.MaxInt32 {
+		return nil, 0, fmt.Errorf("%w: laced size %d", ErrFormat, first)
+	}
+	size := int64(first)
+	sizes[0], total = int(size), int(size)
+	for i := 1; i < len(sizes); i++ {
+		raw, n := readVint(data, false)
+		if n == 0 {
+			return nil, 0, fmt.Errorf("%w: short EBML lacing", ErrFormat)
+		}
+		data = data[n:]
+		if raw > math.MaxInt32 {
+			return nil, 0, fmt.Errorf("%w: laced size difference %d", ErrFormat, raw)
+		}
+		// A signed difference from the previous size.
+		size += int64(raw) - (int64(1)<<(7*n-1) - 1)
+		if size < 0 || size > math.MaxInt32 {
+			return nil, 0, fmt.Errorf("%w: negative laced size", ErrFormat)
+		}
+		sizes[i] = int(size)
+		total += int(size)
+	}
+	return data, total, nil
 }
 
 // Seek moves to the last cue at or before t, from where the next
