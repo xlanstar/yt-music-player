@@ -171,7 +171,42 @@ func (w *Reader) Duration() time.Duration { return w.duration }
 // moves its timestamps back by the codec delay.
 func (w *Reader) Start() time.Duration { return w.start }
 
+// readHeader reads up to the first cluster, whose children ReadFrame reads
+// next.
 func (w *Reader) readHeader() error {
+	if err := w.enterSegment(); err != nil {
+		return err
+	}
+	hasCues := false
+	for {
+		at := w.off
+		id, size, err := w.readElementHeader()
+		if err != nil {
+			return truncated("no cluster", err)
+		}
+		switch id {
+		case idSeekHead, idInfo, idTracks, idCues:
+			if err := w.readHeaderElement(id, size); err != nil {
+				return err
+			}
+			hasCues = hasCues || id == idCues
+		case idCluster:
+			w.firstCluster = at
+			if hasCues {
+				w.cuesAt = -1
+			}
+			w.clusterTime = 0
+			return nil
+		default:
+			if err := w.skip(size); err != nil {
+				return err
+			}
+		}
+	}
+}
+
+// enterSegment reads the EBML header and on to the segment's data.
+func (w *Reader) enterSegment() error {
 	id, size, err := w.readElementHeader()
 	if err != nil {
 		return truncated("no EBML header", err)
@@ -198,45 +233,25 @@ func (w *Reader) readHeader() error {
 	if size != unknownSize {
 		w.segmentEnd = w.off + size
 	}
-	hasCues := false
-	for {
-		at := w.off
-		id, size, err := w.readElementHeader()
-		if err != nil {
-			return truncated("no cluster", err)
-		}
-		switch id {
-		case idSeekHead, idInfo, idTracks, idCues:
-			body, err := w.readBody(size)
-			if err != nil {
-				return err
-			}
-			switch id {
-			case idSeekHead:
-				err = w.parseSeekHead(body)
-			case idInfo:
-				err = w.parseInfo(body)
-			case idTracks:
-				err = w.parseTracks(body)
-			default:
-				hasCues = true
-				err = w.parseCues(body)
-			}
-			if err != nil {
-				return err
-			}
-		case idCluster:
-			w.firstCluster = at
-			if hasCues {
-				w.cuesAt = -1
-			}
-			w.clusterTime = 0
-			return nil
-		default:
-			if err := w.skip(size); err != nil {
-				return err
-			}
-		}
+	return nil
+}
+
+// readHeaderElement reads and parses one of the elements before the first
+// cluster that playing needs.
+func (w *Reader) readHeaderElement(id uint64, size int64) error {
+	body, err := w.readBody(size)
+	if err != nil {
+		return err
+	}
+	switch id {
+	case idSeekHead:
+		return w.parseSeekHead(body)
+	case idInfo:
+		return w.parseInfo(body)
+	case idTracks:
+		return w.parseTracks(body)
+	default:
+		return w.parseCues(body)
 	}
 }
 
