@@ -86,29 +86,7 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 	row.Children(func() {
 		songButton := ui.ButtonBase(c.Key("song")).Grow(1).Shrink(1).MinWidth(0).AlignSelf(ui.Stretch).
 			Gap(gap).Justify(ui.Start).Label(text.label)
-		songButton.Children(func() {
-			switch {
-			case opts.isInTable:
-				a.trackNumber(c, opts.index, isCurrent, hovered)
-				ui.Row(c).Grow(1).MinWidth(0).Gap(tableCoverGap()).AlignItems(ui.Center).Children(func() {
-					if opts.art > 0 {
-						coverArt(c, s.Art, opts.art, th.Radius.Thumb)
-					}
-					a.songTitle(c, s, text, opts, isCurrent, row)
-				})
-			default:
-				if opts.isRanked {
-					chartRank(c, opts.index)
-				}
-				if opts.art > 0 {
-					a.thumb(c, s, opts.art, th.Radius.Thumb, hovered)
-				}
-				a.songTitle(c, s, text, opts, isCurrent, row)
-			}
-			if opts.albumWidth > 0 {
-				ui.Text(c, s.Album).FontSize(th.Type.Detail).TextColor(th.Color.Muted).Width(opts.albumWidth).SingleLine()
-			}
-		})
+		songButton.Children(func() { a.songButtonContents(c, s, text, opts, isCurrent, hovered, row) })
 		songAccess(row, songButton, text, isCurrent)
 		a.bindPlaying(row, opts)
 		if opts.takesFocus {
@@ -130,6 +108,32 @@ func (a *app) songRow(c *ui.Context, s catalog.Song, opts songRowOpts) (isFocuse
 		a.dequeueFocused(c, opts.index, &s)
 	}
 	return isFocused
+}
+
+// songButtonContents is what a click on plays the song: its number or
+// rank, cover, title and, where it has a column, album; row holds it.
+func (a *app) songButtonContents(c *ui.Context, s catalog.Song, text *rowText, opts songRowOpts, isCurrent, hovered bool, row ui.Element) {
+	switch {
+	case opts.isInTable:
+		a.trackNumber(c, opts.index, isCurrent, hovered)
+		ui.Row(c).Grow(1).MinWidth(0).Gap(tableCoverGap()).AlignItems(ui.Center).Children(func() {
+			if opts.art > 0 {
+				coverArt(c, s.Art, opts.art, th.Radius.Thumb)
+			}
+			a.songTitle(c, s, text, opts, isCurrent, row)
+		})
+	default:
+		if opts.isRanked {
+			chartRank(c, opts.index)
+		}
+		if opts.art > 0 {
+			a.thumb(c, s, opts.art, th.Radius.Thumb, hovered)
+		}
+		a.songTitle(c, s, text, opts, isCurrent, row)
+	}
+	if opts.albumWidth > 0 {
+		ui.Text(c, s.Album).FontSize(th.Type.Detail).TextColor(th.Color.Muted).Width(opts.albumWidth).SingleLine()
+	}
 }
 
 // songTitle is the song's title over its artist, and its album where
