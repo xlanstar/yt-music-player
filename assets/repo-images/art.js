@@ -43,67 +43,78 @@
 
   // The glow: the faintest warmth of the air around the sun, above the
   // horizon only, so the water reads darker than the sky.
-  const glow = g.createRadialGradient(cx, horizon, r * 0.5, cx, horizon, r * 2.4);
-  glow.addColorStop(0, color("--art-glow"));
-  glow.addColorStop(1, "rgba(255, 166, 48, 0)");
-  g.fillStyle = glow;
-  g.fillRect(0, 0, W, horizon);
+  const drawGlow = () => {
+    const glow = g.createRadialGradient(cx, horizon, r * 0.5, cx, horizon, r * 2.4);
+    glow.addColorStop(0, color("--art-glow"));
+    glow.addColorStop(1, "rgba(255, 166, 48, 0)");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, horizon);
+  };
 
   // The water: a hairline every three pixels, fading toward the viewer.
-  g.lineCap = "butt";
-  g.strokeStyle = color("--art-water");
-  for (let y = horizon + 3; y < H; y += 3) {
-    g.globalAlpha = Math.pow(1 - (y - horizon) / (H - horizon), 1.4);
-    row(0, W, snap(y), hair);
-  }
-  g.globalAlpha = 1;
+  const drawWater = () => {
+    g.lineCap = "butt";
+    g.strokeStyle = color("--art-water");
+    for (let y = horizon + 3; y < H; y += 3) {
+      g.globalAlpha = Math.pow(1 - (y - horizon) / (H - horizon), 1.4);
+      row(0, W, snap(y), hair);
+    }
+    g.globalAlpha = 1;
+  };
 
   // The sun: dots on the grid, swelling toward the horizon, then drawn out
   // sideways until they fuse into rows, the light become a queue. The grid
   // is centered on the sun, so it is symmetric.
-  g.lineCap = "round";
-  g.strokeStyle = g.fillStyle = amber;
-  for (let i = 0; ; i++) {
-    const h = PITCH / 2 + i * PITCH;
-    if (h >= r) break;
-    const y = horizon - h;
-    const t = h / r; // 0 at the horizon, 1 at the top
-    const dot = (PITCH / 2) * (0.08 + 0.6 * Math.pow(1 - t, 1.2));
-    if (dot < 0.32) continue;
-    // 0 a round dot, 1 touching its neighbours.
-    const stretch = Math.min(1, Math.max(0, (0.3 - t) / 0.22));
-    const reach = stretch * (PITCH / 2);
-    const n = Math.floor((Math.sqrt(r * r - h * h) - dot) / PITCH);
-    if (stretch === 1) {
-      row(cx - n * PITCH - reach, cx + n * PITCH + reach, y, 2 * dot);
-      continue;
-    }
-    for (let k = -n; k <= n; k++) {
-      const x = cx + k * PITCH;
-      if (reach > 0) {
-        row(x - reach, x + reach, y, 2 * dot);
-      } else {
-        g.beginPath();
-        g.arc(x, y, dot, 0, 2 * Math.PI);
-        g.fill();
+  const drawSun = () => {
+    g.lineCap = "round";
+    g.strokeStyle = g.fillStyle = amber;
+    for (let i = 0; ; i++) {
+      const h = PITCH / 2 + i * PITCH;
+      if (h >= r) break;
+      const y = horizon - h;
+      const t = h / r; // 0 at the horizon, 1 at the top
+      const dot = (PITCH / 2) * (0.08 + 0.6 * Math.pow(1 - t, 1.2));
+      if (dot < 0.32) continue;
+      // 0 a round dot, 1 touching its neighbours.
+      const stretch = Math.min(1, Math.max(0, (0.3 - t) / 0.22));
+      const reach = stretch * (PITCH / 2);
+      const n = Math.floor((Math.sqrt(r * r - h * h) - dot) / PITCH);
+      if (stretch === 1) {
+        row(cx - n * PITCH - reach, cx + n * PITCH + reach, y, 2 * dot);
+        continue;
+      }
+      for (let k = -n; k <= n; k++) {
+        const x = cx + k * PITCH;
+        if (reach > 0) {
+          row(x - reach, x + reach, y, 2 * dot);
+        } else {
+          g.beginPath();
+          g.arc(x, y, dot, 0, 2 * Math.PI);
+          g.fill();
+        }
       }
     }
-  }
+  };
 
   // The reflection: rows that shorten, thin and fade as they fall, like
   // the mark's.
-  for (let i = 0, y = horizon + 9; i < reflection; i++) {
-    const half = r * (0.9 - i * 0.125);
-    g.globalAlpha = 1 - i * 0.13;
-    row(cx - half, cx + half, y, 3.2 - i * 0.36);
-    y += 7 + i * 2.5;
-  }
-  g.globalAlpha = 1;
+  const drawReflection = () => {
+    g.lineCap = "round";
+    g.strokeStyle = amber;
+    for (let i = 0, y = horizon + 9; i < reflection; i++) {
+      const half = r * (0.9 - i * 0.125);
+      g.globalAlpha = 1 - i * 0.13;
+      row(cx - half, cx + half, y, 3.2 - i * 0.36);
+      y += 7 + i * 2.5;
+    }
+    g.globalAlpha = 1;
+  };
 
   // The timeline: the horizon parted around the sun, played in amber (two
   // device pixels), the rest a hairline; ticks every 10 s, longer every
   // minute and at both ends, none in the sun's glare.
-  if (data.timeline) {
+  const drawTimeline = () => {
+    if (!data.timeline) return;
     const [x0, x1, at] = nums(data.timeline);
     const x = (s) => x0 + ((x1 - x0) * s) / SONG;
     const yh = snap(horizon);
@@ -129,31 +140,40 @@
     }
     tick(x0, 4, 7);
     tick(x1, 4, 7);
-  }
+  };
 
   // The grain, from a seeded generator so that every render is the same;
   // on the ground, under the windows.
-  let seed = 0x9e3779b9;
-  const random = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  const drawGrain = () => {
+    let seed = 0x9e3779b9;
+    const random = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const grain = document.createElement("canvas");
+    grain.width = canvas.width;
+    grain.height = canvas.height;
+    const gc = grain.getContext("2d");
+    const img = gc.createImageData(grain.width, grain.height);
+    const [gr, gn, gb] = nums(color("--art-grain"));
+    const ga = Number(color("--art-grain-alpha")) * 255;
+    for (let p = 0; p < img.data.length; p += 4) {
+      img.data[p] = gr;
+      img.data[p + 1] = gn;
+      img.data[p + 2] = gb;
+      img.data[p + 3] = random() * ga;
+    }
+    gc.putImageData(img, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(grain, 0, 0);
   };
-  const grain = document.createElement("canvas");
-  grain.width = canvas.width;
-  grain.height = canvas.height;
-  const gc = grain.getContext("2d");
-  const img = gc.createImageData(grain.width, grain.height);
-  const [gr, gn, gb] = nums(color("--art-grain"));
-  const ga = Number(color("--art-grain-alpha")) * 255;
-  for (let p = 0; p < img.data.length; p += 4) {
-    img.data[p] = gr;
-    img.data[p + 1] = gn;
-    img.data[p + 2] = gb;
-    img.data[p + 3] = random() * ga;
-  }
-  gc.putImageData(img, 0, 0);
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.drawImage(grain, 0, 0);
+
+  drawGlow();
+  drawWater();
+  drawSun();
+  drawReflection();
+  drawTimeline();
+  drawGrain();
 })();
