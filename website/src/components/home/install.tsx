@@ -32,7 +32,7 @@ function useArch(): Arch {
   return arch;
 }
 
-export function Command({ command }: { command: string }) {
+export function Command({ command }: Readonly<{ command: string }>) {
   return (
     <div className="bg-card flex max-w-full items-center gap-2 rounded-lg border py-1 ps-4 pe-1 font-mono text-sm shadow-xs/5">
       <span className="text-muted-foreground self-start py-px leading-6 select-none">$</span>

@@ -28,13 +28,13 @@ function SectionHeading({
   eyebrow,
   title,
   children,
-}: {
+}: Readonly<{
   id: string;
   index: number;
   eyebrow: string;
   title: string;
   children?: ReactNode;
-}) {
+}>) {
   return (
     <div className="max-w-2xl">
       <p className="label">
@@ -49,7 +49,7 @@ function SectionHeading({
   );
 }
 
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+function ExternalLink({ href, children }: Readonly<{ href: string; children: ReactNode }>) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={textLinkClass}>
       {children}

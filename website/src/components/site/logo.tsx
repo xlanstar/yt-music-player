@@ -2,7 +2,7 @@
 import mark from "../../../../assets/brand/mark.json";
 
 /** The mark: rows in the text color, the one playing in Amber. `className` replaces the size. */
-export function Mark({ className = "size-5" }: { className?: string }) {
+export function Mark({ className = "size-5" }: Readonly<{ className?: string }>) {
   return (
     <svg aria-hidden="true" className={className} viewBox={mark.viewBox}>
       <g fill="none" strokeWidth={mark.width} strokeLinecap="round">
