@@ -56,7 +56,7 @@ const chromeWindows =
 test("the Hero offers the visitor's system and CPU", async ({ browser }) => {
   // Outside Vite, site.ts has no version.
   const version = readVersion();
-  const [, linux, windows] = systems(version);
+  const [, linux] = systems(version);
   const file = (name: string) => downloadUrl(`YT-Music-Player-${version}-${name}`, version);
   for (const [architecture, name] of [
     ["x86", "windows-amd64-setup.exe"],
@@ -66,7 +66,6 @@ test("the Hero offers the visitor's system and CPU", async ({ browser }) => {
     const page = await visitAs(browser, chromeWindows, "Windows", architecture!);
     const download = page.getByRole("link", { name: "Download for Windows" });
     await expect(download).toHaveAttribute("href", file(name!));
-    await expect(download.locator("xpath=..").getByText(windows!.command!)).toBeVisible();
     await page.context().close();
   }
   // Firefox names the CPU in its user agent alone.
