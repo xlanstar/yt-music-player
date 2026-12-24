@@ -1,0 +1,37 @@
+# Using the player
+
+## Sign in
+
+*Sign in* opens a window with Google's sign-in, which closes once you're signed in to YouTube Music. The session is kept in the macOS Keychain, or elsewhere in a private file in your config directory, and goes only to YouTube Music.
+
+`ytm login` opens the same window from a terminal. Where no window can open, as over SSH, pipe in the `Cookie` header of a signed-in session instead:
+
+1. In a private browser window, sign in to YouTube Music.
+2. Copy the `Cookie` header of a request to it from the developer tools.
+3. Close the window: a YouTube tab left open replaces the session's cookies within minutes, and the copy stops working.
+4. Pipe the copy in: `pbpaste | ytm login` on macOS.
+
+## Songs that don't play
+
+Some songs, such as those made for kids, play only with [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed: with Homebrew, pipx, or on your `PATH`. Installed other than with Homebrew, it also needs [Deno](https://deno.com).
+
+## `ytm` in a terminal
+
+`ytm` alone opens the player; `ytm help` lists the commands for scripts. Where it is depends on how you installed the app:
+
+| Installed with | `ytm` |
+|---|---|
+| Homebrew, `.deb`, `.rpm` | On your `PATH` |
+| Linux `install.sh` | In `~/.local/bin`, which must be on your `PATH` |
+| macOS `.dmg` | `/Applications/YT Music Player.app/Contents/Resources/ytm` |
+| Windows setup | Turn on *Use ytm in a terminal* in Settings, then open a new terminal |
+
+Covers show as images where the terminal can, else as colored blocks; `YTM_IMAGES=off` turns them off.
+
+## Background player
+
+Songs play on when the window closes or the app quits. *Quit and Stop Playback* in the app menu, or `ytm daemon stop`, stops them.
+
+*Start background player at login* in Settings, or `ytm autostart on`, has the media keys ready from login. On Windows, turn it off before uninstalling the app.
+
+How it works: [daemon.md](daemon.md).

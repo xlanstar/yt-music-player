@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Installing, signing in and using ytm
-    url: https://github.com/xlanstar/yt-music-player#readme
-    about: Most questions are answered in the README.
+  - name: Installing
+    url: https://github.com/xlanstar/yt-music-player#install
+    about: Each system's steps are in the README.
+  - name: Signing in, songs that don't play, and using ytm
+    url: https://github.com/xlanstar/yt-music-player/blob/main/docs/usage.md
+    about: Most questions are answered there.

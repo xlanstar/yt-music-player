@@ -66,8 +66,9 @@ const doors: { name: string; body: ReactNode; commands?: string[]; link: { href:
   {
     name: "ytm",
     body: "The player in a terminal, with covers where the terminal shows images, and a command line for scripts.",
-    commands: ["ytm status --json", "ytm play | pause | next | prev", "ytm volume 50"],
-    link: { href: `${repoUrl}#background-player-and-ytm`, label: "Using ytm" },
+    commands: ["ytm status --json", "ytm play | pause | next | prev", "ytm volume 50", "ytm help"],
+    // On main, as the release a site is built for may not have the page yet.
+    link: { href: `${repoUrl}/blob/main/docs/usage.md#ytm-in-a-terminal`, label: "Using ytm" },
   },
   {
     name: "ytmd",

@@ -20,6 +20,7 @@ An efficient, lightweight YouTube Music desktop player with a modern UI, written
 ## Documentations
 
 - `README.md`: what the player is, installing, building from source
+- `docs/usage.md`: for users: signing in, songs that need yt-dlp, `ytm`, the background player
 - `docs/commands.md`: running, building, live checks, assets, releasing, measuring
 - `docs/architecture.md`: every package, the data flow, the Desktop's files and rules
 - `docs/daemon.md`: ytmd: what each binary links, threading, protocol, saved state

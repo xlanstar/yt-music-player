@@ -48,7 +48,7 @@ export function systems(v = version): System[] {
     {
       id: "linux",
       name: "Linux",
-      requires: "amd64 or arm64, GTK 3, and PulseAudio, PipeWire or ALSA",
+      requires: "amd64 or arm64, GTK 3, WebKitGTK to sign in, and PulseAudio, PipeWire or ALSA",
       command: `curl -fsSL ${repoUrl}/releases/latest/download/install.sh | sh`,
       downloads: [
         { label: "amd64 .deb", file: file("linux-amd64.deb") },
