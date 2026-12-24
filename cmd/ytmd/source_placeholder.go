@@ -38,7 +38,9 @@ func (fakeResolver) Resolve(_ context.Context, id string) (stream.Stream, error)
 	return stream.Stream{URL: "https://placeholder.invalid/" + id}, nil
 }
 
-func (fakeResolver) Forget(string) {}
+func (fakeResolver) Forget(string) {
+	// Resolve keeps nothing to forget.
+}
 
 // clockEngine is an audio.Fake whose songs play on the clock: ready at
 // once, as long as the catalog says, ended when they reach it. It records

@@ -2,4 +2,6 @@
 
 package main
 
-func serveProfiles() {}
+func serveProfiles() {
+	// Only memprof builds link and serve pprof.
+}

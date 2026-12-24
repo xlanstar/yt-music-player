@@ -80,7 +80,9 @@ func (m *mpris) export() error {
 	return err
 }
 
-func (m *mpris) claim() {}
+func (m *mpris) claim() {
+	// Nothing to take: desktops send media keys to the name export requests.
+}
 
 func (m *mpris) publish(np nowPlaying) {
 	now := time.Now()
