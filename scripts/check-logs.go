@@ -131,20 +131,11 @@ func built(f *ast.File, logName string, names map[string]string) []token.Pos {
 		}
 		for _, arg := range call.Args {
 			ast.Inspect(arg, func(n ast.Node) bool {
-				switch n := n.(type) {
-				case *ast.FuncLit:
+				if _, isFunc := n.(*ast.FuncLit); isFunc {
 					return false // Func's body runs only once the level is on.
-				case *ast.CallExpr:
-					if sel, ok := n.Fun.(*ast.SelectorExpr); ok {
-						id, isID := sel.X.(*ast.Ident)
-						if isID && pkgOf[id.Name] || len(n.Args) == 0 && (sel.Sel.Name == "String" || sel.Sel.Name == "Error") {
-							at = append(at, n.Pos())
-						}
-					}
-				case *ast.BinaryExpr:
-					if n.Op == token.ADD && (isString(n.X) || isString(n.Y)) {
-						at = append(at, n.Pos())
-					}
+				}
+				if buildsString(n, pkgOf) {
+					at = append(at, n.Pos())
 				}
 				return true
 			})
@@ -152,6 +143,26 @@ func built(f *ast.File, logName string, names map[string]string) []token.Pos {
 		return true
 	})
 	return at
+}
+
+// buildsString reports whether n itself builds a string: a call into the
+// builders, by the names in pkgOf, a String or Error call, or a
+// concatenation with a literal.
+func buildsString(n ast.Node, pkgOf map[string]bool) bool {
+	switch n := n.(type) {
+	case *ast.CallExpr:
+		sel, ok := n.Fun.(*ast.SelectorExpr)
+		if !ok {
+			return false
+		}
+		if id, ok := sel.X.(*ast.Ident); ok && pkgOf[id.Name] {
+			return true
+		}
+		return len(n.Args) == 0 && (sel.Sel.Name == "String" || sel.Sel.Name == "Error")
+	case *ast.BinaryExpr:
+		return n.Op == token.ADD && (isString(n.X) || isString(n.Y))
+	}
+	return false
 }
 
 // inEvent reports whether call is a method call on a chain that starts at
