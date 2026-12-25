@@ -1,10 +1,10 @@
 // Package audio plays a song's stream and tells the system what plays, so
 // media keys and Now Playing control it, the same on every system: the
-// stream, a WebM file of Opus, is fetched over HTTP (source.go), read
-// (internal/webm) and decoded in Go (opus.go), and MyGo's audio output
-// plays it (engine.go). The system's media controls are per system:
-// MediaPlayer on macOS, MPRIS on Linux, SystemMediaTransportControls on
-// Windows.
+// stream is fetched over HTTP (source.go), decoded in Go by the format its
+// first bytes tell (docs/architecture.md#music; opus.go registers Opus in
+// WebM), and MyGo's audio output plays it (engine.go). The system's media
+// controls are per system: MediaPlayer on macOS, MPRIS on Linux,
+// SystemMediaTransportControls on Windows.
 //
 // On macOS, New waits on the main dispatch queue, which only a main thread
 // running its run loop serves: MyGo's App, or ytmd's CFRunLoopRun

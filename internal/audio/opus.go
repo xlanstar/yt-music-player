@@ -6,11 +6,10 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"sync"
-	"sync/atomic"
 	"time"
 	"yt-music-player/internal/webm"
 
+	mygoaudio "github.com/egoist/mygo/audio"
 	"github.com/pion/opus"
 )
 
@@ -29,13 +28,17 @@ const (
 // does not serve.
 var errChannels = errors.New("audio: Opus of more than two channels")
 
+func init() {
+	mygoaudio.RegisterFormat("webm", "\x1a\x45\xdf\xa3", func(r io.ReadSeeker) (mygoaudio.Decoder, error) {
+		return newOpusStream(r)
+	})
+}
+
 // opusStream decodes a WebM file's Opus track as MyGo's audio.Decoder
-// asks, always in stereo. MyGo calls Read and SetPosition from one
-// goroutine at a time; decoded and Err are read from others.
+// asks, always in stereo.
 type opusStream struct {
 	r   *webm.Reader
 	dec opus.Decoder
-	src io.Closer
 
 	// What r gives (the length, the first packet's position) is read from
 	// it: 4104 bytes and the malloc header's 8 took 4864, not 4096.
@@ -51,18 +54,10 @@ type opusStream struct {
 	isSynced bool
 	// target drops the frames before it, after a seek or at the start.
 	target int64
-
-	// decoded is the position after the last frame Read gave; atEnd, that
-	// Read gave the last.
-	decoded atomic.Int64
-	atEnd   atomic.Bool
-	errOnce sync.Once
-	onErr   func(error)
 }
 
-// newOpusStream reads src's header; onErr hears of the first error that
-// ends the stream early, from MyGo's decoding goroutine.
-func newOpusStream(src io.ReadSeeker, onErr func(error)) (*opusStream, error) {
+// newOpusStream reads src's header.
+func newOpusStream(src io.ReadSeeker) (*opusStream, error) {
 	r, err := webm.Open(src)
 	if err != nil {
 		return nil, err
@@ -84,10 +79,6 @@ func newOpusStream(src io.ReadSeeker, onErr func(error)) (*opusStream, error) {
 		preSkip: frameAt(tr.CodecDelay),
 		preRoll: tr.SeekPreRoll,
 		pcm:     make([]float32, maxOpusFrame*2),
-		onErr:   onErr,
-	}
-	if c, ok := src.(io.Closer); ok {
-		s.src = c
 	}
 	// The OpusHead's pre-skip, when the container gives no delay.
 	if head := tr.CodecPrivate; s.preSkip == 0 && len(head) >= 12 && string(head[:8]) == "OpusHead" {
@@ -122,12 +113,6 @@ func (s *opusStream) Read(buf []float32) (int, error) {
 	for n+2 <= len(buf) {
 		if len(s.out) == 0 {
 			if err := s.decodeNext(); err != nil {
-				s.decoded.Store(s.next)
-				if errors.Is(err, io.EOF) {
-					s.atEnd.Store(true)
-				} else {
-					s.reportErr(err)
-				}
 				return n, err
 			}
 			continue
@@ -137,7 +122,6 @@ func (s *opusStream) Read(buf []float32) (int, error) {
 		s.out = s.out[c:]
 		s.next += int64(c / 2)
 	}
-	s.decoded.Store(s.next)
 	return n, nil
 }
 
@@ -191,30 +175,11 @@ func (s *opusStream) SetPosition(frame int64) error {
 	frame = max(frame, 0)
 	at := time.Duration(float64(frame+s.preSkip)/opusRate*float64(time.Second)) - s.preRoll
 	if _, err := s.r.Seek(at); err != nil {
-		// MyGo ends the stream where it cannot seek: as an error, not an
-		// end.
-		s.reportErr(err)
 		return err
 	}
 	if err := s.dec.Init(opusRate, 2); err != nil {
 		return err
 	}
 	s.out, s.isSynced, s.target, s.next = nil, false, frame, frame
-	s.decoded.Store(frame)
-	s.atEnd.Store(false)
 	return nil
-}
-
-func (s *opusStream) reportErr(err error) {
-	if s.onErr != nil {
-		s.errOnce.Do(func() { s.onErr(err) })
-	}
-}
-
-// Close closes the source, so that a read waiting on it returns.
-func (s *opusStream) Close() error {
-	if s.src == nil {
-		return nil
-	}
-	return s.src.Close()
 }

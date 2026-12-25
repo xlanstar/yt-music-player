@@ -7,6 +7,8 @@ import (
 	"math"
 	"os"
 	"testing"
+
+	mygoaudio "github.com/egoist/mygo/audio"
 )
 
 // toneFrames is the fixture's length: 6 s, as ffmpeg decodes it.
@@ -23,17 +25,23 @@ func readFixture(t testing.TB, path string) []byte {
 	return data
 }
 
-func openTone(t testing.TB, path string) *opusStream {
+func openTone(t testing.TB, path string) *trackedDecoder {
 	t.Helper()
-	s, err := newOpusStream(bytes.NewReader(readFixture(t, path)), nil)
+	return openBytes(t, readFixture(t, path), func(err error) { t.Errorf("reported %v", err) })
+}
+
+// openBytes opens data as the engine does a stream.
+func openBytes(t testing.TB, data []byte, onErr func(error)) *trackedDecoder {
+	t.Helper()
+	d, _, err := mygoaudio.NewDecoder(bytes.NewReader(data))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return s
+	return newTrackedDecoder(d, io.NopCloser(nil), onErr)
 }
 
 // decodeAll reads s to its end, in reads of MyGo's size.
-func decodeAll(t testing.TB, s *opusStream) []float32 {
+func decodeAll(t testing.TB, s *trackedDecoder) []float32 {
 	t.Helper()
 	var all []float32
 	buf := make([]float32, 2048*2)
@@ -94,6 +102,9 @@ func TestOpusSetPosition(t *testing.T) {
 					t.Fatal(err)
 				}
 				got := fill(t, s, buf)
+				if to := s.decoded.Load(); to != frame+int64(len(got)/2) {
+					t.Errorf("at %d: decoded to %d after %d frames", frame, to, len(got)/2)
+				}
 				want := all[2*frame:][:len(got)]
 				// After the pre-roll the decoder converges to what decoding
 				// from the start gives; the tone is 1/8 full scale.
@@ -110,7 +121,7 @@ func TestOpusSetPosition(t *testing.T) {
 }
 
 // fill reads s into buf until it is full or s ends.
-func fill(t *testing.T, s *opusStream, buf []float32) []float32 {
+func fill(t *testing.T, s *trackedDecoder, buf []float32) []float32 {
 	t.Helper()
 	n := 0
 	for n < len(buf) {
@@ -136,7 +147,7 @@ func TestOpusRejects(t *testing.T) {
 		{"cut short", readFixture(t, toneFixtures[0])[:300]},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := newOpusStream(bytes.NewReader(tc.data), nil); err == nil {
+			if _, err := newOpusStream(bytes.NewReader(tc.data)); err == nil {
 				t.Error("opened")
 			}
 		})
@@ -146,10 +157,7 @@ func TestOpusRejects(t *testing.T) {
 func TestOpusReportsErrors(t *testing.T) {
 	data := readFixture(t, toneFixtures[0])
 	var got []error
-	s, err := newOpusStream(bytes.NewReader(data[:len(data)/2]), func(err error) { got = append(got, err) })
-	if err != nil {
-		t.Fatal(err)
-	}
+	s := openBytes(t, data[:len(data)/2], func(err error) { got = append(got, err) })
 	buf := make([]float32, 4096)
 	for {
 		if _, err := s.Read(buf); err != nil {

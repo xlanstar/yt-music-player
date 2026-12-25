@@ -108,7 +108,7 @@ Numbers from `hyperfine -N` and `/usr/bin/time -l` of a release ytm against a pl
 
 ## Audio
 
-One engine on every system (`internal/audio`): YouTube's Opus in WebM, fetched in ranges, decoded in Go, played through MyGo's `audio` output. Numbers on an M4 Max.
+One engine on every system (`internal/audio`, [its formats](architecture.md#music)), here on YouTube's Opus in WebM: fetched in ranges, decoded in Go, played through MyGo's `audio` output. Numbers on an M4 Max.
 
 - Opus over AAC: pure-Go Opus decoders exist under MIT/BSD, AAC's only under the GPL or LGPL, and Opus is at 48 kHz, MyGo's output rate, so nothing resamples. `pion/opus` decodes about 830× faster than real time (`BenchmarkOpusRead`), 0.1% of a core while a song plays; it matches ffmpeg's sample count exactly and its samples to about 72 dB.
 - Per packet nothing allocates: `webm` reuses one block buffer (about 8 GB/s, `BenchmarkReadFrame`), the decoder its output. A seek makes the decoder's SILK state anew (5 allocs).

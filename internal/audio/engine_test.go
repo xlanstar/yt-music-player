@@ -38,11 +38,11 @@ type fakeOutput struct {
 }
 
 func (o *fakeOutput) decode() {
-	buf := make([]float32, 2048*2)
+	buf := make([]float32, 2048*o.d.Channels())
 	for {
 		n, err := o.d.Read(buf)
 		o.mu.Lock()
-		o.frames += int64(n / 2)
+		o.frames += int64(n / o.d.Channels())
 		closed := o.isClosed
 		o.mu.Unlock()
 		if err != nil || closed {
@@ -84,7 +84,7 @@ func (o *fakeOutput) Position() time.Duration {
 
 func (o *fakeOutput) Duration() time.Duration {
 	if n := o.d.Len(); n > 0 {
-		return time.Duration(n) * time.Second / opusRate
+		return time.Duration(n) * time.Second / time.Duration(o.d.SampleRate())
 	}
 	return 0
 }
@@ -136,7 +136,7 @@ func newEngineFixture(t *testing.T, client *http.Client) *engineFixture {
 		go o.decode()
 		x.mu.Lock()
 		x.outs = append(x.outs, o)
-		x.lastSrc = d.(*opusStream).src.(*httpSource)
+		x.lastSrc = d.(*trackedDecoder).src.(*httpSource)
 		x.mu.Unlock()
 		return o
 	})
@@ -302,14 +302,25 @@ func TestEngineFails(t *testing.T) {
 	notWebM := func(w http.ResponseWriter, r *http.Request) {
 		http.ServeContent(w, r, "", time.Time{}, strings.NewReader("ID3\x04\x00 not a WebM file at all"))
 	}
+	noFormat := func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "", time.Time{}, strings.NewReader("<!doctype html><title>Sorry</title>"))
+	}
+	cutShort := func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Length", "100")
+		w.Header().Set("Content-Range", "bytes 0-99/100")
+		w.WriteHeader(http.StatusPartialContent)
+	}
 	for _, tc := range []struct {
 		name  string
 		serve http.HandlerFunc
 		url   string // the server's when empty
+		want  error  // any when nil
 	}{
-		{"bad URL", nil, "file:///etc/passwd"},
-		{"expired", expired, ""},
-		{"not WebM", notWebM, ""},
+		{"bad URL", nil, "file:///etc/passwd", nil},
+		{"expired", expired, "", statusError(http.StatusForbidden)},
+		{"not WebM", notWebM, "", mygoaudio.ErrFormat},
+		{"no known format", noFormat, "", mygoaudio.ErrFormat},
+		{"cut short", cutShort, "", errCutShort},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
@@ -317,8 +328,9 @@ func TestEngineFails(t *testing.T) {
 				x := newEngineFixture(t, srv.Client())
 				x.Load(Media{URL: cmp.Or(tc.url, srv.URL)}, 0)
 				x.Play()
-				if ev := x.expect(t, StreamFailed, 1); ev.Err == nil {
-					t.Error("no error")
+				ev := x.expect(t, StreamFailed, 1)
+				if ev.Err == nil || (tc.want != nil && !errors.Is(ev.Err, tc.want)) {
+					t.Errorf("err %v, want %v", ev.Err, tc.want)
 				}
 			})
 		})
@@ -365,7 +377,7 @@ func TestEngineDropsTheLoadItReplaced(t *testing.T) {
 }
 
 // TestEngineFreesWhatItDrops plays through MyGo's output, which opens no
-// device until Play: a stream dropped must be collected, its decoder too,
+// device until Play: a stream dropped must be collected, its decoders too,
 // a prepared one too.
 func TestEngineFreesWhatItDrops(t *testing.T) {
 	load := func(e *engine, url string) { e.Load(Media{URL: url}, 0) }
@@ -391,12 +403,14 @@ func TestEngineFreesWhatItDrops(t *testing.T) {
 				srv := serveTone(t)
 				type made struct {
 					player weak.Pointer[mygoaudio.Player]
-					stream weak.Pointer[opusStream]
+					stream weak.Pointer[trackedDecoder]
+					opus   weak.Pointer[opusStream]
 				}
 				outs := make(chan made, 2)
 				e := newEngine(func(Event) {}, srv.Client(), func(d mygoaudio.Decoder) output {
 					out := newMyGoOutput(d)
-					outs <- made{weak.Make(out.(mygoOutput).Player), weak.Make(d.(*opusStream))}
+					stream := d.(*trackedDecoder)
+					outs <- made{weak.Make(out.(mygoOutput).Player), weak.Make(stream), weak.Make(stream.Decoder.(*opusStream))}
 					return out
 				})
 				t.Cleanup(e.Close)
@@ -406,9 +420,13 @@ func TestEngineFreesWhatItDrops(t *testing.T) {
 				tc.drop(e, srv.URL)
 				// MyGo's cleanup frees the decoder a GC after the one that
 				// finds the player gone.
-				for i := 0; first.player.Value() != nil || first.stream.Value() != nil; i++ {
+				for i := 0; ; i++ {
+					player, stream, opus := first.player.Value() != nil, first.stream.Value() != nil, first.opus.Value() != nil
+					if !player && !stream && !opus {
+						break
+					}
 					if i == 100 {
-						t.Fatalf("kept: player %v, stream %v", first.player.Value() != nil, first.stream.Value() != nil)
+						t.Fatalf("kept: player %v, stream %v, Opus decoder %v", player, stream, opus)
 					}
 					runtime.GC()
 				}
@@ -598,6 +616,59 @@ func TestEngineBuffers(t *testing.T) {
 		x.expect(t, StreamPlaying, 1)
 		x.none(t)
 	})
+}
+
+// TestEngineMeasuresStallsInTheStreamsRate stalls WAVs, which MyGo decodes
+// itself, after a whole number of the output's reads.
+func TestEngineMeasuresStallsInTheStreamsRate(t *testing.T) {
+	const read = 2048 // frames
+	for _, tc := range []struct {
+		name           string
+		rate, channels int
+		reads          int // served before the stall
+		isStalled      bool
+	}{
+		// 256 ms, but 43 ms as 48 kHz.
+		{"slow mono", 8000, 1, 1, false},
+		// 85 ms, but 341 ms as 48 kHz.
+		{"fast stereo", 192000, 2, 8, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var wav bytes.Buffer
+				silence := make([]float32, 2*tc.rate*tc.channels)
+				if err := mygoaudio.NewSound(tc.rate, tc.channels, silence).WriteWAV(&wav); err != nil {
+					t.Fatal(err)
+				}
+				header := wav.Len() - 2*len(silence)
+				srv, release := stallServer(t, wav.Bytes(), header+tc.reads*read*tc.channels*2)
+				x := newEngineFixture(t, srv.Client())
+				x.Load(Media{URL: srv.URL}, 0)
+				x.Play()
+				x.expect(t, StreamReady, 1)
+				if d := x.Duration(); d != 2 {
+					t.Errorf("duration %v, want 2", d)
+				}
+				if tc.isStalled {
+					x.expect(t, StreamBuffering, 1)
+				} else {
+					time.Sleep(2 * stallGrace)
+				}
+				x.none(t)
+				x.engine.mu.Lock()
+				ahead := x.aheadLocked(x.cur)
+				x.engine.mu.Unlock()
+				if want := seconds(float64(tc.reads*read) / float64(tc.rate)); ahead != want {
+					t.Errorf("%v ahead, want %v", ahead, want)
+				}
+				close(release)
+				if tc.isStalled {
+					x.expect(t, StreamPlaying, 1)
+				}
+				x.none(t)
+			})
+		})
+	}
 }
 
 func TestEngineIgnoresShortWaits(t *testing.T) {

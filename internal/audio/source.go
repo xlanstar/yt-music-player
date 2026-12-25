@@ -275,6 +275,11 @@ func (s *httpSource) firstMissing() (int64, bool) {
 	return 0, false
 }
 
+// errCutShort is a response that ended before its range did. It wraps
+// io.ErrUnexpectedEOF, which io.ReadFull, given it bare, would return as
+// for a file that ends there.
+var errCutShort = fmt.Errorf("audio: response cut short: %w", io.ErrUnexpectedEOF)
+
 // errMoved stops a request the reader moved away from.
 var errMoved = errors.New("audio: the reader moved")
 
@@ -367,13 +372,12 @@ func (s *httpSource) store(body io.Reader, at, end int64, buf []byte, idle *time
 				return errMoved
 			}
 		}
-		if err == io.EOF {
-			if at < end && s.knownEnd() > at {
-				return io.ErrUnexpectedEOF
-			}
+		switch {
+		case err == io.EOF && (at >= end || s.knownEnd() <= at):
 			return nil
-		}
-		if err != nil {
+		case err == io.EOF, errors.Is(err, io.ErrUnexpectedEOF):
+			return errCutShort
+		case err != nil:
 			return withoutURL(err)
 		}
 	}

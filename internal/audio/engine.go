@@ -17,9 +17,9 @@ const (
 	// stallGrace for the network, buffers until resumeAhead is, checked every
 	// stallPoll. The grace keeps seeks from stalling; resumeAhead, well above
 	// the margin, keeps a stall from ending with every piece of a response.
-	stallMargin = opusRate / 10
+	stallMargin = 100 * time.Millisecond
 	stallGrace  = 200 * time.Millisecond
-	resumeAhead = opusRate / 2
+	resumeAhead = 500 * time.Millisecond
 	stallPoll   = 100 * time.Millisecond
 )
 
@@ -46,8 +46,8 @@ func (o mygoOutput) onEnd(fn func()) { o.OnEnd(fn) }
 
 func newMyGoOutput(d mygoaudio.Decoder) output { return mygoOutput{mygoaudio.NewPlayer(d)} }
 
-// engine plays WebM Opus streams through an httpSource, an opusStream and
-// MyGo's audio output. Its methods come from one thread (ytmd's loop); its
+// engine plays streams through an httpSource, a trackedDecoder and MyGo's
+// audio output. Its methods come from one thread (ytmd's loop); its
 // goroutines and timers send events holding mu, which keeps them in order (a
 // stall's StreamBuffering before its StreamPlaying), never from a method.
 type engine struct {
@@ -80,10 +80,10 @@ type load struct {
 	// callbacks of what it opens.
 	n, id  uint64
 	media  Media
-	gain   float64     // scales the volume: loudnessGain(media.LoudnessDB)
-	src    *httpSource // set once opening starts
-	stream *opusStream // set with out
-	out    output      // nil until ready
+	gain   float64         // scales the volume: loudnessGain(media.LoudnessDB)
+	src    *httpSource     // set once opening starts
+	stream *trackedDecoder // set with out
+	out    output          // nil until ready
 	// startAt is where it plays from once ready.
 	startAt float64
 
@@ -183,7 +183,8 @@ func (e *engine) announce(l *load) {
 // mu.
 func (e *engine) isWantedLocked(l *load) bool { return e.cur == l || e.prepared == l }
 
-// open fetches the stream's header and makes its output.
+// open fetches the stream's header, whose first bytes tell its format, and
+// makes its output.
 func (e *engine) open(l *load) {
 	u, err := url.Parse(l.media.URL)
 	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
@@ -203,12 +204,13 @@ func (e *engine) open(l *load) {
 	l.src = src
 	e.mu.Unlock()
 
-	stream, err := newOpusStream(src, func(err error) { e.fail(id, err) })
+	d, _, err := mygoaudio.NewDecoder(src)
 	if err != nil {
 		_ = src.Close()
 		e.fail(id, err)
 		return
 	}
+	stream := newTrackedDecoder(d, src, func(err error) { e.fail(id, err) })
 	out := e.newOutput(stream)
 	out.onEnd(func() { e.ended(id) })
 	e.mu.Lock()
@@ -465,8 +467,7 @@ func (e *engine) sourceWaits(id uint64, waiting bool) {
 // have played what was decoded before the source began waiting; the
 // caller holds mu.
 func (e *engine) watchStallLocked(l *load) {
-	wait := time.Duration(float64(e.aheadLocked(l)-stallMargin) / opusRate * float64(time.Second))
-	e.armStallLocked(l, max(wait, stallGrace))
+	e.armStallLocked(l, max(e.aheadLocked(l)-stallMargin, stallGrace))
 }
 
 func (e *engine) armStallLocked(l *load, wait time.Duration) {
@@ -477,9 +478,9 @@ func (e *engine) armStallLocked(l *load, wait time.Duration) {
 	l.stallTimer.Reset(wait)
 }
 
-// aheadLocked is how many frames were decoded past what is heard.
-func (e *engine) aheadLocked(l *load) int64 {
-	return l.stream.decoded.Load() - int64(l.out.Position().Seconds()*opusRate)
+// aheadLocked is how much was decoded past what is heard.
+func (e *engine) aheadLocked(l *load) time.Duration {
+	return l.stream.decodedTo() - l.out.Position()
 }
 
 // checkStall runs on the stall timer: it reports a stall that began, or

@@ -135,7 +135,7 @@ func BenchmarkSourceRead(b *testing.B) {
 }
 
 // decodeThrough decodes s from the start to its end.
-func decodeThrough(tb testing.TB, s *opusStream, buf []float32) {
+func decodeThrough(tb testing.TB, s *trackedDecoder, buf []float32) {
 	if err := s.SetPosition(0); err != nil {
 		tb.Fatal(err)
 	}

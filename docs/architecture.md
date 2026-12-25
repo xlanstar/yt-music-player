@@ -38,7 +38,7 @@ flowchart TB
 2. **Queue.** The connection's reader posts the request to ytmd's loop, where `daemon` has `player.Play` make the song current: jumped to when queued, else inserted after the current one. The song already current pauses or resumes instead.
 3. **Resolve.** Once the loop's batch is done, `settle` calls `playback.Follow`, which stops the old song and takes the new one's stream if prefetched, else asks `stream` off the loop: its cache, InnerTube's player endpoint, then yt-dlp. Front-ends hear the new song, `Waiting`.
 4. **Load.** The stream comes back to the loop, dropped if the song changed meanwhile. `playback` makes the engine if this is the first song, then calls its `Load` and `Play`.
-5. **Sound.** Off the loop, `audio` downloads by HTTP ranges, `webm` splits out the Opus frames, `audio` decodes them, and MyGo's output plays them as soon as the header is read and the first frames are decoded.
+5. **Sound.** Off the loop, `audio` downloads by HTTP ranges and picks the [format](#music): a song is always Opus in WebM, whose frames `webm` splits out and `audio` decodes. MyGo's output plays them as soon as the header is read and the first frames are decoded.
 6. **Shown.** The engine's `StreamReady` goes to the loop, and `settle` sends a state no longer `Waiting`: the front-ends' `Mirror` moves the position from there on its own clock.
 
 A stream that fails once loaded is resolved anew, once; a song that cannot play is skipped, with a notice (`playFailed`). A song following another by itself skips most of this: [Gapless](daemon.md#gapless).
@@ -53,7 +53,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - A song's lyrics are its `next` page's Lyrics tab (`MPLYt_…`), browsed signed out as the Android app (`ANDROID_MUSIC`), which alone gets them timed and is refused the web sign-in.
 - `auth`: a signed-in session's credentials (its cookies, `visitorData` and the account its `DATASYNC_ID` names), which sign InnerTube calls, and their store (Keychain on macOS).
 - `stream`: resolves a song's Opus stream and its loudness; `webm`: an audio track's frames out of WebM.
-- `audio`: the engine (fetches, decodes Opus in Go, plays through MyGo's `audio`; Now Playing on macOS, MPRIS on Linux, SystemMediaTransportControls on Windows) and `Fake`.
+- `audio`: the engine (fetches, decodes in Go, plays through MyGo's `audio`; Now Playing on macOS, MPRIS on Linux, SystemMediaTransportControls on Windows) and `Fake`. A file's first bytes pick its format among those registered with MyGo's `audio`: Opus in WebM, by `internal/audio`, and WAV, by MyGo itself. A format's decoder is linked only once something imports it.
 - Loudness, always on: a song louder than YouTube's target (the format's `loudnessDb`, else `audioConfig`'s) plays at `10^(-loudnessDb/20)` of the user's volume, set as the output's, so no sample costs more; a quieter one is never turned up, which could clip, as on YouTube's web player. Unknown (yt-dlp's) plays as is. Front-ends show the user's volume.
 - `artwork`: thumbnail loader with memory and disk caches; `arturl`: cover URLs sized where the host allows, apart so ytmd sizes the media controls' cover without image decoders.
 - `httpclient`: a process's HTTP client, tuned for YouTube's hosts, through the system's proxy (MyGo's `netproxy`).
