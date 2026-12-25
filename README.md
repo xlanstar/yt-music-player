@@ -88,6 +88,8 @@ prek run --all-files  # every check; must pass
 
 Add `-tags placeholder` to both `go run` commands for an offline catalog, without an account or sound.
 
+To contribute, start with [CONTRIBUTING.md](CONTRIBUTING.md); report vulnerabilities as [SECURITY.md](SECURITY.md) says.
+
 More in the docs: [commands](docs/commands.md) · [architecture](docs/architecture.md) · [background player](docs/daemon.md) · [performance](docs/performance.md) · [releasing](docs/release.md) · [project rules](AGENTS.md)
 
 ## License
