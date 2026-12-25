@@ -4,17 +4,44 @@ Three programs: `ytmd` plays, the Desktop and `ytm` browse and control it. What 
 
 ## Overview
 
-```
-YouTube Music ── innertube ── ytmusic (catalog.Source)      stream ── audio (engine)
-                                   │                                    │
-                ytmd (daemon, on its loop): player, playback, account, saved state
-                                   │  api frames over ipc, one socket
-                ┌──────────────────┴──────────────────┐
-     Desktop: remote → session, loader → cmd/desktop   ytm: remote → session, loader → tui
+```mermaid
+flowchart TB
+    subgraph fronts["Front-ends"]
+        desktop["Desktop<br/>cmd/desktop<br/>→ session, loader<br/>→ remote"]
+        ytm["ytm<br/>tui<br/>→ session, loader<br/>→ remote"]
+    end
+    subgraph ytmd["ytmd"]
+        daemon["daemon (its loop)<br/>player, account,<br/>saved state"]
+        playback["playback"]
+        source["ytmusic (catalog.Source)<br/>→ innertube"]
+        stream["stream"]
+        audio["audio (engine)"]
+    end
+    youtube[("YouTube Music")]
+    speakers(["Speakers"])
+
+    fronts <-->|"api over ipc"| ytmd
+    daemon -->|"pages, account"| source
+    daemon --> playback
+    playback -->|"song ID → URL"| stream
+    playback -->|"URL"| audio
+    source & stream & audio <--> youtube
+    audio --> speakers
 ```
 
 - ytmd owns playback and the account; front-ends mirror them and fetch pages through it ([daemon.md](daemon.md#protocol)).
 - Threads: ytmd's loop never waits on a socket; a front-end's posted funcs run on its UI thread ([daemon.md](daemon.md#threading)).
+
+## From a click to sound
+
+1. **Click.** A song row's `playSong` (the TUI's `activateOn`) calls `remote.Client.Play`, which sends `api.MethodPlay` with the song's ID and description. The front-end changes nothing itself: it waits for ytmd's events.
+2. **Queue.** The connection's reader posts the request to ytmd's loop, where `daemon` has `player.Play` make the song current: jumped to when queued, else inserted after the current one. The song already current pauses or resumes instead.
+3. **Resolve.** Once the loop's batch is done, `settle` calls `playback.Follow`, which stops the old song and takes the new one's stream if prefetched, else asks `stream` off the loop: its cache, InnerTube's player endpoint, then yt-dlp. Front-ends hear the new song, `Waiting`.
+4. **Load.** The stream comes back to the loop, dropped if the song changed meanwhile. `playback` makes the engine if this is the first song, then calls its `Load` and `Play`.
+5. **Sound.** Off the loop, `audio` downloads by HTTP ranges, `webm` splits out the Opus frames, `audio` decodes them, and MyGo's output plays them as soon as the header is read and the first frames are decoded.
+6. **Shown.** The engine's `StreamReady` goes to the loop, and `settle` sends a state no longer `Waiting`: the front-ends' `Mirror` moves the position from there on its own clock.
+
+A stream that fails once loaded is resolved anew, once; a song that cannot play is skipped, with a notice (`playFailed`). A song following another by itself skips most of this: [Gapless](daemon.md#gapless).
 
 ## Music
 
