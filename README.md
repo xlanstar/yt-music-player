@@ -21,13 +21,24 @@
 
 ## Features
 
-- **Light**: about 65 MB of memory, and no frames drawn when idle.
+- **Light**: idle, about 65 MB of memory for the app and 8 MB for the background player, and no frames drawn.
 - **Native**: a GPU-drawn UI in Go with [MyGo](https://mygo.egoist.dev). No Electron, and no webview but the sign-in window.
 - **Your music**: Home, Explore, search, albums, artists, your library, liked songs, and playlists to make and fill.
 - **Plays on**: close the window and the music stays, with the queue, shuffle, repeat and media keys.
 - **Cover and lyrics views**: the cover, or the lyrics in time, filling the window.
 - **In the terminal**: [`ytm`](docs/usage.md#ytm-in-a-terminal) plays and controls the same queue.
 - **Themes**: pick one, or [write your own](docs/theme.md).
+
+## How it works
+
+Measured on an M4 Max; each link has the details.
+
+- **Idle does nothing.** Paused, the app draws 0 frames and the background player wakes 0 times in 10 seconds. A script measures both, and memory, against [committed baselines](docs/performance.md#measuring).
+- **The player is its own process.** `ytmd` takes about 8 MB idle and 15 MB [playing a song](docs/performance.md#the-background-player), with no window or UI toolkit in it.
+- **Windows come and go.** The app and `ytm` are clients on a local socket: either can quit, crash or reconnect while the song plays. After an update, the new `ytmd` [takes over the queue](docs/daemon.md#versions-and-hand-off) and plays on.
+- **Sound is decoded in Go.** YouTube's Opus goes through the project's own WebM parser and a pure-Go decoder, about 830× faster than real time: [0.1% of a core](docs/performance.md#audio) while a song plays.
+- **The next song is already open.** It is prepared in the last 20 seconds of the one playing, so [at most 10.7 ms](docs/daemon.md#gapless) of silence separates them.
+- **Covers in the terminal.** `ytm` draws them with Kitty graphics, iTerm2 images, Sixel or half blocks, [whichever the terminal shows](docs/daemon.md#known-limitations). A small cover becomes Sixel in [about 40 µs](docs/performance.md#the-tuis-covers).
 
 ## Install
 
