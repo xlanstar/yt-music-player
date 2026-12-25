@@ -17,7 +17,7 @@ Some songs, such as those made for kids, play only with [yt-dlp](https://github.
 
 ## `ytm` in a terminal
 
-`ytm` alone opens the player; `ytm help` lists the commands for scripts. Where it is depends on how you installed the app:
+`ytm` alone opens the player; its commands, for scripts and status bars such as tmux's: [cli.md](cli.md). Where it is depends on how you installed the app:
 
 | Installed with | `ytm` |
 |---|---|

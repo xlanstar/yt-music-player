@@ -30,7 +30,7 @@ import (
 	"golang.org/x/term"
 )
 
-// The exit codes.
+// The exit codes (docs/cli.md#exit-codes).
 const (
 	exitOK      = 0
 	exitFailed  = 1

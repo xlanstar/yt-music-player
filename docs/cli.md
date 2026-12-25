@@ -1,0 +1,195 @@
+# The `ytm` command line
+
+`ytm` with a command does one thing and exits, for scripts, key bindings and status bars; without one it opens the player, where `?` lists the keys. Getting `ytm` on your `PATH`: [usage.md](usage.md#ytm-in-a-terminal).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `ytm status [--json]` | Shows the song, volume, repeat, shuffle and account; [`--json`](#status---json) for scripts |
+| `ytm play`, `pause`, `toggle` | Plays, pauses, or switches between them |
+| `ytm next` | Skips to the next song, from the last to the first |
+| `ytm prev` | Goes back a song; more than 3 seconds in, restarts this one |
+| `ytm seek <sec\|+sec\|-sec>` | Goes to a time in the song, or forward or back, in seconds: `90`, `+10`, `-10`, not `1:30` |
+| `ytm volume <0-100\|+n\|-n>` | Sets the volume, or turns it up or down; unmutes too |
+| `ytm login` | Signs in through a window, or with [a `Cookie` header piped in](usage.md#sign-in) |
+| `ytm logout` | Signs out |
+| `ytm daemon start\|stop\|restart\|status` | Controls ytmd, the [background player](usage.md#background-player); `stop` stops the music, `restart` plays on if it was playing |
+| `ytm autostart on\|off\|status` | Whether ytmd starts when you log in; changes nothing now |
+| `ytm logs` | Prints the paths of the log files, ytmd's first |
+| `ytm version` | Prints the versions of `ytm` and of the ytmd running |
+| `ytm help` | Lists the commands |
+
+- `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `login`, `logout`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
+- The playback commands print nothing when they succeed. With an empty queue, they succeed too, and nothing plays.
+- Text follows the system's language, so scripts should read `status --json` and exit codes instead. `LC_ALL=C` gives English.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Done: ytmd took the command. A song that then fails to load doesn't change it |
+| 1 | Failed; stderr says why |
+| 2 | Unknown command or wrong arguments; stderr says how it is used |
+| 3 | ytmd isn't running: `status` and `daemon status` only |
+
+`daemon stop` exits 0 when ytmd wasn't running, and `autostart status` whether it is on or off.
+
+An older ytmd still running after an update gets a warning on stderr; `ytm daemon restart` replaces it. When the two can't understand each other, `status` and the commands that control ytmd exit 1, and stderr says which to update.
+
+## `status --json`
+
+One line of JSON, here spread out by `jq`:
+
+```json
+{
+  "running": true,
+  "version": "0.7.0",
+  "proto": 2,
+  "compatible": true,
+  "state": "playing",
+  "position": 81.5,
+  "duration": 213,
+  "volume": 70,
+  "muted": false,
+  "repeat": "off",
+  "shuffle": false,
+  "song": {
+    "id": "dQw4w9WgXcQ",
+    "title": "Paper Moons",
+    "artists": ["Ivy Calder"],
+    "album": "Night Swim"
+  },
+  "queue": { "index": 3, "length": 42 },
+  "account": { "signedIn": true, "name": "Lan" }
+}
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `running` | boolean | Whether ytmd runs |
+| `version` | string | ytmd's version |
+| `proto` | number | The version of the protocol ytmd speaks |
+| `compatible` | boolean | Whether this `ytm` speaks it too |
+| `state` | string | `playing` (also while the song loads), `paused`, or `idle` when the queue is empty |
+| `position` | number | Seconds into the song, with a fraction |
+| `duration` | number | The song's length in seconds; 0 when unknown |
+| `volume` | number | 0 to 100; kept while muted |
+| `muted` | boolean | Whether the sound is muted |
+| `repeat` | string | `off`, `all` or `one` |
+| `shuffle` | boolean | Whether shuffle is on |
+| `song` | object or null | The current song; null when `idle` |
+| `song.id` | string | Its YouTube video ID |
+| `song.title` | string | Its title |
+| `song.artists` | array of strings | All its artists in one string, as YouTube Music shows them; empty when unknown |
+| `song.album` | string | Its album; `""` when unknown |
+| `queue.index` | number | The song's place in the queue, from 0 |
+| `queue.length` | number | How many songs the queue has |
+| `account.signedIn` | boolean | Whether you're signed in |
+| `account.name` | string | The account's name; can be `""` |
+
+Fields can be missing, so check `song` or `running` first:
+
+| When | Output | Exit code |
+|---|---|---|
+| ytmd isn't running | `{"running":false}` | 3 |
+| ytmd and `ytm` can't understand each other | Only `running`, `version`, `proto` and `compatible`, which is false | 1 |
+| Any other failure | Nothing | 1 |
+
+## Examples
+
+These need [jq](https://jqlang.org). `ytm` can't follow changes, so status bars ask again every second or so, which is [cheap](performance.md#ytm-commands) and never starts ytmd. If a bar shows nothing, `ytm` may not be on the `PATH` it was started with: write its full path.
+
+### Shell
+
+```sh
+# The song playing or paused, else nothing
+ytm status --json | jq -r 'select(.song) | .song | [.title] + .artists | join(" – ")'
+
+# A link to it
+ytm status --json | jq -r 'select(.song) | "https://music.youtube.com/watch?v=" + .song.id'
+
+# Pause in 30 minutes, without starting ytmd if it's gone by then
+sleep 1800; ytm daemon status >/dev/null && ytm pause
+
+# Pause while the Mac speaks, and play on only if a song was playing
+if ytm status --json | jq -e '.state == "playing"' >/dev/null; then
+  ytm pause; say "Time for a break"; ytm play
+fi
+```
+
+### tmux
+
+Save as `~/.config/tmux/ytm.sh` and make it executable (`chmod +x`). Doubling each `#` keeps tmux from reading a title's as its own formatting.
+
+```sh
+#!/bin/sh
+ytm status --json | jq -r '
+  select(.song)
+  | (if .state == "playing" then "▶ " else "⏸ " end)
+    + (.song | [.title] + .artists | join(" – "))
+  | gsub("#"; "##")'
+```
+
+In `~/.tmux.conf`, with the prefix then `P` to play or pause and `N` for the next song:
+
+```tmux
+set -g status-interval 2
+set -g status-right-length 60
+set -g status-right "#(~/.config/tmux/ytm.sh)"
+
+bind P run-shell -b "ytm toggle"
+bind N run-shell -b "ytm next"
+```
+
+### Waybar
+
+Save as `~/.config/waybar/ytm.sh` and make it executable. It prints nothing without a song, which hides the module.
+
+```sh
+#!/bin/sh
+ytm status --json | jq -c '
+  select(.song)
+  | {
+      text: (.song | [.title] + .artists | join(" – ")),
+      tooltip: .song.album,
+      alt: .state,
+      class: .state
+    }'
+```
+
+In `~/.config/waybar/config.jsonc`, with `"custom/ytm"` added to one of the `modules-` lists; `escape` is for titles with `&` or `<`:
+
+```jsonc
+"custom/ytm": {
+  "exec": "~/.config/waybar/ytm.sh",
+  "return-type": "json",
+  "interval": 2,
+  "escape": true,
+  "format": "{icon} {text}",
+  "format-icons": { "playing": "▶", "paused": "⏸" },
+  "max-length": 50,
+  "on-click": "ytm toggle",
+  "on-click-right": "ytm next",
+  "on-scroll-up": "ytm volume +5",
+  "on-scroll-down": "ytm volume -5"
+}
+```
+
+In `~/.config/waybar/style.css`:
+
+```css
+#custom-ytm.paused { opacity: 0.6; }
+```
+
+### Sway and i3
+
+Both leave the media keys to you, in `~/.config/sway/config` or `~/.config/i3/config`:
+
+```
+bindsym XF86AudioPlay exec ytm toggle
+bindsym XF86AudioNext exec ytm next
+bindsym XF86AudioPrev exec ytm prev
+bindsym $mod+XF86AudioNext exec ytm seek +10
+bindsym $mod+XF86AudioPrev exec ytm seek -10
+```

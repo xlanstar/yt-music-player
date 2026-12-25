@@ -57,7 +57,7 @@ The Desktop and the TUI:
 - **Hand-off:** asked with a 5 s wait, ytmd tells its other connections to only redial meanwhile, never start a daemon; replies; saves whether it was playing, valid for the wait plus 30 s; and exits. The asking front-end starts its own ytmd, which plays on only if that note, still valid, says so. `ytm daemon restart` hands off alike.
 - **Updates** need nothing more: a running ytmd keeps its files, and the relaunched Desktop hands off.
 
-The CLI connects once, never subscribes to events and never hands off: an older daemon gets a warning on stderr. Controls, `login`, `logout`, `daemon start` and `daemon restart` start ytmd; `status`, `daemon status`, `daemon stop`, `version`, `logs` and `autostart` never do. Exit codes: 0, 1 failed, 2 usage, 3 not running (`status`, `daemon status`). `cmd/ytm/testdata/status.json` holds `ytm status --json`'s fields.
+The CLI connects once, never subscribes to events and never hands off: an older daemon gets a warning on stderr. Which commands start ytmd, the exit codes and the fields of `ytm status --json`: [cli.md](cli.md).
 
 ## Health
 

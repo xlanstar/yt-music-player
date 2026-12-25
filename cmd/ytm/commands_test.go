@@ -8,7 +8,7 @@ import (
 )
 
 // TestSpawn checks which commands start ytmd when none runs
-// (docs/daemon.md), and their exit codes then.
+// (docs/cli.md#commands), and their exit codes then.
 func TestSpawn(t *testing.T) {
 	for _, tc := range []struct {
 		args   []string
