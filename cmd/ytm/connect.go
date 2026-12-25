@@ -41,11 +41,20 @@ var errNotRunning = errors.New("ytm: the daemon is not running")
 // api.ErrDaemonUnavailable.
 func (e *env) connect(ctx context.Context, spawn bool) (*remote.Client, remote.Peer, error) {
 	c, peer, err := remote.Connect(ctx, e.dialer, spawn, api.RoleCLI, e.version)
-	if err != nil && !spawn && ctx.Err() == nil && !errors.Is(err, api.ErrDaemonUnavailable) {
-		log.Debug().Err(err).Msg("ytm: no daemon")
-		err = errNotRunning
+	if !spawn {
+		err = dialError(ctx, err)
 	}
 	return c, peer, err
+}
+
+// dialError is err, or errNotRunning for a dial that failed without
+// starting ytmd.
+func dialError(ctx context.Context, err error) error {
+	if err == nil || ctx.Err() != nil || errors.Is(err, api.ErrDaemonUnavailable) {
+		return err
+	}
+	log.Debug().Err(err).Msg("ytm: no daemon")
+	return errNotRunning
 }
 
 // open connects, starting ytmd if need be, for a command that works the

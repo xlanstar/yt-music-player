@@ -70,8 +70,8 @@ func writeJSON(w io.Writer, v any) error {
 	return err
 }
 
-// The JSON of `ytm status --json` (docs/cli.md#status---json): its
-// field names are an interface scripts read, held by testdata/status.json.
+// The JSON of `ytm status --json` (docs/cli.md#status---json) and of
+// `ytm watch --json`: its field names are an interface scripts read, held by testdata/status.json.
 type (
 	// stoppedJSON is no daemon running.
 	stoppedJSON struct {

@@ -47,7 +47,8 @@ type Hello struct {
 	PID     int
 	Proto   uint16
 	Role    Role
-	// Subscribe asks for events: Desktop and the TUI do, the CLI not.
+	// Subscribe asks for events: the Desktop, the TUI and `ytm watch` do,
+	// the other commands not.
 	Subscribe bool
 }
 

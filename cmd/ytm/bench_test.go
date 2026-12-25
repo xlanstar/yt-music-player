@@ -6,8 +6,8 @@ import (
 	"yt-music-player/internal/api"
 )
 
-// Status bars poll `ytm status --json` every second or so: rendering it
-// is the one path a command takes often.
+// Status bars poll `ytm status --json`, and `ytm watch` writes the same at
+// every change: rendering it is the one path a command takes often.
 
 // sinkString keeps the compiler from optimizing measured calls away.
 var sinkString string

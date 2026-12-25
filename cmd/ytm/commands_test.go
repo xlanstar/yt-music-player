@@ -19,6 +19,7 @@ func TestSpawn(t *testing.T) {
 	}{
 		{[]string{"status"}, 0, exitStopped, 0},
 		{[]string{"status", "--json"}, 0, exitStopped, 0},
+		{[]string{"watch", "--json"}, 0, exitStopped, 0},
 		{[]string{"daemon", "status"}, 0, exitStopped, 0},
 		{[]string{"daemon", "stop"}, 0, exitOK, 0},
 		{[]string{"version"}, 0, exitOK, 0},
@@ -87,6 +88,9 @@ func TestUsage(t *testing.T) {
 		{"bogus"},
 		{"status", "--yaml"},
 		{"status", "--json", "now"},
+		{"watch"},
+		{"watch", "--yaml"},
+		{"watch", "--json", "now"},
 		{"play", "now"},
 		{"seek"},
 		{"seek", "soon"},
@@ -122,6 +126,7 @@ const helpText = `Control YT Music Player from the terminal. Commands:
 
   ytm                                   Open the player in the terminal
   ytm status [--json]                   Show what is playing
+  ytm watch --json                      Print what is playing, again at every change
   ytm play | pause | toggle             Play, pause, or switch between them
   ytm next | prev                       Skip to the next or the previous song
   ytm seek <sec|+sec|-sec>              Go to a time in the song, or forward or back by seconds
@@ -154,6 +159,7 @@ func TestUsageText(t *testing.T) {
 		want string
 	}{
 		{[]string{"status", "x"}, "Usage: ytm status [--json]\n"},
+		{[]string{"watch"}, "Usage: ytm watch --json\n"},
 		{[]string{"play", "x"}, "Usage: ytm play\n"},
 		{[]string{"pause", "x"}, "Usage: ytm pause\n"},
 		{[]string{"toggle", "x"}, "Usage: ytm toggle\n"},

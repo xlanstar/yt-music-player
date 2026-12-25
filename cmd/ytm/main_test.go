@@ -75,6 +75,8 @@ type daemon struct {
 	status api.Status
 	// answer replies to a call, else nil for the usual reply.
 	answer func(*api.Call) *api.Reply
+	// greeted runs once it greeted a subscriber; it sends events.
+	greeted func(*ipc.Conn)
 
 	mu    sync.Mutex
 	calls []api.Call
@@ -102,6 +104,9 @@ func (d *daemon) serve(ctx context.Context, conn *ipc.Conn) {
 	}
 	if conn.Send(api.Frame{Hello: &d.hello}) != nil {
 		return
+	}
+	if f.Hello.Subscribe && d.greeted != nil {
+		d.greeted(conn)
 	}
 	for conn.Receive(&f) == nil {
 		if f.Call == nil {

@@ -416,6 +416,7 @@
   "cliHelpTUI": "Open the player in the terminal",
   "@cliHelpTUI": { "description": "`ytm` without a command, in `ytm help`." },
   "cliHelpStatus": "Show what is playing",
+  "cliHelpWatch": "Print what is playing, again at every change",
   "cliHelpPlay": "Play, pause, or switch between them",
   "cliHelpNext": "Skip to the next or the previous song",
   "cliHelpSeek": "Go to a time in the song, or forward or back by seconds",

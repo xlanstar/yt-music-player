@@ -40,7 +40,7 @@ Building MyGo without the detector (`-gcflags=…=-race=false`) runs the Desktop
 
 ## Golden files
 
-The TUI's screens are golden files in `internal/tui/testdata/`, and `cmd/ytm/testdata/status.json` holds `ytm status --json`; `-update` rewrites them (`go test ./internal/tui/ -update`).
+The TUI's screens are golden files in `internal/tui/testdata/`, and `cmd/ytm/testdata/status.json` holds `ytm status --json` and `ytm watch --json`'s first line; `-update` rewrites them (`go test ./internal/tui/ -update`).
 
 ## Goroutine leaks
 

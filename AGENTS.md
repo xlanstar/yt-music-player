@@ -23,7 +23,7 @@ An efficient, lightweight YouTube Music desktop player with a modern UI, written
 - `CONTRIBUTING.md`: for contributors: getting started, pull requests, translations
 - `SECURITY.md`: reporting vulnerabilities, and what counts as one
 - `docs/usage.md`: for users: signing in, songs that need yt-dlp, `ytm`, the background player
-- `docs/cli.md`: for users: `ytm`'s commands, exit codes, `status --json`, examples for tmux, Waybar and others
+- `docs/cli.md`: for users: `ytm`'s commands, exit codes, `status --json`, `watch --json`, examples for tmux, Waybar and others
 - `docs/commands.md`: running, building, live checks, assets, releasing, measuring
 - `docs/architecture.md`: every package, the data flow, the Desktop's files and rules
 - `docs/daemon.md`: ytmd: what each binary links, threading, protocol, saved state

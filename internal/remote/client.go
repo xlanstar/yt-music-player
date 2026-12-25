@@ -139,6 +139,17 @@ func (c *Client) Close() {
 	}
 }
 
+// Gone returns a channel that closes once the current connection is gone,
+// closed already without one.
+func (c *Client) Gone() <-chan struct{} {
+	if l := c.current(); l != nil {
+		return l.closed
+	}
+	gone := make(chan struct{})
+	close(gone)
+	return gone
+}
+
 // open makes a link of conn, whose daemon greeted as peer, and starts
 // reading it. Unless quiet, calls go through it from now on.
 func (c *Client) open(conn *ipc.Conn, peer Peer, isQuiet bool) *link {

@@ -2799,6 +2799,16 @@ func (msgs Messages) CliHelpStatus() string {
 	return Catalog.Format(msgs.locale, "cliHelpStatus", nil)
 }
 
+// CliHelpWatch says "Print what is playing, again at every change"
+// in the language the app shows.
+func CliHelpWatch() string { return In(i18n.Locale()).CliHelpWatch() }
+
+// CliHelpWatch says "Print what is playing, again at every change"
+// in the language of msgs.
+func (msgs Messages) CliHelpWatch() string {
+	return Catalog.Format(msgs.locale, "cliHelpWatch", nil)
+}
+
 // CliHelpPlay says "Play, pause, or switch between them"
 // in the language the app shows.
 func CliHelpPlay() string { return In(i18n.Locale()).CliHelpPlay() }

@@ -247,6 +247,7 @@
   "cliHelpTitle": "ターミナルから YT Music Player を操作します。コマンド：",
   "cliHelpTUI": "ターミナルでプレーヤーを開く",
   "cliHelpStatus": "再生中の曲を表示",
+  "cliHelpWatch": "再生中の曲を出力し、変わるたびにもう一度出力",
   "cliHelpPlay": "再生、一時停止、またはその切り替え",
   "cliHelpNext": "次の曲または前の曲にスキップ",
   "cliHelpSeek": "曲の指定した時間に移動、または秒単位で進む・戻る",

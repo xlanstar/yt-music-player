@@ -34,6 +34,10 @@ func commands() []command {
 			name: "status", synopsis: "status [--json]", about: locales.CliHelpStatus,
 			hasArgs: true, run: (*env).statusCommand,
 		},
+		{
+			name: "watch", synopsis: "watch --json", about: locales.CliHelpWatch,
+			hasArgs: true, run: (*env).watchCommand,
+		},
 		{name: "play", about: locales.CliHelpPlay, run: control(api.MethodResume)},
 		{name: "pause", run: control(api.MethodPause)},
 		{name: "toggle", run: control(api.MethodToggle)},

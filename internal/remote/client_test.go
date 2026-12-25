@@ -671,6 +671,47 @@ func TestConnect(t *testing.T) {
 	})
 }
 
+// Subscribe asks for events, never starts ytmd, and Gone tells of its end.
+func TestSubscribe(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		dl := &dialer{}
+		f := newFront()
+		subscribe := func() (*Client, Peer, error) {
+			return Subscribe(t.Context(), dl, api.RoleCLI, "1.0.0", f.ui.post, Handler{Account: f})
+		}
+		if _, _, err := subscribe(); err == nil {
+			t.Fatal("Subscribe without a daemon succeeded")
+		}
+		if dl.count("spawn") != 0 {
+			t.Error("Subscribe started ytmd")
+		}
+		d := newDaemon("1.0.0")
+		dl.running = d
+		c, _, err := subscribe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if h := d.greetings(); len(h) != 1 || !h[0].Subscribe || h[0].Role != api.RoleCLI {
+			t.Errorf("hello %+v, want a CLI's, subscribing", h)
+		}
+		d.send(api.Frame{Event: &api.Event{State: &api.State{Current: "a"}}})
+		synctest.Wait()
+		f.ui.run()
+		if got := c.Mirror().State().Current; got != "a" {
+			t.Errorf("current %q, want a", got)
+		}
+		gone := c.Gone()
+		select {
+		case <-gone:
+			t.Error("gone while connected")
+		default:
+		}
+		d.exit()
+		<-gone
+		<-c.Gone()
+	})
+}
+
 // A Go sent as the connection closes ends once: the reader's failing it
 // and send's own failure must not both tell done.
 func TestGoDoneOnceOnClose(t *testing.T) {

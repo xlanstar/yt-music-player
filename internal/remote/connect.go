@@ -98,21 +98,33 @@ func Connect(ctx context.Context, d Dialer, spawn bool, role api.Role, ours stri
 	if spawn {
 		dial = d.DialOrSpawn
 	}
+	// No events come: callbacks run where posted.
+	c := NewClient(func(fn func()) { fn() }, Handler{})
+	return c.connect(ctx, dial, hello(role, ours, false))
+}
+
+// Subscribe is Connect for a command that follows the daemon until
+// Client.Gone: it never starts ytmd, and the events reach the Mirror and
+// h through post (NewClient).
+func Subscribe(ctx context.Context, d Dialer, role api.Role, ours string, post func(func()), h Handler) (*Client, Peer, error) {
+	return NewClient(post, h).connect(ctx, d.Dial, hello(role, ours, true))
+}
+
+// connect connects c through dial, greeting with ours, and returns it.
+func (c *Client) connect(ctx context.Context, dial func(context.Context) (net.Conn, error), ours api.Hello) (*Client, Peer, error) {
 	nc, err := dial(ctx)
 	if err != nil {
 		return nil, Peer{}, err
 	}
 	conn := ipc.NewConn(nc)
-	h, err := greet(ctx, conn, hello(role, ours, false))
+	h, err := greet(ctx, conn, ours)
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
 			return nil, Peer{}, err
 		}
 		return nil, Peer{}, fmt.Errorf("%w: %w", api.ErrDaemonUnavailable, err)
 	}
-	peer := compare(h, ours)
-	// No events come: callbacks run where posted.
-	c := NewClient(func(fn func()) { fn() }, Handler{})
+	peer := compare(h, ours.Version)
 	c.open(conn, peer, false)
 	return c, peer, nil
 }

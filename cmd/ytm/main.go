@@ -3,7 +3,7 @@
 //
 // A command connects once and never restarts an older daemon, so that a
 // script's `ytm next` never interrupts the music. People read words from
-// locales; scripts read status --json, versions and paths, untranslated.
+// locales; scripts read status and watch --json, versions and paths, untranslated.
 // ytm logs to its own file, never to the terminal, which the TUI owns.
 //
 // run reaches outside the process only through an env, so tests run
@@ -35,7 +35,7 @@ const (
 	exitOK      = 0
 	exitFailed  = 1
 	exitUsage   = 2
-	exitStopped = 3 // status and `daemon status`: no daemon runs
+	exitStopped = 3 // status, watch and `daemon status`: no daemon runs
 )
 
 // env is what run reads and changes outside itself: main's are the

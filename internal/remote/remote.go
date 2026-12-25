@@ -11,5 +11,5 @@
 //
 // The Supervisor checks the daemon only when something happens, never on
 // a timer; its Link says how the connection is. A command connects once
-// with Connect.
+// with Connect, or Subscribe to follow the events.
 package remote

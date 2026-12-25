@@ -7,6 +7,7 @@
 | Command | What it does |
 |---|---|
 | `ytm status [--json]` | Shows the song, volume, repeat, shuffle and account; [`--json`](#status---json) for scripts |
+| `ytm watch --json` | Writes what `status --json` does, now and [at every change](#watch---json) |
 | `ytm play`, `pause`, `toggle` | Plays, pauses, or switches between them |
 | `ytm next` | Skips to the next song, from the last to the first |
 | `ytm prev` | Goes back a song; more than 3 seconds in, restarts this one |
@@ -22,7 +23,7 @@
 
 - `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `login`, `logout`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
 - The playback commands print nothing when they succeed. With an empty queue, they succeed too, and nothing plays.
-- Text follows the system's language, so scripts should read `status --json` and exit codes instead. `LC_ALL=C` gives English.
+- Text follows the system's language, so scripts should read `status --json`, `watch --json` and exit codes instead. `LC_ALL=C` gives English.
 
 ## Exit codes
 
@@ -31,11 +32,11 @@
 | 0 | Done: ytmd took the command. A song that then fails to load doesn't change it |
 | 1 | Failed; stderr says why |
 | 2 | Unknown command or wrong arguments; stderr says how it is used |
-| 3 | ytmd isn't running: `status` and `daemon status` only |
+| 3 | ytmd isn't running: `status`, `watch` and `daemon status` only |
 
 `daemon stop` exits 0 when ytmd wasn't running, and `autostart status` whether it is on or off.
 
-An older ytmd still running after an update gets a warning on stderr; `ytm daemon restart` replaces it. When the two can't understand each other, `status` and the commands that control ytmd exit 1, and stderr says which to update.
+An older ytmd still running after an update gets a warning on stderr; `ytm daemon restart` replaces it. When the two can't understand each other, `status`, `watch` and the commands that control ytmd exit 1, and stderr says which to update.
 
 ## `status --json`
 
@@ -96,9 +97,18 @@ Fields can be missing, so check `song` or `running` first:
 | ytmd and `ytm` can't understand each other | Only `running`, `version`, `proto` and `compatible`, which is false | 1 |
 | Any other failure | Nothing | 1 |
 
+## `watch --json`
+
+Writes a line at once, then one whenever anything in it changes: a song, a pause, a seek, the volume, the queue's length, the account. Each line is whole, with the fields of [`status --json`](#status---json), so only the last one matters. Between changes it writes nothing and [uses no CPU](performance.md#ytm-commands).
+
+- `position` is the one when the line was written, and its moving on writes no line: to show the time, count on from it while `state` is `playing`.
+- Changes in quick succession may come as one line, and a line may repeat the one before but for `position`.
+- It never starts ytmd. When ytmd isn't running, stops or restarts, the last line is `{"running":false}` and the exit code 3: run it again to go on, as status bars do.
+- Ctrl+C and SIGTERM end it with exit code 0. Once nothing reads its output, it ends at the next change.
+
 ## Examples
 
-These need [jq](https://jqlang.org). `ytm` can't follow changes, so status bars ask again every second or so, which is [cheap](performance.md#ytm-commands) and never starts ytmd. If a bar shows nothing, `ytm` may not be on the `PATH` it was started with: write its full path.
+These need [jq](https://jqlang.org). Bars that read a running command's lines take `watch --json`, with jq's `--unbuffered`; for others, `status --json` every second or so is [cheap](performance.md#ytm-commands) too. Neither starts ytmd. If a bar shows nothing, `ytm` may not be on the `PATH` it was started with: write its full path.
 
 ### Shell
 
@@ -124,14 +134,15 @@ Save as `~/.config/tmux/ytm.sh` and make it executable (`chmod +x`). Doubling ea
 
 ```sh
 #!/bin/sh
-ytm status --json | jq -r '
-  select(.song)
-  | (if .state == "playing" then "▶ " else "⏸ " end)
+ytm watch --json | jq --unbuffered -r '
+  if .song then
+    (if .state == "playing" then "▶ " else "⏸ " end)
     + (.song | [.title] + .artists | join(" – "))
-  | gsub("#"; "##")'
+    | gsub("#"; "##")
+  else "" end'
 ```
 
-In `~/.tmux.conf`, with the prefix then `P` to play or pause and `N` for the next song:
+tmux shows the script's last line and, once ytmd stops, runs it again every `status-interval`. In `~/.tmux.conf`, with the prefix then `P` to play or pause and `N` for the next song:
 
 ```tmux
 set -g status-interval 2
@@ -144,27 +155,28 @@ bind N run-shell -b "ytm next"
 
 ### Waybar
 
-Save as `~/.config/waybar/ytm.sh` and make it executable. It prints nothing without a song, which hides the module.
+Save as `~/.config/waybar/ytm.sh` and make it executable. Without a song its text is empty, which hides the module.
 
 ```sh
 #!/bin/sh
-ytm status --json | jq -c '
-  select(.song)
-  | {
+ytm watch --json | jq --unbuffered -c '
+  if .song then
+    {
       text: (.song | [.title] + .artists | join(" – ")),
       tooltip: .song.album,
       alt: .state,
       class: .state
-    }'
+    }
+  else { text: "" } end'
 ```
 
-In `~/.config/waybar/config.jsonc`, with `"custom/ytm"` added to one of the `modules-` lists; `escape` is for titles with `&` or `<`:
+In `~/.config/waybar/config.jsonc`, with `"custom/ytm"` added to one of the `modules-` lists; `restart-interval` looks for ytmd again after it stopped, and `escape` is for titles with `&` or `<`:
 
 ```jsonc
 "custom/ytm": {
   "exec": "~/.config/waybar/ytm.sh",
   "return-type": "json",
-  "interval": 2,
+  "restart-interval": 2,
   "escape": true,
   "format": "{icon} {text}",
   "format-icons": { "playing": "▶", "paused": "⏸" },

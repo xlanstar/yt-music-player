@@ -247,6 +247,7 @@
   "cliHelpTitle": "在終端機操作 YT Music Player。指令：",
   "cliHelpTUI": "在終端機開啟播放器",
   "cliHelpStatus": "顯示正在播放的內容",
+  "cliHelpWatch": "輸出正在播放的內容，每次變更再輸出一次",
   "cliHelpPlay": "播放、暫停，或在兩者間切換",
   "cliHelpNext": "跳到下一首或上一首",
   "cliHelpSeek": "跳到歌曲的某個時間，或往前、往後幾秒",
