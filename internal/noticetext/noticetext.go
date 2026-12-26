@@ -62,6 +62,7 @@ var messages = [notice.NumCodes]message{
 	notice.SignedOut:            plain(locales.Messages.NoticeSignedOut),
 	notice.ControlFailed:        plain(locales.Messages.NoticeControlFailed),
 	notice.AutostartFailed:      plain(locales.Messages.NoticeAutostartFailed),
+	notice.DiscordFailed:        plain(locales.Messages.NoticeDiscordFailed),
 	notice.TerminalFailed:       plain(locales.Messages.NoticeTerminalFailed),
 	notice.SettingsSaveFailed:   plain(locales.Messages.NoticeSettingsSaveFailed),
 	notice.SettingsReadFailed:   plain(locales.Messages.NoticeSettingsReadFailed),

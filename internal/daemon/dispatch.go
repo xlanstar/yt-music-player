@@ -74,7 +74,7 @@ func (s *Service) dispatch(c *conn, id uint32, cl *api.Call) {
 		api.MethodPause, api.MethodResume, api.MethodNext, api.MethodPrev,
 		api.MethodSeek, api.MethodSetVolume, api.MethodToggleMute,
 		api.MethodCycleRepeat, api.MethodToggleShuffle, api.MethodRemove,
-		api.MethodMove, api.MethodClearUpNext:
+		api.MethodMove, api.MethodClearUpNext, api.MethodSetDiscord:
 		if err := s.control(cl); err != nil {
 			log.Debug().Stringer("method", cl.Method).Err(err).Msg("invalid call")
 			c.fail(id, err)
@@ -213,6 +213,8 @@ func (s *Service) control(cl *api.Call) error {
 		}
 	case api.MethodClearUpNext:
 		p.ClearUpNext()
+	case api.MethodSetDiscord:
+		return s.setDiscord(cl.Discord.On)
 	default:
 		return errUnknownMethod
 	}

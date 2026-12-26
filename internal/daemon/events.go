@@ -64,6 +64,7 @@ func (s *Service) state() api.State {
 		Shuffled: p.IsShuffled(),
 		Current:  current,
 		Index:    p.Index(),
+		Discord:  s.isOnDiscord,
 	}
 }
 
@@ -82,6 +83,9 @@ func (s *Service) settle() {
 	n, hasNotice := s.pb.TakeNotice()
 	if changed || jumped || queueChanged || hasNotice {
 		s.tell(st, now, queueChanged, n, hasNotice)
+	}
+	if changed || jumped {
+		s.present(&st, now)
 	}
 	if s.cat.Gen() != s.sent.catGen {
 		// Songs sent with a song played that was queued already.

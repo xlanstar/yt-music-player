@@ -63,6 +63,10 @@ func commands() []command {
 			run: func(e *env, _ context.Context, args []string) int { return e.autostartCommand(args) },
 		},
 		{
+			name: "discord", synopsis: "discord on|off|status", about: locales.CliHelpDiscord,
+			hasArgs: true, run: (*env).discordCommand,
+		},
+		{
 			name: "logs", about: locales.CliHelpLogs,
 			run: func(e *env, _ context.Context, _ []string) int { return e.logs() },
 		},

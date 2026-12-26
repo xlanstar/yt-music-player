@@ -1,6 +1,7 @@
 package remote
 
 import (
+	"context"
 	"slices"
 	"yt-music-player/internal/api"
 	"yt-music-player/internal/catalog"
@@ -172,3 +173,10 @@ func (c *Client) Move(from, to int, id, before string) {
 
 // ClearUpNext implements Controller.
 func (c *Client) ClearUpNext() { c.control(&api.Call{Method: api.MethodClearUpNext}) }
+
+// SetDiscord has ytmd show the song playing on Discord, or not; done gets
+// why that failed, or nil.
+func (c *Client) SetDiscord(on bool, done func(error)) {
+	c.Go(context.Background(), api.Call{Method: api.MethodSetDiscord, Discord: &api.DiscordArgs{On: on}},
+		func(_ *api.Reply, err error) { done(err) })
+}

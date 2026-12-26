@@ -345,8 +345,8 @@ func (a *app) layoutChoice(c *ui.Context, choice int) {
 	})
 }
 
-// backgroundPlayer is ytmd's settings: starting at login and, on Windows,
-// ytm in terminals. A switch waits while its change is made.
+// backgroundPlayer is ytmd's settings: starting at login, the song on
+// Discord and, on Windows, ytm in terminals. A switch waits while its change is made.
 func (a *app) backgroundPlayer(c *ui.Context) {
 	st := &a.startup
 	ui.Column(c).Gap(th.Space(3)).Children(func() {
@@ -355,6 +355,7 @@ func (a *app) backgroundPlayer(c *ui.Context) {
 		if settingSwitch(c, "start-at-login", &st.atLogin, locales.StartAtLogin(), locales.StartAtLoginHint(), isBusy) {
 			a.setAtLogin(st.atLogin)
 		}
+		a.discordSwitch(c)
 		if !st.hasTerminal {
 			return
 		}

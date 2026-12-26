@@ -39,7 +39,9 @@ func main() {
 	}
 	logs := startLog(paths)
 	serveProfiles()
-	svc, err := daemon.Open(paths, options())
+	opts := options()
+	opts.NewPresence = newPresence()
+	svc, err := daemon.Open(paths, opts)
 	if errors.Is(err, ipc.ErrLocked) {
 		// Another ytmd serves already; whoever started this one finds it.
 		os.Exit(0)

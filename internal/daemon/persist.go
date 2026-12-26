@@ -33,6 +33,7 @@ type savedState struct {
 	Muted    bool          `json:"muted"`
 	Repeat   player.Repeat `json:"repeat"`
 	Shuffled bool          `json:"shuffled"`
+	Discord  bool          `json:"discord,omitzero"`
 	// ResumePlaying continues a hand-off if the next daemon starts before ResumeBefore.
 	ResumePlaying bool        `json:"resumePlaying,omitzero"`
 	Songs         []savedSong `json:"songs,omitzero"`
@@ -59,11 +60,12 @@ type saveMark struct {
 	muted    bool
 	repeat   player.Repeat
 	shuffled bool
+	discord  bool
 }
 
 func (s *Service) mark() saveMark {
 	p := s.player
-	return saveMark{p.QueueGen(), p.Index(), p.Volume(), p.IsMuted(), p.Repeat(), p.IsShuffled()}
+	return saveMark{p.QueueGen(), p.Index(), p.Volume(), p.IsMuted(), p.Repeat(), p.IsShuffled(), s.isOnDiscord}
 }
 
 // saveTracker compares saveMarks: seen is the latest seen, to save after
@@ -122,6 +124,7 @@ func (s *Service) restore(saved savedState, ok bool, seed []catalog.Song) {
 		s.player = player.New(ids)
 		return
 	}
+	s.isOnDiscord = saved.Discord
 	songs := make([]catalog.Song, len(saved.Songs))
 	for i, song := range saved.Songs {
 		songs[i] = catalog.Song(song)
@@ -187,6 +190,7 @@ func (s *Service) saved() *savedState {
 		Muted:    p.IsMuted(),
 		Repeat:   p.Repeat(),
 		Shuffled: p.IsShuffled(),
+		Discord:  s.isOnDiscord,
 		Songs:    songs,
 	}
 }

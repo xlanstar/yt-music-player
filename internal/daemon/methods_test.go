@@ -75,6 +75,7 @@ var methodSteps = []methodStep{
 		call:  api.Call{Method: api.MethodRemove, Index: &api.IndexArgs{Index: 4}},
 		event: queueIs("s0", "s1", "s2", "s3"),
 	},
+	{call: setDiscord(true), event: stateIs(func(st api.State) bool { return st.Discord })},
 	{call: api.Call{Method: api.MethodClearUpNext}, event: queueIs("s0", "s1")},
 	{
 		call:  api.Call{Method: api.MethodToggleShuffle},
@@ -185,7 +186,7 @@ func TestEveryMethodServed(t *testing.T) {
 		}
 	}
 
-	h := newHarness(t, Options{Seed: songs(2)})
+	h := newHarness(t, Options{Seed: songs(2), NewPresence: new(presences).make})
 	c := h.connect(true)
 	c.event() // the snapshot
 	var at api.Method

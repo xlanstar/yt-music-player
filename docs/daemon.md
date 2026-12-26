@@ -6,7 +6,7 @@
 
 | Binary | Links | Never links |
 |---|---|---|
-| `ytmd` (`cmd/ytmd`) | `daemon`, and what plays and signs in: `player`, `playback`, `account`, `audio`, `stream`, `auth`, `ytmusic`, MyGo's `audio` | MyGo's App, `ui`, `i18n`; `locales`, `session`, `loader`; pprof, but in `memprof` builds |
+| `ytmd` (`cmd/ytmd`) | `daemon`, and what plays and signs in: `player`, `playback`, `account`, `audio`, `stream`, `auth`, `ytmusic`, `discord`, MyGo's `audio` | MyGo's App, `ui`, `i18n`; `locales`, `session`, `loader`; pprof, but in `memprof` builds |
 | `ytm` (`cmd/ytm`) | `remote`, `session`, `loader`, `tui` (Bubble Tea, Lip Gloss), `termimage`, `artwork`, `locales` | MyGo's App, `ui`, `audio`; `audio`, `auth`, `account`, `innertube`, `ytmusic`; x/image's `draw` |
 | Desktop (`cmd/desktop`) | MyGo, `remote`, `session`, `loader`, `artwork`, `theme`, `settings` | `audio`, `auth`, `account`, `stream`, `innertube`, `ytmusic` |
 
@@ -87,7 +87,7 @@ AF_UNIX stream sockets on every OS (Windows 10 1803+), one gob stream per direct
 
 ## Saved state
 
-`<cfg>/daemon.json`: the queue and its songs, play order, index, position, volume, mute, repeat, shuffle, and a hand-off's resume note (package `daemon`). Written whole (package `atomicfile`).
+`<cfg>/daemon.json`: the queue and its songs, play order, index, position, volume, mute, repeat, shuffle, whether songs show on [Discord](#discord), and a hand-off's resume note (package `daemon`). Written whole (package `atomicfile`).
 
 - The queue and settings save 2 s after a change (a burst saves once); the position only on a pause, seek, new song, stop or hand-off.
 - A file that fails to read, or of another version, becomes `daemon.json.bad`, and ytmd starts empty; with none, from the build's seed (the placeholder's queue), paused.
@@ -100,6 +100,16 @@ A song that ends by itself goes on to the next without waiting to resolve, fetch
 - While the song plays, the engine opens that one ahead, paused (`audio.Engine.Prepare`): its download, decoder and output, one song at most. At the end, or skipped to, it plays at once; MyGo's mixer starts it at its next buffer, so up to 10.7 ms of silence (10 on Linux) remains.
 - What changes the song that follows drops it: a queue edit, a skip to another song, shuffle or repeat switched, switching accounts, stopping, the stream's release a minute paused, and a seek back out of the last 20 s, which prepares it again there.
 - A stream that would expire within a minute is resolved anew; one that failed to open, opened anew as the song plays, its failure told then. Measured: [performance.md](performance.md#audio).
+
+## Discord
+
+Off by default; Desktop's settings (*Show songs on Discord*) or `ytm discord on|off|status`. ytmd keeps the switch, so the song shows with every window closed (package `discord`).
+
+- **How:** `SET_ACTIVITY` over the [local RPC](https://docs.discord.com/developers/topics/rpc) of the Discord app, a socket or, on Windows, a named pipe. It takes no sign-in, only the ID of an application registered with Discord, which is public: `discordAppID` (`cmd/ytmd/discord.go`). The application's name is what Discord says is listened to. Without an ID, ytmd refuses to turn it on.
+- **What:** title, artist, album, cover URL, a link to the song, and when it started and ends, from which Discord moves the progress bar by itself. Nothing of the account.
+- **When:** as a song's sound starts, on a seek, and cleared on a pause. Updates are at least 4 s apart (Discord takes 5 in 20 s), so a run of skips sends the first and the last.
+- **No polling:** ytmd looks for Discord only at those moments. Opened mid-song, Discord shows the next song, or this one after a pause or seek.
+- Only Discord's desktop app has the RPC, not the browser's or a phone's. On Linux, its Flatpak and Snap are found too.
 
 ## Logs
 

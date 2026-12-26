@@ -67,6 +67,7 @@ const (
 	PlaylistCreateFailed      // Couldn’t create “{playlist}”
 	PlaylistRemoveFailed      // Couldn’t remove the song from “{playlist}”
 	SignInForPlaylists        // Sign in to add songs to your playlists
+	DiscordFailed             // Couldn’t change showing songs on Discord
 
 	// NumCodes is the length of a table indexed by Code.
 	NumCodes

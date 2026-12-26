@@ -71,6 +71,7 @@ type app struct {
 	// controls' and switches', the settings' and the themes'.
 	notices []notice.Notice
 	startup startupState
+	discord discordState
 	memo    viewMemo
 
 	theme, contrast theme.Theme

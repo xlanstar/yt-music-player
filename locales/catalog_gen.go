@@ -2627,6 +2627,20 @@ func (msgs Messages) NoticeTerminalFailed() string {
 	return Catalog.Format(msgs.locale, "noticeTerminalFailed", nil)
 }
 
+// NoticeDiscordFailed says "Couldn’t change showing songs on Discord"
+// in the language the app shows.
+//
+// Switching discordPresence, or `ytm discord`, failed; the reason follows.
+func NoticeDiscordFailed() string { return In(i18n.Locale()).NoticeDiscordFailed() }
+
+// NoticeDiscordFailed says "Couldn’t change showing songs on Discord"
+// in the language of msgs.
+//
+// Switching discordPresence, or `ytm discord`, failed; the reason follows.
+func (msgs Messages) NoticeDiscordFailed() string {
+	return Catalog.Format(msgs.locale, "noticeDiscordFailed", nil)
+}
+
 // BackgroundPlayer says "Background player"
 // in the language the app shows.
 //
@@ -2671,6 +2685,32 @@ func StartAtLoginHint() string { return In(i18n.Locale()).StartAtLoginHint() }
 // app, a command's name.
 func (msgs Messages) StartAtLoginHint() string {
 	return Catalog.Format(msgs.locale, "startAtLoginHint", nil)
+}
+
+// DiscordPresence says "Show songs on Discord"
+// in the language the app shows.
+//
+// A switch in the settings: the user's Discord profile shows the song
+// playing. Discord is the chat app's name.
+func DiscordPresence() string { return In(i18n.Locale()).DiscordPresence() }
+
+// DiscordPresence says "Show songs on Discord"
+// in the language of msgs.
+//
+// A switch in the settings: the user's Discord profile shows the song
+// playing. Discord is the chat app's name.
+func (msgs Messages) DiscordPresence() string {
+	return Catalog.Format(msgs.locale, "discordPresence", nil)
+}
+
+// DiscordPresenceHint says "While Discord is open, your profile there shows others the song playing, its cover and a link to it."
+// in the language the app shows.
+func DiscordPresenceHint() string { return In(i18n.Locale()).DiscordPresenceHint() }
+
+// DiscordPresenceHint says "While Discord is open, your profile there shows others the song playing, its cover and a link to it."
+// in the language of msgs.
+func (msgs Messages) DiscordPresenceHint() string {
+	return Catalog.Format(msgs.locale, "discordPresenceHint", nil)
 }
 
 // YtmInTerminal says "Use ytm in a terminal"
@@ -2887,6 +2927,16 @@ func CliHelpAutostart() string { return In(i18n.Locale()).CliHelpAutostart() }
 // in the language of msgs.
 func (msgs Messages) CliHelpAutostart() string {
 	return Catalog.Format(msgs.locale, "cliHelpAutostart", nil)
+}
+
+// CliHelpDiscord says "Show the song playing on your Discord profile, or not"
+// in the language the app shows.
+func CliHelpDiscord() string { return In(i18n.Locale()).CliHelpDiscord() }
+
+// CliHelpDiscord says "Show the song playing on your Discord profile, or not"
+// in the language of msgs.
+func (msgs Messages) CliHelpDiscord() string {
+	return Catalog.Format(msgs.locale, "cliHelpDiscord", nil)
 }
 
 // CliHelpLogs says "Show where the log files are"
@@ -3309,6 +3359,26 @@ func CliAutostartOff() string { return In(i18n.Locale()).CliAutostartOff() }
 // in the language of msgs.
 func (msgs Messages) CliAutostartOff() string {
 	return Catalog.Format(msgs.locale, "cliAutostartOff", nil)
+}
+
+// CliDiscordOn says "The song playing shows on your Discord profile while Discord is open."
+// in the language the app shows.
+func CliDiscordOn() string { return In(i18n.Locale()).CliDiscordOn() }
+
+// CliDiscordOn says "The song playing shows on your Discord profile while Discord is open."
+// in the language of msgs.
+func (msgs Messages) CliDiscordOn() string {
+	return Catalog.Format(msgs.locale, "cliDiscordOn", nil)
+}
+
+// CliDiscordOff says "The song playing doesn’t show on your Discord profile."
+// in the language the app shows.
+func CliDiscordOff() string { return In(i18n.Locale()).CliDiscordOff() }
+
+// CliDiscordOff says "The song playing doesn’t show on your Discord profile."
+// in the language of msgs.
+func (msgs Messages) CliDiscordOff() string {
+	return Catalog.Format(msgs.locale, "cliDiscordOff", nil)
 }
 
 // TuiNothingPlaying says "Nothing playing"

@@ -17,11 +17,12 @@
 | `ytm logout` | Signs out |
 | `ytm daemon start\|stop\|restart\|status` | Controls ytmd, the [background player](usage.md#background-player); `stop` stops the music, `restart` plays on if it was playing |
 | `ytm autostart on\|off\|status` | Whether ytmd starts when you log in; changes nothing now |
+| `ytm discord on\|off\|status` | Whether your Discord profile [shows the song playing](usage.md#discord) |
 | `ytm logs` | Prints the paths of the log files, ytmd's first |
 | `ytm version` | Prints the versions of `ytm` and of the ytmd running |
 | `ytm help` | Lists the commands |
 
-- `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `login`, `logout`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
+- `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `login`, `logout`, `discord on`, `discord off`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
 - The playback commands print nothing when they succeed. With an empty queue, they succeed too, and nothing plays.
 - Text follows the system's language, so scripts should read `status --json`, `watch --json` and exit codes instead. `LC_ALL=C` gives English.
 
@@ -32,7 +33,7 @@
 | 0 | Done: ytmd took the command. A song that then fails to load doesn't change it |
 | 1 | Failed; stderr says why |
 | 2 | Unknown command or wrong arguments; stderr says how it is used |
-| 3 | ytmd isn't running: `status`, `watch` and `daemon status` only |
+| 3 | ytmd isn't running: `status`, `watch`, `daemon status` and `discord status` only |
 
 `daemon stop` exits 0 when ytmd wasn't running, and `autostart status` whether it is on or off.
 

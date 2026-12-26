@@ -35,7 +35,7 @@ const (
 	exitOK      = 0
 	exitFailed  = 1
 	exitUsage   = 2
-	exitStopped = 3 // status, watch and `daemon status`: no daemon runs
+	exitStopped = 3 // status, watch, `daemon status` and `discord status`: no daemon runs
 )
 
 // env is what run reads and changes outside itself: main's are the

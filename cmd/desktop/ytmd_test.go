@@ -53,6 +53,8 @@ func ytmdOf(a *app) *testYtmd { return a.daemon.ytmd.dialer.(pipeDialer).y }
 // nothing.
 type ytmdOptions struct {
 	resolver stream.Resolver
+	// newPresence is ytmd's; nil refuses to show songs on Discord.
+	newPresence func() daemon.Presence
 	// signedOut answers the account's fetches at once: no one is signed
 	// in, so only pages ask src for music.
 	signedOut bool
@@ -71,7 +73,7 @@ func startApp(tb testing.TB, src catalog.Source, opts ytmdOptions) (*app, posts)
 		src = signedOutSource{src}
 	}
 	y := &testYtmd{}
-	dopts := daemon.Options{Source: src, Seed: catalog.Placeholder().Songs}
+	dopts := daemon.Options{Source: src, Seed: catalog.Placeholder().Songs, NewPresence: opts.newPresence}
 	if opts.resolver != nil {
 		y.engine = &testEngine{}
 		dopts.Resolver = opts.resolver

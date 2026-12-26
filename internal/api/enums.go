@@ -55,6 +55,7 @@ const (
 	MethodCreatePlaylist
 	MethodAddToPlaylist
 	MethodRemoveFromPlaylist
+	MethodSetDiscord
 	numMethods
 )
 
@@ -99,6 +100,7 @@ var methods = [numMethods]struct {
 	MethodCreatePlaylist:     {"CreatePlaylist", createArgs},
 	MethodAddToPlaylist:      {"AddToPlaylist", entryArgs},
 	MethodRemoveFromPlaylist: {"RemoveFromPlaylist", entryArgs},
+	MethodSetDiscord:         {"SetDiscord", discordArgs},
 }
 
 // IsValid reports whether m is a method of this Proto.
@@ -129,6 +131,7 @@ const (
 	handArgs
 	createArgs
 	entryArgs
+	discordArgs
 )
 
 // Validate reports why c is not a call of this Proto: an unknown method,
@@ -138,18 +141,19 @@ func (c *Call) Validate() error {
 		return fmt.Errorf("%w: %s", ErrInvalid, c.Method)
 	}
 	set := [...]bool{
-		idsArgs - 1:    c.IDs != nil,
-		indexArgs - 1:  c.Index != nil,
-		moveArgs - 1:   c.Move != nil,
-		seekArgs - 1:   c.Seek != nil,
-		volumeArgs - 1: c.Volume != nil,
-		queryArgs - 1:  c.Query != nil,
-		refArgs - 1:    c.Ref != nil,
-		likeArgs - 1:   c.Like != nil,
-		signInArgs - 1: c.SignIn != nil,
-		handArgs - 1:   c.Hand != nil,
-		createArgs - 1: c.Create != nil,
-		entryArgs - 1:  c.Entry != nil,
+		idsArgs - 1:     c.IDs != nil,
+		indexArgs - 1:   c.Index != nil,
+		moveArgs - 1:    c.Move != nil,
+		seekArgs - 1:    c.Seek != nil,
+		volumeArgs - 1:  c.Volume != nil,
+		queryArgs - 1:   c.Query != nil,
+		refArgs - 1:     c.Ref != nil,
+		likeArgs - 1:    c.Like != nil,
+		signInArgs - 1:  c.SignIn != nil,
+		handArgs - 1:    c.Hand != nil,
+		createArgs - 1:  c.Create != nil,
+		entryArgs - 1:   c.Entry != nil,
+		discordArgs - 1: c.Discord != nil,
 	}
 	got, n := noArgs, 0
 	for i, isSet := range set {

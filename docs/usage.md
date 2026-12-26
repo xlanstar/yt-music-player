@@ -35,3 +35,9 @@ Songs play on when the window closes or the app quits. *Quit and Stop Playback* 
 *Start background player at login* in Settings, or `ytm autostart on`, has the media keys ready from login. On Windows, turn it off before uninstalling the app.
 
 How it works: [daemon.md](daemon.md).
+
+## Discord
+
+Turn on *Show songs on Discord* in Settings, or run `ytm discord on`, and your Discord profile shows the song playing: its title, artist, album, cover and progress, and a link to it on YouTube Music. Whoever sees your profile sees them, so it is off until you turn it on.
+
+Discord's desktop app must be open on the same computer; opened mid-song, it shows the next one. If nothing shows, check that Discord's own activity settings share your activity. Pausing clears it.

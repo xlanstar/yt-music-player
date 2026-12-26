@@ -71,7 +71,7 @@ func testLibrary() *catalog.Library {
 func testState() *State {
 	return &State{
 		Playing: true, Waiting: true, Position: 81.5, Duration: 213, Volume: 0.7, Muted: true,
-		Repeat: RepeatOne, Shuffled: true, Current: "song3", Index: 3,
+		Repeat: RepeatOne, Shuffled: true, Current: "song3", Index: 3, Discord: true,
 	}
 }
 
@@ -85,19 +85,20 @@ func fullFrame() *Frame {
 			Proto: Proto, Version: "1.2.3", Role: RoleTUI, Subscribe: true, PID: 4242,
 		},
 		Call: &Call{
-			Method: MethodPlay,
-			IDs:    &IDsArgs{IDs: []string{"a", "b"}, Start: 1, Next: true, Songs: songs},
-			Index:  &IndexArgs{Index: 2, ID: "s2"},
-			Move:   &MoveArgs{From: 1, To: 4, ID: "s1", Before: "s5"},
-			Seek:   &SeekArgs{Seconds: 12.5},
-			Volume: &VolumeArgs{Volume: 0.4},
-			Query:  &QueryArgs{Query: "lofi"},
-			Ref:    &RefArgs{ID: "MPREb_a"},
-			Like:   &LikeArgs{ID: "song1", Liked: true, Song: new(testSong(1))},
-			SignIn: &SignInArgs{Credentials: "SID=x"},
-			Hand:   &HandoffArgs{Wait: 5 * time.Second},
-			Create: &CreatePlaylistArgs{Name: "Mix", SongID: "song1", Privacy: catalog.PrivacyUnlisted},
-			Entry:  &EntryArgs{PlaylistID: "PL1", SongID: "song1", EntryID: "entry1", Song: new(testSong(1))},
+			Method:  MethodPlay,
+			IDs:     &IDsArgs{IDs: []string{"a", "b"}, Start: 1, Next: true, Songs: songs},
+			Index:   &IndexArgs{Index: 2, ID: "s2"},
+			Move:    &MoveArgs{From: 1, To: 4, ID: "s1", Before: "s5"},
+			Seek:    &SeekArgs{Seconds: 12.5},
+			Volume:  &VolumeArgs{Volume: 0.4},
+			Query:   &QueryArgs{Query: "lofi"},
+			Ref:     &RefArgs{ID: "MPREb_a"},
+			Like:    &LikeArgs{ID: "song1", Liked: true, Song: new(testSong(1))},
+			SignIn:  &SignInArgs{Credentials: "SID=x"},
+			Hand:    &HandoffArgs{Wait: 5 * time.Second},
+			Create:  &CreatePlaylistArgs{Name: "Mix", SongID: "song1", Privacy: catalog.PrivacyUnlisted},
+			Entry:   &EntryArgs{PlaylistID: "PL1", SongID: "song1", EntryID: "entry1", Song: new(testSong(1))},
+			Discord: &DiscordArgs{On: true},
 		},
 		Reply: &Reply{
 			Err: &Error{Code: CodeInvalidCredentials, Detail: "why"},

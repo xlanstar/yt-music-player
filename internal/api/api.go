@@ -55,19 +55,20 @@ type Hello struct {
 // Call is a request; at most one args field is set, the one its Method
 // takes (Validate).
 type Call struct {
-	Method Method
-	IDs    *IDsArgs    // Play, PlayAll, Enqueue
-	Index  *IndexArgs  // Remove
-	Move   *MoveArgs   // Move
-	Seek   *SeekArgs   // Seek
-	Volume *VolumeArgs // SetVolume
-	Query  *QueryArgs  // Search
-	Ref    *RefArgs    // Album, Playlist, Lyrics, Artist
-	Like   *LikeArgs   // Like
-	SignIn *SignInArgs // SignIn
-	Hand   *HandoffArgs
-	Create *CreatePlaylistArgs // CreatePlaylist
-	Entry  *EntryArgs          // AddToPlaylist, RemoveFromPlaylist
+	Method  Method
+	IDs     *IDsArgs    // Play, PlayAll, Enqueue
+	Index   *IndexArgs  // Remove
+	Move    *MoveArgs   // Move
+	Seek    *SeekArgs   // Seek
+	Volume  *VolumeArgs // SetVolume
+	Query   *QueryArgs  // Search
+	Ref     *RefArgs    // Album, Playlist, Lyrics, Artist
+	Like    *LikeArgs   // Like
+	SignIn  *SignInArgs // SignIn
+	Hand    *HandoffArgs
+	Create  *CreatePlaylistArgs // CreatePlaylist
+	Entry   *EntryArgs          // AddToPlaylist, RemoveFromPlaylist
+	Discord *DiscordArgs        // SetDiscord
 }
 
 // Reply answers a Call: Err, or at most one result. Methods without a
@@ -173,6 +174,9 @@ type EntryArgs struct {
 	Song *catalog.Song
 }
 
+// DiscordArgs have ytmd show the song playing on Discord, or not.
+type DiscordArgs struct{ On bool }
+
 // SignInArgs carry credentials as pasted. Never log them: String hides
 // them from fmt.
 type SignInArgs struct{ Credentials string }
@@ -230,6 +234,8 @@ type State struct {
 	Muted    bool
 	Repeat   Repeat
 	Shuffled bool
+	// Discord: the song playing shows on Discord while it runs.
+	Discord bool
 }
 
 // Queue is the whole queue, in play order (shuffled when shuffling).

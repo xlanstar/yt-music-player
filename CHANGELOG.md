@@ -8,6 +8,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - Click an artist's name to open their page: under a song's title in lists, in the player bar, in the now-playing panel and in search's top result.
 - `ytm watch --json` writes what is playing at every change, for status bars and scripts: they no longer need to run `ytm status --json` every second. The docs have examples for tmux and Waybar.
+- Show the song playing on your Discord profile, with its cover, progress and a link to it, while Discord's desktop app is open, also with the player's window closed. Off by default: turn on *Show songs on Discord* in Settings, or run `ytm discord on`.
 
 ### Changed
 

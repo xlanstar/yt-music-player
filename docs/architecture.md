@@ -63,6 +63,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `loop`: one goroutine's run queue, the daemon's `post`.
 - `daemon`: ytmd's service (player, playback, account, engine and `daemon.json` on the loop; serves `api` over `ipc`).
 - `player`: queue, shuffle, repeat, volume; `playback`: drives the engine from the player, on ytmd's loop.
+- `discord`: the song playing on the user's Discord profile, through the Discord app's local socket ([daemon.md](daemon.md#discord)).
 - `account`: ytmd's sign-in/out, fetching who is signed in, sending likes and the playlists' edits; reports changes as plain values and holds no UI state, so a process without a window can own it.
 - `api`: the protocol between ytmd and its front-ends (frames, methods, events, error codes), types and pure functions only.
 - `ipc`: ytmd's paths, single-instance lock, listening, dialing and starting ytmd, and the frame stream whose sends never block.
@@ -96,6 +97,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `main.go` (the window, the menu bar, the updater plugin), `demo.go` (`demo_placeholder.go` under the `placeholder` tag starts with the placeholder's music), `post.go` (`a.post`, buffered until the window attaches).
 - `network.go` (back online: ytmd and what failed are retried), `ytm_linux.go` (started as `ytm`, runs the `ytm` beside it).
 - `daemon.go`: the remote client and its supervisor; routes notices to `tell`, the daemon's health to `banner.go` (Retry, Restart, View Log); Quit and Stop Playback.
+- `discord.go`: the settings' switch for showing songs on Discord, ytmd's.
 - `startup.go`: starting ytmd at login and, on Windows, ytm on the Path (package `autostart`, through `job.Job.Run`).
 - `app.go`: state, `reconcile` before each build, root layout from `th.Layout` (`panelResizer`: the panel's width, dragged), `songTint` (the panel's and the full views' tint). `memo.go`: `a.memo`, what builds derive, made again when its inputs change.
 - `fetch.go` (router → resource, `syncLoad`; `syncLyrics`: the song of the Lyrics tab or Lyrics view), `account.go` + `signin.go` (the session over ytmd, which gets the account's events, `tell`: the one path for every notice).

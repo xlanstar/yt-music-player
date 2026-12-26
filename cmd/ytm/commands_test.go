@@ -25,6 +25,7 @@ func TestSpawn(t *testing.T) {
 		{[]string{"version"}, 0, exitOK, 0},
 		{[]string{"logs"}, 0, exitOK, 0},
 		{[]string{"autostart", "status"}, 0, exitOK, 0},
+		{[]string{"discord", "status"}, 0, exitStopped, 0},
 		{[]string{"help"}, 0, exitOK, 0},
 		{[]string{"play"}, 1, exitOK, api.MethodResume},
 		{[]string{"pause"}, 1, exitOK, api.MethodPause},
@@ -35,6 +36,7 @@ func TestSpawn(t *testing.T) {
 		{[]string{"volume", "+5"}, 1, exitOK, api.MethodSetVolume},
 		{[]string{"login"}, 1, exitOK, api.MethodSignIn},
 		{[]string{"logout"}, 1, exitOK, api.MethodSignOut},
+		{[]string{"discord", "on"}, 1, exitOK, api.MethodSetDiscord},
 		{[]string{"daemon", "start"}, 1, exitOK, 0},
 		{[]string{"daemon", "restart"}, 1, exitOK, 0},
 	} {
@@ -103,6 +105,8 @@ func TestUsage(t *testing.T) {
 		{"daemon"},
 		{"daemon", "reload"},
 		{"autostart", "maybe"},
+		{"discord"},
+		{"discord", "maybe"},
 		{"logs", "all"},
 		{"version", "--short"},
 	} {
@@ -135,6 +139,7 @@ const helpText = `Control YT Music Player from the terminal. Commands:
   ytm logout                            Sign out
   ytm daemon start|stop|restart|status  Start, stop or restart the background player
   ytm autostart on|off|status           Start the background player when you log in, or not
+  ytm discord on|off|status             Show the song playing on your Discord profile, or not
   ytm logs                              Show where the log files are
   ytm version                           Show the versions of ytm and the background player
   ytm help                              Show this list
@@ -171,6 +176,7 @@ func TestUsageText(t *testing.T) {
 		{[]string{"logout", "x"}, "Usage: ytm logout\n"},
 		{[]string{"daemon"}, "Usage: ytm daemon start|stop|restart|status\n"},
 		{[]string{"autostart"}, "Usage: ytm autostart on|off|status\n"},
+		{[]string{"discord"}, "Usage: ytm discord on|off|status\n"},
 		{[]string{"logs", "x"}, "Usage: ytm logs\n"},
 		{[]string{"version", "x"}, "Usage: ytm version\n"},
 		{[]string{"bogus"}, "Unknown command “bogus”. Run “ytm help” for the commands.\n"},

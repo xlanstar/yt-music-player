@@ -56,6 +56,9 @@ type Options struct {
 	// Seed is the queue without saved state, such as the placeholder's
 	// songs.
 	Seed []catalog.Song
+	// NewPresence makes what shows the song playing on Discord, once the
+	// user has it shown; nil refuses.
+	NewPresence func() Presence
 	// Now is the clock; nil is time.Now.
 	Now func() time.Time
 	// SaveDelay is how long after a change the state is saved; 0 is 2 s.
@@ -88,6 +91,11 @@ type Service struct {
 	signIn   *pendingSignIn
 	signOuts []pendingReply
 
+	// presence is nil unless isOnDiscord, from Start on.
+	presence    Presence
+	newPresence func() Presence
+	isOnDiscord bool
+
 	store *store // nil keeps nothing
 	saves saveTracker
 	quiet quiet.GC
@@ -119,11 +127,12 @@ func New(opts Options) *Service {
 // work on their own goroutine.
 func newService(opts Options) *Service {
 	s := &Service{
-		pid:   os.Getpid(),
-		now:   opts.Now,
-		src:   opts.Source,
-		conns: map[*conn]struct{}{},
-		done:  make(chan struct{}),
+		pid:         os.Getpid(),
+		now:         opts.Now,
+		src:         opts.Source,
+		newPresence: opts.NewPresence,
+		conns:       map[*conn]struct{}{},
+		done:        make(chan struct{}),
 	}
 	if s.now == nil {
 		s.now = time.Now
@@ -194,6 +203,7 @@ func (s *Service) Start() {
 
 func (s *Service) start() {
 	s.quiet.Start()
+	s.openPresence()
 	if s.shouldResume {
 		s.shouldResume = false
 		s.player.Resume()
@@ -249,6 +259,7 @@ func (s *Service) stop(resumeBefore time.Time) {
 		s.store.wait()
 	}
 	s.pb.Stop()
+	s.closePresence()
 	s.acct.Stop()
 	s.cancel()
 	for c := range s.conns {
