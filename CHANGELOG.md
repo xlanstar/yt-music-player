@@ -4,6 +4,8 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
 ### Added
 
 - Click an artist's name to open their page: under a song's title in lists, in the player bar, in the now-playing panel and in search's top result.
