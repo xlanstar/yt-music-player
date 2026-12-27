@@ -2909,6 +2909,16 @@ func (msgs Messages) CliHelpVolume() string {
 	return Catalog.Format(msgs.locale, "cliHelpVolume", nil)
 }
 
+// CliHelpLike says "Like or unlike the song playing"
+// in the language the app shows.
+func CliHelpLike() string { return In(i18n.Locale()).CliHelpLike() }
+
+// CliHelpLike says "Like or unlike the song playing"
+// in the language of msgs.
+func (msgs Messages) CliHelpLike() string {
+	return Catalog.Format(msgs.locale, "cliHelpLike", nil)
+}
+
 // CliHelpLogin says "Sign in through the app’s window, or with a session’s cookies piped in"
 // in the language the app shows.
 func CliHelpLogin() string { return In(i18n.Locale()).CliHelpLogin() }
@@ -3243,6 +3253,36 @@ func CliNoSong(query string) string { return In(i18n.Locale()).CliNoSong(query) 
 // artists.
 func (msgs Messages) CliNoSong(query string) string {
 	return Catalog.Format(msgs.locale, "cliNoSong", map[string]any{"query": query})
+}
+
+// CliLikedSong says "Liked: {song}"
+// in the language the app shows.
+//
+// What `ytm like` says once the song playing is liked, liked before or not.
+func CliLikedSong(song string) string { return In(i18n.Locale()).CliLikedSong(song) }
+
+// CliLikedSong says "Liked: {song}"
+// in the language of msgs.
+//
+// What `ytm like` says once the song playing is liked, liked before or not.
+func (msgs Messages) CliLikedSong(song string) string {
+	return Catalog.Format(msgs.locale, "cliLikedSong", map[string]any{"song": song})
+}
+
+// CliUnlikedSong says "Unliked: {song}"
+// in the language the app shows.
+//
+// What `ytm unlike` says once the song playing is no longer liked, liked
+// before or not.
+func CliUnlikedSong(song string) string { return In(i18n.Locale()).CliUnlikedSong(song) }
+
+// CliUnlikedSong says "Unliked: {song}"
+// in the language of msgs.
+//
+// What `ytm unlike` says once the song playing is no longer liked, liked
+// before or not.
+func (msgs Messages) CliUnlikedSong(song string) string {
+	return Catalog.Format(msgs.locale, "cliUnlikedSong", map[string]any{"song": song})
 }
 
 // CliQueuePosition says "song {index} of {count}"

@@ -58,6 +58,8 @@ func commands() []command {
 			name: "volume", synopsis: "volume <0-100|+n|-n>", about: locales.CliHelpVolume,
 			hasArgs: true, run: (*env).volumeCommand,
 		},
+		{name: "like", about: locales.CliHelpLike, run: withoutArgs(like(true))},
+		{name: "unlike", run: withoutArgs(like(false))},
 		{name: "login", about: locales.CliHelpLogin, run: withoutArgs((*env).login)},
 		{name: "logout", about: locales.CliHelpLogout, run: withoutArgs((*env).logout)},
 		{

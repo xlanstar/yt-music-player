@@ -15,6 +15,7 @@
 | `ytm prev` | Goes back a song; more than 3 seconds in, restarts this one |
 | `ytm seek <sec\|+sec\|-sec>` | Goes to a time in the song, or forward or back, in seconds: `90`, `+10`, `-10`, not `1:30` |
 | `ytm volume <0-100\|+n\|-n>` | Sets the volume, or turns it up or down; unmutes too |
+| `ytm like`, `unlike` | Likes the current song, or takes the like back; you need to be signed in |
 | `ytm login` | Signs in through a window, or with [a `Cookie` header piped in](usage.md#sign-in) |
 | `ytm logout` | Signs out |
 | `ytm daemon start\|stop\|restart\|status` | Controls ytmd, the [background player](usage.md#background-player); `stop` stops the music, `restart` plays on if it was playing |
@@ -24,9 +25,10 @@
 | `ytm version` | Prints the versions of `ytm` and of the ytmd running |
 | `ytm help` | Lists the commands |
 
-- `search`, `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `login`, `logout`, `discord on`, `discord off`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
+- `search`, `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `like`, `unlike`, `login`, `logout`, `discord on`, `discord off`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
 - The playback commands print nothing when they succeed, but for `play` with words, which says the song it found. With an empty queue, they succeed too, and nothing plays.
 - The words to search for need no quotes. One starting with `-` is taken for an option, but for a lone `-`, unless it comes after `--`: `ytm play -- -Infinity`.
+- `like` and `unlike` take the current song, playing or paused. Liking a song already liked succeeds too, as does unliking one that isn't.
 - Text follows the system's language, so scripts should read `--json` and exit codes instead. `LC_ALL=C` gives English.
 
 ## Exit codes
@@ -34,7 +36,7 @@
 | Code | Meaning |
 |---|---|
 | 0 | Done: ytmd took the command. A song that then fails to load doesn't change it |
-| 1 | Failed; stderr says why. Also when `search` finds nothing or `play` no song |
+| 1 | Failed; stderr says why. Also when `search` finds nothing or `play` no song, and when `like` or `unlike` has no current song |
 | 2 | Unknown command or wrong arguments; stderr says how it is used |
 | 3 | ytmd isn't running: `status`, `watch`, `daemon status` and `discord status` only |
 

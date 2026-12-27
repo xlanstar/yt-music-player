@@ -428,6 +428,7 @@
   "cliHelpNext": "Skip to the next or the previous song",
   "cliHelpSeek": "Go to a time in the song, or forward or back by seconds",
   "cliHelpVolume": "Set the volume, or turn it up or down",
+  "cliHelpLike": "Like or unlike the song playing",
   "cliHelpLogin": "Sign in through the app’s window, or with a session’s cookies piped in",
   "cliHelpLogout": "Sign out",
   "cliHelpDaemon": "Start, stop or restart the background player",
@@ -475,6 +476,16 @@
   "@cliNoSong": {
     "description": "`ytm play` with words found no song to play; it may have found albums or artists.",
     "placeholders": { "query": { "type": "String" } }
+  },
+  "cliLikedSong": "Liked: {song}",
+  "@cliLikedSong": {
+    "description": "What `ytm like` says once the song playing is liked, liked before or not.",
+    "placeholders": { "song": { "type": "String", "example": "Paper Moons by Ivy Calder" } }
+  },
+  "cliUnlikedSong": "Unliked: {song}",
+  "@cliUnlikedSong": {
+    "description": "What `ytm unlike` says once the song playing is no longer liked, liked before or not.",
+    "placeholders": { "song": { "type": "String", "example": "Paper Moons by Ivy Calder" } }
   },
   "cliQueuePosition": "song {index} of {count}",
   "@cliQueuePosition": {

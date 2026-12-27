@@ -29,9 +29,11 @@ func TestSpawn(t *testing.T) {
 		{[]string{"help"}, 0, exitOK, 0},
 		{[]string{"play"}, 1, exitOK, api.MethodResume},
 		{[]string{"pause"}, 1, exitOK, api.MethodPause},
-		// The started daemon finds nothing.
+		// The started daemon finds nothing, and its queue is empty.
 		{[]string{"search", "moons"}, 1, exitFailed, api.MethodSearch},
 		{[]string{"play", "moons"}, 1, exitFailed, api.MethodSearch},
+		{[]string{"like"}, 1, exitFailed, api.MethodStatus},
+		{[]string{"unlike"}, 1, exitFailed, api.MethodStatus},
 		{[]string{"toggle"}, 1, exitOK, api.MethodToggle},
 		{[]string{"next"}, 1, exitOK, api.MethodNext},
 		{[]string{"prev"}, 1, exitOK, api.MethodPrev},
@@ -106,6 +108,8 @@ func TestUsage(t *testing.T) {
 		{"play", "moons", "--json"},
 		{"play", ""},
 		{"play", "--"},
+		{"like", "moons"},
+		{"unlike", "moons"},
 		{"seek"},
 		{"seek", "soon"},
 		{"seek", "-"},
@@ -149,6 +153,7 @@ const helpText = `Control YT Music Player from the terminal. Commands:
   ytm next | prev                       Skip to the next or the previous song
   ytm seek <sec|+sec|-sec>              Go to a time in the song, or forward or back by seconds
   ytm volume <0-100|+n|-n>              Set the volume, or turn it up or down
+  ytm like | unlike                     Like or unlike the song playing
   ytm login                             Sign in through the app’s window, or with a session’s cookies piped in
   ytm logout                            Sign out
   ytm daemon start|stop|restart|status  Start, stop or restart the background player
@@ -187,6 +192,8 @@ func TestUsageText(t *testing.T) {
 		{[]string{"prev", "x"}, "Usage: ytm prev\n"},
 		{[]string{"seek"}, "Usage: ytm seek <sec|+sec|-sec>\n"},
 		{[]string{"volume"}, "Usage: ytm volume <0-100|+n|-n>\n"},
+		{[]string{"like", "x"}, "Usage: ytm like\n"},
+		{[]string{"unlike", "x"}, "Usage: ytm unlike\n"},
 		{[]string{"login", "x"}, "Usage: ytm login\n"},
 		{[]string{"logout", "x"}, "Usage: ytm logout\n"},
 		{[]string{"daemon"}, "Usage: ytm daemon start|stop|restart|status\n"},
