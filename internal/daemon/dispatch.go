@@ -21,7 +21,7 @@ var (
 	errSignOutFollowed = errors.New("daemon: a sign-out followed")
 	errNoArguments     = fmt.Errorf("%w: no arguments", api.ErrInvalid)
 	errLikeSong        = fmt.Errorf("%w: a like describing another song", api.ErrInvalid)
-	errNoPlaylistName  = fmt.Errorf("%w: a playlist without a name, song or privacy", api.ErrInvalid)
+	errNoPlaylistName  = fmt.Errorf("%w: a playlist without a name or privacy", api.ErrInvalid)
 	errEntry           = fmt.Errorf("%w: a playlist's entry without its playlist, song or ID", api.ErrInvalid)
 	errEntrySong       = fmt.Errorf("%w: an entry describing another song", api.ErrInvalid)
 	// errUnknownMethod is a method of this Proto that nothing serves: a bug,
@@ -92,7 +92,7 @@ func (s *Service) dispatch(c *conn, id uint32, cl *api.Call) {
 func (s *Service) editPlaylist(c *conn, id uint32, cl *api.Call) {
 	if cl.Method == api.MethodCreatePlaylist {
 		create := cl.Create
-		if strings.TrimSpace(create.Name) == "" || create.SongID == "" || !create.Privacy.IsValid() {
+		if strings.TrimSpace(create.Name) == "" || !create.Privacy.IsValid() {
 			c.fail(id, errNoPlaylistName)
 			return
 		}

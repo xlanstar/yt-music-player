@@ -454,11 +454,13 @@ func sheetFrame(back, panel ui.Element, width float32, title string) ui.Element 
 		Border(1, col.Line).Shadow(0, 24, 60, -8, col.Shadow.Alpha(0.6)).Label(title)
 }
 
-// sheetHeader is a dialog's title over the line introducing it.
+// sheetHeader is a dialog's title over the line introducing it, if any.
 func sheetHeader(c *ui.Context, title, intro string) {
 	ui.Column(c).Gap(th.Space(1.5)).Children(func() {
 		heading(c, title, th.Type.Section, 1)
-		ui.Text(c, intro).FontSize(th.Type.Label).TextColor(th.Color.Muted)
+		if intro != "" {
+			ui.Text(c, intro).FontSize(th.Type.Label).TextColor(th.Color.Muted)
+		}
 	})
 }
 

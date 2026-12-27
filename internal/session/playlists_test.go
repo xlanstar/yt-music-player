@@ -132,6 +132,28 @@ func TestCreatePlaylist(t *testing.T) {
 	})
 }
 
+// A playlist made without a song says it was made, not added to; the first
+// song added to it, once its page is fetched, shows.
+func TestCreateEmptyPlaylist(t *testing.T) {
+	f := signedIn(t)
+	f.s.CreatePlaylist("  ", catalog.PrivacyPrivate, "")
+	f.s.CreatePlaylist("Road Trip", catalog.PrivacyPrivate, "")
+	created := catalog.Playlist{ID: "ada-new", Name: "Road Trip", Owner: ada.Name, Editable: true}
+	f.d.next(t, "create Road Trip/").created(created, nil)
+	wantNotices(t, f, notice.Notice{
+		Kind: notice.KindInfo, Title: notice.PlaylistCreated, Args: []string{"Road Trip"}, Topic: notice.TopicPlaylist,
+	})
+	f.s.ApplyPlaylistEdit(api.PlaylistEdit{Playlist: created, Created: true})
+	if lib := f.cat.LibraryPlaylists(); len(lib) != 2 || lib[0].ID != "ada-new" || len(lib[0].Songs) != 0 {
+		t.Errorf("library %+v", lib)
+	}
+	f.fetches.Set(playlistRes(created.ID), fetchstate.Fetch{State: fetchstate.Loaded})
+	f.s.ApplyPlaylistEdit(api.PlaylistEdit{Playlist: catalog.Playlist{ID: created.ID}, SongID: "far-1", EntryID: "e1"})
+	if pl := playlistOf(t, f, created.ID); !slices.Equal(pl.Songs, []string{"far-1"}) || !slices.Equal(pl.EntryIDs, []string{"e1"}) {
+		t.Errorf("songs %q, entries %q", pl.Songs, pl.EntryIDs)
+	}
+}
+
 // A playlist created while the library's fetch is in flight is fetched
 // with it: that fetch may have been answered before.
 func TestCreatePlaylistRefetchesLibrary(t *testing.T) {

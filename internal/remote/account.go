@@ -31,8 +31,8 @@ func (a *Account) Like(id string, liked bool, song *catalog.Song, done func(erro
 		func(_ *api.Reply, err error) { done(err) })
 }
 
-// CreatePlaylist makes a playlist of the account's holding song songID;
-// done gets it, without songs.
+// CreatePlaylist makes a playlist of the account's holding song songID,
+// or none if ""; done gets it, without songs.
 func (a *Account) CreatePlaylist(name string, privacy catalog.Privacy, songID string, done func(catalog.Playlist, error)) {
 	create := &api.CreatePlaylistArgs{Name: name, SongID: songID, Privacy: privacy}
 	a.c.Go(context.Background(), api.Call{Method: api.MethodCreatePlaylist, Create: create},

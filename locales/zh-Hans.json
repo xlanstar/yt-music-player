@@ -220,6 +220,7 @@
   "noticePlaylistAdded": "已添加到《{playlist}》",
   "noticePlaylistHasSong": "已在《{playlist}》中",
   "noticePlaylistAddFailed": "无法将这首歌添加到《{playlist}》",
+  "noticePlaylistCreated": "已创建《{playlist}》",
   "noticePlaylistCreateFailed": "无法创建《{playlist}》",
   "noticePlaylistRemoveFailed": "无法将这首歌从《{playlist}》中移除",
   "noticeSignInForPlaylists": "登录后即可将歌曲添加到你的播放列表",

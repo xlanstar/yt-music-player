@@ -52,7 +52,7 @@ type Likes struct {
 }
 
 // PlaylistEdit is an edit of the account's playlists that went through:
-// Playlist created, holding SongID, or song SongID added to or Removed
+// Playlist created, holding SongID if any, or song SongID added to or Removed
 // from playlist Playlist.ID as entry EntryID; Song describes the song
 // added when its caller knew it.
 type PlaylistEdit struct {
@@ -192,8 +192,8 @@ func (a *Account) finishLike(id string, liked bool, song *catalog.Song, seq uint
 }
 
 // CreatePlaylist makes a playlist of the account's, named name, holding
-// song songID, off the thread; done gets it, owned by who is signed in,
-// or why not. If it went through with the credentials it was sent with,
+// song songID, or none if "", off the thread; done gets it, owned by who
+// is signed in, or why not. If it went through with the credentials it was sent with,
 // Playlist reports it after done.
 func (a *Account) CreatePlaylist(name string, privacy catalog.Privacy, songID string, done func(catalog.Playlist, error)) {
 	owner := a.status.Account.Name

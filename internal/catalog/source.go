@@ -80,7 +80,7 @@ type Source interface {
 	Library(ctx context.Context) (Library, error)
 	Like(ctx context.Context, songID string, liked bool) error
 	// CreatePlaylist makes a playlist of the account's holding song songID,
-	// and returns it, Editable, without its songs.
+	// or none if "", and returns it, Editable, without its songs.
 	CreatePlaylist(ctx context.Context, name string, privacy Privacy, songID string) (Playlist, error)
 	// AddToPlaylist adds a song at the end of an editable playlist and
 	// returns its entry's ID (Playlist.EntryIDs); ErrInPlaylist if there.

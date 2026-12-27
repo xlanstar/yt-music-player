@@ -9,9 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// newPlaylistState is the New playlist dialog's, made for song: the name
-// typed and the privacy chosen (privacyChoices' index), Private at first,
-// as on YouTube Music.
+// newPlaylistState is the New playlist dialog's: the song it was opened
+// for, if any, the name typed and the privacy chosen (privacyChoices'
+// index), Private at first, as on YouTube Music.
 type newPlaylistState struct {
 	song    catalog.Song
 	name    string
@@ -85,7 +85,7 @@ func (a *app) removeFromPlaylistItem(m *ui.Menu, s *catalog.Song, index int) {
 	}
 }
 
-// newPlaylistSheet makes a playlist holding the song it was opened for;
+// newPlaylistSheet makes a playlist holding the song it was opened for, if any;
 // it builds only while open, as appearanceSheet does.
 func (a *app) newPlaylistSheet(c *ui.Context) {
 	st := &a.newPlaylist
@@ -95,7 +95,11 @@ func (a *app) newPlaylistSheet(c *ui.Context) {
 	ty, col := &th.Type, &th.Color
 	ui.DialogBase(c, &st.isOpen, func(back, panel ui.Element) {
 		sheetFrame(back, panel, 440, locales.NewPlaylist()).Gap(th.Space(6))
-		sheetHeader(c, locales.NewPlaylist(), locales.NewPlaylistIntro(st.song.Title))
+		intro := ""
+		if st.song.ID != "" {
+			intro = locales.NewPlaylistIntro(st.song.Title)
+		}
+		sheetHeader(c, locales.NewPlaylist(), intro)
 		isSubmitted := false
 		ui.Column(c).Gap(th.Space(3)).Children(func() {
 			eyebrow(c, locales.PlaylistName())

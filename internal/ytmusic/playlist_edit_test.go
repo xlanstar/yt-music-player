@@ -12,7 +12,8 @@ import (
 const (
 	createKey = `playlist/create {"description":"","privacyStatus":"UNLISTED","title":"Trip Mix",` +
 		`"videoIds":["fakevideo01"]}`
-	addKey = `browse/edit_playlist {"actions":[{"action":"ACTION_ADD_VIDEO","addedVideoId":"fakevideo03"}],` +
+	createEmptyKey = `playlist/create {"description":"","privacyStatus":"PRIVATE","title":"Trip Mix"}`
+	addKey         = `browse/edit_playlist {"actions":[{"action":"ACTION_ADD_VIDEO","addedVideoId":"fakevideo03"}],` +
 		`"playlistId":"PLfakeplaylist0001"}`
 	addAgainKey = `browse/edit_playlist {"actions":[{"action":"ACTION_ADD_VIDEO","addedVideoId":"fakevideo02"}],` +
 		`"playlistId":"PLfakeplaylist0001"}`
@@ -57,6 +58,10 @@ func TestPlaylistEdits(t *testing.T) {
 	if pl.ID != "PLfakecreated0001" || pl.Name != "Trip Mix" || !pl.Editable || pl.Songs != nil {
 		t.Errorf("created %+v", pl)
 	}
+	if pl, err := c.CreatePlaylist(t.Context(), "Trip Mix", catalog.PrivacyPrivate, ""); err != nil ||
+		pl.ID != "PLfakecreated0001" || pl.Name != "Trip Mix" || !pl.Editable {
+		t.Errorf("created %+v without a song, %v", pl, err)
+	}
 	entry, err := c.AddToPlaylist(t.Context(), "PLfakeplaylist0001", "fakevideo03")
 	if err != nil || entry != "FAKESETVIDEO0003" {
 		t.Errorf("AddToPlaylist = %q, %v", entry, err)
@@ -65,7 +70,7 @@ func TestPlaylistEdits(t *testing.T) {
 	if err := c.RemoveFromPlaylist(t.Context(), "VLPLfakeplaylist0001", "fakevideo01", "FAKESETVIDEO0002"); err != nil {
 		t.Error(err)
 	}
-	want := []served{{createKey, live}, {addKey, live}, {removeKey, live}}
+	want := []served{{createKey, live}, {createEmptyKey, live}, {addKey, live}, {removeKey, live}}
 	if got := s.served(); !slices.Equal(got, want) {
 		t.Errorf("served %v, want %v", got, want)
 	}
@@ -83,7 +88,7 @@ func TestPlaylistEditFailures(t *testing.T) {
 		t.Errorf("403: err = %v", err)
 	}
 	s.reset()
-	// What lacks a name, song, privacy or entry asks nothing.
+	// What lacks a name, privacy or entry asks nothing.
 	if _, err := c.CreatePlaylist(t.Context(), " ", catalog.PrivacyPrivate, "fakevideo01"); err == nil {
 		t.Error("created a playlist without a name")
 	}

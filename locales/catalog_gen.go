@@ -2431,6 +2431,22 @@ func (msgs Messages) NoticePlaylistAddFailed(playlist string) string {
 	return Catalog.Format(msgs.locale, "noticePlaylistAddFailed", map[string]any{"playlist": playlist})
 }
 
+// NoticePlaylistCreated says "Created “{playlist}”"
+// in the language the app shows.
+//
+// A playlist was made without a song.
+func NoticePlaylistCreated(playlist string) string {
+	return In(i18n.Locale()).NoticePlaylistCreated(playlist)
+}
+
+// NoticePlaylistCreated says "Created “{playlist}”"
+// in the language of msgs.
+//
+// A playlist was made without a song.
+func (msgs Messages) NoticePlaylistCreated(playlist string) string {
+	return Catalog.Format(msgs.locale, "noticePlaylistCreated", map[string]any{"playlist": playlist})
+}
+
 // NoticePlaylistCreateFailed says "Couldn’t create “{playlist}”"
 // in the language the app shows.
 func NoticePlaylistCreateFailed(playlist string) string {

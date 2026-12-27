@@ -77,6 +77,7 @@ var messages = [notice.NumCodes]message{
 	notice.Removed:              named(locales.Messages.NoticeRemoved),
 	notice.QueuedNext:           named(locales.Messages.NoticeQueuedNext),
 	notice.QueuedNextSongs:      counted(locales.Messages.NoticeQueuedNextSongs),
+	notice.PlaylistCreated:      named(locales.Messages.NoticePlaylistCreated),
 	notice.PlaylistAdded:        named(locales.Messages.NoticePlaylistAdded),
 	notice.PlaylistHasSong:      named(locales.Messages.NoticePlaylistHasSong),
 	notice.PlaylistAddFailed:    named(locales.Messages.NoticePlaylistAddFailed),

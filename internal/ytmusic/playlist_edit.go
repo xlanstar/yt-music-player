@@ -25,7 +25,7 @@ var privacyStatus = map[catalog.Privacy]string{
 }
 
 // CreatePlaylist implements catalog.Source, after ytmusicapi's
-// create_playlist: the playlist, of the signed-in account, holds songID.
+// create_playlist: the playlist, of the signed-in account, holds songID, if any.
 // Its Owner is left for the caller, which knows who is signed in.
 func (c *Client) CreatePlaylist(
 	ctx context.Context,
@@ -37,12 +37,15 @@ func (c *Client) CreatePlaylist(
 	switch status, ok := privacyStatus[privacy]; {
 	case !c.api.Auth.IsSignedIn():
 		return catalog.Playlist{}, fmt.Errorf("ytmusic: create playlist: %w", catalog.ErrSignedOut)
-	case strings.TrimSpace(name) == "" || songID == "":
-		return catalog.Playlist{}, errors.New("ytmusic: create playlist: no name or song")
+	case strings.TrimSpace(name) == "":
+		return catalog.Playlist{}, errors.New("ytmusic: create playlist: no name")
 	case !ok:
 		return catalog.Playlist{}, fmt.Errorf("ytmusic: create playlist: privacy %d", privacy)
 	default:
-		body := map[string]any{"title": name, "description": "", "privacyStatus": status, "videoIds": []string{songID}}
+		body := map[string]any{"title": name, "description": "", "privacyStatus": status}
+		if songID != "" {
+			body["videoIds"] = []string{songID}
+		}
 		resp, err := c.editCall(ctx, "playlist/create", body)
 		switch {
 		case err != nil:

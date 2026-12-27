@@ -68,6 +68,7 @@ const (
 	PlaylistRemoveFailed      // Couldn’t remove the song from “{playlist}”
 	SignInForPlaylists        // Sign in to add songs to your playlists
 	DiscordFailed             // Couldn’t change showing songs on Discord
+	PlaylistCreated           // Created “{playlist}”
 
 	// NumCodes is the length of a table indexed by Code.
 	NumCodes
@@ -96,7 +97,7 @@ const (
 	TopicSignIn   Topic = "sign-in"  // something needs an account, or how signing in went
 	TopicControl  Topic = "control"  // the daemon failed a control or did not answer
 	TopicQueue    Topic = "queue"    // songs were added to or removed from the queue
-	TopicPlaylist Topic = "playlist" // a song was added to or removed from a playlist
+	TopicPlaylist Topic = "playlist" // a playlist was made, or a song added to or removed from one
 
 	TopicSettingsSave Topic = "settings-save" // the settings failed to save
 	TopicSettingsRead Topic = "settings-read" // the settings failed to read

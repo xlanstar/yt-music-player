@@ -362,6 +362,21 @@ func TestPlaceholderSourcePlaylistEdits(t *testing.T) {
 		t.Errorf("after removing: %q", got.Songs)
 	}
 
+	// Without a song, a playlist is empty until one is added.
+	empty, err := src.CreatePlaylist(ctx, "Later", PrivacyPrivate, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, songs, err := src.Playlist(ctx, empty.ID); err != nil || len(got.Songs)+len(got.EntryIDs)+len(songs) != 0 {
+		t.Errorf("empty playlist %+v, %v", got, err)
+	}
+	if _, err := src.AddToPlaylist(ctx, empty.ID, "ember"); err != nil {
+		t.Error(err)
+	}
+	if got, _, _ := src.Playlist(ctx, empty.ID); !slices.Equal(got.Songs, []string{"ember"}) || len(got.EntryIDs) != 1 {
+		t.Errorf("after adding to the empty playlist: %+v", got)
+	}
+
 	// Another's playlist, an unknown song or entry, and no name fail.
 	if _, err := src.AddToPlaylist(ctx, "indie-discoveries", "ember"); err == nil {
 		t.Error("added to another's playlist")
@@ -377,6 +392,9 @@ func TestPlaceholderSourcePlaylistEdits(t *testing.T) {
 	}
 	if _, err := src.CreatePlaylist(ctx, " ", PrivacyPrivate, "ember"); err == nil {
 		t.Error("created a playlist without a name")
+	}
+	if _, err := src.CreatePlaylist(ctx, "Mix", PrivacyPrivate, "nope"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("creating one with an unknown song: %v", err)
 	}
 }
 

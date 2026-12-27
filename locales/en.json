@@ -354,6 +354,11 @@
   },
   "noticePlaylistAddFailed": "Couldn’t add the song to “{playlist}”",
   "@noticePlaylistAddFailed": { "placeholders": { "playlist": { "type": "String" } } },
+  "noticePlaylistCreated": "Created “{playlist}”",
+  "@noticePlaylistCreated": {
+    "description": "A playlist was made without a song.",
+    "placeholders": { "playlist": { "type": "String" } }
+  },
   "noticePlaylistCreateFailed": "Couldn’t create “{playlist}”",
   "@noticePlaylistCreateFailed": { "placeholders": { "playlist": { "type": "String" } } },
   "noticePlaylistRemoveFailed": "Couldn’t remove the song from “{playlist}”",

@@ -22,9 +22,15 @@ func (a *app) sidebar(c *ui.Context) {
 			}
 		})
 		ui.Box(c).Height(1).Background(th.Color.Line).Margin(th.Space(4.5), th.Space(6))
-		ui.Row(c).Padding(0, th.Space(4), th.Space(2), th.Space(6)).AlignItems(ui.Center).Children(func() {
+		// The button's room is kept without it, so signing in moves no playlist.
+		row := ui.Row(c).Height(btnSmall.box+th.Space(2)).Padding(0, th.Space(4), th.Space(2), th.Space(6)).
+			AlignItems(ui.Center)
+		row.Children(func() {
 			eyebrow(c, locales.SidebarPlaylists()).Grow(1)
-			iconButton(c, "new-playlist", icPlus, locales.NewPlaylist(), btnSmall, iconOpts{})
+			if a.session.IsSignedIn() &&
+				iconButton(c, "new-playlist", icPlus, locales.NewPlaylist(), btnSmall, iconOpts{}).Clicked() {
+				a.newPlaylist = newPlaylistState{isOpen: true}
+			}
 		})
 		playlists := ui.Scroll(c.Key("playlists")).Grow(1).Padding(0, th.Space(3), th.Space(4)).Gap(th.Space(0.5)).
 			FocusGroup(ui.Vertical)

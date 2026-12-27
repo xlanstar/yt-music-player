@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 	"yt-music-player/internal/catalog"
 
@@ -143,6 +144,52 @@ func TestNewPlaylistFromNowPlaying(t *testing.T) {
 	}
 }
 
+// The sidebar's New playlist opens the same dialog for no song, also after
+// one for a song was cancelled: Create makes an empty playlist, first in the
+// sidebar, whose page says so.
+func TestNewPlaylistFromSidebar(t *testing.T) {
+	src, a, q, tt := signedInApp(t)
+	click(t, tt, "More")
+	choosePath(t, tt, "Add to playlist", "New playlist…")
+	tt.Type("Dropped")
+	click(t, tt, "Cancel")
+	frames(tt, 2)
+
+	clickAccess(t, tt, ui.RoleButton, "New playlist")
+	if !a.newPlaylist.isOpen || !tt.HasText("Create") {
+		t.Fatalf("no dialog, texts %q", tt.Texts())
+	}
+	for _, s := range tt.Texts() {
+		if strings.Contains(s, "goes in it first") {
+			t.Errorf("the dialog says %q for no song", s)
+		}
+	}
+	tt.Type("Road Trip")
+	frames(tt, 2)
+	click(t, tt, "Create")
+	frames(tt, 2)
+	if a.newPlaylist.isOpen {
+		t.Error("the dialog stayed open")
+	}
+	created := catalog.Playlist{ID: "ada-new", Name: "Road Trip", Owner: ada.Name, Editable: true}
+	answer(t, tt, q, src.Next(t, tt.Frame, "create", "Road Trip//1"), reply{Playlist: created})
+	settleLoads(t, tt, a, q)
+	if !toasted(tt, "Created “Road Trip”") || toasted(tt, "Added to") {
+		t.Errorf("announced %q", tt.Announcements())
+	}
+	if lib := libraryIDs(a.cat); !slices.Equal(lib, []string{"ada-new", "ada-mix"}) {
+		t.Errorf("library %q", lib)
+	}
+
+	clickAccess(t, tt, ui.RoleButton, "Road Trip")
+	wantPath(t, a, playlistPath(created.ID))
+	answer(t, tt, q, src.Next(t, tt.Frame, "playlist", created.ID), reply{Playlist: created})
+	settleLoads(t, tt, a, q)
+	if !tt.HasText("Nothing here yet") {
+		t.Errorf("the empty playlist's page, texts %q", tt.Texts())
+	}
+}
+
 // Remove from playlist, on a page of the account's own playlist, takes the
 // song out at once; a failure puts it back.
 func TestRemoveFromPlaylistPage(t *testing.T) {
@@ -200,7 +247,8 @@ func TestRemoveFromPlaylistPage(t *testing.T) {
 	}
 }
 
-// Signed out, songs offer no playlists.
+// Signed out, neither songs nor the sidebar offer playlists; the sidebar's
+// keep their place once signed in.
 func TestPlaylistMenusSignedOut(t *testing.T) {
 	_, a, _, tt := signedOutApp(t)
 	click(t, tt, "More")
@@ -210,4 +258,22 @@ func TestPlaylistMenusSignedOut(t *testing.T) {
 	if a.session.IsSignedIn() {
 		t.Error("signed in")
 	}
+	if _, ok := tt.Access("New playlist"); ok {
+		t.Error("the sidebar offers a new playlist signed out")
+	}
+	_, _, _, signedIn := signedInApp(t)
+	out, in := sidebarLiked(t, tt), sidebarLiked(t, signedIn)
+	if out != in {
+		t.Errorf("the sidebar's playlists start at %v signed out, %v signed in", out, in)
+	}
+}
+
+// sidebarLiked is where the sidebar shows Liked music.
+func sidebarLiked(t *testing.T, tt *ui.Tester) ui.Rect {
+	t.Helper()
+	info, ok := tt.AccessByRole(ui.RoleButton, "Liked music")
+	if !ok {
+		t.Fatalf("no Liked music in %q", tt.Texts())
+	}
+	return info.Bounds
 }

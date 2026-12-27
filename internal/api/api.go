@@ -158,7 +158,7 @@ type LikeArgs struct {
 }
 
 // CreatePlaylistArgs make a playlist of the account's, named Name,
-// holding song SongID.
+// holding song SongID, or none if "".
 type CreatePlaylistArgs struct {
 	Name, SongID string
 	Privacy      catalog.Privacy
@@ -250,7 +250,7 @@ type Likes struct {
 }
 
 // PlaylistEdit is an edit of the account's playlists that went through
-// (account.PlaylistEdit): Playlist created, without songs, holding SongID,
+// (account.PlaylistEdit): Playlist created, without songs, holding SongID if any,
 // or SongID added at the end of Playlist.ID, or Removed, as entry EntryID;
 // Song describes the song added when its EntryArgs did. Never coalesced.
 type PlaylistEdit struct {

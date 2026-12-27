@@ -56,7 +56,7 @@ type Daemon interface {
 	// event that no one is signed in.
 	SignOut(done func(error))
 	// CreatePlaylist makes a playlist of the account's holding song
-	// songID; done gets it, without songs.
+	// songID, or none if ""; done gets it, without songs.
 	CreatePlaylist(name string, privacy catalog.Privacy, songID string, done func(catalog.Playlist, error))
 	// AddToPlaylist adds song songID at the end of playlist playlistID;
 	// song is what the Session knows of it, or nil.

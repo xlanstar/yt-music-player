@@ -220,6 +220,7 @@
   "noticePlaylistAdded": "「{playlist}」に追加しました",
   "noticePlaylistHasSong": "すでに「{playlist}」にあります",
   "noticePlaylistAddFailed": "曲を「{playlist}」に追加できませんでした",
+  "noticePlaylistCreated": "「{playlist}」を作成しました",
   "noticePlaylistCreateFailed": "「{playlist}」を作成できませんでした",
   "noticePlaylistRemoveFailed": "曲を「{playlist}」から削除できませんでした",
   "noticeSignInForPlaylists": "プレイリストに曲を追加するにはログインしてください",

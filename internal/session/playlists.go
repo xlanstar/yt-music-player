@@ -29,11 +29,11 @@ func (s *Session) isFetched(id string) bool {
 }
 
 // CreatePlaylist has the daemon make a playlist of the account's, named
-// name, holding song songID; a notice tells how it went, and its event
-// adds it to the library.
+// name, holding song songID, or none if ""; a notice tells how it went,
+// and its event adds it to the library.
 func (s *Session) CreatePlaylist(name string, privacy catalog.Privacy, songID string) {
 	name = strings.TrimSpace(name)
-	if name == "" || songID == "" {
+	if name == "" {
 		return
 	}
 	if !s.isSignedIn {
@@ -43,7 +43,11 @@ func (s *Session) CreatePlaylist(name string, privacy catalog.Privacy, songID st
 	s.editing++
 	s.daemon.CreatePlaylist(name, privacy, songID, func(_ catalog.Playlist, err error) {
 		s.editing--
-		s.finishEdit(notice.PlaylistCreateFailed, name, err)
+		done := notice.PlaylistAdded
+		if songID == "" {
+			done = notice.PlaylistCreated
+		}
+		s.finishEdit(done, notice.PlaylistCreateFailed, name, err)
 	})
 }
 
@@ -75,13 +79,13 @@ func (s *Session) AddToPlaylist(playlistID, songID string) {
 			s.notify(playlistNotice(notice.KindInfo, notice.PlaylistHasSong, pl.Name))
 			return
 		}
-		s.finishEdit(notice.PlaylistAddFailed, pl.Name, err)
+		s.finishEdit(notice.PlaylistAdded, notice.PlaylistAddFailed, pl.Name, err)
 	})
 }
 
-// finishEdit tells how an edit of playlist name went: added to it, or
-// why not, failed's notice.
-func (s *Session) finishEdit(failed notice.Code, name string, err error) {
+// finishEdit tells how an edit of playlist name went: done's notice, or
+// why not, failed's.
+func (s *Session) finishEdit(done, failed notice.Code, name string, err error) {
 	switch {
 	case errors.Is(err, catalog.ErrSignedOut):
 		// The Account event of the sign-out comes next.
@@ -89,7 +93,7 @@ func (s *Session) finishEdit(failed notice.Code, name string, err error) {
 	case err != nil:
 		s.notify(failedPlaylist(failed, name, err))
 	default:
-		s.notify(playlistNotice(notice.KindInfo, notice.PlaylistAdded, name))
+		s.notify(playlistNotice(notice.KindInfo, done, name))
 	}
 }
 

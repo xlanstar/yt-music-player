@@ -356,7 +356,7 @@ func (s *PlaceholderSource) Like(ctx context.Context, songID string, liked bool)
 }
 
 // CreatePlaylist implements Source: the playlist, the user's, goes first
-// in the library, holding the song.
+// in the library, holding the song, if any.
 func (s *PlaceholderSource) CreatePlaylist(ctx context.Context, name string, privacy Privacy, songID string) (Playlist, error) {
 	if err := s.wait(ctx); err != nil {
 		return Playlist{}, err
@@ -364,7 +364,7 @@ func (s *PlaceholderSource) CreatePlaylist(ctx context.Context, name string, pri
 	if strings.TrimSpace(name) == "" || !privacy.IsValid() {
 		return Playlist{}, fmt.Errorf("playlist %q: no name or privacy", name)
 	}
-	if _, ok := s.cat.Song(songID); !ok {
+	if _, ok := s.cat.Song(songID); !ok && songID != "" {
 		return Playlist{}, fmt.Errorf("song %q: %w", songID, ErrNotFound)
 	}
 	s.mu.Lock()
@@ -372,7 +372,9 @@ func (s *PlaceholderSource) CreatePlaylist(ctx context.Context, name string, pri
 	s.added++
 	created := Playlist{ID: "created-" + strconv.Itoa(s.added), Name: name, Owner: placeholderUser, Editable: true}
 	saved := created
-	saved.Songs, saved.EntryIDs = []string{songID}, []string{created.ID + "/0"}
+	if songID != "" {
+		saved.Songs, saved.EntryIDs = []string{songID}, []string{created.ID + "/0"}
+	}
 	s.library = slices.Insert(s.library, 0, saved)
 	return created, nil
 }

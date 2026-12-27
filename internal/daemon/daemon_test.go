@@ -761,7 +761,6 @@ func TestPlaylistEditInvalid(t *testing.T) {
 	song := catalog.Song{ID: "s2"}
 	for _, cl := range []api.Call{
 		{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{Name: " ", SongID: "s1", Privacy: catalog.PrivacyPrivate}},
-		{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{Name: "Mix", Privacy: catalog.PrivacyPrivate}},
 		{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{Name: "Mix", SongID: "s1"}},
 		{Method: api.MethodAddToPlaylist, Entry: &api.EntryArgs{SongID: "s1"}},
 		{Method: api.MethodAddToPlaylist, Entry: &api.EntryArgs{PlaylistID: "PL1", SongID: "s1", Song: &song}},
@@ -772,6 +771,27 @@ func TestPlaylistEditInvalid(t *testing.T) {
 		}
 	}
 	h.src.None(t, nil, 30*time.Millisecond)
+}
+
+// A playlist made without a song crosses the socket as one with a song.
+func TestCreateEmptyPlaylist(t *testing.T) {
+	h := newHarness(t, Options{})
+	c := h.connect(true)
+	c.event()
+	h.signedIn()
+	c.eventWith(func(ev api.Event) bool { return ev.Account != nil })
+
+	id := c.send(api.Call{Method: api.MethodCreatePlaylist, Create: &api.CreatePlaylistArgs{
+		Name: "Mix", Privacy: catalog.PrivacyPrivate,
+	}})
+	h.src.Next(t, nil, "create", "Mix//1").Reply <- catalogtest.Reply{Playlist: catalog.Playlist{ID: "PLnew", Name: "Mix"}}
+	if r := c.reply(id); r.Err != nil || r.Playlist == nil || r.Playlist.Playlist.ID != "PLnew" {
+		t.Fatalf("reply %+v", r)
+	}
+	edit := c.eventWith(func(ev api.Event) bool { return ev.Playlist != nil }).Playlist
+	if !edit.Created || edit.Playlist.ID != "PLnew" || edit.SongID != "" {
+		t.Errorf("event %+v", edit)
+	}
 }
 
 // A front-end's fetch answered ErrSignedOut signs ytmd out, as its own

@@ -10,6 +10,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - `ytm search` finds songs, albums and artists from the command line, with `--json` for scripts, and `ytm play` with words plays the first song found: `ytm play paper moons`.
 - `ytm like` and `ytm unlike` like or unlike the current song, for key bindings and scripts, and `ytm lyrics` prints its lyrics, with their times as `--json`.
 
+### Fixed
+
+- The + beside *Playlists* in the app's sidebar did nothing: it now makes a new, empty playlist, private unless you choose Unlisted or Public. You need to be signed in.
+
 ## [0.8.0] - 2026-12-27
 
 ### Added
