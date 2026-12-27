@@ -26,8 +26,9 @@ Prerendering writes `<path>.html`, not `<path>/index.html`, which Workers would 
 
 ## Home page
 
-- **Hero**: the essence ([brand.md](brand.md#essence)) over the brand's scene: the sun of `assets/repo-images/art.js` on a song's timeline, drawn as prerendered SVG and CSS, still. The download is for the visitor's system and CPU, guessed after hydration (`src/lib/platform.ts`); the prerendered page offers macOS. Firefox names an Arm CPU only on Linux: on Windows on Arm it gets x64, which runs emulated.
-- **One player, three doors**: the Desktop, `ytm` and ytmd, over the captures `scripts/repo-images.sh -website` writes into `src/assets/`.
+- **Hero**: the essence ([brand.md](brand.md#essence)) over README's top image made of parts (`src/components/home/scene.tsx`): the sun of `assets/repo-images/art.js` as prerendered SVG, and the captures `scripts/repo-images.sh -website` writes, their lines sung on its horizon.
+- **The Hero's download** is for the visitor's system and CPU, guessed after hydration (`src/lib/platform.ts`); the prerendered page offers macOS. Firefox names an Arm CPU only on Linux: on Windows on Arm it gets x64, which runs emulated.
+- **One player, three doors**: the Desktop, `ytm` and ytmd.
 - **Measured**: read at build time from `perf/footprint-baseline.txt`, `perf/footprint-daemon-baseline.txt` and `perf/binsize-baseline.txt` (`src/lib/perf.ts`) into `virtual:measurements` (`src/lib/vite-measurements.ts`), so they move when a baseline does ([performance.md](performance.md), [benchmarks.md](benchmarks.md#binary-size)). A baseline missing a phase or program fails the build.
 - **Install**: each system's command, downloads and notes (`systems` in `src/lib/site.ts`, after README's Install). `site.test.ts` checks the files against `downloads` in `scripts/release.sh`.
 

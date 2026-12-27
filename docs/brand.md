@@ -95,6 +95,6 @@ Album art carries color in the app; the brand's images stay in Ink, Graphite and
 | Sidebar | The mark at 26 DIPs and the wordmark | `cmd/desktop/sidebar.go` |
 | `ytm` | The wordmark at the tabs' left, in the terminal's accent | `internal/tui/view.go` (`appName`) |
 | Terminal captures | kitty in Ink, Bone and Amber | `assets/repo-images/kitty.conf` |
-| README and social preview | The image direction drawn as a figure: the windows on the water below the sun; in the social preview, *Plays on.* beside a sun standing at 1:24 on a timeline | `assets/repo-images/` (its philosophy in `philosophy.md`), rendered by `scripts/repo-images.sh` |
+| README and social preview | The image direction drawn as a figure: the Desktop and `ytm` with the same line of the lyrics lit, on the horizon the sun sets on; in the social preview, *Plays on.* beside a sun standing at 1:24 on a timeline | `assets/repo-images/` (its philosophy in `philosophy.md`), rendered by `scripts/repo-images.sh` |
 | The board | The 3 × 3 identity board | `scripts/brandkit.py` |
-| Website | Bone by day, Ink by night; the essence over the social preview's sun, and the captures | `website/` ([website.md](website.md#look)); images by `scripts/repo-images.sh -website` |
+| Website | Bone by day, Ink by night; the essence over README's figure | `website/` ([website.md](website.md#look)); images by `scripts/repo-images.sh -website` |

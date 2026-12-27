@@ -4,10 +4,8 @@ import type { ReactNode } from "react";
 // Data, not a server function (docs/website.md#load).
 import m from "virtual:measurements";
 
-import appTerminal from "@/assets/app-terminal.webp";
-import appWindow from "@/assets/app-window.webp";
-import { Horizon } from "@/components/home/horizon";
 import { HeroActions, InstallGrid } from "@/components/home/install";
+import { Scene } from "@/components/home/scene";
 import { formatMB } from "@/lib/perf";
 import { pageHead } from "@/lib/seo";
 import { essence, githubBlob, released, repoUrl, tagline, version } from "@/lib/site";
@@ -81,23 +79,31 @@ function Home() {
   const maxFrames = Math.max(...m.frames.map((row) => row.perMinute));
   return (
     <main>
-      <section className="border-b">
+      {/* The scene's sky and water run across the page. */}
+      <section className="overflow-clip border-b">
         <div className="mx-auto max-w-6xl px-6 pt-10 pb-12 sm:pt-14">
           <div className="label flex flex-wrap justify-between gap-x-6 gap-y-1">
             <span>{released ? `Version ${version}` : "Not released yet"}</span>
             <span>macOS · Linux · Windows</span>
           </div>
-          <h1 className="-ms-1 mt-10 text-7xl font-medium tracking-[-0.045em] sm:text-8xl lg:text-9xl">{essence}</h1>
-          <p className="mt-5 text-xl font-light text-balance sm:text-2xl">Close the window. The music stays.</p>
-          <p className="text-muted-foreground mt-4 max-w-xl text-pretty">
-            YT Music Player is a lightweight YouTube Music player for macOS, Linux and Windows. Songs play in a small
-            background player, so closing the window never stops the music, and an idle player draws and wakes nothing.
-          </p>
-          <div className="mt-8">
-            <HeroActions />
+          <div className="mt-10 grid items-end gap-x-12 lg:grid-cols-[1fr_minmax(0,30rem)]">
+            <div>
+              <h1 className="-ms-1 text-7xl font-medium tracking-[-0.045em] sm:text-8xl lg:text-9xl">{essence}</h1>
+              <p className="mt-5 text-xl font-light text-balance sm:text-2xl">Close the window. The music stays.</p>
+            </div>
+            <div className="max-w-xl">
+              <p className="text-muted-foreground mt-4 text-pretty">
+                YT Music Player is a lightweight YouTube Music player for macOS, Linux and Windows. Songs play in a
+                small background player, so closing the window never stops the music, and an idle player draws and wakes
+                nothing.
+              </p>
+              <div className="mt-6">
+                <HeroActions />
+              </div>
+            </div>
           </div>
-          <div className="mt-14 sm:mt-16">
-            <Horizon />
+          <div className="mt-12 sm:mt-14">
+            <Scene />
           </div>
         </div>
       </section>
@@ -108,32 +114,7 @@ function Home() {
             The Desktop and ytm, the player in a terminal, both control ytmd, which plays. Open either, close either:
             the same song, the same queue.
           </SectionHeading>
-          <figure className="mt-12">
-            <div className="relative pe-[12%] pb-[14%]">
-              <img
-                src={appWindow}
-                width={1600}
-                height={1012}
-                alt="The Desktop's home page, playing a song, with the queue beside it"
-                loading="lazy"
-                decoding="async"
-                className="w-full [filter:var(--window-shadow)]"
-              />
-              <img
-                src={appTerminal}
-                width={960}
-                height={569}
-                alt="ytm in a terminal, showing the same song and queue"
-                loading="lazy"
-                decoding="async"
-                className="absolute right-0 bottom-0 w-[46%] [filter:var(--window-shadow)]"
-              />
-            </div>
-            <figcaption className="label mt-6">
-              Fig. 1 <span className="ms-3 tracking-[0.06em] normal-case">the Desktop, and ytm beside it</span>
-            </figcaption>
-          </figure>
-          <ul className="mt-16 grid gap-x-10 gap-y-10 md:grid-cols-3">
+          <ul className="mt-12 grid gap-x-10 gap-y-10 md:grid-cols-3">
             {doors.map(({ name, body, commands, link }) => (
               <li key={name} className="flex flex-col gap-3 border-t pt-5">
                 <h3 className={name === "The Desktop" ? "font-semibold" : "font-mono font-medium"}>{name}</h3>

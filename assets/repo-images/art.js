@@ -4,7 +4,8 @@
 //
 //   data-horizon="y"            the horizon, from the top
 //   data-sun="x r"              the sun's center on the horizon, its radius
-//   data-reflection="n"         the reflection's rows, 7 unless fewer show
+//   data-reflection="n"         the reflection's rows, 7 by default; more
+//                               reach further down
 //   data-timeline="x0 x1 at"    optional: a line along the horizon from x0
 //                               to x1, a song's length (3:47), played in
 //                               amber up to at seconds, and ticked
@@ -102,9 +103,10 @@
     g.lineCap = "round";
     g.strokeStyle = amber;
     for (let i = 0, y = horizon + 9; i < reflection; i++) {
-      const half = r * (0.9 - i * 0.125);
-      g.globalAlpha = 1 - i * 0.13;
-      row(cx - half, cx + half, y, 3.2 - i * 0.36);
+      const t = i / (reflection - 1); // 0 at the horizon, 1 at the last row
+      const half = r * (0.9 - t * 0.75);
+      g.globalAlpha = 1 - t * 0.78;
+      row(cx - half, cx + half, y, 3.2 - t * 2.16);
       y += 7 + i * 2.5;
     }
     g.globalAlpha = 1;

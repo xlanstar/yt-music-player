@@ -32,7 +32,8 @@
   --art-glow: rgba(255, 166, 48, .075);
   --art-grain: 238, 231, 217;
   --art-grain-alpha: .03;
-  --window-shadow: drop-shadow(0 28px 56px rgba(0, 0, 0, .62)) drop-shadow(0 0 .5px rgba(238, 231, 217, .45));
+  /* The edge first: a drop-shadow also shades those before it. */
+  --window-shadow: drop-shadow(0 0 .5px rgba(238, 231, 217, .45)) drop-shadow(0 28px 56px rgba(0, 0, 0, .62));
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }

@@ -27,9 +27,7 @@
   --ring: var(--muted-foreground);
   --secondary: --alpha(var(--color-ink) / 5%);
   --secondary-foreground: var(--color-ink);
-  /* The scene (components/home/horizon.tsx), as assets/repo-images/base.css. */
-  --art-line: --alpha(var(--color-ink) / 30%);
-  --art-tick: --alpha(var(--color-ink) / 22%);
+  /* The scene (components/home/scene.tsx), as assets/repo-images/base.css. */
   --art-water: --alpha(var(--color-ink) / 5%);
   --art-glow: --alpha(var(--color-amber) / 12%);
   --window-shadow: drop-shadow(0 28px 44px rgb(46 32 14 / 0.26)) drop-shadow(0 4px 10px rgb(46 32 14 / 0.16));
@@ -53,11 +51,10 @@
   --ring: var(--muted-foreground);
   --secondary: --alpha(var(--color-bone) / 6%);
   --secondary-foreground: var(--color-bone);
-  --art-line: --alpha(var(--color-bone) / 26%);
-  --art-tick: --alpha(var(--color-bone) / 18%);
   --art-water: --alpha(var(--color-bone) / 5%);
   --art-glow: --alpha(var(--color-amber) / 8%);
-  --window-shadow: drop-shadow(0 28px 56px rgb(0 0 0 / 0.62)) drop-shadow(0 0 0.5px rgb(238 231 217 / 0.45));
+  /* The edge first: a drop-shadow also shades those before it. */
+  --window-shadow: drop-shadow(0 0 0.5px rgb(238 231 217 / 0.45)) drop-shadow(0 28px 56px rgb(0 0 0 / 0.62));
 }
 
 @theme inline {
@@ -80,8 +77,6 @@
   --color-ring: var(--ring);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-art-line: var(--art-line);
-  --color-art-tick: var(--art-tick);
   --color-art-water: var(--art-water);
   --color-art-glow: var(--art-glow);
 }

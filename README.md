@@ -16,7 +16,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-hero-dark.jpg">
-  <img src="docs/images/readme-hero-light.jpg" alt="YT Music Player's home page, and ytm in a terminal beside it showing the same song and queue">
+  <img src="docs/images/readme-hero-light.jpg" alt="YT Music Player's home page with the playing song's lyrics, and ytm in a terminal beside it at the same line">
 </picture>
 
 ## Features

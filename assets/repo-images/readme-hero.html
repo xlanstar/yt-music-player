@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- README's top image (1280×640), in philosophy.md: the window, and ytm
-     in a terminal over its corner, on the water below a halftone sun, the
-     light both doors open on. No headline: the README's title says it.
-     ?theme=dark renders the one for GitHub's dark mode. -->
+<!-- README's top image (1280×640), in philosophy.md: the window and ytm in a
+     terminal, each lighting the line sung, both on the horizon the sun sets
+     on. No headline: the README's title says it. ?theme=dark renders the one
+     for GitHub's dark mode. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -14,16 +14,23 @@
   }
 </script>
 <style>
-  .app-window { left: 56px; top: 56px; width: 760px; }
-  /* Over the window's queue, which it shows too. */
-  .app-terminal { right: 56px; bottom: 56px; width: 450px; }
+  /* The horizon's height, and each capture's line sung at --sung of its own:
+     where repo-images.sh's windows show it. */
+  :root { --horizon: 322px; }
+  .app-window { --w: 760px; --ratio: calc(852 / 1360); --sung: .5345; left: 48px; }
+  .app-terminal { --w: 340px; --ratio: calc(776 / 978); --sung: .4845; left: 850px; }
+  .app-window, .app-terminal {
+    width: var(--w);
+    top: calc(var(--horizon) - var(--w) * var(--ratio) * var(--sung));
+  }
 </style>
 </head>
-<body data-horizon="232" data-sun="1048 176" data-reflection="6">
+<body data-horizon="322" data-sun="1020 212" data-reflection="12">
   <canvas id="art"></canvas>
   <img class="app-window" src="app-window.png" alt="">
   <img class="app-terminal" src="app-terminal.png" alt="">
-  <div class="label" style="left: 56px; bottom: 56px">Fig. 1 <span class="lc">&nbsp; one player, three doors</span></div>
+  <div class="label" style="left: 48px; bottom: 44px">Fig. 1 <span class="lc">&nbsp; one song, two windows, the same line</span></div>
+  <div class="label right" style="right: 48px; bottom: 44px">01:24 <b>/</b> 03:47</div>
   <script src="art.js"></script>
 </body>
 </html>
