@@ -178,7 +178,20 @@ type Shelf struct {
 // Home is the home feed.
 type Home struct {
 	Shelves []Shelf
+	// Moods are those the feed can be narrowed to, without tints.
+	Moods []Mood
 }
+
+// MoodPage is where a mood is browsed, whose IDs only it knows.
+type MoodPage uint8
+
+// The mood pages, from 1, as they travel (package api); add new ones only
+// at the end.
+const (
+	_           MoodPage = iota
+	MoodHome             // Home.Moods: the home feed, narrowed
+	MoodExplore          // Explore.Moods: a page of the mood's own
+)
 
 // Explore is the explore page.
 type Explore struct {

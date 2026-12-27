@@ -48,6 +48,10 @@ func TestRecord(t *testing.T) {
 		rec.start("feeds")
 		recordFeeds(t, rec, c)
 	})
+	t.Run("moods", func(t *testing.T) {
+		rec.start("moods")
+		recordMoods(t, rec, c)
+	})
 	t.Run("lyrics", func(t *testing.T) {
 		rec.start("lyrics")
 		recordLyrics(t, rec, c)
@@ -354,6 +358,35 @@ func recordFeeds(t *testing.T, rec *recorder, c *Client) {
 	}
 }
 
+// recordMoods records a mood of each page, the first the fixtures of the
+// home feed and Explore list, so that these stay as they are.
+func recordMoods(t *testing.T, rec *recorder, c *Client) {
+	ctx := t.Context()
+	got := map[catalog.MoodPage][]catalog.Shelf{}
+	ids := fixtureMoods(t)
+	for _, page := range []catalog.MoodPage{catalog.MoodHome, catalog.MoodExplore} {
+		shelves, err := c.Mood(ctx, page, ids[page].ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got[page] = shelves
+		t.Logf("mood %+v: %d shelves", ids[page], len(shelves))
+		for _, s := range shelves {
+			t.Logf("  %q (strapline %q): %d items, first %+v", s.Title, s.Strapline, len(s.Items), s.Items[0])
+		}
+	}
+	rec.write(t)
+	fc := fixtureClient(t)
+	for page, want := range got {
+		for i := range want {
+			want[i].Items = want[i].Items[:min(len(want[i].Items), fixtureCards)]
+		}
+		if shelves, err := fc.Mood(ctx, page, ids[page].ID); err != nil || !reflect.DeepEqual(shelves, want) {
+			t.Errorf("mood %q from fixtures differs (err %v)", ids[page].Name, err)
+		}
+	}
+}
+
 func recordLyrics(t *testing.T, rec *recorder, c *Client) {
 	ctx := t.Context()
 	got := map[string]catalog.Lyrics{}
@@ -466,6 +499,13 @@ func (r *recorder) fixtureName(body map[string]any) string {
 		return "search_albums.json"
 	case body["params"] == paramsArtists:
 		return "search_artists.json"
+	case body["continuation"] != nil && r.phase == "moods":
+		r.continuations++
+		return fmt.Sprintf("mood_home_continuation_%d.json", r.continuations)
+	case id == "FEmusic_moods_and_genres_category":
+		return "mood.json"
+	case id == "FEmusic_home" && body["params"] != nil:
+		return "mood_home.json"
 	case body["continuation"] != nil && r.phase == "feeds":
 		r.continuations++
 		return fmt.Sprintf("home_continuation_%d.json", r.continuations)
@@ -515,6 +555,8 @@ func (r *recorder) write(t *testing.T) {
 		trimmer = trimLyrics
 	case "artist":
 		trimmer = trimArtist
+	case "moods":
+		trimmer = trimMood
 	}
 	for _, rec := range r.log {
 		writeFixture(t, rec.File, rec.response, trimmer)
@@ -626,6 +668,28 @@ func trimArtist(v any) any {
 		list["contents"] = kept
 	}
 	return v
+}
+
+// fixtureCards is how many cards of a shelf a mood's fixtures keep: its
+// shelves hold up to some 50.
+const fixtureCards = 12
+
+func trimMood(v any) any {
+	v = trimPage(v)
+	for _, sec := range sectionsOf(v) {
+		if carousel, ok := nav(sec, "musicCarouselShelfRenderer").(map[string]any); ok {
+			cards, _ := carousel["contents"].([]any)
+			carousel["contents"] = cards[:min(len(cards), fixtureCards)]
+		}
+	}
+	return v
+}
+
+// sectionsOf are the sections of a page of one column.
+func sectionsOf(v any) []any {
+	path := []any{"contents", "singleColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "sectionListRenderer", "contents"}
+	sections, _ := nav(v, path...).([]any)
+	return sections
 }
 
 func trimLyrics(v any) any {

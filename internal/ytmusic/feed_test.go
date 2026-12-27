@@ -3,6 +3,7 @@ package ytmusic
 import (
 	"bytes"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -68,6 +69,17 @@ func TestHome(t *testing.T) {
 		}
 	}
 
+	var moods []string
+	for _, m := range home.Moods {
+		moods = append(moods, m.Name)
+	}
+	// The feed's chips but Podcasts, the first.
+	if want := []string{
+		"Energize", "Relax", "Feel good", "Workout", "Commute", "Party", "Focus", "Romance", "Sad", "Sleep",
+	}; !slices.Equal(moods, want) {
+		t.Errorf("moods %q, want %q", moods, want)
+	}
+
 	chart := home.Shelves[0].Items[0].Playlist
 	if chart.ID != chartPlaylistID || chart.Name != "Trending 20 Taiwan" || chart.Owner != "YouTube Charts" ||
 		chart.Songs != nil {
@@ -128,7 +140,7 @@ func TestHomeStops(t *testing.T) {
 		failAfter   int
 		wantShelves int
 	}{
-		{"endless", strconv.Itoa, 0, maxHomeContinuations + 1},
+		{"endless", strconv.Itoa, 0, maxShelfContinuations + 1},
 		{"repeating", func(int) string { return "same" }, 0, 2},
 		{"failing", strconv.Itoa, 2, 2},
 	} {
@@ -159,6 +171,97 @@ func TestHomeStops(t *testing.T) {
 				t.Errorf("got %d shelves in %d calls, want %d", len(home.Shelves), requests.Load(), tc.wantShelves)
 			}
 		})
+	}
+}
+
+// fixtureMoods are the first moods the fixtures of the home feed and
+// Explore list, whose pages are recorded.
+func fixtureMoods(t *testing.T) map[catalog.MoodPage]catalog.Mood {
+	t.Helper()
+	return map[catalog.MoodPage]catalog.Mood{
+		catalog.MoodHome:    homeMoods(sectionList(decoded(t, "home.json")))[0],
+		catalog.MoodExplore: moodsPage(decoded(t, "moods_and_genres.json"))[0],
+	}
+}
+
+// A mood's shelves come from its page with its params, Home's with its
+// continuations.
+func TestMood(t *testing.T) {
+	c := fixtureClient(t)
+	moods := fixtureMoods(t)
+	for _, tc := range []struct {
+		page    catalog.MoodPage
+		shelves int
+		first   string
+	}{
+		{catalog.MoodHome, 8, "24h party"},
+		{catalog.MoodExplore, 12, "Coffee shop blends"},
+	} {
+		shelves, err := c.Mood(t.Context(), tc.page, moods[tc.page].ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(shelves) != tc.shelves || shelves[0].Title != tc.first {
+			t.Errorf("page %d: %d shelves, the first %q; want %d, %q", tc.page, len(shelves), shelves[0].Title, tc.shelves, tc.first)
+		}
+		for _, s := range shelves {
+			for _, it := range s.Items {
+				if !complete(it) {
+					t.Errorf("%q has %+v", s.Title, it)
+				}
+			}
+		}
+	}
+	for page, id := range map[catalog.MoodPage]string{catalog.MoodHome: "", 0: "x", catalog.MoodExplore + 1: "x"} {
+		if _, err := c.Mood(t.Context(), page, id); !errors.Is(err, catalog.ErrNotFound) {
+			t.Errorf("page %d, mood %q: %v, want ErrNotFound", page, id, err)
+		}
+	}
+}
+
+// moodServer answers every browse with a page of sections.
+func moodServer(t *testing.T, sections string) *Client {
+	t.Helper()
+	return serverClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = fmt.Fprintf(w, `{"contents":{"singleColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":`+
+			`{"content":{"sectionListRenderer":{"contents":[%s]}}}}]}}}`, sections)
+	})
+}
+
+// Grids are shelves too; a mood of what the player cannot open, a podcast,
+// has none, and a page without sections fails.
+func TestMoodSections(t *testing.T) {
+	card := `{"musicTwoRowItemRenderer":{"title":{"runs":[{"text":"A"}]},` +
+		`"navigationEndpoint":{"browseEndpoint":{"browseId":%q}}}}`
+	grid := `{"gridRenderer":{"header":{"gridHeaderRenderer":{"title":{"runs":[{"text":"Mixes"}]}}},"items":[` + card + `]}}`
+	shelves, err := moodServer(t, fmt.Sprintf(grid, "VLPL1")).Mood(t.Context(), catalog.MoodExplore, "x")
+	if err != nil || len(shelves) != 1 || shelves[0].Title != "Mixes" || shelves[0].Items[0].Playlist.ID != "PL1" {
+		t.Errorf("a grid: %+v, %v", shelves, err)
+	}
+	shelves, err = moodServer(t, fmt.Sprintf(grid, "MPSPPL1")).Mood(t.Context(), catalog.MoodExplore, "x")
+	if err != nil || len(shelves) != 0 {
+		t.Errorf("a podcast: %+v, %v", shelves, err)
+	}
+	if _, err := moodServer(t, "").Mood(t.Context(), catalog.MoodExplore, "x"); err == nil {
+		t.Error("a page without sections did not fail")
+	}
+}
+
+// Podcasts is told by its chip's params, not its name; what does not read
+// as params is another's.
+func TestIsPodcasts(t *testing.T) {
+	chips := sectionList(decoded(t, "mood_home.json")).Header.ChipCloud.Chips
+	if len(chips) != 11 {
+		t.Fatalf("%d chips", len(chips))
+	}
+	for _, chip := range chips {
+		params := chip.Chip.NavigationEndpoint.Browse.Params
+		if got, want := isPodcasts(params), chip.Chip.Text.String() == "Podcasts"; got != want {
+			t.Errorf("%s: isPodcasts = %v", chip.Chip.Text.String(), got)
+		}
+	}
+	if isPodcasts("not params") || isPodcasts("") {
+		t.Error("other text reads as Podcasts")
 	}
 }
 

@@ -68,6 +68,15 @@ func placeholderMixes() []Playlist {
 	}
 }
 
+// placeholderHomeMoods are the first of placeholderMoods, as Home's chips.
+func placeholderHomeMoods() []Mood {
+	moods := placeholderMoods()[:7]
+	for i := range moods {
+		moods[i].Tint = Tint{}
+	}
+	return moods
+}
+
 func placeholderMoods() []Mood {
 	return []Mood{
 		{Name: "Chill", Tint: Tint{0.72, 0.12, 200}, ID: "mood-chill"},

@@ -338,7 +338,7 @@ func placeholderCalls(ctx context.Context, src *PlaceholderSource) []sourceCall 
 		{"Playlist", 3, func() { sinkPlaylist, sinkSongs, sinkErr = src.Playlist(ctx, "late-night-drive") }},
 		// 2 allocs today, as Playlist.
 		{"Playlist/liked", 2, func() { sinkPlaylist, sinkSongs, sinkErr = src.Playlist(ctx, LikedID) }},
-		{"Home", 10, func() { sinkHome, sinkErr = src.Home(ctx) }},         // 9 allocs today: shelves of items.
+		{"Home", 12, func() { sinkHome, sinkErr = src.Home(ctx) }},         // 11 allocs today: shelves of items, and moods.
 		{"Explore", 4, func() { sinkExplore, sinkErr = src.Explore(ctx) }}, // 3 allocs today.
 		{"Account", 0, func() { sinkAccount, sinkErr = src.Account(ctx) }}, // 0 allocs today, as Like.
 		// 17 allocs today: every list copied, the editable playlists' entries

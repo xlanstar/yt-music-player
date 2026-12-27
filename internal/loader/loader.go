@@ -1,8 +1,9 @@
 // Package loader fetches what pages show (albums, playlists, artists, the
-// home and explore feeds, search results) and the lyrics shown from a
-// Source. Only the shown page and lyrics fetch, each resource once per
-// session, lyrics while among the last keptLyrics songs'; leaving them
-// cancels their fetch and drops its result.
+// home and explore feeds, their moods, search results) and the lyrics shown
+// from a Source. Only the shown page and lyrics fetch, each resource once
+// per session, lyrics while among the last keptLyrics songs' and moods
+// among the last keptMoods; leaving them cancels their fetch and drops its
+// result.
 //
 // A Loader belongs to the UI thread, which owns the catalog. Fetches run
 // on goroutines that call only the Source; results are stored on the UI
@@ -38,6 +39,19 @@ func LyricsRes(songID string) fetchstate.Resource {
 // as songs play, for as long as the app runs.
 const keptLyrics = 16
 
+// MoodRes is the fetch of one of page's moods, whose shelves are Mood's.
+func MoodRes(page catalog.MoodPage, id string) fetchstate.Resource {
+	kind := fetchstate.ExploreMood
+	if page == catalog.MoodHome {
+		kind = fetchstate.HomeMood
+	}
+	return fetchstate.Resource{Kind: kind, ID: id}
+}
+
+// keptMoods is how many moods' shelves the loader keeps: one of Explore's
+// may hold hundreds of playlists.
+const keptMoods = 8
+
 // errNoLyrics records lyrics without lines as Missing.
 var errNoLyrics = fmt.Errorf("loader: %w: no lyrics", catalog.ErrNotFound)
 
@@ -63,6 +77,7 @@ type Source interface {
 	Artist(ctx context.Context, id string) (catalog.ArtistPage, error)
 	Home(ctx context.Context) (catalog.Home, error)
 	Explore(ctx context.Context) (catalog.Explore, error)
+	Mood(ctx context.Context, page catalog.MoodPage, id string) ([]catalog.Shelf, error)
 	Lyrics(ctx context.Context, songID string) (catalog.Lyrics, error)
 }
 
@@ -84,6 +99,9 @@ type Loader struct {
 	onLoad     loadCallback
 	home       catalog.Home
 	explore    catalog.Explore
+	// moods are the shelves of moodsKept, oldest shown first.
+	moods     map[fetchstate.Resource][]catalog.Shelf
+	moodsKept []fetchstate.Resource
 
 	// searchJob runs the debounce, then the source's search for
 	// pendingQuery. wanted is the search page's query, "" off it.
@@ -113,7 +131,12 @@ func New(src Source, fetches *fetchstate.Registry, cat *catalog.Catalog, post fu
 
 // Show fetches res, the shown page's resource (zero for none), and
 // cancels the fetch of the page left. A failed resource is fetched again.
-func (l *Loader) Show(res fetchstate.Resource) { l.show(&l.page, res) }
+func (l *Loader) Show(res fetchstate.Resource) {
+	if _, ok := l.moods[res]; ok {
+		l.moodsKept, _ = keepLast(l.moodsKept, res, keptMoods)
+	}
+	l.show(&l.page, res)
+}
 
 // Retry refetches res, the shown page's resource.
 func (l *Loader) Retry(res fetchstate.Resource) { l.fetchIn(&l.page, res) }
@@ -172,9 +195,19 @@ func (l *Loader) stop(s *slot) {
 }
 
 // Forget makes res refetch: now if its page is shown, else when it next
-// is.
+// is. Home's moods go with it, one shown giving way to Home.
 func (l *Loader) Forget(res fetchstate.Resource) {
-	if res == l.page.shown {
+	isShown := res == l.page.shown
+	if res == HomeRes {
+		if l.page.shown.Kind == fetchstate.HomeMood {
+			l.stop(&l.page)
+			isShown = true
+		}
+		for _, mood := range l.home.Moods {
+			l.dropMood(MoodRes(catalog.MoodHome, mood.ID))
+		}
+	}
+	if isShown {
 		l.Retry(res)
 		return
 	}
@@ -207,6 +240,13 @@ func fetch(ctx context.Context, src Source, res fetchstate.Resource) (keep func(
 	case fetchstate.Explore:
 		explore, err := src.Explore(ctx)
 		return func(l *Loader) { l.KeepExplore(explore) }, err
+	case fetchstate.HomeMood, fetchstate.ExploreMood:
+		page := catalog.MoodExplore
+		if res.Kind == fetchstate.HomeMood {
+			page = catalog.MoodHome
+		}
+		shelves, err := src.Mood(ctx, page, res.ID)
+		return func(l *Loader) { l.KeepMood(res, shelves) }, err
 	case fetchstate.Lyrics:
 		lyrics, err := src.Lyrics(ctx, res.ID)
 		if err == nil && len(lyrics.Lines) == 0 {
@@ -245,17 +285,52 @@ func (l *Loader) finish(res fetchstate.Resource, keep func(*Loader), err error) 
 // keepLyrics keeps songID's lyrics fetch as the newest, and forgets the
 // oldest past keptLyrics: shown again, its lyrics fetch again.
 func (l *Loader) keepLyrics(songID string) {
-	if i := slices.Index(l.lyricsKept, songID); i >= 0 {
-		l.lyricsKept = slices.Delete(l.lyricsKept, i, i+1)
-	}
-	l.lyricsKept = append(l.lyricsKept, songID)
-	if len(l.lyricsKept) > keptLyrics {
-		oldest := l.lyricsKept[0]
-		l.lyricsKept = slices.Delete(l.lyricsKept, 0, 1)
+	kept, oldest := keepLast(l.lyricsKept, songID, keptLyrics)
+	l.lyricsKept = kept
+	if oldest != "" {
 		l.cat.DropLyrics(oldest)
 		l.fetches.Set(LyricsRes(oldest), fetchstate.Fetch{})
 	}
 }
+
+// keepLast makes item the last of kept, in place, and returns with it the
+// first if there are then more than n, zero otherwise.
+func keepLast[T comparable](kept []T, item T, n int) (last []T, dropped T) {
+	if i := slices.Index(kept, item); i >= 0 {
+		kept = slices.Delete(kept, i, i+1)
+	}
+	kept = append(kept, item)
+	if len(kept) > n {
+		dropped = kept[0]
+		kept = slices.Delete(kept, 0, 1)
+	}
+	return kept, dropped
+}
+
+// KeepMood stores shelves as res's, loaded, as KeepHome does the home
+// feed's. It forgets the mood shown longest ago past keptMoods, which
+// fetches again when shown.
+func (l *Loader) KeepMood(res fetchstate.Resource, shelves []catalog.Shelf) {
+	if l.moods == nil {
+		l.moods = map[fetchstate.Resource][]catalog.Shelf{}
+	}
+	l.moods[res] = l.keepShelves(shelves)
+	l.fetches.Set(res, fetchstate.Fetch{State: fetchstate.Loaded})
+	kept, oldest := keepLast(l.moodsKept, res, keptMoods)
+	l.moodsKept = kept
+	if oldest != (fetchstate.Resource{}) {
+		l.dropMood(oldest)
+	}
+}
+
+func (l *Loader) dropMood(res fetchstate.Resource) {
+	delete(l.moods, res)
+	l.moodsKept = slices.DeleteFunc(l.moodsKept, func(kept fetchstate.Resource) bool { return kept == res })
+	l.fetches.Set(res, fetchstate.Fetch{})
+}
+
+// Mood returns the fetched shelves of a mood, by its MoodRes; see Home.
+func (l *Loader) Mood(res fetchstate.Resource) []catalog.Shelf { return l.moods[res] }
 
 // ShowLyrics follows the song whose lyrics show ("" none): it fetches
 // them unless fetched before, and cancels the fetch of the song left. A
@@ -289,12 +364,18 @@ func (l *Loader) Explore() *catalog.Explore { return &l.explore }
 // catalog, so its items play and open like the rest. It drops repeated
 // items: the UI keys items by Key, which must be unique among siblings.
 func (l *Loader) KeepHome(home catalog.Home) {
-	for i := range home.Shelves {
-		home.Shelves[i].Items = Unique(home.Shelves[i].Items, func(item catalog.Item) string { return item.Key() })
-	}
+	home.Shelves = l.keepShelves(home.Shelves)
+	home.Moods = Unique(home.Moods, catalog.Mood.Key)
 	l.home = home
-	l.cat.Add(shelfMusic(home.Shelves))
 	l.fetches.Set(HomeRes, fetchstate.Fetch{State: fetchstate.Loaded})
+}
+
+func (l *Loader) keepShelves(shelves []catalog.Shelf) []catalog.Shelf {
+	for i := range shelves {
+		shelves[i].Items = Unique(shelves[i].Items, func(item catalog.Item) string { return item.Key() })
+	}
+	l.cat.Add(shelfMusic(shelves))
+	return shelves
 }
 
 // KeepExplore stores explore as the loaded explore feed; see KeepHome.

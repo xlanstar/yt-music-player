@@ -46,6 +46,13 @@ func (c *Client) Explore(ctx context.Context) (catalog.Explore, error) {
 	return resultOf(r, err, func(r *api.Reply) *catalog.Explore { return r.Explore })
 }
 
+// Mood is catalog.Source's Mood, through the daemon.
+func (c *Client) Mood(ctx context.Context, page catalog.MoodPage, id string) ([]catalog.Shelf, error) {
+	r, err := c.Call(ctx, api.Call{Method: api.MethodMood, Mood: &api.MoodArgs{Page: page, ID: id}})
+	home, err := resultOf(r, err, func(r *api.Reply) *catalog.Home { return r.Home })
+	return home.Shelves, err
+}
+
 // Lyrics is catalog.Source's Lyrics, through the daemon.
 func (c *Client) Lyrics(ctx context.Context, songID string) (catalog.Lyrics, error) {
 	r, err := c.Call(ctx, api.Call{Method: api.MethodLyrics, Ref: &api.RefArgs{ID: songID}})

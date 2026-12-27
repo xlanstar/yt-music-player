@@ -100,6 +100,7 @@ func fullFrame() *Frame {
 			Entry:   &EntryArgs{PlaylistID: "PL1", SongID: "song1", EntryID: "entry1", Song: new(testSong(1))},
 			Discord: &DiscordArgs{On: true},
 			Library: &LibraryEdit{Album: new(testAlbum()), Playlist: new(testPlaylist()), Saved: true},
+			Mood:    &MoodArgs{Page: catalog.MoodExplore, ID: "params"},
 		},
 		Reply: &Reply{
 			Err: &Error{Code: CodeInvalidCredentials, Detail: "why"},
@@ -114,7 +115,7 @@ func fullFrame() *Frame {
 					Kind: catalog.ItemArtist, Song: testSong(1), Album: testAlbum(),
 					Playlist: testPlaylist(), Artist: testArtist(),
 				}},
-			}}},
+			}}, Moods: []catalog.Mood{{Name: "Relax", Tint: catalog.Tint{L: 0.5, C: 0.1, H: 200}, ID: "params"}}},
 			Explore: &catalog.Explore{
 				NewReleases: []catalog.Album{testAlbum()},
 				Moods:       []catalog.Mood{{Name: "Chill", Tint: catalog.Tint{L: 0.5, C: 0.1, H: 200}, ID: "params"}},
@@ -272,6 +273,41 @@ func TestForwardCompatible(t *testing.T) {
 	}
 }
 
+// An older ytmd's Home has no moods, and a call for one's shelves is of a
+// method it does not know, which it refuses.
+func TestOlderPeerMoods(t *testing.T) {
+	type olderHome struct{ Shelves []catalog.Shelf }
+	type olderReply struct{ Home *olderHome }
+	type olderCall struct{ Method Method }
+	type olderFrame struct {
+		ID    uint32
+		Call  *olderCall
+		Reply *olderReply
+	}
+	var buf bytes.Buffer
+	if err := gob.NewEncoder(&buf).Encode(&olderFrame{ID: 1, Reply: &olderReply{Home: &olderHome{
+		Shelves: []catalog.Shelf{{Title: "Quick picks"}},
+	}}}); err != nil {
+		t.Fatal(err)
+	}
+	var home Frame
+	if err := gob.NewDecoder(&buf).Decode(&home); err != nil {
+		t.Fatal(err)
+	}
+	if h := home.Reply.Home; len(h.Shelves) != 1 || h.Moods != nil {
+		t.Errorf("home %+v", h)
+	}
+	buf.Reset()
+	call := &Call{Method: MethodMood, Mood: &MoodArgs{Page: catalog.MoodHome, ID: "x"}}
+	if err := gob.NewEncoder(&buf).Encode(&Frame{ID: 2, Call: call}); err != nil {
+		t.Fatal(err)
+	}
+	var older olderFrame
+	if err := gob.NewDecoder(&buf).Decode(&older); err != nil || older.Call.Method <= MethodEditLibrary {
+		t.Errorf("call %+v, %v; want a method past the older's last", older.Call, err)
+	}
+}
+
 // An older peer, whose Frame lacks the library's edits, reads the Call as
 // of a method it does not know, which it refuses, and the Event as empty.
 func TestOlderPeerLibraryEdit(t *testing.T) {
@@ -335,8 +371,8 @@ func TestEnumsRejectZero(t *testing.T) {
 // gob leaves a zero out, so a Kind that went missing reads as none, never
 // as the first kind.
 func TestCarriedEnumsStartAt1(t *testing.T) {
-	if notice.KindInfo != 1 || catalog.ItemSong != 1 {
-		t.Errorf("first kinds %d and %d, want 1", notice.KindInfo, catalog.ItemSong)
+	if notice.KindInfo != 1 || catalog.ItemSong != 1 || catalog.MoodHome != 1 {
+		t.Errorf("first kinds %d, %d and %d, want 1", notice.KindInfo, catalog.ItemSong, catalog.MoodHome)
 	}
 	sent := &Frame{
 		Reply: &Reply{Home: &catalog.Home{Shelves: []catalog.Shelf{{
@@ -381,6 +417,7 @@ func TestCallValidate(t *testing.T) {
 		{"lyrics", Call{Method: MethodLyrics, Ref: &RefArgs{ID: "song1"}}, true},
 		{"artist", Call{Method: MethodArtist, Ref: &RefArgs{ID: "UC1"}}, true},
 		{"library", Call{Method: MethodEditLibrary, Library: &LibraryEdit{}}, true},
+		{"mood", Call{Method: MethodMood, Mood: &MoodArgs{Page: catalog.MoodHome, ID: "x"}}, true},
 		{"zero method", Call{}, false},
 		{"unknown method", Call{Method: numMethods}, false},
 		{"missing args", Call{Method: MethodSeek}, false},

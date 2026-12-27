@@ -106,6 +106,11 @@ var methodSteps = []methodStep{
 		reply: func(r api.Reply) bool { return r.Home != nil },
 	},
 	{
+		call:  api.Call{Method: api.MethodMood, Mood: &api.MoodArgs{Page: catalog.MoodExplore, ID: "chill"}},
+		serve: answer("mood", "2/chill", catalogtest.Reply{}),
+		reply: func(r api.Reply) bool { return r.Home != nil },
+	},
+	{
 		call:  api.Call{Method: api.MethodExplore},
 		serve: answer("explore", "", catalogtest.Reply{}),
 		reply: func(r api.Reply) bool { return r.Explore != nil },

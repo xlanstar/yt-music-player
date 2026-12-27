@@ -70,10 +70,12 @@ type Call struct {
 	Entry   *EntryArgs          // AddToPlaylist, RemoveFromPlaylist
 	Discord *DiscordArgs        // SetDiscord
 	Library *LibraryEdit        // EditLibrary
+	Mood    *MoodArgs           // Mood
 }
 
 // Reply answers a Call: Err, or at most one result. Methods without a
-// result reply with neither; CreatePlaylist's is Playlist, without songs. A long result's lists may come first, in
+// result reply with neither; CreatePlaylist's is Playlist, without songs,
+// Mood's Home, its shelves alone. A long result's lists may come first, in
 // frames of the request's ID with Ahead alone.
 type Reply struct {
 	Err      *Error
@@ -175,6 +177,12 @@ type EntryArgs struct {
 	// other front-ends show it in the playlist (PlaylistEdit.Song); nil
 	// otherwise. Its ID is SongID.
 	Song *catalog.Song
+}
+
+// MoodArgs name a mood by its ID, which only its page knows.
+type MoodArgs struct {
+	Page catalog.MoodPage
+	ID   string
 }
 
 // DiscordArgs have ytmd show the song playing on Discord, or not.

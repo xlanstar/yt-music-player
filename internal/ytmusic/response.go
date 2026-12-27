@@ -128,6 +128,16 @@ func (t *tabs) first() *sectionListRenderer {
 }
 
 type sectionListRenderer struct {
+	Header struct {
+		ChipCloud struct {
+			Chips []struct {
+				Chip struct {
+					Text               text     `json:"text"`
+					NavigationEndpoint endpoint `json:"navigationEndpoint"`
+				} `json:"chipCloudChipRenderer"`
+			} `json:"chips"`
+		} `json:"chipCloudRenderer"`
+	} `json:"header"`
 	Contents      []section     `json:"contents"`
 	Continuations continuations `json:"continuations"`
 }
@@ -197,6 +207,9 @@ type shelf struct {
 			Title     text `json:"title"`
 			Strapline text `json:"strapline"`
 		} `json:"musicCarouselShelfBasicHeaderRenderer"`
+		Grid struct {
+			Title text `json:"title"`
+		} `json:"gridHeaderRenderer"`
 	} `json:"header"`
 	Contents      []item        `json:"contents"`
 	Items         []item        `json:"items"`

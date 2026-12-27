@@ -740,8 +740,8 @@ func (s *Session) finishSignOut(err error) {
 // IsSigningOut reports whether a sign-out is in flight.
 func (s *Session) IsSigningOut() bool { return s.isSigningOut }
 
-// IsBusy reports whether a fetch, a like, a playlist's or the library's edit, a sign-in or
-// sign-out, or the cache's read or write is in flight.
+// IsBusy reports whether a fetch, a like, a playlist's or the library's
+// edit, a sign-in or sign-out, or the cache's read or write is in flight.
 func (s *Session) IsBusy() bool {
 	isFetching := s.libraryJob.IsRunning() || s.likesJob.IsRunning()
 	isCaching := s.cacheJob.IsRunning() || s.diskJob.IsRunning()

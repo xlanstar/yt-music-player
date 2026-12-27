@@ -396,6 +396,9 @@ func TestCatalogRequests(t *testing.T) {
 	}{
 		{api.Call{Method: api.MethodPlaylist, Ref: &api.RefArgs{ID: "PL"}}, "playlist", "PL", catalogtest.Reply{Songs: songs(1)}, func(r api.Reply) bool { return r.Playlist != nil && len(r.Playlist.Songs) == 1 }},
 		{api.Call{Method: api.MethodHome}, "home", "", catalogtest.Reply{}, func(r api.Reply) bool { return r.Home != nil }},
+		{api.Call{Method: api.MethodMood, Mood: &api.MoodArgs{Page: catalog.MoodHome, ID: "relax"}}, "mood", "1/relax", catalogtest.Reply{Home: catalog.Home{Shelves: []catalog.Shelf{{Title: "Calm"}}}}, func(r api.Reply) bool {
+			return r.Home != nil && len(r.Home.Shelves) == 1 && r.Home.Shelves[0].Title == "Calm"
+		}},
 		{api.Call{Method: api.MethodExplore}, "explore", "", catalogtest.Reply{}, func(r api.Reply) bool { return r.Explore != nil }},
 		{api.Call{Method: api.MethodAccount}, "account", "", catalogtest.Reply{Account: catalog.Account{Name: "Ada"}}, func(r api.Reply) bool { return r.Account != nil && r.Account.Name == "Ada" }},
 		{api.Call{Method: api.MethodLibrary}, "library", "", catalogtest.Reply{}, func(r api.Reply) bool { return r.Library != nil }},

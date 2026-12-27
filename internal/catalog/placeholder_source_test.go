@@ -105,6 +105,32 @@ func TestPlaceholderSourceHome(t *testing.T) {
 	}
 }
 
+// Each mood of Home and Explore has shelves of its own, and only there.
+func TestPlaceholderSourceMood(t *testing.T) {
+	src := NewPlaceholderSource(0)
+	home, _ := src.Home(t.Context())
+	explore, _ := src.Explore(t.Context())
+	first := map[string]bool{}
+	for page, moods := range map[MoodPage][]Mood{MoodHome: home.Moods, MoodExplore: explore.Moods} {
+		if len(moods) == 0 {
+			t.Fatalf("page %d has no moods", page)
+		}
+		for _, mood := range moods {
+			shelves, err := src.Mood(t.Context(), page, mood.ID)
+			if err != nil || len(shelves) != 2 || len(shelves[0].Items) == 0 || shelves[0].Items[0].Playlist.Songs != nil {
+				t.Fatalf("mood %q of page %d: %+v, %v", mood.ID, page, shelves, err)
+			}
+			first[shelves[1].Items[0].Song.ID] = true
+		}
+	}
+	if len(first) < 2 {
+		t.Error("every mood has the same songs")
+	}
+	if _, err := src.Mood(t.Context(), MoodHome, explore.Moods[len(explore.Moods)-1].ID); !errors.Is(err, ErrNotFound) {
+		t.Errorf("a mood of Explore's on Home: %v", err)
+	}
+}
+
 func TestPlaceholderSourceExplore(t *testing.T) {
 	src := NewPlaceholderSource(0)
 	explore, err := src.Explore(t.Context())

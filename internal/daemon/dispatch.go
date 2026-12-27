@@ -54,7 +54,7 @@ func (s *Service) dispatch(c *conn, id uint32, cl *api.Call) {
 		st := s.status()
 		c.reply(id, &api.Reply{Status: &st})
 	case api.MethodSearch, api.MethodAlbum, api.MethodPlaylist, api.MethodArtist, api.MethodHome,
-		api.MethodExplore, api.MethodAccount, api.MethodLibrary, api.MethodLyrics:
+		api.MethodExplore, api.MethodMood, api.MethodAccount, api.MethodLibrary, api.MethodLyrics:
 		s.fetch(c, id, cl)
 	case api.MethodLike:
 		like := cl.Like
@@ -289,6 +289,10 @@ func ask(ctx context.Context, src catalog.Source, cl *api.Call) *api.Reply {
 	case api.MethodHome:
 		var home catalog.Home
 		home, err = src.Home(ctx)
+		r.Home = &home
+	case api.MethodMood:
+		var home catalog.Home
+		home.Shelves, err = src.Mood(ctx, cl.Mood.Page, cl.Mood.ID)
 		r.Home = &home
 	case api.MethodExplore:
 		var explore catalog.Explore

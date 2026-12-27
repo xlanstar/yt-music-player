@@ -70,6 +70,8 @@ type Source interface {
 
 	Home(ctx context.Context) (Home, error)
 	Explore(ctx context.Context) (Explore, error)
+	// Mood returns the shelves of one of page's moods, by its ID.
+	Mood(ctx context.Context, page MoodPage, id string) ([]Shelf, error)
 	// Lyrics returns a song's lyrics; a song without any has none, not
 	// an error.
 	Lyrics(ctx context.Context, songID string) (Lyrics, error)

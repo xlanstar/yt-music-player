@@ -1,8 +1,10 @@
 package ytmusic
 
 import (
+	"bytes"
 	"cmp"
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"math"
@@ -15,25 +17,70 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// maxHomeContinuations caps the pages after the home feed's first: each
-// brings a few shelves, and scrolling that far is rare.
-const maxHomeContinuations = 3
+// maxShelfContinuations caps the pages after the first of the home feed or
+// a mood: each brings a few shelves, and scrolling that far is rare.
+const maxShelfContinuations = 3
 
 const (
 	homeBrowseID        = "FEmusic_home"
 	newReleasesBrowseID = "FEmusic_new_releases_albums"
 )
 
-// Home returns the home feed's shelves: personal when signed in, else
-// those a visitor from the IP's region sees. A failed continuation ends
-// the feed early instead of failing it, unless ctx is done.
+// moodBrowseIDs are the pages a mood's params narrow, as ytmusicapi's
+// get_home and get_mood_playlists browse them.
+var moodBrowseIDs = map[catalog.MoodPage]string{
+	catalog.MoodHome:    homeBrowseID,
+	catalog.MoodExplore: "FEmusic_moods_and_genres_category",
+}
+
+// Home returns the home feed: personal when signed in, else what a
+// visitor from the IP's region sees.
 func (c *Client) Home(ctx context.Context) (catalog.Home, error) {
-	resp, err := c.call(ctx, "browse", map[string]any{"browseId": homeBrowseID})
+	first, shelves, err := c.shelves(ctx, homeBrowseID, "")
 	if err != nil {
 		return catalog.Home{}, fmt.Errorf("ytmusic: home: %w", err)
 	}
-	list := sectionList(resp)
-	shelves := parseShelves(list.sections())
+	if len(shelves) == 0 {
+		return catalog.Home{}, errors.New("ytmusic: home: no shelves")
+	}
+	return catalog.Home{Shelves: shelves, Moods: homeMoods(first)}, nil
+}
+
+// Mood implements catalog.Source. A mood holding only what the player
+// cannot open has no shelves.
+func (c *Client) Mood(ctx context.Context, page catalog.MoodPage, id string) ([]catalog.Shelf, error) {
+	browseID := moodBrowseIDs[page]
+	if browseID == "" || id == "" {
+		return nil, fmt.Errorf("ytmusic: mood %q: %w (page %d)", id, catalog.ErrNotFound, page)
+	}
+	first, shelves, err := c.shelves(ctx, browseID, id)
+	switch {
+	case err != nil:
+		return nil, fmt.Errorf("ytmusic: mood %q: %w", id, err)
+	case len(first.sections()) == 0:
+		return nil, fmt.Errorf("ytmusic: mood %q: no sections", id)
+	}
+	return shelves, nil
+}
+
+// shelves browses a page of shelves, narrowed by params if any, with its
+// continuations; first is its first part. A failed continuation ends it
+// early instead of failing it, unless ctx is done.
+func (c *Client) shelves(
+	ctx context.Context,
+	browseID, params string,
+) (first *sectionListRenderer, shelves []catalog.Shelf, err error) {
+	body := map[string]any{"browseId": browseID}
+	if params != "" {
+		body["params"] = params
+	}
+	resp, err := c.call(ctx, "browse", body)
+	if err != nil {
+		return nil, nil, err
+	}
+	first = sectionList(resp)
+	list := first
+	shelves = parseShelves(list.sections())
 	// Continuations belong to the visitor InnerTube made up for the first
 	// page; asked as anyone else, they come back empty.
 	api := c.api
@@ -43,7 +90,7 @@ func (c *Client) Home(ctx context.Context) (catalog.Home, error) {
 		api = &cp
 	}
 	seen := map[string]bool{}
-	for range maxHomeContinuations {
+	for range maxShelfContinuations {
 		token := list.next()
 		if token == "" || seen[token] {
 			break
@@ -52,27 +99,56 @@ func (c *Client) Home(ctx context.Context) (catalog.Home, error) {
 		next, err := publicCall(ctx, api, "browse", map[string]any{"continuation": token})
 		if err != nil {
 			if ctx.Err() != nil {
-				return catalog.Home{}, fmt.Errorf("ytmusic: home: %w", err)
+				return nil, nil, err
 			}
-			log.Debug().Str("browseId", homeBrowseID).Int("shelves", len(shelves)).Err(err).
+			log.Debug().Str("browseId", browseID).Int("shelves", len(shelves)).Err(err).
 				Msg("ytmusic: a continuation failed; the feed ends early")
 			break
 		}
 		list = next.ContinuationContents.SectionList
 		shelves = append(shelves, parseShelves(list.sections())...)
 	}
-	if len(shelves) == 0 {
-		return catalog.Home{}, errors.New("ytmusic: home: no shelves")
-	}
-	return catalog.Home{Shelves: shelves}, nil
+	return first, shelves, nil
 }
 
-// parseShelves skips sections that are not carousels with items, like
+// homeMoods are the home feed's chips.
+func homeMoods(list *sectionListRenderer) []catalog.Mood {
+	if list == nil {
+		return nil
+	}
+	var moods []catalog.Mood
+	for i := range list.Header.ChipCloud.Chips {
+		chip := &list.Header.ChipCloud.Chips[i].Chip
+		browse := chip.NavigationEndpoint.Browse
+		if browse == nil || browse.ID != homeBrowseID || browse.Params == "" || isPodcasts(browse.Params) {
+			continue
+		}
+		if name := chip.Text.String(); name != "" {
+			moods = append(moods, catalog.Mood{Name: name, ID: browse.Params})
+		}
+	}
+	return moods
+}
+
+// podcastsChosen is the entry of a chip's params that chooses Podcasts,
+// which the player cannot open. They are a protobuf listing every chip,
+// each a message of its number and 1, or 3 for the one chosen: unlike the
+// chip's name, the same in every language.
+const podcastsChosen = "\x08\x0c\x10\x03"
+
+func isPodcasts(params string) bool {
+	data, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(strings.ReplaceAll(params, "%3D", "="), "="))
+	return err == nil && bytes.Contains(data, []byte(podcastsChosen))
+}
+
+// parseShelves skips sections that are not carousels or grids with items, like
 // the taste builder shown to new visitors.
 func parseShelves(sections []section) []catalog.Shelf {
 	var shelves []catalog.Shelf
 	for _, sec := range sections {
-		if s, ok := parseShelf(sec.Carousel); ok {
+		// Some moods' pages have grids, as ytmusicapi's get_mood_playlists
+		// reads them.
+		if s, ok := parseShelf(cmp.Or(sec.Carousel, sec.Grid)); ok {
 			shelves = append(shelves, s)
 		}
 	}
@@ -87,9 +163,9 @@ func parseShelf(sh *shelf) (catalog.Shelf, bool) {
 	s := catalog.Shelf{Title: h.Title.Runs.String(), Strapline: h.Strapline.Runs.String()}
 	// Some headers, like "More from", carry only a strapline.
 	if s.Title == "" {
-		s.Title, s.Strapline = s.Strapline, ""
+		s.Title, s.Strapline = cmp.Or(s.Strapline, sh.Header.Grid.Title.String()), ""
 	}
-	for _, v := range sh.Contents {
+	for _, v := range sh.rows() {
 		if it, ok := parseItem(v); ok {
 			s.Items = append(s.Items, it)
 		}

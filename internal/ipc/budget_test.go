@@ -55,9 +55,9 @@ func TestBudgetLiveIdle(t *testing.T) {
 	_ = front.Close()
 	live := (with - budget.LiveHeap()) / 1024
 	t.Logf("%d KB live", live)
-	// 143 to 148 KB today, gob's two decoders most of it, each compiling
-	// the whole Frame; 4 KB socket buffers and queues of QueueLen took 185.
-	if live > 170 {
-		t.Errorf("%d KB live, budget 170", live)
+	// 171 to 177 KB today, gob's two decoders most of it, each compiling
+	// the whole Frame, some 5 KB for each new struct it carries.
+	if live > 200 {
+		t.Errorf("%d KB live, budget 200", live)
 	}
 }

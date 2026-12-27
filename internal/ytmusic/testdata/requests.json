@@ -93,6 +93,36 @@
   {
     "endpoint": "browse",
     "body": {
+      "browseId": "FEmusic_moods_and_genres_category",
+      "params": "ggMPOg1uX1JOQWZFeDByc2Jm"
+    },
+    "file": "mood.json"
+  },
+  {
+    "endpoint": "browse",
+    "body": {
+      "browseId": "FEmusic_home",
+      "params": "ggNCSgQIDBABSgQICRADSgQIBxABSgQICBABSgQIBBABSgQIAxABSgQIDhABSgQIBhABSgQIDRABSgQIChABSgQIBRAB"
+    },
+    "file": "mood_home.json"
+  },
+  {
+    "endpoint": "browse",
+    "body": {
+      "continuation": "4qmFsgKJAxIMRkVtdXNpY19ob21lGvgCQ0FONnl3RkhTMTl4Y0hadFNUZzFaMFJYYjFGQ1EyOUZRa05wVWpWa1JqbDNXVmRrYkZnelRuVlpXRUo2WVVjNU1GZ3lNVEZqTW14cVdETkNhRm95Vm1aamJWWnVZVmM1ZFZsWGQxTklNamgzWW0xV2RFMVlUVEpTYWtFd1ZXMWtUVmx0ZURCbFJ6VkdWREZXYkZveVpIaFZiVEZNWlVjNFlVOUZNVEZqTW14cVVrZHNlbGt5T1RKYVdFbzFWVWRHYmxwV1RteGpibHB3V1RKVmRGSXlWakJUUnpsMFdsWkNhRm95VlVGQlVVSnNZbWRCUWxaV1RVRkJWbEpZUVVGRlFrRjNSVW90Y0hwSWRsRnJRME5CVVlJRFFrb0VDQXdRQVVvRUNBa1FBMG9FQ0FjUUFVb0VDQWdRQVVvRUNBUVFBVW9FQ0FNUUFVb0VDQTRRQVVvRUNBWVFBVW9FQ0EwUUFVb0VDQW9RQVVvRUNBVVFBUSUzRCUzRA%3D%3D"
+    },
+    "file": "mood_home_continuation_1.json"
+  },
+  {
+    "endpoint": "browse",
+    "body": {
+      "continuation": "4qmFsgKJAxIMRkVtdXNpY19ob21lGvgCQ0FaNnl3RkhTMTl4Y0hadFNUZzFaMFJYYjFGQ1EyOUZRa05wVWpWa1JqbDNXVmRrYkZnelRuVlpXRUo2WVVjNU1GZ3lNVEZqTW14cVdETkNhRm95Vm1aamJWWnVZVmM1ZFZsWGQxTklNamgzWW0xV2RFMVlUVEpTYWtFd1ZXMWtUVmx0ZURCbFJ6VkdWREZXYkZveVpIaFZiVEZNWlVjNFlVOUZNVEZqTW14cVVrZHNlbGt5T1RKYVdFbzFWVWRHYmxwV1RteGpibHB3V1RKVmRGSXlWakJUUnpsMFdsWkNhRm95VlVGQlVVSnNZbWRCUWxaV1RVRkJWbEpZUVVGRlFrRjNSVW90Y0hwSWRsRnJRME5CWTRJRFFrb0VDQXdRQVVvRUNBa1FBMG9FQ0FjUUFVb0VDQWdRQVVvRUNBUVFBVW9FQ0FNUUFVb0VDQTRRQVVvRUNBWVFBVW9FQ0EwUUFVb0VDQW9RQVVvRUNBVVFBUSUzRCUzRA%3D%3D"
+    },
+    "file": "mood_home_continuation_2.json"
+  },
+  {
+    "endpoint": "browse",
+    "body": {
       "browseId": "FEmusic_moods_and_genres"
     },
     "file": "moods_and_genres.json"

@@ -51,6 +51,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - The account's own playlists are editable: a library card whose menu offers to delete it, a page whose header is `musicEditablePlaylistDetailHeaderRenderer` (Liked music aside, whose songs are liked instead).
 - Their songs carry their entries (`setVideoId`), which removing one needs. `playlist/create` and `browse/edit_playlist` (`ACTION_ADD_VIDEO` without duplicates, so an add not made is `catalog.ErrInPlaylist`; `ACTION_REMOVE_VIDEO`) edit them; a 403 there refuses the edit without signing out (`playlist_edit.go`).
 - The library holds the playlists liked, and the albums whose audio playlist (`OLAK5uy_…`) is: saving one is `like/like` with that `playlistId`, taking it out `like/removelike`. An album's ID gives no such ID, but its page's tracks play from it, so each edit of an album asks for its page first (`library_edit.go`).
+- Home and a mood's page are one parser's (`Client.shelves`: carousels or grids, and their continuations). A mood is a page's `params`: `FEmusic_home`'s for Home's chips, `FEmusic_moods_and_genres_category`'s for Explore's moods (`catalog.MoodPage`). The Podcasts chip, which leads to nothing the player opens, is left out by its number in the `params` (`isPodcasts`), as names change with the language.
 - A song's lyrics are its `next` page's Lyrics tab (`MPLYt_…`), browsed signed out as the Android app (`ANDROID_MUSIC`), which alone gets them timed and is refused the web sign-in.
 - `auth`: a signed-in session's credentials (its cookies, `visitorData` and the account its `DATASYNC_ID` names), which sign InnerTube calls, and their store (Keychain on macOS).
 - `stream`: resolves a song's Opus stream and its loudness; `webm`: an audio track's frames out of WebM.
@@ -80,7 +81,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `SetSaved` saves an album or playlist, or takes it out, the same way (`library.go`), but one edit of each at a time: the last of quick clicks waits for the answer before it, as an album's lookup would let it overtake. Until the library is fetched, it does nothing.
 - At a sign-in, `session` makes every playlist no one's and refetches the pages fetched: their entries were the old account's.
 - `accountcache`: the library and likes on disk, which a front-end's session shows at start while fetching them.
-- `loader`: page fetches (album, playlist, artist, feeds, search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept.
+- `loader`: page fetches (album, playlist, artist, feeds, the last `keptMoods` moods', search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept.
 - `fetchstate`: `Resource` and `Fetch` state; the `Registry` pages read (`a.fetches`).
 - `job`: one piece of off-thread work whose `done` runs on the UI thread, dropped when stale.
 - `notice`: messages for the user, made by ytmd, the session, playback, the settings and the front-ends' controls, as codes and arguments; `noticetext`: their words, which `tell` shows (`Render`).

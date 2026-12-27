@@ -119,6 +119,12 @@ func (s Source) Explore(ctx context.Context) (catalog.Explore, error) {
 	return reply.Explore, reply.Err
 }
 
+// Mood asks for "mood page/id", the page a number; Home's shelves answer it.
+func (s Source) Mood(ctx context.Context, page catalog.MoodPage, id string) ([]catalog.Shelf, error) {
+	reply := s.ask(ctx, "mood", strconv.Itoa(int(page))+"/"+id)
+	return reply.Home.Shelves, reply.Err
+}
+
 // Lyrics asks for "lyrics id".
 func (s Source) Lyrics(ctx context.Context, songID string) (catalog.Lyrics, error) {
 	reply := s.ask(ctx, "lyrics", songID)

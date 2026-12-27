@@ -288,6 +288,124 @@ func TestForget(t *testing.T) {
 	wantState(t, l, HomeRes, fetchstate.Loaded)
 }
 
+var (
+	relaxRes = MoodRes(catalog.MoodHome, "relax")
+	focusRes = MoodRes(catalog.MoodHome, "focus")
+	chillRes = MoodRes(catalog.MoodExplore, "chill")
+
+	moodyHome = catalog.Home{Moods: []catalog.Mood{{Name: "Relax", ID: "relax"}, {Name: "Focus", ID: "focus"}}}
+)
+
+// moodReply answers a mood with a shelf of a playlist, twice.
+func moodReply(id string) catalogtest.Reply {
+	it := catalog.Item{Kind: catalog.ItemPlaylist, Playlist: catalog.Playlist{ID: id, Name: id}}
+	return catalogtest.Reply{Home: catalog.Home{Shelves: []catalog.Shelf{{Title: id, Items: []catalog.Item{it, it}}}}}
+}
+
+// A mood's shelves join the catalog as the home feed's do; its page's own
+// params tell it from another page's.
+func TestShowMood(t *testing.T) {
+	src, l, cat, queue := scripted(t)
+	l.KeepHome(moodyHome)
+	for _, tc := range []struct {
+		res  fetchstate.Resource
+		call string
+	}{{relaxRes, "1/relax"}, {chillRes, "2/chill"}} {
+		l.Show(tc.res)
+		src.Next(t, nil, "mood", tc.call).Reply <- moodReply("PL" + tc.res.ID)
+		held(t, queue)()
+		wantState(t, l, tc.res, fetchstate.Loaded)
+		if shelves := l.Mood(tc.res); len(shelves) != 1 || len(shelves[0].Items) != 1 {
+			t.Errorf("%+v: shelves %+v", tc.res, shelves)
+		}
+		if _, ok := cat.Playlist("PL" + tc.res.ID); !ok {
+			t.Errorf("%+v: its playlist is not in the catalog", tc.res)
+		}
+	}
+	// Back to All, and to a mood kept, ask nothing.
+	l.Show(HomeRes)
+	l.Show(relaxRes)
+	src.None(t, nil, 30*time.Millisecond)
+}
+
+// Quick changes end with the last mood: the others' fetches are canceled,
+// their results dropped, and a failure is fetched again by Retry.
+func TestLastMoodWins(t *testing.T) {
+	src, l, _, queue := scripted(t)
+	l.KeepHome(moodyHome)
+	l.Show(relaxRes)
+	relax := src.Next(t, nil, "mood", "1/relax")
+	relax.Reply <- moodReply("PLrelax")
+	late := held(t, queue)
+	l.Show(focusRes)
+	focus := src.Next(t, nil, "mood", "1/focus")
+	late()
+	if relax.Ctx.Err() == nil || l.Mood(relaxRes) != nil {
+		t.Error("the mood left was kept")
+	}
+	wantState(t, l, relaxRes, fetchstate.Idle)
+	focus.Reply <- catalogtest.Reply{Err: errors.New("offline")}
+	held(t, queue)()
+	wantState(t, l, focusRes, fetchstate.Failed)
+	l.Retry(focusRes)
+	src.Next(t, nil, "mood", "1/focus").Reply <- moodReply("PLfocus")
+	held(t, queue)()
+	wantState(t, l, focusRes, fetchstate.Loaded)
+}
+
+// Only the last keptMoods moods are kept, one shown again the newest.
+func TestShowMoodKeepsTheLast(t *testing.T) {
+	src, l, _, queue := scripted(t)
+	mood := func(i int) fetchstate.Resource { return MoodRes(catalog.MoodExplore, strconv.Itoa(i)) }
+	show := func(i int) {
+		t.Helper()
+		l.Show(mood(i))
+		src.Next(t, nil, "mood", "2/"+strconv.Itoa(i)).Reply <- moodReply("PL" + strconv.Itoa(i))
+		held(t, queue)()
+	}
+	for i := range keptMoods {
+		show(i)
+	}
+	l.Show(mood(0))
+	show(keptMoods)
+	wantState(t, l, mood(0), fetchstate.Loaded)
+	wantState(t, l, mood(1), fetchstate.Idle)
+	if l.Mood(mood(1)) != nil || len(l.moods) != keptMoods || len(l.moodsKept) != keptMoods {
+		t.Errorf("%d moods kept, %d listed; want %d", len(l.moods), len(l.moodsKept), keptMoods)
+	}
+	show(1)
+}
+
+// Forgetting Home, as another account signs in, forgets its moods: one
+// shown gives way to Home, whose fetch follows. Explore's stay, as Explore
+// does, and another page's fetch goes on.
+func TestForgetHomeMoods(t *testing.T) {
+	src, l, _, queue := scripted(t)
+	l.KeepHome(moodyHome)
+	l.KeepMood(relaxRes, nil)
+	l.KeepMood(chillRes, nil)
+	l.Show(focusRes)
+	focus := src.Next(t, nil, "mood", "1/focus")
+	l.Forget(HomeRes)
+	if focus.Ctx.Err() == nil {
+		t.Error("the mood's fetch goes on")
+	}
+	src.Next(t, nil, "home", "").Reply <- catalogtest.Reply{Home: moodyHome}
+	held(t, queue)()
+	wantState(t, l, HomeRes, fetchstate.Loaded)
+	wantState(t, l, relaxRes, fetchstate.Idle)
+	wantState(t, l, focusRes, fetchstate.Idle)
+	wantState(t, l, chillRes, fetchstate.Loaded)
+
+	l.Show(remote)
+	album := src.Next(t, nil, "album", "remote")
+	l.Forget(HomeRes)
+	if album.Ctx.Err() != nil {
+		t.Error("forgetting Home canceled the page shown")
+	}
+	src.None(t, nil, 30*time.Millisecond)
+}
+
 func TestSearchDebouncesAndCancels(t *testing.T) {
 	src, l, cat, queue := scripted(t)
 	l.Debounce = 200 * time.Millisecond

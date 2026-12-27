@@ -57,6 +57,7 @@ const (
 	MethodRemoveFromPlaylist
 	MethodSetDiscord
 	MethodEditLibrary
+	MethodMood
 	numMethods
 )
 
@@ -103,6 +104,7 @@ var methods = [numMethods]struct {
 	MethodRemoveFromPlaylist: {"RemoveFromPlaylist", entryArgs},
 	MethodSetDiscord:         {"SetDiscord", discordArgs},
 	MethodEditLibrary:        {"EditLibrary", libraryArgs},
+	MethodMood:               {"Mood", moodArgs},
 }
 
 // IsValid reports whether m is a method of this Proto.
@@ -135,6 +137,7 @@ const (
 	entryArgs
 	discordArgs
 	libraryArgs
+	moodArgs
 )
 
 // Validate reports why c is not a call of this Proto: an unknown method,
@@ -158,6 +161,7 @@ func (c *Call) Validate() error {
 		entryArgs - 1:   c.Entry != nil,
 		discordArgs - 1: c.Discord != nil,
 		libraryArgs - 1: c.Library != nil,
+		moodArgs - 1:    c.Mood != nil,
 	}
 	got, n := noArgs, 0
 	for i, isSet := range set {

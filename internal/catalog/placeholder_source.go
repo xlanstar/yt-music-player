@@ -278,7 +278,34 @@ func (s *PlaceholderSource) Home(ctx context.Context) (Home, error) {
 	for i, artist := range s.artists {
 		artists.Items[i] = Item{Kind: ItemArtist, Artist: artist}
 	}
-	return Home{Shelves: []Shelf{picks, albums, mixes, artists}}, nil
+	return Home{Shelves: []Shelf{picks, albums, mixes, artists}, Moods: placeholderHomeMoods()}, nil
+}
+
+// Mood implements Source: songs and playlists, others for each mood.
+func (s *PlaceholderSource) Mood(ctx context.Context, page MoodPage, id string) ([]Shelf, error) {
+	if err := s.wait(ctx); err != nil {
+		return nil, err
+	}
+	moods := placeholderMoods()
+	if page == MoodHome {
+		moods = placeholderHomeMoods()
+	}
+	at := slices.IndexFunc(moods, func(m Mood) bool { return m.ID == id })
+	if at < 0 {
+		return nil, fmt.Errorf("mood %q: %w", id, ErrNotFound)
+	}
+	mixes := placeholderMixes()
+	playlists := Shelf{Title: moods[at].Name + " playlists", Items: make([]Item, len(mixes))}
+	for i := range mixes {
+		mix := mixes[(at+i)%len(mixes)]
+		mix.Songs = nil
+		playlists.Items[i] = Item{Kind: ItemPlaylist, Playlist: mix}
+	}
+	songs := Shelf{Title: moods[at].Name + " songs", Items: make([]Item, min(quickPicks, len(s.cat.Songs)))}
+	for i := range songs.Items {
+		songs.Items[i] = Item{Kind: ItemSong, Song: s.cat.Songs[(at+i)%len(s.cat.Songs)]}
+	}
+	return []Shelf{playlists, songs}, nil
 }
 
 // Explore implements Source. New releases are the albums, last added
