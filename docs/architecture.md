@@ -124,7 +124,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 
 ## ytm and the TUI
 
-- `cmd/ytm`: the TUI without arguments, else one command to ytmd (`ytm help`; `commands.go`: one table dispatches, lists and says them), run against a fake daemon in tests; `testdata/status.json` holds `status --json`.
+- `cmd/ytm`: the TUI without arguments, else one command to ytmd (`ytm help`; `commands.go`: one table dispatches, lists and says them), run against a fake daemon in tests; `testdata/` holds their JSON.
 - `tui`: the player in the terminal (Bubble Tea, Lip Gloss); `Update` is the UI thread, where posted funcs run as one message.
 - A render is `prepare` (`frame.go`; `layout.go` places the parts by the rows each declares) → `draw` (`view.go`, `rows.go`, `scene.go`) → `covers.sync` → `compose`.
 - `draw` puts each part in its `region`'s own cells, never the screen's; spacing is `padX`/`gapX`.

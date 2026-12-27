@@ -18,8 +18,8 @@ const (
 	// callTimeout bounds a control, Status and SignOut, which the daemon
 	// answers at once.
 	callTimeout = 10 * time.Second
-	// signInTimeout bounds SignIn, which asks YouTube Music.
-	signInTimeout = time.Minute
+	// askTimeout bounds SignIn and Search, which ask YouTube Music.
+	askTimeout = time.Minute
 	// stopTimeout bounds Shutdown and Handoff, which save first.
 	stopTimeout = 10 * time.Second
 	// startTimeout bounds `daemon restart`'s wait for its own ytmd,

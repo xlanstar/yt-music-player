@@ -8,7 +8,9 @@
 |---|---|
 | `ytm status [--json]` | Shows the song, volume, repeat, shuffle and account; [`--json`](#status---json) for scripts |
 | `ytm watch --json` | Writes what `status --json` does, now and [at every change](#watch---json) |
-| `ytm play`, `pause`, `toggle` | Plays, pauses, or switches between them |
+| `ytm search <words...> [--json]` | Finds songs, albums and artists; [`--json`](#search---json) for scripts |
+| `ytm play [words...]` | Plays; with words, plays the first song `search` finds for them |
+| `ytm pause`, `toggle` | Pauses, or switches between playing and pausing |
 | `ytm next` | Skips to the next song, from the last to the first |
 | `ytm prev` | Goes back a song; more than 3 seconds in, restarts this one |
 | `ytm seek <sec\|+sec\|-sec>` | Goes to a time in the song, or forward or back, in seconds: `90`, `+10`, `-10`, not `1:30` |
@@ -22,16 +24,17 @@
 | `ytm version` | Prints the versions of `ytm` and of the ytmd running |
 | `ytm help` | Lists the commands |
 
-- `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `login`, `logout`, `discord on`, `discord off`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
-- The playback commands print nothing when they succeed. With an empty queue, they succeed too, and nothing plays.
-- Text follows the system's language, so scripts should read `status --json`, `watch --json` and exit codes instead. `LC_ALL=C` gives English.
+- `search`, `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `login`, `logout`, `discord on`, `discord off`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
+- The playback commands print nothing when they succeed, but for `play` with words, which says the song it found. With an empty queue, they succeed too, and nothing plays.
+- The words to search for need no quotes. One starting with `-` is taken for an option, but for a lone `-`, unless it comes after `--`: `ytm play -- -Infinity`.
+- Text follows the system's language, so scripts should read `--json` and exit codes instead. `LC_ALL=C` gives English.
 
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | Done: ytmd took the command. A song that then fails to load doesn't change it |
-| 1 | Failed; stderr says why |
+| 1 | Failed; stderr says why. Also when `search` finds nothing or `play` no song |
 | 2 | Unknown command or wrong arguments; stderr says how it is used |
 | 3 | ytmd isn't running: `status`, `watch`, `daemon status` and `discord status` only |
 
@@ -107,6 +110,40 @@ Writes a line at once, then one whenever anything in it changes: a song, a pause
 - It never starts ytmd. When ytmd isn't running, stops or restarts, the last line is `{"running":false}` and the exit code 3: run it again to go on, as status bars do.
 - Ctrl+C and SIGTERM end it with exit code 0. Once nothing reads its output, it ends at the next change.
 
+## `search --json`
+
+One line of JSON, here spread out by `jq`, each list in YouTube Music's order:
+
+```json
+{
+  "songs": [
+    {
+      "id": "dQw4w9WgXcQ",
+      "title": "Paper Moons",
+      "artist": "Ivy Calder",
+      "album": "Night Swim",
+      "seconds": 213
+    }
+  ],
+  "albums": [
+    { "id": "MPREb_x", "title": "Night Swim", "artist": "Ivy Calder", "year": 2024 }
+  ],
+  "artists": [{ "id": "UCx", "name": "Ivy Calder" }]
+}
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `songs`, `albums`, `artists` | arrays of objects | What was found; empty when nothing was, never null |
+| `id` | string | A song's YouTube video ID, as `status --json`'s `song.id`; an album's or artist's ID on YouTube Music, `""` when unknown |
+| `title`, `name` | string | The song's or album's title; the artist's name |
+| `artist` | string | All its artists, as YouTube Music shows them; `""` when unknown |
+| `album` | string | The song's album; `""` when unknown |
+| `seconds` | number | The song's length; 0 when unknown |
+| `year` | number | The album's year; 0 when unknown |
+
+When all three are empty, the exit code is 1. Any other failure writes nothing on stdout.
+
 ## Examples
 
 These need [jq](https://jqlang.org). Bars that read a running command's lines take `watch --json`, with jq's `--unbuffered`; for others, `status --json` every second or so is [cheap](performance.md#ytm-commands) too. Neither starts ytmd. If a bar shows nothing, `ytm` may not be on the `PATH` it was started with: write its full path.
@@ -119,6 +156,9 @@ ytm status --json | jq -r 'select(.song) | .song | [.title] + .artists | join(" 
 
 # A link to it
 ytm status --json | jq -r 'select(.song) | "https://music.youtube.com/watch?v=" + .song.id'
+
+# A link to the first song found
+ytm search paper moons --json | jq -r '.songs[:1][] | "https://music.youtube.com/watch?v=" + .id'
 
 # Pause in 30 minutes, without starting ytmd if it's gone by then
 sleep 1800; ytm daemon status >/dev/null && ytm pause

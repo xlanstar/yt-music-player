@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"flag"
 	"os"
 	"path/filepath"
@@ -9,7 +10,7 @@ import (
 	"yt-music-player/internal/catalog"
 )
 
-var update = flag.Bool("update", false, "rewrite testdata/status.json")
+var update = flag.Bool("update", false, "rewrite the JSON in testdata")
 
 // playingStatus is a daemon's status while it plays.
 func playingStatus() api.Status {
@@ -38,9 +39,15 @@ func TestStatusJSON(t *testing.T) {
 	if code := w.run(t, "status", "--json"); code != exitOK {
 		t.Fatalf("exit %d; stderr %q", code, w.stderr)
 	}
-	golden := filepath.Join("testdata", "status.json")
+	checkGolden(t, "status.json", w.stdout.Bytes())
+}
+
+// checkGolden compares got with testdata's file name, or rewrites it.
+func checkGolden(t *testing.T, name string, got []byte) {
+	t.Helper()
+	golden := filepath.Join("testdata", name)
 	if *update {
-		if err := os.WriteFile(golden, w.stdout.Bytes(), 0o644); err != nil {
+		if err := os.WriteFile(golden, got, 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -48,8 +55,8 @@ func TestStatusJSON(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := w.stdout.String(); got != string(want) {
-		t.Errorf("status --json:\n%s\nwant:\n%s", got, want)
+	if !bytes.Equal(got, want) {
+		t.Errorf("%s:\n%s\nwant:\n%s", name, got, want)
 	}
 }
 

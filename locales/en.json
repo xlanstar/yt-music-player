@@ -422,7 +422,9 @@
   "@cliHelpTUI": { "description": "`ytm` without a command, in `ytm help`." },
   "cliHelpStatus": "Show what is playing",
   "cliHelpWatch": "Print what is playing, again at every change",
-  "cliHelpPlay": "Play, pause, or switch between them",
+  "cliHelpSearch": "Find songs, albums and artists",
+  "cliHelpPlay": "Play, or find a song by name and play it",
+  "cliHelpPause": "Pause, or switch between playing and pausing",
   "cliHelpNext": "Skip to the next or the previous song",
   "cliHelpSeek": "Go to a time in the song, or forward or back by seconds",
   "cliHelpVolume": "Set the volume, or turn it up or down",
@@ -469,6 +471,11 @@
   "cliQueueEmpty": "Nothing is playing: the queue is empty.",
   "cliPausedSong": "Paused: {song}",
   "@cliPausedSong": { "placeholders": { "song": { "type": "String", "example": "Paper Moons by Ivy Calder" } } },
+  "cliNoSong": "No song found for “{query}”",
+  "@cliNoSong": {
+    "description": "`ytm play` with words found no song to play; it may have found albums or artists.",
+    "placeholders": { "query": { "type": "String" } }
+  },
   "cliQueuePosition": "song {index} of {count}",
   "@cliQueuePosition": {
     "description": "Where the current song is in the queue, after the time into it.",

@@ -8,6 +8,7 @@ import (
 	"math"
 	"strings"
 	"yt-music-player/internal/api"
+	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/duration"
 	"yt-music-player/locales"
 )
@@ -182,10 +183,7 @@ func statusText(s *api.Status) string {
 	if s.Length == 0 {
 		b.WriteString(locales.CliQueueEmpty())
 	} else {
-		song := s.Song.Title
-		if s.Song.Artist != "" {
-			song = locales.SongByArtist(s.Song.Title, s.Song.Artist)
-		}
+		song := songName(&s.Song)
 		if st.Playing {
 			b.WriteString(locales.NowPlayingSong(song))
 		} else {
@@ -233,6 +231,14 @@ func statusText(s *api.Status) string {
 	}
 	b.WriteByte('\n')
 	return b.String()
+}
+
+// songName says s by its title and artist, if known.
+func songName(s *catalog.Song) string {
+	if s.Artist == "" {
+		return s.Title
+	}
+	return locales.SongByArtist(s.Title, s.Artist)
 }
 
 // accountName is the name, or the handle without one.

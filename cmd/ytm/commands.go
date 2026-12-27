@@ -16,7 +16,7 @@ type command struct {
 	// never translated; "" says the name alone.
 	synopsis string
 	// about says what it does in help; nil joins the help line before
-	// (play | pause | toggle).
+	// (pause | toggle).
 	about func() string
 	// hasArgs hands run the arguments; without it, any argument is told
 	// usage.
@@ -38,8 +38,15 @@ func commands() []command {
 			name: "watch", synopsis: "watch --json", about: locales.CliHelpWatch,
 			hasArgs: true, run: (*env).watchCommand,
 		},
-		{name: "play", about: locales.CliHelpPlay, run: control(api.MethodResume)},
-		{name: "pause", run: control(api.MethodPause)},
+		{
+			name: "search", synopsis: "search <words...> [--json]", about: locales.CliHelpSearch,
+			hasArgs: true, run: (*env).searchCommand,
+		},
+		{
+			name: "play", synopsis: "play [words...]", about: locales.CliHelpPlay,
+			hasArgs: true, run: (*env).playCommand,
+		},
+		{name: "pause", about: locales.CliHelpPause, run: control(api.MethodPause)},
 		{name: "toggle", run: control(api.MethodToggle)},
 		{name: "next", about: locales.CliHelpNext, run: control(api.MethodNext)},
 		{name: "prev", run: control(api.MethodPrev)},

@@ -71,8 +71,9 @@ func (b *syncBuffer) Len() int {
 // daemon is a fake ytmd: it greets with hello and answers calls, over
 // connections its dialer makes.
 type daemon struct {
-	hello  api.Hello
-	status api.Status
+	hello   api.Hello
+	status  api.Status
+	results catalog.Results
 	// answer replies to a call, else nil for the usual reply.
 	answer func(*api.Call) *api.Reply
 	// greeted runs once it greeted a subscriber; it sends events.
@@ -140,6 +141,8 @@ func (d *daemon) reply(call *api.Call) *api.Reply {
 		return &api.Reply{Status: &s}
 	case api.MethodSignIn:
 		return &api.Reply{Account: &catalog.Account{Name: "Lan"}}
+	case api.MethodSearch:
+		return &api.Reply{Results: &d.results}
 	}
 	return &api.Reply{}
 }

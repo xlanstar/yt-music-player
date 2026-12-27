@@ -7,6 +7,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Added
 
 - In `ytm`, the Lyrics tab, or `L`, shows the playing song's lyrics, in time with it: the line sung stays in the middle, also while another window has the focus. Click a line, or pick one with ↑ and ↓ and press enter, to play from there; esc goes back to the line sung.
+- `ytm search` finds songs, albums and artists from the command line, with `--json` for scripts, and `ytm play` with words plays the first song found: `ytm play paper moons`.
 
 ## [0.8.0] - 2026-12-27
 

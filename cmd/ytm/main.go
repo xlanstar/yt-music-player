@@ -3,7 +3,7 @@
 //
 // A command connects once and never restarts an older daemon, so that a
 // script's `ytm next` never interrupts the music. People read words from
-// locales; scripts read status and watch --json, versions and paths, untranslated.
+// locales; scripts read --json, versions and paths, untranslated.
 // ytm logs to its own file, never to the terminal, which the TUI owns.
 //
 // run reaches outside the process only through an env, so tests run

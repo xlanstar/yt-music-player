@@ -55,7 +55,7 @@ func (e *env) login(ctx context.Context) int {
 		return exitFailed
 	}
 	defer c.Close()
-	ctx, cancel := context.WithTimeout(ctx, signInTimeout)
+	ctx, cancel := context.WithTimeout(ctx, askTimeout)
 	defer cancel()
 	account, err := c.SignIn(ctx, credentials)
 	switch {

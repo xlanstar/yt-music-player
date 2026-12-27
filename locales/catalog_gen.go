@@ -2849,14 +2849,34 @@ func (msgs Messages) CliHelpWatch() string {
 	return Catalog.Format(msgs.locale, "cliHelpWatch", nil)
 }
 
-// CliHelpPlay says "Play, pause, or switch between them"
+// CliHelpSearch says "Find songs, albums and artists"
+// in the language the app shows.
+func CliHelpSearch() string { return In(i18n.Locale()).CliHelpSearch() }
+
+// CliHelpSearch says "Find songs, albums and artists"
+// in the language of msgs.
+func (msgs Messages) CliHelpSearch() string {
+	return Catalog.Format(msgs.locale, "cliHelpSearch", nil)
+}
+
+// CliHelpPlay says "Play, or find a song by name and play it"
 // in the language the app shows.
 func CliHelpPlay() string { return In(i18n.Locale()).CliHelpPlay() }
 
-// CliHelpPlay says "Play, pause, or switch between them"
+// CliHelpPlay says "Play, or find a song by name and play it"
 // in the language of msgs.
 func (msgs Messages) CliHelpPlay() string {
 	return Catalog.Format(msgs.locale, "cliHelpPlay", nil)
+}
+
+// CliHelpPause says "Pause, or switch between playing and pausing"
+// in the language the app shows.
+func CliHelpPause() string { return In(i18n.Locale()).CliHelpPause() }
+
+// CliHelpPause says "Pause, or switch between playing and pausing"
+// in the language of msgs.
+func (msgs Messages) CliHelpPause() string {
+	return Catalog.Format(msgs.locale, "cliHelpPause", nil)
 }
 
 // CliHelpNext says "Skip to the next or the previous song"
@@ -3207,6 +3227,22 @@ func CliPausedSong(song string) string { return In(i18n.Locale()).CliPausedSong(
 // in the language of msgs.
 func (msgs Messages) CliPausedSong(song string) string {
 	return Catalog.Format(msgs.locale, "cliPausedSong", map[string]any{"song": song})
+}
+
+// CliNoSong says "No song found for “{query}”"
+// in the language the app shows.
+//
+// `ytm play` with words found no song to play; it may have found albums or
+// artists.
+func CliNoSong(query string) string { return In(i18n.Locale()).CliNoSong(query) }
+
+// CliNoSong says "No song found for “{query}”"
+// in the language of msgs.
+//
+// `ytm play` with words found no song to play; it may have found albums or
+// artists.
+func (msgs Messages) CliNoSong(query string) string {
+	return Catalog.Format(msgs.locale, "cliNoSong", map[string]any{"query": query})
 }
 
 // CliQueuePosition says "song {index} of {count}"

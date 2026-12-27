@@ -29,6 +29,9 @@ func TestSpawn(t *testing.T) {
 		{[]string{"help"}, 0, exitOK, 0},
 		{[]string{"play"}, 1, exitOK, api.MethodResume},
 		{[]string{"pause"}, 1, exitOK, api.MethodPause},
+		// The started daemon finds nothing.
+		{[]string{"search", "moons"}, 1, exitFailed, api.MethodSearch},
+		{[]string{"play", "moons"}, 1, exitFailed, api.MethodSearch},
 		{[]string{"toggle"}, 1, exitOK, api.MethodToggle},
 		{[]string{"next"}, 1, exitOK, api.MethodNext},
 		{[]string{"prev"}, 1, exitOK, api.MethodPrev},
@@ -93,7 +96,16 @@ func TestUsage(t *testing.T) {
 		{"watch"},
 		{"watch", "--yaml"},
 		{"watch", "--json", "now"},
-		{"play", "now"},
+		{"search"},
+		{"search", "--json"},
+		{"search", " "},
+		{"search", "--yaml", "moons"},
+		{"search", "moons", "-x"},
+		{"search", "--"},
+		{"play", "--json"},
+		{"play", "moons", "--json"},
+		{"play", ""},
+		{"play", "--"},
 		{"seek"},
 		{"seek", "soon"},
 		{"seek", "-"},
@@ -131,7 +143,9 @@ const helpText = `Control YT Music Player from the terminal. Commands:
   ytm                                   Open the player in the terminal
   ytm status [--json]                   Show what is playing
   ytm watch --json                      Print what is playing, again at every change
-  ytm play | pause | toggle             Play, pause, or switch between them
+  ytm search <words...> [--json]        Find songs, albums and artists
+  ytm play [words...]                   Play, or find a song by name and play it
+  ytm pause | toggle                    Pause, or switch between playing and pausing
   ytm next | prev                       Skip to the next or the previous song
   ytm seek <sec|+sec|-sec>              Go to a time in the song, or forward or back by seconds
   ytm volume <0-100|+n|-n>              Set the volume, or turn it up or down
@@ -165,7 +179,8 @@ func TestUsageText(t *testing.T) {
 	}{
 		{[]string{"status", "x"}, "Usage: ytm status [--json]\n"},
 		{[]string{"watch"}, "Usage: ytm watch --json\n"},
-		{[]string{"play", "x"}, "Usage: ytm play\n"},
+		{[]string{"search"}, "Usage: ytm search <words...> [--json]\n"},
+		{[]string{"play", "--json"}, "Usage: ytm play [words...]\n"},
 		{[]string{"pause", "x"}, "Usage: ytm pause\n"},
 		{[]string{"toggle", "x"}, "Usage: ytm toggle\n"},
 		{[]string{"next", "x"}, "Usage: ytm next\n"},
