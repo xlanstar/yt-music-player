@@ -11,6 +11,7 @@ import (
 	"yt-music-player/internal/remote"
 	"yt-music-player/locales"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/rs/zerolog/log"
 )
 
@@ -72,6 +73,7 @@ func (e *env) open(ctx context.Context, what string) (c *remote.Client, ok bool)
 		c.Close()
 		return nil, false
 	}
+	c.SetLanguage(i18n.Locale())
 	return c, true
 }
 
@@ -90,6 +92,7 @@ func (e *env) openRunning(ctx context.Context, what string, w io.Writer) (c *rem
 		c.Close()
 		return nil, exitFailed
 	}
+	c.SetLanguage(i18n.Locale())
 	return c, exitOK
 }
 

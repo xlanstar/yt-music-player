@@ -85,7 +85,7 @@ func fullFrame() *Frame {
 			Proto: Proto, Version: "1.2.3", Role: RoleTUI, Subscribe: true, PID: 4242,
 		},
 		Call: &Call{
-			Method:  MethodPlay,
+			Method: MethodPlay, Language: "zh-Hant",
 			IDs:     &IDsArgs{IDs: []string{"a", "b"}, Start: 1, Next: true, Songs: songs},
 			Index:   &IndexArgs{Index: 2, ID: "s2"},
 			Move:    &MoveArgs{From: 1, To: 4, ID: "s1", Before: "s5"},

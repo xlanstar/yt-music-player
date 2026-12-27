@@ -50,6 +50,7 @@ import (
 	"yt-music-player/internal/termimage"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/egoist/mygo/i18n"
 )
 
 // fps is how often Bubble Tea's renderer looks for a new frame. A key's
@@ -122,6 +123,7 @@ func newApp(cfg Config, out *termOut) *app {
 		return artwork.New(artwork.Options{Post: posts.post, Dir: dir, MemoryBytes: artMemory, Workers: artWorkers})
 	}}
 	c := remote.NewClient(posts.post, remote.Handler{Notice: m.tell, Link: m.setLink})
+	c.SetLanguage(i18n.Locale())
 	fetches := &fetchstate.Registry{}
 	cat := catalog.New(nil, nil, nil)
 	load := loader.New(c, fetches, cat, posts.post)

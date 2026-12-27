@@ -246,7 +246,7 @@ func (s *Service) fetch(c *conn, id uint32, cl *api.Call) {
 	c.calls[id] = cancel
 	src, gen := s.src, s.acct.Gen()
 	go func() {
-		r := ask(ctx, src, cl)
+		r := ask(catalog.WithLanguage(ctx, cl.Language), src, cl)
 		if ctx.Err() != nil {
 			return
 		}

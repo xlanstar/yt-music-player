@@ -3,7 +3,11 @@
 // read it. It fetches nothing.
 package fetchstate
 
-import "strconv"
+import (
+	"iter"
+	"maps"
+	"strconv"
+)
 
 // Kind is the type of a Resource.
 type Kind uint8
@@ -72,6 +76,9 @@ type Registry struct {
 
 // Get returns res's Fetch: Idle when never asked for.
 func (r *Registry) Get(res Resource) Fetch { return r.fetches[res] }
+
+// All returns the resources asked for; Set may forget them meanwhile.
+func (r *Registry) All() iter.Seq[Resource] { return maps.Keys(r.fetches) }
 
 // Set records res's Fetch. Idle deletes res so forgotten resources cost
 // no memory.

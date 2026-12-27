@@ -98,7 +98,7 @@ func callWith(
 	body map[string]any,
 ) (*response, error) {
 	var resp *response
-	err := api.Call(ctx, endpoint, body, func(r io.Reader) (err error) {
+	err := inLanguage(ctx, api).Call(ctx, endpoint, body, func(r io.Reader) (err error) {
 		if resp, err = decode(r); err != nil {
 			return fmt.Errorf("%s: %w", endpoint, err)
 		}
@@ -318,14 +318,6 @@ func (c *Client) Artist(ctx context.Context, id string) (catalog.ArtistPage, err
 	return page, nil
 }
 
-// The titles of an artist page's carousels, which, as ytmusicapi does, tell
-// them apart: in English, as the client asks for.
-const (
-	albumsTitle  = "Albums"
-	singlesTitle = "Singles & EPs"
-	relatedTitle = "Fans might also like"
-)
-
 func artistPage(id string, resp *response) (catalog.ArtistPage, bool) {
 	h := resp.Header.Immersive
 	if h == nil || len(h.Title.Runs) == 0 {
@@ -344,12 +336,12 @@ func artistPage(id string, resp *response) (catalog.ArtistPage, bool) {
 		if sec.Carousel == nil {
 			continue
 		}
-		switch sec.Carousel.Header.Basic.Title.Runs.String() {
-		case albumsTitle:
+		switch artistShelfOf(sec.Carousel.Header.Basic.Title.Runs.String()) {
+		case albumsShelf:
 			page.Albums = releases(sec.Carousel.Contents, artist)
-		case singlesTitle:
+		case singlesShelf:
 			page.Singles = releases(sec.Carousel.Contents, artist)
-		case relatedTitle:
+		case relatedShelf:
 			page.Related = parseRows(sec.Carousel.Contents, parseArtist)
 		}
 	}

@@ -26,7 +26,7 @@ go run -tags placeholder ./cmd/desktop  # in another terminal
 
 ## Translations
 
-Edit the language's file in `locales/`; `en.json` is the source and describes each message. Then run `go tool mygo generate .` and commit `locales/catalog_gen.go` with it.
+Edit the language's file in `locales/`; `en.json` is the source and describes each message. Then run `go tool mygo generate .` and commit `locales/catalog_gen.go` with it. A new language also needs YouTube Music's code and words for it in `internal/ytmusic/language.go`; `TestEveryLanguageAsked` tells.
 
 ## Your account's data
 

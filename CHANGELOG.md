@@ -14,6 +14,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Changed
 
+- Music comes from YouTube Music in the app's language, in the app and `ytm`: artists' names as they are known there (周杰倫, not Jay Chou), Home's shelves and chips, Explore's moods. It was always in English.
 - The app no longer shows three controls that did nothing: the bell in the top bar, *Download* on albums and playlists, and *Recently added* in the Library, whose order is YouTube Music's.
 
 ### Fixed

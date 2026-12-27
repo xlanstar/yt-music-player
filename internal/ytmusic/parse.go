@@ -31,7 +31,9 @@ func seconds(s string) int {
 	return total
 }
 
+// year parses "2001", or "2001年" in Chinese and Japanese.
 func year(s string) int {
+	s = strings.TrimSuffix(s, "年")
 	if len(s) != 4 {
 		return 0
 	}
@@ -40,18 +42,6 @@ func year(s string) int {
 		return 0
 	}
 	return n
-}
-
-func release(s string) (catalog.Release, bool) {
-	switch strings.TrimSpace(s) {
-	case "Album":
-		return catalog.ReleaseAlbum, true
-	case "EP":
-		return catalog.ReleaseEP, true
-	case "Single":
-		return catalog.ReleaseSingle, true
-	}
-	return "", false
 }
 
 // meta is what subtitle runs say about an item. Field order varies by
@@ -86,11 +76,11 @@ func (m *meta) read(rs runs, unlinkedArtists bool) {
 	for i := range rs {
 		r := &rs[i]
 		runText := strings.TrimSpace(r.Text)
-		if isSeparator(runText) {
+		if r.NavigationEndpoint != nil && runText != "" {
+			m.readLink(runText, r.NavigationEndpoint.Browse)
 			continue
 		}
-		if r.NavigationEndpoint != nil {
-			m.readLink(runText, r.NavigationEndpoint.Browse)
+		if isSeparator(runText) {
 			continue
 		}
 		if s := seconds(runText); s > 0 {
@@ -135,31 +125,6 @@ func (m *meta) artist() string {
 		return m.artists.joined
 	}
 	return m.channels.joined
-}
-
-func isSeparator(s string) bool {
-	switch s {
-	case "", "•", "&", ",", "·":
-		return true
-	}
-	return false
-}
-
-// isCount reports counts like "110M plays", which must not pass for an
-// unlinked artist.
-func isCount(s string) bool {
-	if s == "" || s[0] < '0' || s[0] > '9' {
-		return false
-	}
-	_, unit, ok := strings.Cut(s, " ")
-	if !ok {
-		return false
-	}
-	switch strings.ToLower(unit) {
-	case "plays", "play", "views", "view", "songs", "song", "tracks", "track", "subscribers", "listeners":
-		return true
-	}
-	return false
 }
 
 // videoID is the row's playable video, or "".
@@ -211,14 +176,6 @@ func parseSong(row item) (catalog.Song, bool) {
 		Art:      li.art(),
 	}, true
 }
-
-// Labels that lead subtitles, matched in English like album kinds:
-// unfiltered searches put "Song •" or "Video •" before the artists, and
-// cards "Playlist •" before an unlinked owner.
-var (
-	typeLabels     = []string{"Song", "Video", "Episode"}
-	playlistLabels = []string{"Playlist", "Chart", "Mix"}
-)
 
 // skipLabel drops a leading unlinked label, and the separator after it.
 func skipLabel(rs runs, labels []string) runs {

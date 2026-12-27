@@ -53,9 +53,10 @@ type Client struct {
 	// flushFn is c.flush, made once rather than on every post.
 	flushFn func()
 
-	mu    sync.Mutex
-	link  *link // calls go through it; nil when there is none
-	links uint64
+	mu       sync.Mutex
+	link     *link // calls go through it; nil when there is none
+	links    uint64
+	language string
 
 	evMu sync.Mutex
 	// queue holds the events and callbacks not yet flushed, in the order
@@ -125,6 +126,14 @@ func NewClient(post func(func()), h Handler) *Client {
 // needs the Client to be made. Call it before the Client connects, or on
 // the front-end's thread, which reads it.
 func (c *Client) SetAccountEvents(e AccountEvents) { c.h.Account = e }
+
+// SetLanguage has the music of the calls from now on come in language, the
+// front-end's (i18n.Locale): its names and titles as YouTube Music has them.
+func (c *Client) SetLanguage(language string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.language = language
+}
 
 // Mirror returns the daemon's playback; read it on the front-end's thread.
 func (c *Client) Mirror() *Mirror { return &c.mirror }
@@ -297,6 +306,7 @@ func (c *Client) send(l *link, call *api.Call, p *pending) (*link, uint32, error
 	}
 	id := l.lastID
 	l.pending[id] = p
+	call.Language = c.language
 	// Set before the call goes, so before its reply.
 	switch {
 	case p.ctx != nil:

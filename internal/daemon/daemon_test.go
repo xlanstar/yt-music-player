@@ -383,8 +383,12 @@ func TestCatalogRequests(t *testing.T) {
 	if r := c.reply(id); r.Results == nil || !reflect.DeepEqual(*r.Results, results) {
 		t.Errorf("search reply %+v", r)
 	}
-	id = c.send(api.Call{Method: api.MethodAlbum, Ref: &api.RefArgs{ID: "MPREb_x"}})
-	h.src.Next(t, nil, "album", "MPREb_x").Reply <- catalogtest.Reply{Err: catalog.ErrNotFound}
+	id = c.send(api.Call{Method: api.MethodAlbum, Language: "ja", Ref: &api.RefArgs{ID: "MPREb_x"}})
+	album := h.src.Next(t, nil, "album", "MPREb_x")
+	if got := catalog.Language(album.Ctx); got != "ja" {
+		t.Errorf("album asked in %q, want the front-end's ja", got)
+	}
+	album.Reply <- catalogtest.Reply{Err: catalog.ErrNotFound}
 	if r := c.reply(id); !errors.Is(r.Err.Err(), catalog.ErrNotFound) {
 		t.Errorf("album reply %+v, want not found", r)
 	}

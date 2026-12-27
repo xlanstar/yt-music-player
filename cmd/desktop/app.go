@@ -196,6 +196,8 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 		clientPost = a.post
 	}
 	a.client = remote.NewClient(clientPost, a.daemonHandler())
+	// Before syncLanguage, as the library may fetch before the first build.
+	a.client.SetLanguage(i18n.Locale())
 	a.mirror = a.client.Mirror()
 	a.loader = loader.New(a.client, &a.fetches, cat, a.post)
 	a.connectAccount(cat, clientPost, accountCache)
@@ -563,9 +565,9 @@ func totalLength(songs []catalog.Song) string {
 	return locales.CollectionLength(len(songs), duration.Minutes(catalog.TotalSeconds(songs)))
 }
 
-// syncLanguage drops the text made in the language shown before, so the
-// view says the new one: the memo, the player bar's strings and the
-// themes' names.
+// syncLanguage has music come in the language shown and, once it changes,
+// drops what is in the one before: the pages and library fetched, the memo,
+// the player bar's strings and the themes' names.
 func (a *app) syncLanguage() {
 	lang := i18n.Locale()
 	if lang == a.seen.lang {
@@ -573,9 +575,12 @@ func (a *app) syncLanguage() {
 	}
 	isFirst := a.seen.lang == ""
 	a.seen.lang = lang
+	a.client.SetLanguage(lang)
 	if isFirst {
 		return
 	}
+	a.loader.ForgetAll()
+	a.session.Refetch()
 	a.memo = viewMemo{}
 	a.bar.seek, a.bar.from = kept[[2]int, string]{}, kept[string, string]{}
 	if a.look.isOpen {

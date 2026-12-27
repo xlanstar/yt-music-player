@@ -71,7 +71,8 @@ type Client struct {
 	Backoff time.Duration
 }
 
-// New returns a client for English responses.
+// New returns a client for English responses; a copy with another HL gets
+// others.
 func New() *Client { return &Client{HL: "en"} }
 
 // Auth holds the credentials a Client signs calls with. The zero value

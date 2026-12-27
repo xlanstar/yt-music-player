@@ -55,22 +55,25 @@ type Hello struct {
 // Call is a request; at most one args field is set, the one its Method
 // takes (Validate).
 type Call struct {
-	Method  Method
-	IDs     *IDsArgs    // Play, PlayAll, Enqueue
-	Index   *IndexArgs  // Remove
-	Move    *MoveArgs   // Move
-	Seek    *SeekArgs   // Seek
-	Volume  *VolumeArgs // SetVolume
-	Query   *QueryArgs  // Search
-	Ref     *RefArgs    // Album, Playlist, Lyrics, Artist
-	Like    *LikeArgs   // Like
-	SignIn  *SignInArgs // SignIn
-	Hand    *HandoffArgs
-	Create  *CreatePlaylistArgs // CreatePlaylist
-	Entry   *EntryArgs          // AddToPlaylist, RemoveFromPlaylist
-	Discord *DiscordArgs        // SetDiscord
-	Library *LibraryEdit        // EditLibrary
-	Mood    *MoodArgs           // Mood
+	Method Method
+	// Language is the front-end's, which music comes in
+	// (catalog.WithLanguage).
+	Language string
+	IDs      *IDsArgs    // Play, PlayAll, Enqueue
+	Index    *IndexArgs  // Remove
+	Move     *MoveArgs   // Move
+	Seek     *SeekArgs   // Seek
+	Volume   *VolumeArgs // SetVolume
+	Query    *QueryArgs  // Search
+	Ref      *RefArgs    // Album, Playlist, Lyrics, Artist
+	Like     *LikeArgs   // Like
+	SignIn   *SignInArgs // SignIn
+	Hand     *HandoffArgs
+	Create   *CreatePlaylistArgs // CreatePlaylist
+	Entry    *EntryArgs          // AddToPlaylist, RemoveFromPlaylist
+	Discord  *DiscordArgs        // SetDiscord
+	Library  *LibraryEdit        // EditLibrary
+	Mood     *MoodArgs           // Mood
 }
 
 // Reply answers a Call: Err, or at most one result. Methods without a

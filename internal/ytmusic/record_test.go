@@ -25,7 +25,7 @@ import (
 	"yt-music-player/internal/innertube"
 )
 
-var update = flag.Bool("update", false, "record testdata from the live API: go test -run Record -update -v")
+var update = flag.Bool("update", false, "record testdata from the live API: go test . -run Record -update -v")
 
 // TestRecord is the only test that touches the network, and doubles as
 // a live smoke test: it logs what YouTube Music returned. Each subtest
@@ -59,6 +59,10 @@ func TestRecord(t *testing.T) {
 	t.Run("artist", func(t *testing.T) {
 		rec.start("artist")
 		recordArtist(t, rec, c)
+	})
+	t.Run("languages", func(t *testing.T) {
+		rec.start("languages")
+		recordLanguages(t, rec, c)
 	})
 	t.Run("library", recordLibrary)
 }
@@ -387,6 +391,30 @@ func recordMoods(t *testing.T, rec *recorder, c *Client) {
 	}
 }
 
+// recordLanguages records an artist's page and a search in each language,
+// outside the index, whose requests don't tell the language.
+func recordLanguages(t *testing.T, rec *recorder, c *Client) {
+	for lang, hl := range hostLanguages {
+		rec.start("languages")
+		ctx := catalog.WithLanguage(t.Context(), lang)
+		if _, err := c.Search(ctx, searchQuery); err != nil {
+			t.Fatal(err)
+		}
+		page, err := c.Artist(ctx, artistID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("%s: %+v: %d songs, %d albums, %d singles, %d related",
+			lang, page.Artist, len(page.Songs), len(page.Albums), len(page.Singles), len(page.Related))
+		if err := os.MkdirAll(filepath.Join("testdata", languagesDir, hl), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range rec.log {
+			writeFixture(t, filepath.Join(languagesDir, hl, r.File), r.response, trimLanguage)
+		}
+	}
+}
+
 func recordLyrics(t *testing.T, rec *recorder, c *Client) {
 	ctx := t.Context()
 	got := map[string]catalog.Lyrics{}
@@ -631,7 +659,7 @@ func trimPage(v any) any { return trim(v, dropped) }
 // artistSections are the sections of an artist page the fixture keeps:
 // the parsed ones, and two of Videos, which the parser skips.
 var artistSections = map[string]bool{
-	"Top songs": true, albumsTitle: true, singlesTitle: true, relatedTitle: true, skippedTitle: true,
+	"Top songs": true, "Albums": true, "Singles & EPs": true, "Fans might also like": true, skippedTitle: true,
 }
 
 const skippedTitle = "Videos"
@@ -683,6 +711,33 @@ func trimMood(v any) any {
 		}
 	}
 	return v
+}
+
+// fixtureRows is how many rows of a shelf a language's fixtures keep.
+const fixtureRows = 8
+
+func trimLanguage(v any) any {
+	v = trimPage(v)
+	shortenShelves(v)
+	return v
+}
+
+func shortenShelves(v any) {
+	switch v := v.(type) {
+	case map[string]any:
+		for k, child := range v {
+			shelf, isShelf := child.(map[string]any)
+			if rows, ok := shelf["contents"].([]any); ok && isShelf &&
+				(k == "musicShelfRenderer" || k == "musicCarouselShelfRenderer") {
+				shelf["contents"] = rows[:min(len(rows), fixtureRows)]
+			}
+			shortenShelves(child)
+		}
+	case []any:
+		for _, child := range v {
+			shortenShelves(child)
+		}
+	}
 }
 
 // sectionsOf are the sections of a page of one column.

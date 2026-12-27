@@ -207,6 +207,18 @@ func (s *Session) Retry(res fetchstate.Resource) {
 	}
 }
 
+// Refetch fetches the library and likes again, as in another language;
+// those shown stay meanwhile.
+func (s *Session) Refetch() {
+	if !s.isSignedIn {
+		return
+	}
+	s.libraryJob.Stop()
+	s.likesJob.Stop()
+	s.fetchLibrary()
+	s.fetchLikes()
+}
+
 // RetryFailed fetches again the Resources that failed, and those whose
 // fetch failed while the last one's result showed (Loaded with an Err).
 func (s *Session) RetryFailed() {

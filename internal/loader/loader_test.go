@@ -240,6 +240,50 @@ func TestFetchThen(t *testing.T) {
 	wantRan("mix", "again", "failed", "last")
 }
 
+// In another language, what shows refetches now and the rest when it next
+// shows; the account's is the session's.
+func TestForgetAll(t *testing.T) {
+	src, l, cat, queue := scripted(t)
+	library := fetchstate.Resource{Kind: fetchstate.Library}
+	l.fetches.Set(library, fetchstate.Fetch{State: fetchstate.Loaded})
+	answer := func(kind, id string, r catalogtest.Reply) {
+		t.Helper()
+		src.Next(t, nil, kind, id).Reply <- r
+		held(t, queue)()
+	}
+	l.Show(ExploreRes)
+	answer("explore", "", catalogtest.Reply{})
+	l.Show(HomeRes)
+	answer("home", "", catalogtest.Reply{Home: catalog.Home{Moods: []catalog.Mood{{Name: "Relax", ID: "relax"}}}})
+	l.Show(MoodRes(catalog.MoodHome, "relax"))
+	answer("mood", "1/relax", catalogtest.Reply{})
+	l.ShowLyrics("s1")
+	answer("lyrics", "s1", catalogtest.Reply{Lyrics: catalog.Lyrics{Lines: []catalog.LyricLine{{Text: "la"}}}})
+	l.wanted = "moon"
+	l.RetrySearch("moon")
+	answer("search", "moon", catalogtest.Reply{Results: catalog.Results{Songs: remoteTracks}})
+
+	l.ForgetAll()
+	if len(l.Found().Results.Songs) != 0 || len(cat.Lyrics("s1").Lines) != 0 {
+		t.Error("what was found or sung stays")
+	}
+	// Home's moods come with Home.
+	asked := map[string]bool{}
+	for range 3 {
+		call := <-src.Calls
+		asked[call.Kind] = true
+		call.Reply <- catalogtest.Reply{}
+		held(t, queue)()
+	}
+	if !asked["home"] || !asked["lyrics"] || !asked["search"] {
+		t.Errorf("asked for %v", asked)
+	}
+	wantState(t, l, HomeRes, fetchstate.Loaded)
+	wantState(t, l, library, fetchstate.Loaded)
+	wantState(t, l, ExploreRes, fetchstate.Idle)
+	src.None(t, nil, 30*time.Millisecond)
+}
+
 func TestFeedsKeptUnique(t *testing.T) {
 	src, l, cat, queue := scripted(t)
 	l.Show(HomeRes)

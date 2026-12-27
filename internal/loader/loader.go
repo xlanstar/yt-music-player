@@ -220,6 +220,38 @@ func (l *Loader) Forget(res fetchstate.Resource) {
 	l.fetches.Set(res, fetchstate.Fetch{})
 }
 
+// ForgetAll makes everything refetch, as in another language: what shows
+// now, the rest when it next shows.
+func (l *Loader) ForgetAll() {
+	for _, s := range [...]*slot{&l.page, &l.lyrics, &l.next} {
+		l.stop(s)
+	}
+	for res := range l.fetches.All() {
+		switch res.Kind {
+		case fetchstate.Account, fetchstate.Library, fetchstate.Liked: // the session's
+		default:
+			l.fetches.Set(res, fetchstate.Fetch{})
+		}
+	}
+	for _, songID := range l.lyricsKept {
+		l.cat.DropLyrics(songID)
+	}
+	l.lyricsKept, l.moods, l.moodsKept = nil, nil, nil
+	switch res := l.page.shown; res.Kind {
+	case 0:
+	case fetchstate.HomeMood:
+		l.Retry(HomeRes)
+	default:
+		l.Retry(res)
+	}
+	l.RetryLyrics()
+	l.searchJob.Stop()
+	l.found = Found{}
+	if l.wanted != "" {
+		l.RetrySearch(l.wanted)
+	}
+}
+
 // FetchThen fetches res, whatever page shows, unless fetched before, then
 // runs fn, also if that failed: res's Fetch says. Only the last call's fn
 // runs, because only the last clicked playlist should play.
