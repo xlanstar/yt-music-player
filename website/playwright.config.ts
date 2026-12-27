@@ -1,4 +1,4 @@
-// Smoke tests against the built site served by `wrangler dev` (docs/website.md#checks); run `bun run build` first.
+// Smoke tests against the built site served by `bun run preview` (docs/website.md#checks); run `bun run build` first.
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 8787;
@@ -16,10 +16,10 @@ export default defineConfig({
     { name: "dark", use: { ...devices["Desktop Chrome"], colorScheme: "dark" } },
   ],
   webServer: {
-    command: `bunx wrangler dev --port ${port}`,
+    command: `bun run preview --port ${port} --strictPort`,
     url: `http://localhost:${port}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { WRANGLER_SEND_METRICS: "false" },
+    env: { CF_SEND_TELEMETRY: "false" },
   },
 });

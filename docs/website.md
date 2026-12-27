@@ -4,7 +4,7 @@ The player's site, `website/`, at `https://yt-music-player.lanstar.dev`: one pag
 
 ## Stack
 
-Bun (version in `.tool-versions`), TanStack Start and Router, Tailwind CSS v4, coss ui (Base UI) in `src/components/ui/`, oxlint, oxfmt, Playwright and Wrangler; versions in `website/package.json`. TanStack Redact replaces the React runtime at build time for a smaller first load.
+Bun (version in `.tool-versions`), TanStack Start and Router, Tailwind CSS v4, coss ui (Base UI) in `src/components/ui/`, oxlint, oxfmt, Playwright and Cloudflare's `cf` CLI; versions in `website/package.json`. TanStack Redact replaces the React runtime at build time for a smaller first load.
 
 ```sh
 cd website
@@ -52,7 +52,7 @@ What a page loads before it can be used stays small:
 
 ## Hosting
 
-Cloudflare Workers Static Assets (`wrangler.jsonc`), with no Worker. `public/_headers` sets:
+Cloudflare Workers Static Assets (`cloudflare.config.ts`), with no Worker. `cf` takes `dist/client` as Vite built it, so `cf dev` and `cf build` are not used; `vite.preview.config.ts` serves the output `cf` makes of it. `public/_headers` sets:
 
 - `/assets/*`: cached for a year as immutable; their names carry a hash. Other files revalidate.
 - Everywhere: HSTS, `nosniff`, a referrer policy, a permissions policy and a Content Security Policy. Its `script-src` needs `'unsafe-inline'`: TanStack Start inlines each page's hydration data. Fonts stay files (`vite.config.ts`), as `font-src` allows no `data:`.
@@ -60,9 +60,9 @@ Cloudflare Workers Static Assets (`wrangler.jsonc`), with no Worker. `public/_he
 ## Checks
 
 - `website/prek.toml` formats, lints, typechecks and tests on commit; `prek` runs it from the root (workspace mode), after `bun install` and a build, which writes `src/routeTree.gen.ts`.
-- `e2e/smoke.e2e.ts` serves the build with `wrangler dev`, in light and dark: every page renders with no console error or CSP violation, the Hero's download for each system and CPU, the theme, the 404 and the headers.
+- `e2e/smoke.e2e.ts` serves the build with `bun run preview`, in light and dark: every page renders with no console error or CSP violation, the Hero's download for each system and CPU, the theme, the 404 and the headers.
 - CI's `website` job builds, then runs prek on `website/`, `bun test` and the smoke tests, on every push and pull request; the `prek` job skips `website/`.
 
 ## Deploying
 
-`.github/workflows/website.yml` builds a ref and runs `wrangler deploy`. The Release workflow calls it with the tag once `publish` has made it the latest release; an older version's patch never replaces the site. Run it by hand from Actions to deploy `main` or a tag. The Cloudflare token is in the `website` environment ([release.md](release.md#once-on-github)).
+`.github/workflows/website.yml` builds a ref and runs `cf deploy ./dist/client`. The Release workflow calls it with the tag once `publish` has made it the latest release; an older version's patch never replaces the site. Run it by hand from Actions to deploy `main` or a tag. The Cloudflare token is in the `website` environment ([release.md](release.md#once-on-github)).
