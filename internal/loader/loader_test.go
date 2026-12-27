@@ -2,6 +2,7 @@ package loader
 
 import (
 	"errors"
+	"slices"
 	"strconv"
 	"testing"
 	"time"
@@ -185,40 +186,58 @@ func TestFailedThenRetry(t *testing.T) {
 	src.None(t, nil, 30*time.Millisecond)
 }
 
-func TestOnLoad(t *testing.T) {
+func TestFetchThen(t *testing.T) {
 	src, l, _, queue := scripted(t)
-	res := fetchstate.Resource{Kind: fetchstate.Playlist, ID: "mix"}
-	ran := 0
-	l.OnLoad(res, func() { ran++ })
-	l.Show(res)
-	src.Next(t, nil, "playlist", "mix").Reply <- catalogtest.Reply{Playlist: catalog.Playlist{ID: "mix"}}
-	held(t, queue)()
-	if ran != 1 {
-		t.Fatalf("ran %d times once loaded", ran)
+	playlist := func(id string) fetchstate.Resource {
+		return fetchstate.Resource{Kind: fetchstate.Playlist, ID: id}
 	}
+	mix, other := playlist("mix"), playlist("other")
+	var ran []string
+	then := func(name string) func() { return func() { ran = append(ran, name) } }
+	wantRan := func(want ...string) {
+		t.Helper()
+		if !slices.Equal(ran, want) {
+			t.Fatalf("ran %q, want %q", ran, want)
+		}
+	}
+	loaded := func(id string) catalogtest.Reply { return catalogtest.Reply{Playlist: catalog.Playlist{ID: id}} }
 
-	// Leaving before it loads drops it, as does failing.
-	other := fetchstate.Resource{Kind: fetchstate.Playlist, ID: "other"}
-	l.OnLoad(other, func() { ran++ })
-	l.Show(other)
-	call := src.Next(t, nil, "playlist", "other")
+	// Only the last one asked runs; the page shown fetches on.
 	l.Show(HomeRes)
-	call.Reply <- catalogtest.Reply{}
 	home := src.Next(t, nil, "home", "")
-	l.Show(other)
-	src.Next(t, nil, "playlist", "other").Reply <- catalogtest.Reply{Playlist: catalog.Playlist{ID: "other"}}
+	l.FetchThen(other, then("other"))
+	src.Next(t, nil, "playlist", "other")
+	l.FetchThen(mix, then("mix"))
+	wantState(t, l, other, fetchstate.Idle)
+	src.Next(t, nil, "playlist", "mix").Reply <- loaded("mix")
+	held(t, queue)()
+	wantRan("mix")
+	wantState(t, l, HomeRes, fetchstate.Loading)
 	home.Reply <- catalogtest.Reply{}
 	held(t, queue)()
-	l.OnLoad(res, func() { ran++ })
-	l.Retry(res)
-	src.Next(t, nil, "playlist", "mix").Reply <- catalogtest.Reply{Err: errors.New("offline")}
+	wantState(t, l, HomeRes, fetchstate.Loaded)
+
+	// Fetched before, it runs at once; a failure runs it too.
+	l.FetchThen(mix, then("again"))
+	wantRan("mix", "again")
+	l.FetchThen(other, then("failed"))
+	src.Next(t, nil, "playlist", "other").Reply <- catalogtest.Reply{Err: errors.New("offline")}
 	held(t, queue)()
-	l.Retry(res)
-	src.Next(t, nil, "playlist", "mix").Reply <- catalogtest.Reply{Playlist: catalog.Playlist{ID: "mix"}}
+	wantRan("mix", "again", "failed")
+	wantState(t, l, other, fetchstate.Failed)
+
+	// A page shown meanwhile has a fetch of its own, which goes on once
+	// another is asked for.
+	l.FetchThen(other, then("dropped"))
+	src.Next(t, nil, "playlist", "other")
+	l.Show(other)
+	page := src.Next(t, nil, "playlist", "other")
+	l.FetchThen(mix, then("last"))
+	wantState(t, l, other, fetchstate.Loading)
+	page.Reply <- loaded("other")
 	held(t, queue)()
-	if ran != 1 {
-		t.Errorf("ran %d times, want only the first", ran)
-	}
+	wantState(t, l, other, fetchstate.Loaded)
+	wantRan("mix", "again", "failed", "last")
 }
 
 func TestFeedsKeptUnique(t *testing.T) {

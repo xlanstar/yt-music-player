@@ -99,22 +99,38 @@ func (a *app) lyricsTabShown(c *ui.Context) bool {
 	return a.panelShown(c) && a.panel.tab == tabLyrics
 }
 
-// playPlaylist opens a playlist whose songs are not known yet (as from a
-// feed), and plays it once fetched.
-func (a *app) playPlaylist(id string) {
-	if pl, ok := a.cat.Playlist(id); ok && len(pl.Songs) > 0 {
-		a.playAll(pl.Songs)
+// playItem plays res, an album or playlist, from its first song, fetching
+// it first if need be, whatever page shows. With nothing to play, its page
+// opens, which says why.
+func (a *app) playItem(res fetchstate.Resource) {
+	if a.playFetched(res) {
 		return
 	}
-	res := fetchstate.Resource{Kind: fetchstate.Playlist, ID: id}
-	switch a.fetches.Get(res).State {
-	case fetchstate.Idle, fetchstate.Loading, fetchstate.Failed:
-		a.loader.OnLoad(res, func() {
-			pl, _ := a.cat.Playlist(id)
-			a.playAll(pl.Songs)
-		})
+	loc := a.router.Location()
+	a.loader.FetchThen(res, func() {
+		if a.playFetched(res) || a.router.Location() != loc {
+			return
+		}
+		if res.Kind == fetchstate.Album {
+			a.router.Push(albumPath(res.ID))
+		} else {
+			a.router.Push(playlistPath(res.ID))
+		}
+	})
+}
+
+// playFetched plays res if any of its songs are known.
+func (a *app) playFetched(res fetchstate.Resource) bool {
+	var ids []string
+	if res.Kind == fetchstate.Playlist {
+		pl, _ := a.cat.Playlist(res.ID)
+		ids = pl.Songs
+	} else if a.fetches.Get(res).State == fetchstate.Loaded {
+		// Before, the catalog may know some of its songs alone.
+		ids = songIDs(a.cat.AlbumTracks(res.ID))
 	}
-	a.router.Push(playlistPath(id))
+	a.playAll(ids)
+	return len(ids) > 0
 }
 
 // stopWork runs as the window closes: later results have nowhere to show.

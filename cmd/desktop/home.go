@@ -244,22 +244,34 @@ func (a *app) feedCard(c *ui.Context, it *catalog.Item, text cardText, opts card
 	switch it.Kind {
 	case catalog.ItemSong:
 		s := &it.Song
-		if mediaCard(c, text.key, s.Art, s.Title, text.sub, opts).Clicked() {
+		if mediaCard(c, text.key, s.Art, s.Title, text.sub, opts) != cardNone {
 			a.playSong(s)
 		}
 	case catalog.ItemAlbum:
-		album := &it.Album
-		if mediaCard(c, text.key, album.Art, album.Title, text.sub, opts).Clicked() {
-			a.router.Push(albumPath(album.ID))
-		}
+		a.albumCard(c, &it.Album, text, opts)
 	case catalog.ItemPlaylist:
-		playlist := &it.Playlist
-		if mediaCard(c, text.key, playlist.Art, playlist.Name, text.sub, opts).Clicked() {
-			a.router.Push(playlistPath(playlist.ID))
-		}
+		a.playlistCard(c, &it.Playlist, text, opts)
 	case catalog.ItemArtist:
 		opts.size *= 0.82
 		a.artistCard(c, &it.Artist, text, opts)
+	}
+}
+
+func (a *app) albumCard(c *ui.Context, al *catalog.Album, text cardText, opts cardOpts) {
+	switch mediaCard(c, text.key, al.Art, al.Title, text.sub, opts) {
+	case cardOpen:
+		a.router.Push(albumPath(al.ID))
+	case cardPlay:
+		a.playItem(fetchstate.Resource{Kind: fetchstate.Album, ID: al.ID})
+	}
+}
+
+func (a *app) playlistCard(c *ui.Context, pl *catalog.Playlist, text cardText, opts cardOpts) {
+	switch mediaCard(c, text.key, pl.Art, pl.Name, text.sub, opts) {
+	case cardOpen:
+		a.router.Push(playlistPath(pl.ID))
+	case cardPlay:
+		a.playItem(fetchstate.Resource{Kind: fetchstate.Playlist, ID: pl.ID})
 	}
 }
 
@@ -313,7 +325,7 @@ func (a *app) hero(c *ui.Context, w float32, sh *catalog.Shelf, itemIndex int) {
 			}
 			ui.Row(c).Gap(th.Space(2.5)).MarginTop(th.Space(2.5)).Children(func() {
 				if pill(c, "hero-play", icPlay, locales.Play(), pillOpts{style: pillLight}).Clicked() {
-					a.playPlaylist(playlist.ID)
+					a.playItem(fetchstate.Resource{Kind: fetchstate.Playlist, ID: playlist.ID})
 				}
 				if pill(c, "hero-open", icQueue, locales.Open(), pillOpts{style: pillGlass}).Clicked() {
 					a.router.Push(playlistPath(playlist.ID))

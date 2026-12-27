@@ -85,17 +85,13 @@ func (a *app) libraryPage(c *ui.Context, w float32, tab libraryTab) {
 				return
 			}
 			pl := &playlists[i-1]
-			if mediaCard(c, cards[i-1].key, pl.Art, pl.Name, cards[i-1].sub, cardOpts{}).Clicked() {
-				a.router.Push(playlistPath(pl.ID))
-			}
+			a.playlistCard(c, pl, cards[i-1], cardOpts{})
 		})
 	case tabAlbums:
 		cards := a.albumCards()
 		cardGrid(c, list, w, len(lib.Albums), header, func(i int) {
 			al := &lib.Albums[i]
-			if mediaCard(c, cards[i].key, al.Art, al.Title, cards[i].sub, cardOpts{}).Clicked() {
-				a.router.Push(albumPath(al.ID))
-			}
+			a.albumCard(c, al, cards[i], cardOpts{})
 		})
 	case tabArtists:
 		cards := a.libraryArtistCards()
@@ -110,7 +106,13 @@ func (a *app) likedCard(c *ui.Context) {
 	if a.feedState(session.LikedRes).State == fetchstate.Loaded {
 		sub = a.likedLine()
 	}
-	if mediaCard(c, "liked", artLiked, locales.LikedMusic(), sub, cardOpts{}).Clicked() {
+	click := mediaCard(c, "liked", artLiked, locales.LikedMusic(), sub, cardOpts{})
+	if click == cardNone {
+		return
+	}
+	if songs := a.session.LikedSongs(); click == cardPlay && len(songs) > 0 {
+		a.client.PlayAll(songIDs(songs), songs)
+	} else {
 		a.router.Push(pathLiked)
 	}
 }

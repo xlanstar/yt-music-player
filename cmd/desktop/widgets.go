@@ -485,7 +485,7 @@ func raise(b ui.Element) bool {
 // the view reads would rebuild the whole view every frame of the motion.
 var liftMotion = ui.Animation{Duration: 180 * time.Millisecond}
 
-// playBadge is the accent play button that rises into view while shown.
+// playBadge is the accent play sign that rises into view while shown.
 // It is built hidden too, so its pose can fade it out.
 func playBadge(c *ui.Context, size float32, shown bool) ui.Element {
 	hide := 1 - boolToFloat(shown)
@@ -506,10 +506,22 @@ type cardOpts struct {
 	isLazy bool
 }
 
+// cardClick is what a click on a card asks for.
+type cardClick uint8
+
+const (
+	cardNone cardClick = iota
+	cardOpen
+	cardPlay
+)
+
 // coverMargin is how far out of view a lazy cover starts to load, in DIPs.
 const coverMargin = 400
 
-func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, opts cardOpts) ui.Element {
+// mediaCard is a cover over its title. Hovered, one that is not round, an
+// artist's, has a badge to play it: the pointer's alone, as artistName's
+// link in a button is.
+func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, opts cardOpts) cardClick {
 	size, isRound := opts.size, opts.isRound
 	card := ui.ButtonBase(c.Key(key)).Column().Gap(th.Space(3)).Justify(ui.Start).AlignItems(ui.Stretch).Shrink(0).
 		Cursor(ui.CursorPointer).Label(title).KeepFocus()
@@ -524,17 +536,27 @@ func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, opts 
 	if opts.isLazy && !card.InViewMargin(coverMargin) {
 		art = ""
 	}
+	click := cardNone
 	card.Children(func() {
 		// The cover rises in the layout, not as a pose: a cover clips its
 		// motif, and MyGo draws a moved clip through a mask texture it keeps.
 		artBox := coverArt(c, art, size, radius).Top(-4*lift).
 			Shadow(0, 8+10*lift, 28, -4, th.Color.Shadow.Alpha(0.35+0.2*lift))
 		artBox.Children(func() {
-			play := playBadge(c, 44, card.Hovered())
 			if isRound {
-				play.Attach(ui.AnchorCenter, ui.AnchorCenter)
-			} else {
-				play.Attach(ui.AnchorBottomRight, ui.AnchorBottomRight).Right(th.Space(2.5)).Bottom(th.Space(2.5))
+				return
+			}
+			play := playBadge(c, 44, card.Hovered()).
+				Attach(ui.AnchorBottomRight, ui.AnchorBottomRight).Right(th.Space(2.5)).Bottom(th.Space(2.5))
+			if !card.Hovered() {
+				return
+			}
+			play.Cursor(ui.CursorPointer)
+			if play.Hovered() {
+				play.Background(th.Color.Accent.Mix(th.Color.Light, 0.08))
+			}
+			if play.Clicked() {
+				click = cardPlay
 			}
 		})
 		info := ui.Column(c).Gap(th.Space(0.75))
@@ -548,7 +570,10 @@ func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, opts 
 			}
 		})
 	})
-	return card
+	if click == cardNone && card.Clicked() {
+		click = cardOpen
+	}
+	return click
 }
 
 // shelf is a horizontally scrolling row that bleeds to the panel edges.

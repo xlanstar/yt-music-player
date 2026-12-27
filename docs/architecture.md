@@ -81,7 +81,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `SetSaved` saves an album or playlist, or takes it out, the same way (`library.go`), but one edit of each at a time: the last of quick clicks waits for the answer before it, as an album's lookup would let it overtake. Until the library is fetched, it does nothing.
 - At a sign-in, `session` makes every playlist no one's and refetches the pages fetched: their entries were the old account's.
 - `accountcache`: the library and likes on disk, which a front-end's session shows at start while fetching them.
-- `loader`: page fetches (album, playlist, artist, feeds, the last `keptMoods` moods', search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept.
+- `loader`: page fetches (album, playlist, artist, feeds, the last `keptMoods` moods', search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept; `FetchThen` fetches what a card's play badge or Home's banner plays, whatever page shows.
 - `fetchstate`: `Resource` and `Fetch` state; the `Registry` pages read (`a.fetches`).
 - `job`: one piece of off-thread work whose `done` runs on the UI thread, dropped when stale.
 - `notice`: messages for the user, made by ytmd, the session, playback, the settings and the front-ends' controls, as codes and arguments; `noticetext`: their words, which `tell` shows (`Render`).

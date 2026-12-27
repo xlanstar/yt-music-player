@@ -1,9 +1,9 @@
 // Package loader fetches what pages show (albums, playlists, artists, the
 // home and explore feeds, their moods, search results) and the lyrics shown
-// from a Source. Only the shown page and lyrics fetch, each resource once
-// per session, lyrics while among the last keptLyrics songs' and moods
-// among the last keptMoods; leaving them cancels their fetch and drops its
-// result.
+// from a Source. Only the shown page and lyrics fetch, and what is about to
+// play (FetchThen), each resource once per session, lyrics while among the
+// last keptLyrics songs' and moods among the last keptMoods; leaving them
+// cancels their fetch and drops its result.
 //
 // A Loader belongs to the UI thread, which owns the catalog. Fetches run
 // on goroutines that call only the Source; results are stored on the UI
@@ -92,11 +92,11 @@ type Loader struct {
 	// lengthen it because the race detector slows typing past it.
 	Debounce time.Duration
 
-	// page fetches the shown page's resource, lyrics the lyrics shown.
-	page, lyrics slot
+	// page fetches the shown page's resource, lyrics the lyrics shown, and
+	// next FetchThen's.
+	page, lyrics, next slot
 	// lyricsKept are the songs whose lyrics fetches are kept, oldest first.
 	lyricsKept []string
-	onLoad     loadCallback
 	home       catalog.Home
 	explore    catalog.Explore
 	// moods are the shelves of moodsKept, oldest shown first.
@@ -117,11 +117,6 @@ type slot struct {
 	job   job.Job
 }
 
-type loadCallback struct {
-	res fetchstate.Resource
-	fn  func()
-}
-
 // New returns a Loader that fetches from src into cat and records each
 // fetch in fetches. post runs a func on the UI thread; it is first called
 // only once the app shows or searches something.
@@ -139,7 +134,7 @@ func (l *Loader) Show(res fetchstate.Resource) {
 }
 
 // Retry refetches res, the shown page's resource.
-func (l *Loader) Retry(res fetchstate.Resource) { l.fetchIn(&l.page, res) }
+func (l *Loader) Retry(res fetchstate.Resource) { l.fetchIn(&l.page, res, nil) }
 
 // RetryFailed fetches again what failed and is still shown: the page's
 // resource, the lyrics and the search page's query, as when the computer
@@ -147,7 +142,7 @@ func (l *Loader) Retry(res fetchstate.Resource) { l.fetchIn(&l.page, res) }
 func (l *Loader) RetryFailed() {
 	for _, s := range [...]*slot{&l.page, &l.lyrics} {
 		if s.shown != (fetchstate.Resource{}) && l.fetches.Get(s.shown).State == fetchstate.Failed {
-			l.fetchIn(s, s.shown)
+			l.fetchIn(s, s.shown, nil)
 		}
 	}
 	if l.found.Err != nil && l.found.FailedQuery == l.wanted {
@@ -165,20 +160,29 @@ func (l *Loader) show(s *slot, res fetchstate.Resource) {
 	if res == (fetchstate.Resource{}) {
 		return
 	}
-	if state := l.fetches.Get(res).State; state == fetchstate.Idle || state == fetchstate.Failed {
-		l.fetchIn(s, res)
+	switch state := l.fetches.Get(res).State; {
+	case state == fetchstate.Idle, state == fetchstate.Failed,
+		// Another slot's, which may stop it.
+		state == fetchstate.Loading && !s.job.IsRunning():
+		l.fetchIn(s, res, nil)
 	}
 }
 
-// fetchIn fetches res in s, in place of what s fetched.
-func (l *Loader) fetchIn(s *slot, res fetchstate.Resource) {
+// fetchIn fetches res in s, in place of what s fetched, then runs then, if
+// any, unless stopped.
+func (l *Loader) fetchIn(s *slot, res fetchstate.Resource, then func()) {
 	l.stop(s)
 	s.shown = res
 	l.fetches.Set(res, fetchstate.Fetch{State: fetchstate.Loading})
 	src := l.src
 	s.job.Run(l.post,
 		func(ctx context.Context) (func(*Loader), error) { return fetch(ctx, src, res) },
-		func(keep func(*Loader), err error) { l.finish(res, keep, err) })
+		func(keep func(*Loader), err error) {
+			l.finish(res, keep, err)
+			if then != nil {
+				then()
+			}
+		})
 }
 
 // stop cancels s's fetch in flight and forgets it, so its resource
@@ -188,10 +192,12 @@ func (l *Loader) stop(s *slot) {
 		return
 	}
 	s.job.Stop()
-	l.fetches.Set(s.shown, fetchstate.Fetch{})
-	if l.onLoad.res == s.shown {
-		l.onLoad = loadCallback{}
+	for _, other := range [...]*slot{&l.page, &l.next} {
+		if other.shown == s.shown && other.job.IsRunning() {
+			return
+		}
 	}
+	l.fetches.Set(s.shown, fetchstate.Fetch{})
 }
 
 // Forget makes res refetch: now if its page is shown, else when it next
@@ -214,12 +220,17 @@ func (l *Loader) Forget(res fetchstate.Resource) {
 	l.fetches.Set(res, fetchstate.Fetch{})
 }
 
-// OnLoad runs fn once res loads, by the fetch in flight or the next,
-// unless that fetch fails or is canceled. Only one fn waits: a later call
-// replaces it, whatever its resource, because only the last clicked
-// playlist should play.
-func (l *Loader) OnLoad(res fetchstate.Resource, fn func()) {
-	l.onLoad = loadCallback{res: res, fn: fn}
+// FetchThen fetches res, whatever page shows, unless fetched before, then
+// runs fn, also if that failed: res's Fetch says. Only the last call's fn
+// runs, because only the last clicked playlist should play.
+func (l *Loader) FetchThen(res fetchstate.Resource, fn func()) {
+	l.stop(&l.next)
+	switch l.fetches.Get(res).State {
+	case fetchstate.Loaded, fetchstate.Missing:
+		fn()
+	default:
+		l.fetchIn(&l.next, res, fn)
+	}
 }
 
 // fetch runs off the UI thread; keep stores the result on the UI thread.
@@ -259,10 +270,6 @@ func fetch(ctx context.Context, src Source, res fetchstate.Resource) (keep func(
 }
 
 func (l *Loader) finish(res fetchstate.Resource, keep func(*Loader), err error) {
-	waiting := l.onLoad
-	if waiting.res == res {
-		l.onLoad = loadCallback{}
-	}
 	switch {
 	case errors.Is(err, catalog.ErrNotFound):
 		log.Debug().Stringer("kind", res.Kind).Str("id", res.ID).Msg("fetch found nothing")
@@ -273,9 +280,6 @@ func (l *Loader) finish(res fetchstate.Resource, keep func(*Loader), err error) 
 	default:
 		keep(l)
 		l.fetches.Set(res, fetchstate.Fetch{State: fetchstate.Loaded})
-		if waiting.res == res {
-			waiting.fn()
-		}
 	}
 	if res.Kind == fetchstate.Lyrics {
 		l.keepLyrics(res.ID)
@@ -349,7 +353,7 @@ func (l *Loader) ShowLyrics(songID string) {
 // RetryLyrics refetches the lyrics shown.
 func (l *Loader) RetryLyrics() {
 	if l.lyrics.shown != (fetchstate.Resource{}) {
-		l.fetchIn(&l.lyrics, l.lyrics.shown)
+		l.fetchIn(&l.lyrics, l.lyrics.shown, nil)
 	}
 }
 
@@ -489,7 +493,7 @@ func (l *Loader) Found() Found { return l.found }
 
 // IsBusy reports whether a fetch or a search is in flight.
 func (l *Loader) IsBusy() bool {
-	return l.page.job.IsRunning() || l.lyrics.job.IsRunning() || l.searchJob.IsRunning()
+	return l.page.job.IsRunning() || l.lyrics.job.IsRunning() || l.next.job.IsRunning() || l.searchJob.IsRunning()
 }
 
 // Stop cancels the fetches and the search in flight; called as the window
@@ -497,5 +501,6 @@ func (l *Loader) IsBusy() bool {
 func (l *Loader) Stop() {
 	l.stop(&l.page)
 	l.stop(&l.lyrics)
+	l.stop(&l.next)
 	l.searchJob.Stop()
 }

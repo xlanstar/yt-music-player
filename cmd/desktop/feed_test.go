@@ -145,9 +145,8 @@ func TestHomeShelvesOpenAndPlay(t *testing.T) {
 
 func TestHeroPlaysItsPlaylist(t *testing.T) {
 	src, a, q, tt := feedApp(t, remoteHome())
-	// Its songs are unknown: Play opens it and plays once they come.
+	// Its songs are unknown: Play plays once they come, the page staying.
 	click(t, tt, "Play")
-	wantPath(t, a, playlistPath(remoteMix.ID))
 	call := src.Next(t, tt.Frame, "playlist", remoteMix.ID)
 	if state(t, a).Current == "far-2" {
 		t.Fatal("played before the songs came")
@@ -156,27 +155,87 @@ func TestHeroPlaysItsPlaylist(t *testing.T) {
 	mix.Songs = []string{"far-2", "far-1"}
 	answer(t, tt, q, call, reply{Playlist: mix, Songs: []catalog.Song{remoteTracks[1], remoteTracks[0]}})
 	wantPlaying(t, a, "far-2")
+	wantPath(t, a, pathHome)
 
-	// Now known, it plays at once from Home.
+	// Now known, it plays at once.
 	farOne, _ := a.cat.Song("far-1")
 	a.playSong(&farOne)
-	click(t, tt, "Back")
 	click(t, tt, "Play")
 	wantPath(t, a, pathHome)
 	wantPlaying(t, a, "far-2")
+}
 
-	// Leaving its page before the songs come cancels the play.
-	src, a, q, tt = feedApp(t, remoteHome())
-	before := a.currentID()
-	click(t, tt, "Play")
-	call = src.Next(t, tt.Frame, "playlist", remoteMix.ID)
-	click(t, tt, "Back")
-	call.Reply <- reply{Playlist: mix, Songs: remoteTracks}
-	runPosts(t, tt, q)
-	a.router.Forward()
-	answer(t, tt, q, src.Next(t, tt.Frame, "playlist", remoteMix.ID), reply{Playlist: mix, Songs: remoteTracks})
-	if st := state(t, a); st.Current != before || st.Playing {
-		t.Errorf("playing %q (%v) after leaving the hero's playlist", st.Current, st.Playing)
+// clickBadge clicks the play badge over the cover of the card named name,
+// which shows while the pointer is over the card.
+func clickBadge(t *testing.T, tt *ui.Tester, name string) {
+	t.Helper()
+	tt.Scroll(600, 400, 0, 2000)
+	frames(tt, 2)
+	card, ok := tt.AccessByRole(ui.RoleButton, name)
+	if !ok {
+		t.Fatalf("no card %q in %q", name, tt.Texts())
+	}
+	r := card.Bounds
+	x, y := r.X+r.W-th.Space(2.5)-22, r.Y+r.W-th.Space(2.5)-22
+	tt.Move(x, y)
+	frames(tt, 2)
+	tt.ClickAt(x, y)
+	frames(tt, 2)
+}
+
+// A card's play badge plays, the page staying; the rest of the card opens
+// its page.
+func TestCardBadgePlays(t *testing.T) {
+	src, a, q, tt := feedApp(t, remoteHome())
+	clickBadge(t, tt, "Far Signals")
+	// The catalog knows some of its songs already, but maybe not all.
+	answer(t, tt, q, src.Next(t, tt.Frame, "album", remoteAlbum.ID), reply{Album: remoteAlbum, Songs: remoteTracks})
+	wantPath(t, a, pathHome)
+	wantPlaying(t, a, "far-1")
+	if got := queued(t, a); len(got) != 2 {
+		t.Errorf("queue %v, want the album's 2 songs", got)
+	}
+
+	list := remoteList
+	list.Songs = []string{"far-2"}
+	clickBadge(t, tt, "Static Hours")
+	answer(t, tt, q, src.Next(t, tt.Frame, "playlist", remoteList.ID), reply{Playlist: list, Songs: remoteTracks[1:]})
+	wantPath(t, a, pathHome)
+	wantPlaying(t, a, "far-2")
+
+	click(t, tt, "Far Signals")
+	wantPath(t, a, albumPath(remoteAlbum.ID))
+	wantPlaying(t, a, "far-2")
+}
+
+// With nothing to play, the page opens and says why, unless another shows
+// by then.
+func TestCardBadgeWithNothingToPlay(t *testing.T) {
+	for _, tc := range []struct {
+		name, says string
+		reply      reply
+	}{
+		{"empty", "Nothing here yet", reply{Playlist: remoteList}},
+		{"gone", "Nothing here", reply{Err: catalog.ErrNotFound}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src, a, q, tt := feedApp(t, remoteHome())
+			clickBadge(t, tt, "Static Hours")
+			answer(t, tt, q, src.Next(t, tt.Frame, "playlist", remoteList.ID), tc.reply)
+			wantPath(t, a, playlistPath(remoteList.ID))
+			frames(tt, 2)
+			if !tt.HasText(tc.says) {
+				t.Errorf("texts %q, want %q", tt.Texts(), tc.says)
+			}
+		})
+	}
+	src, a, q, tt := feedApp(t, remoteHome())
+	clickBadge(t, tt, "Static Hours")
+	call := src.Next(t, tt.Frame, "playlist", remoteList.ID)
+	click(t, tt, "Library")
+	answer(t, tt, q, call, reply{Err: errors.New("offline")})
+	if a.path() != pathLibrary {
+		t.Errorf("a late failure opened %q", a.path())
 	}
 }
 

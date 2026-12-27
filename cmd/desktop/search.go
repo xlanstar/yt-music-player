@@ -96,9 +96,7 @@ func (a *app) foundAlbums(c *ui.Context, albums []catalog.Album, cards []cardTex
 			size := th.Layout.Sized().SmallCard
 			for i := range albums {
 				al := &albums[i]
-				if mediaCard(c, cards[i].key, al.Art, al.Title, cards[i].sub, cardOpts{size: size}).Clicked() {
-					a.router.Push(albumPath(al.ID))
-				}
+				a.albumCard(c, al, cards[i], cardOpts{size: size})
 			}
 		})
 	})
