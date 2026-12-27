@@ -28,7 +28,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 # Pinned, so that every machine computes the same statistics.
-benchstat=golang.org/x/perf/cmd/benchstat@v0.0.0-20261009192801-be2c69fb417e
+benchstat=golang.org/x/perf/cmd/benchstat@v0.0.0-20261209194708-331cfee220ce
 latest=perf/benchmarks-latest.txt
 baseline=perf/benchmarks-baseline.txt
 compared=perf/benchmarks-against.txt

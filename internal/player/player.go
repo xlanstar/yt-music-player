@@ -772,7 +772,6 @@ func (p *Player) shuffleRest() {
 	order[0], order[p.at] = order[p.at], order[0]
 	p.gen++
 	rest := order[1:]
-	//nolint:gosec // a play order, no secret
 	rand.Shuffle(len(rest), func(i, j int) { rest[i], rest[j] = rest[j], rest[i] })
 	p.order, p.at = order, 0
 }

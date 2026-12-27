@@ -20,7 +20,7 @@ hooks = [
 # Pinned rather than `system` so every machine lints with the same version.
 [[repos]]
 repo = "https://github.com/golangci/golangci-lint"
-rev = "v2.14.0"
+rev = "v2.16.0"
 hooks = [
   { id = "golangci-lint-config-verify", name = "Go lint config is valid" },
   # prek's Go may be older than go.mod requires; let Go fetch the right toolchain.
@@ -60,7 +60,7 @@ pass_filenames = false
 id = "govulncheck"
 name = "Go vulnerabilities (govulncheck)"
 language = "system"
-entry = "go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./..."
+entry = "go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./..."
 files = '^(go\.(mod|sum)|\.tool-versions)$'
 pass_filenames = false
 
