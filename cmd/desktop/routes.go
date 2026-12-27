@@ -5,6 +5,7 @@ import (
 	"strings"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/fetchstate"
+	"yt-music-player/internal/loader"
 	"yt-music-player/locales"
 
 	"github.com/egoist/mygo/ui"
@@ -23,12 +24,18 @@ const (
 	albumPrefix    = "/album/"
 	playlistPrefix = "/playlist/"
 	artistPrefix   = "/artist/"
+	moodPrefix     = "/mood/" // ?name=
 )
 
 func albumPath(id string) string    { return albumPrefix + url.PathEscape(id) }
 func playlistPath(id string) string { return playlistPrefix + url.PathEscape(id) }
 func artistPath(id string) string   { return artistPrefix + url.PathEscape(id) }
 func searchPath(q string) string    { return pathSearch + "?q=" + url.QueryEscape(q) }
+
+// moodPath carries the mood's name, which its page's shelves do not say.
+func moodPath(m *catalog.Mood) string {
+	return moodPrefix + url.PathEscape(m.ID) + "?name=" + url.QueryEscape(m.Name)
+}
 
 // The routes, in the order of routePatterns.
 const (
@@ -42,6 +49,7 @@ const (
 	routePlaylist
 	routeSearch
 	routeArtist
+	routeMood
 	routeCount
 )
 
@@ -49,7 +57,7 @@ const (
 // changes no outcome.
 var routePatterns = [routeCount]string{
 	pathHome, "/", pathExplore, pathLibrary, pathLiked, pathQueue, albumPrefix + "{id}", playlistPrefix + "{id}", pathSearch,
-	artistPrefix + "{id}",
+	artistPrefix + "{id}", moodPrefix + "{id}",
 }
 
 // pages builds the routed page, one scroller whose position the router
@@ -81,6 +89,10 @@ func (a *app) pages(c *ui.Context, width float32) {
 			scrollPage(c, func() { a.searchPage(c, width, r.Query("q")) })
 		case routeArtist:
 			a.artistPage(c, width, r, r.Param("id"))
+		case routeMood:
+			name := r.Query("name")
+			r.Title(name)
+			scrollPage(c, func() { a.moodPage(c, width, name, loader.MoodRes(catalog.MoodExplore, r.Param("id"))) })
 		default:
 			notFound(c)
 		}
@@ -128,6 +140,8 @@ func routeOf(path string) int {
 		return routePlaylist
 	case strings.HasPrefix(path, artistPrefix):
 		return routeArtist
+	case strings.HasPrefix(path, moodPrefix):
+		return routeMood
 	}
 	return -1
 }

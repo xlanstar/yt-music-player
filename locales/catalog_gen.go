@@ -409,76 +409,6 @@ func (msgs Messages) MoodAll() string {
 	return Catalog.Format(msgs.locale, "moodAll", nil)
 }
 
-// MoodEnergize says "Energize"
-// in the language the app shows.
-func MoodEnergize() string { return In(i18n.Locale()).MoodEnergize() }
-
-// MoodEnergize says "Energize"
-// in the language of msgs.
-func (msgs Messages) MoodEnergize() string {
-	return Catalog.Format(msgs.locale, "moodEnergize", nil)
-}
-
-// MoodRelax says "Relax"
-// in the language the app shows.
-func MoodRelax() string { return In(i18n.Locale()).MoodRelax() }
-
-// MoodRelax says "Relax"
-// in the language of msgs.
-func (msgs Messages) MoodRelax() string {
-	return Catalog.Format(msgs.locale, "moodRelax", nil)
-}
-
-// MoodFocus says "Focus"
-// in the language the app shows.
-func MoodFocus() string { return In(i18n.Locale()).MoodFocus() }
-
-// MoodFocus says "Focus"
-// in the language of msgs.
-func (msgs Messages) MoodFocus() string {
-	return Catalog.Format(msgs.locale, "moodFocus", nil)
-}
-
-// MoodWorkout says "Workout"
-// in the language the app shows.
-func MoodWorkout() string { return In(i18n.Locale()).MoodWorkout() }
-
-// MoodWorkout says "Workout"
-// in the language of msgs.
-func (msgs Messages) MoodWorkout() string {
-	return Catalog.Format(msgs.locale, "moodWorkout", nil)
-}
-
-// MoodCommute says "Commute"
-// in the language the app shows.
-func MoodCommute() string { return In(i18n.Locale()).MoodCommute() }
-
-// MoodCommute says "Commute"
-// in the language of msgs.
-func (msgs Messages) MoodCommute() string {
-	return Catalog.Format(msgs.locale, "moodCommute", nil)
-}
-
-// MoodFeelGood says "Feel good"
-// in the language the app shows.
-func MoodFeelGood() string { return In(i18n.Locale()).MoodFeelGood() }
-
-// MoodFeelGood says "Feel good"
-// in the language of msgs.
-func (msgs Messages) MoodFeelGood() string {
-	return Catalog.Format(msgs.locale, "moodFeelGood", nil)
-}
-
-// MoodSleep says "Sleep"
-// in the language the app shows.
-func MoodSleep() string { return In(i18n.Locale()).MoodSleep() }
-
-// MoodSleep says "Sleep"
-// in the language of msgs.
-func (msgs Messages) MoodSleep() string {
-	return Catalog.Format(msgs.locale, "moodSleep", nil)
-}
-
 // HomeFailed says "Couldn’t load your home"
 // in the language the app shows.
 func HomeFailed() string { return In(i18n.Locale()).HomeFailed() }
@@ -527,6 +457,20 @@ func ExploreFailed() string { return In(i18n.Locale()).ExploreFailed() }
 // in the language of msgs.
 func (msgs Messages) ExploreFailed() string {
 	return Catalog.Format(msgs.locale, "exploreFailed", nil)
+}
+
+// MoodFailed says "Couldn’t load “{name}”"
+// in the language the app shows.
+//
+// A mood's or genre's page, as Chill, failed to load.
+func MoodFailed(name string) string { return In(i18n.Locale()).MoodFailed(name) }
+
+// MoodFailed says "Couldn’t load “{name}”"
+// in the language of msgs.
+//
+// A mood's or genre's page, as Chill, failed to load.
+func (msgs Messages) MoodFailed(name string) string {
+	return Catalog.Format(msgs.locale, "moodFailed", map[string]any{"name": name})
 }
 
 // ExploreEmptyTitle says "Nothing to explore right now"

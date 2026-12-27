@@ -26,6 +26,7 @@ var pageCases = []struct {
 }{
 	{"Home", func(*app) {}},
 	{"Explore", func(a *app) { a.router.Push(pathExplore) }},
+	{"Mood", func(a *app) { a.router.Push(moodPath(&catalog.Mood{Name: "Chill", ID: "mood-chill"})) }},
 	{"Library/Playlists", func(a *app) { a.router.Push(libraryPath(tabPlaylists)) }},
 	{"Library/Songs", func(a *app) { a.router.Push(libraryPath(tabSongs)) }},
 	{"Library/Albums", func(a *app) { a.router.Push(libraryPath(tabAlbums)) }},
@@ -55,6 +56,9 @@ var pageCases = []struct {
 	}},
 	// A Home of YouTube Music's size, beside a library of 40 playlists.
 	{"Home/Feed", useFeed},
+	// A mood of YouTube Music's size, whose long shelves load the covers
+	// near the view (lazyShelf).
+	{"Mood/Feed", useFeedMood},
 	// The library's playlists after that Home (pageVisits).
 	{"Library/Playlists/AfterFeed", useFeed},
 	{"Playlist/2000", func(a *app) {
@@ -144,7 +148,11 @@ func feedHome() catalog.Home {
 		}
 		return sh
 	}
-	return catalog.Home{Shelves: []catalog.Shelf{
+	moods := make([]catalog.Mood, 7)
+	for i := range moods {
+		moods[i] = catalog.Mood{Name: "Mood " + itoa(i), ID: "mood-" + itoa(i)}
+	}
+	return catalog.Home{Moods: moods, Shelves: []catalog.Shelf{
 		shelf("Quick picks", 20, song),
 		shelf("Albums for you", 16, func(i int) catalog.Item { return album(i) }),
 		shelf("Mixed for you", 12, playlist),
@@ -160,6 +168,27 @@ func feedHome() catalog.Home {
 			return playlist(100 + i)
 		}),
 	}}
+}
+
+// feedMood is the shelves of a mood of the size YouTube Music sends:
+// a dozen, of 290 playlists.
+func feedMood() []catalog.Shelf {
+	shelves := make([]catalog.Shelf, 12)
+	for i := range shelves {
+		shelves[i].Title = "Feed Shelf " + strconv.Itoa(i)
+		for j := range 5 + 5*(i%10) {
+			id := strconv.Itoa(i) + "-" + strconv.Itoa(j)
+			shelves[i].Items = append(shelves[i].Items, catalog.Item{Kind: catalog.ItemPlaylist, Playlist: catalog.Playlist{
+				ID: "RDmood" + id, Name: "Feed Mix " + id, Owner: "YouTube Music", Art: thumbArt(catalog.Art("mood-" + id)),
+			}})
+		}
+	}
+	return shelves
+}
+
+func useFeedMood(a *app) {
+	a.loader.KeepMood(loader.MoodRes(catalog.MoodExplore, "chill"), feedMood())
+	a.router.Push(moodPath(&catalog.Mood{Name: "Chill", ID: "chill"}))
 }
 
 func useFeed(a *app) {
@@ -691,7 +720,7 @@ var memoCases = []struct {
 	{"LikedCollection", 29, func(a *app) { sinkCollection = a.likedCollection() }},
 	{"SidebarItems", 26, func(a *app) { sinkSideItems = a.sidebarItems() }}, // 22 allocs today.
 	// 134 allocs today: a card's line for each of 90 items.
-	{"HomeCards", 155, func(a *app) { sinkCards = a.homeCards() }},
+	{"HomeCards", 155, func(a *app) { sinkCards = shelfCards(a.loader.Home().Shelves, &a.memo.home) }},
 	{"ReleaseCards", 25, func(a *app) { sinkCardRow = a.releaseCards() }},      // 21 allocs today.
 	{"MoodKeys", 15, func(a *app) { sinkKeys = a.moodKeys() }},                 // 13 allocs today.
 	{"LikedLine", 19, func(a *app) { sinkString = a.likedLine() }},             // 16 allocs today.

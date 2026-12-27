@@ -17,6 +17,7 @@ var idRoutes = [...]struct {
 	{albumPrefix, fetchstate.Album},
 	{playlistPrefix, fetchstate.Playlist},
 	{artistPrefix, fetchstate.Artist},
+	{moodPrefix, fetchstate.ExploreMood},
 }
 
 // resourceAt returns what a router location fetches, or the zero
@@ -47,11 +48,22 @@ func resourceAt(loc string) fetchstate.Resource {
 }
 
 // syncLoad tells the loader what the location shows, however the router
-// got there.
+// got there, and on Home which of its moods.
 func (a *app) syncLoad() {
-	if loc := a.router.Location(); loc != a.seen.loc {
-		a.seen.loc = loc
-		a.loader.Show(resourceAt(loc))
+	loc := a.router.Location()
+	isNew := loc != a.seen.loc
+	res := a.seen.page
+	if isNew {
+		a.seen.loc, res = loc, resourceAt(loc)
+	}
+	if res == loader.HomeRes || res.Kind == fetchstate.HomeMood {
+		res = a.homeRes()
+	}
+	if isNew || res != a.seen.page {
+		a.seen.page = res
+		a.loader.Show(res)
+	}
+	if isNew {
 		query := ""
 		if a.path() == pathSearch {
 			query = strings.TrimSpace(a.searchQuery())

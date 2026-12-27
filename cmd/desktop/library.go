@@ -85,7 +85,7 @@ func (a *app) libraryPage(c *ui.Context, w float32, tab libraryTab) {
 				return
 			}
 			pl := &playlists[i-1]
-			if mediaCard(c, cards[i-1].key, pl.Art, pl.Name, cards[i-1].sub, 0, false).Clicked() {
+			if mediaCard(c, cards[i-1].key, pl.Art, pl.Name, cards[i-1].sub, cardOpts{}).Clicked() {
 				a.router.Push(playlistPath(pl.ID))
 			}
 		})
@@ -93,14 +93,14 @@ func (a *app) libraryPage(c *ui.Context, w float32, tab libraryTab) {
 		cards := a.albumCards()
 		cardGrid(c, list, w, len(lib.Albums), header, func(i int) {
 			al := &lib.Albums[i]
-			if mediaCard(c, cards[i].key, al.Art, al.Title, cards[i].sub, 0, false).Clicked() {
+			if mediaCard(c, cards[i].key, al.Art, al.Title, cards[i].sub, cardOpts{}).Clicked() {
 				a.router.Push(albumPath(al.ID))
 			}
 		})
 	case tabArtists:
 		cards := a.libraryArtistCards()
 		cardGrid(c, list, w, len(lib.Artists), header, func(i int) {
-			a.artistCard(c, &lib.Artists[i], cards[i], 0)
+			a.artistCard(c, &lib.Artists[i], cards[i], cardOpts{})
 		})
 	}
 }
@@ -110,7 +110,7 @@ func (a *app) likedCard(c *ui.Context) {
 	if a.feedState(session.LikedRes).State == fetchstate.Loaded {
 		sub = a.likedLine()
 	}
-	if mediaCard(c, "liked", artLiked, locales.LikedMusic(), sub, 0, false).Clicked() {
+	if mediaCard(c, "liked", artLiked, locales.LikedMusic(), sub, cardOpts{}).Clicked() {
 		a.router.Push(pathLiked)
 	}
 }

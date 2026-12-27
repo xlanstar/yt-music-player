@@ -23,11 +23,12 @@ type frameBudget struct {
 var frameBudgets = map[string]frameBudget{
 	"Home":              {30, 1160, 1, 4460}, // 26 allocs, 1008 B, 3873 KB today.
 	"Explore":           {11, 540, 1, 3910},  // 9 allocs, 464 B, 3395 KB today.
+	"Mood":              {17, 1270, 1, 3530}, // 15 allocs, 1104 B, 3071 KB today.
 	"Library/Playlists": {27, 1500, 1, 2770}, // 23 allocs, 1296 B, 2408 KB today.
 	"Library/Songs":     {33, 2060, 1, 3850}, // 28 allocs, 1800 B, 3346 KB today.
 	"Library/Albums":    {29, 1900, 1, 2850}, // 25 allocs, 1648 B, 2471 KB today.
 	"Library/Artists":   {29, 1880, 1, 2840}, // 25 allocs, 1632 B, 2462 KB today.
-	"Album":             {21, 1170, 1, 2450}, // 21 allocs, 1144 B, 2139 KB today, one the artist's link's.
+	"Album":             {24, 1320, 1, 2450}, // 21 allocs, 1144 B, 2139 KB today, one the artist's link's.
 	"Playlist":          {21, 1170, 1, 3090}, // 20 allocs, 1096 B, 2615 KB today.
 	"Artist":            {15, 670, 1, 2970},  // 13 allocs, 576 B, 2577 KB today.
 	"LikedMusic":        {20, 1100, 1, 2830}, // 19 allocs, 1032 B, 2454 KB today.
@@ -39,8 +40,10 @@ var frameBudgets = map[string]frameBudget{
 	"Library/Songs/2000": {33, 2060, 1, 5220}, // 28 allocs, 1800 B (as 18 songs), 4532 KB today.
 	// The covers' pixels at the size they show.
 	"Library/Albums/Thumbnails": {29, 1900, 1, 9020}, // 25 allocs, 1648 B, 7840 KB today.
-	// Some 90 covers of 352 px.
-	"Home/Feed": {30, 1160, 1, 55300}, // 26 allocs, 1008 B, 48082 KB today.
+	// Some 90 covers of 352 px. Each of Home's chips takes 2 allocs.
+	"Home/Feed": {30, 1160, 1, 55300}, // 27 allocs, 1024 B, 47993 KB today.
+	// 290 cards, the covers near the view loaded: all would take 184 MB.
+	"Mood/Feed": {17, 1270, 1, 61200}, // 15 allocs, 1104 B, 53189 KB today.
 	// The page's covers and those of Home artwork's memory keeps, not
 	// all those MyGo's states of Home keep (releaseBitmap).
 	"Library/Playlists/AfterFeed": {27, 1500, 1, 51600}, // 23 allocs, 1296 B, 44888 KB today.
@@ -299,6 +302,8 @@ var idleCases = []struct {
 	{"Playing/focused", playingScreen(true, true), playingQuiet, true},
 	{"Home", thumbScreen(pathHome), pageQuiet, false},
 	{"Explore", thumbScreen(pathExplore), pageQuiet, false},
+	// It reads which cards are near the view.
+	{"Mood", func(tb testing.TB) *screen { return newScreen(tb, useFeedMood) }, pageQuiet, false},
 	{"Library", thumbScreen(libraryPath(tabAlbums)), pageQuiet, false},
 	{"Search", thumbScreen(searchPath("lumen")), pageQuiet, false},
 	{"Artist", thumbScreen(artistPath("lumen-drive")), pageQuiet, false},

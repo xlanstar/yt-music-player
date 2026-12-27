@@ -281,9 +281,7 @@ func TestExploreLoadsThenShows(t *testing.T) {
 			t.Errorf("the chart shows an invented trend %q", text)
 		}
 	}
-	// Moods open nothing yet; the chart plays and releases open.
-	click(t, tt, "Night drive")
-	wantPath(t, a, pathExplore)
+	// The chart plays and releases open.
 	// The chart is at the bottom, out of view.
 	tt.Scroll(600, 400, 0, 2000)
 	frames(tt, 2)

@@ -45,6 +45,7 @@ Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360
 - Lyrics come as songs play, about 5 KB of heap for 60 lines: the loader keeps the last 16 songs' (`keptLyrics`), not a day's ~2 MB.
 - Steps longer than the hold cost more CPU: a frame after the release takes ~10 ms against ~1.
 - Thumbnails cost about +14 MB idle footprint per page of real results, mostly decoded pixels in the Go heap. `internal/artwork` keeps a 32 MB memory LRU (images shown in the last two frames stay) and a 128 MB disk cache.
+- A mood's page has some 300 cards, whose covers would take 184 MB: a shelf of more than `lazyShelf` cards loads those near the view (`InViewMargin`), 53 MB (`Mood/Feed`).
 - MyGo's states keep the elements of up to 10 pages left (`Router`), bitmaps included: the Desktop empties each evicted cover's bitmap (`releaseBitmap`). Playlists after a Home of ~90 covers keep 45 MB, not 61–77.
 - Covers memory evicted come back from the disk cache on artwork's workers: a page of 20 at 352 px in ~15 ms, 2.8 ms to decode each (`BenchmarkRevisit`). A List builds 2 rows past each edge, so a row's covers start loading before it scrolls in.
 - `artwork` fetches Google's covers as WebP at the host's default quality, in the Desktop and ytm: sharper than their "l90" JPEG and 30–45% smaller up to 544 px, for 1.3–2.5× the decode time, off the UI thread. `Decode` expands x/image/webp's limited-range YCbCr, else ~8 levels washed out. Video stills stay JPEG: `vi_webp` saves ~17%, and signed crops can't change.

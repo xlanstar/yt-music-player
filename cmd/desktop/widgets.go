@@ -262,10 +262,12 @@ func pill(c *ui.Context, key any, icon *ui.SVG, label string, opts pillOpts) ui.
 	return b
 }
 
+const chipHeight = 34
+
 // chip styles b, a segment or a tab, as a filter pill. The chosen one is
 // inverted, not accented: the accent is reserved for playback.
 func chip(c *ui.Context, b ui.Element, label string, chosen bool) {
-	b.Height(34).Padding(0, th.Space(4)).Radius(th.Radius.Pill).Center().Shrink(0).Cursor(ui.CursorPointer).KeepFocus()
+	b.Height(chipHeight).Padding(0, th.Space(4)).Radius(th.Radius.Pill).Center().Shrink(0).Cursor(ui.CursorPointer).KeepFocus()
 	switch {
 	case chosen:
 		b.Background(th.Color.Text).TextColor(th.Color.Base)
@@ -491,8 +493,20 @@ func playBadge(c *ui.Context, size float32, shown bool) ui.Element {
 		})
 }
 
-// mediaCard's size 0 stretches it to its grid cell.
-func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, size float32, isRound bool) ui.Element {
+// cardOpts' size 0 stretches a card to its grid cell.
+type cardOpts struct {
+	size    float32
+	isRound bool
+	// isLazy asks for the cover only near the view, for a shelf of many
+	// (lazyShelf).
+	isLazy bool
+}
+
+// coverMargin is how far out of view a lazy cover starts to load, in DIPs.
+const coverMargin = 400
+
+func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, opts cardOpts) ui.Element {
+	size, isRound := opts.size, opts.isRound
 	card := ui.ButtonBase(c.Key(key)).Column().Gap(th.Space(3)).Justify(ui.Start).AlignItems(ui.Stretch).Shrink(0).
 		Cursor(ui.CursorPointer).Label(title).KeepFocus()
 	lift := card.Animate("lift", boolToFloat(card.Hovered()), liftMotion.Duration)
@@ -502,6 +516,9 @@ func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, size 
 	radius := th.Radius.Card
 	if isRound {
 		radius = th.Radius.Pill
+	}
+	if opts.isLazy && !card.InViewMargin(coverMargin) {
+		art = ""
 	}
 	card.Children(func() {
 		// The cover rises in the layout, not as a pose: a cover clips its

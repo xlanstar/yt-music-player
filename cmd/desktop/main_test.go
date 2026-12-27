@@ -190,6 +190,7 @@ func TestNavigationAndHistory(t *testing.T) {
 	// The sidebar lists the library once it loads.
 	settleLoads(t, tt, a, q)
 	click(t, tt, "Explore")
+	settleLoads(t, tt, a, q)
 	if !tt.HasText("Moods & genres") {
 		t.Fatalf("explore not shown, texts %q", tt.Texts())
 	}

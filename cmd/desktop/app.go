@@ -119,7 +119,7 @@ func (t *songTint) draw(e ui.Element, key string, to ui.Color) {
 }
 
 type actions struct {
-	togglePlay, next, prev, focusSearch, search, leaveFull func()
+	togglePlay, next, prev, focusSearch, search, leaveFull, chooseMood func()
 	// chooseChip is by choice, then option.
 	chooseChip [len(layoutChoices)][]func()
 }
@@ -137,17 +137,22 @@ type panelState struct {
 
 // pageState is what pages keep while another page shows.
 type pageState struct {
-	mood    int
+	// mood is the ID of the one of Home's chosen, "" for all, and moodAt
+	// its chip's index.
+	mood   string
+	moodAt int
+	// section is Explore's to bring into view, 0 for none.
+	section exploreSection
 	library [len(libraryTabs)]ui.ListState
 	queue   queueState
 }
 
-// seenState is what reconcile last acted on (the loader's location, the
-// announced song, the language), so it acts once per change. hasSong
-// tells that song is the daemon's: the song current as the app connects
-// is not announced.
+// seenState is what reconcile last acted on, so it acts once per change.
+// hasSong tells that song is the daemon's: the song current as the app
+// connects is not announced.
 type seenState struct {
 	loc, song, lang string
+	page            fetchstate.Resource
 	hasSong         bool
 	health          remote.Health
 }
@@ -213,7 +218,7 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 			a.search.field.Focus()
 		},
 		search:    func() { a.searchFor(a.search.query) },
-		leaveFull: a.full.leave,
+		leaveFull: a.full.leave, chooseMood: a.chooseMood,
 	}
 	for choice, lc := range layoutChoices {
 		chooses := make([]func(), len(lc.chips))

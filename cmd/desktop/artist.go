@@ -110,7 +110,7 @@ func (a *app) releaseShelf(c *ui.Context, key, title string, albums []catalog.Al
 			size := th.Layout.Sized().SmallCard
 			for i := range albums {
 				al := &albums[i]
-				if mediaCard(c, cards[i].key, al.Art, al.Title, cards[i].sub, size, false).Clicked() {
+				if mediaCard(c, cards[i].key, al.Art, al.Title, cards[i].sub, cardOpts{size: size}).Clicked() {
 					a.router.Push(albumPath(al.ID))
 				}
 			}
@@ -126,15 +126,16 @@ func (a *app) artistShelf(c *ui.Context, key, title string, artists []catalog.Ar
 		shelf(c, key, func() {
 			size := th.Layout.Sized().SmallCard
 			for i := range artists {
-				a.artistCard(c, &artists[i], cards[i], size)
+				a.artistCard(c, &artists[i], cards[i], cardOpts{size: size})
 			}
 		})
 	})
 }
 
 // artistCard opens the artist's page, when the artist's channel is known.
-func (a *app) artistCard(c *ui.Context, ar *catalog.Artist, text cardText, size float32) {
-	if mediaCard(c, text.key, ar.Art, ar.Name, text.sub, size, true).Clicked() && ar.ID != "" {
+func (a *app) artistCard(c *ui.Context, ar *catalog.Artist, text cardText, opts cardOpts) {
+	opts.isRound = true
+	if mediaCard(c, text.key, ar.Art, ar.Name, text.sub, opts).Clicked() && ar.ID != "" {
 		a.router.Push(artistPath(ar.ID))
 	}
 }

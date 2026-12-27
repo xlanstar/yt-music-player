@@ -86,9 +86,11 @@ var navItems = [...]navTarget{
 
 func (a *app) navItem(c *ui.Context, item *navTarget) {
 	path, icon, label := item.path, item.icon, item.label()
-	// Playlists live in the library, so it stays lit while one is open.
+	// Playlists live in the library and moods in Explore, which stay lit
+	// while one is open.
 	isPlaylistOpen := path == pathLibrary && (a.onPath(playlistPrefix) || a.onPath(pathLiked))
-	isActive := a.onPath(path) || isPlaylistOpen
+	isMoodOpen := path == pathExplore && a.onPath(moodPrefix)
+	isActive := a.onPath(path) || isPlaylistOpen || isMoodOpen
 	// KeepFocus: Space must then play, not open the page again.
 	b := ui.ButtonBase(c.Key(item.key)).Height(42).Padding(0, th.Space(3.5)).Gap(th.Space(3.5)).
 		Radius(th.Radius.Control).AlignItems(ui.Center).Justify(ui.Start).Cursor(ui.CursorPointer).KeepFocus().

@@ -261,9 +261,9 @@ type Likes struct {
 }
 
 // PlaylistEdit is an edit of the account's playlists that went through
-// (account.PlaylistEdit): Playlist created, without songs, holding SongID if any,
-// or SongID added at the end of Playlist.ID, or Removed, as entry EntryID;
-// Song describes the song added when its EntryArgs did. Never coalesced.
+// (account.PlaylistEdit), never coalesced: Playlist created without songs,
+// holding SongID if any, or SongID added last to Playlist.ID, or Removed, as
+// entry EntryID; Song describes the song added when its EntryArgs did.
 type PlaylistEdit struct {
 	Playlist         catalog.Playlist
 	SongID, EntryID  string

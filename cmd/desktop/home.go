@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"time"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/fetchstate"
@@ -9,11 +10,6 @@ import (
 
 	"github.com/egoist/mygo/ui"
 )
-
-var homeChips = [...]func() string{
-	locales.MoodAll, locales.MoodEnergize, locales.MoodRelax, locales.MoodFocus,
-	locales.MoodWorkout, locales.MoodCommute, locales.MoodFeelGood, locales.MoodSleep,
-}
 
 func greeting(now time.Time) string {
 	switch h := now.Hour(); {
@@ -42,23 +38,93 @@ func (a *app) homePage(c *ui.Context, w float32) {
 	ui.Column(c).Padding(th.Space(1), th.Layout.Page, th.Space(12)).Gap(th.Space(10)).Children(func() {
 		ui.Column(c).Gap(th.Space(4.5)).Children(func() {
 			pageTitle(c, greeting(c.Now()), locales.ListenNow())
-			// Segmented: screen readers announce radio buttons, and it is one Tab stop.
-			moods := ui.SegmentedBase(c.Key("moods"), &a.page.mood, len(homeChips))
-			moods.Track.Gap(th.Space(2)).Wrap().Label(locales.Mood()).Children(func() {
-				for i, name := range homeChips {
-					chip(c, moods.Segment(i), name(), i == a.page.mood)
-				}
-			})
+			switch a.feedState(loader.HomeRes).State {
+			case fetchstate.Loaded:
+				a.homeChips(c)
+			case fetchstate.Loading:
+				chipsSkeleton(c)
+			}
 		})
-		switch f := a.feedState(loader.HomeRes); {
+		res, shelves := a.homeRes(), a.loader.Home().Shelves
+		if res != loader.HomeRes {
+			shelves = a.loader.Mood(res)
+		}
+		switch f := a.feedState(res); {
 		case f.State == fetchstate.Failed:
-			loadFailed(c, locales.HomeFailed(), f.Err, func() { a.loader.Retry(loader.HomeRes) })
+			loadFailed(c, locales.HomeFailed(), f.Err, func() { a.loader.Retry(res) })
 		case f.State == fetchstate.Loading:
 			homeSkeleton(c, w)
-		case !hasItems(a.loader.Home().Shelves):
+		case !hasItems(shelves):
 			message(c, icSparkles, locales.HomeEmptyTitle(), locales.HomeEmptyDetail(), 2, nil)
 		default:
-			a.homeShelves(c, w)
+			a.homeShelves(c, w, shelves, &a.memo.home)
+		}
+	})
+}
+
+// homeRes is what Home shows: the mood chosen if the feed fetched has it,
+// else the feed.
+func (a *app) homeRes() fetchstate.Resource {
+	if a.fetches.Get(loader.HomeRes).State == fetchstate.Loaded && a.moodChosen() > 0 {
+		return loader.MoodRes(catalog.MoodHome, a.page.mood)
+	}
+	return loader.HomeRes
+}
+
+// moodChosen is the index of the chip chosen: All, then the feed's moods.
+func (a *app) moodChosen() int {
+	id := a.page.mood
+	return 1 + slices.IndexFunc(a.loader.Home().Moods, func(m catalog.Mood) bool { return m.ID == id })
+}
+
+// homeChips choose one of the feed's moods, if it has any, or All.
+func (a *app) homeChips(c *ui.Context) {
+	moods := a.loader.Home().Moods
+	if len(moods) == 0 {
+		return
+	}
+	// Segmented: screen readers announce radio buttons, and it is one Tab stop.
+	at := &a.page.moodAt
+	*at = a.moodChosen()
+	chips := ui.SegmentedBase(c.Key("moods"), at, 1+len(moods))
+	chips.Track.Gap(th.Space(2)).Wrap().Label(locales.Mood()).OnChange(a.actions.chooseMood)
+	chips.Track.Children(func() {
+		chip(c, chips.Segment(0), locales.MoodAll(), *at == 0)
+		for i := range moods {
+			chip(c, chips.Segment(1+i), moods[i].Name, 1+i == *at)
+		}
+	})
+}
+
+// chooseMood shows the mood of the chip chosen.
+func (a *app) chooseMood() {
+	a.page.mood = ""
+	if at := a.page.moodAt; at > 0 {
+		a.page.mood = a.loader.Home().Moods[at-1].ID
+	}
+}
+
+func chipsSkeleton(c *ui.Context) {
+	ui.Row(c).Gap(th.Space(2)).ClipX().Children(func() {
+		for range 8 {
+			bone(c, 84, chipHeight, th.Radius.Pill)
+		}
+	})
+}
+
+// moodPage is a mood opened from Explore, its shelves shown as Home's.
+func (a *app) moodPage(c *ui.Context, w float32, name string, res fetchstate.Resource) {
+	ui.Column(c).Padding(th.Space(1), th.Layout.Page, th.Space(12)).Gap(th.Space(10)).Children(func() {
+		heading(c, name, th.Type.Page, 1)
+		switch f := a.feedState(res); {
+		case f.State == fetchstate.Failed:
+			loadFailed(c, locales.MoodFailed(name), f.Err, func() { a.loader.Retry(res) })
+		case f.State == fetchstate.Loading:
+			homeSkeleton(c, w)
+		case !hasItems(a.loader.Mood(res)):
+			message(c, icGrid, locales.NothingHereYet(), "", 2, nil)
+		default:
+			a.homeShelves(c, w, a.loader.Mood(res), &a.memo.mood)
 		}
 	})
 }
@@ -72,12 +138,13 @@ func hasItems(shelves []catalog.Shelf) bool {
 	return false
 }
 
-func (a *app) homeShelves(c *ui.Context, w float32) {
-	shelves := a.loader.Home().Shelves
+// homeShelves shows shelves, whose cards m keeps, the first playlist large
+// above them.
+func (a *app) homeShelves(c *ui.Context, w float32, shelves []catalog.Shelf, m *kept[feedKey, [][]cardText]) {
 	if shelfIndex, itemIndex, ok := featured(shelves); ok {
 		a.hero(c, w, &shelves[shelfIndex], itemIndex)
 	}
-	cards := a.homeCards()
+	cards := shelfCards(shelves, m)
 	playAll := true
 	for i := range shelves {
 		sh := &shelves[i]
@@ -92,14 +159,9 @@ func (a *app) homeShelves(c *ui.Context, w float32) {
 	}
 }
 
-// homeCards is indexed by shelf, then item.
-func (a *app) homeCards() [][]cardText {
-	shelves := a.loader.Home().Shelves
-	if len(shelves) == 0 {
-		return nil
-	}
-	m := &a.memo.home
-	if m.stale(feedKey{&shelves[0], len(shelves)}) {
+// shelfCards is indexed by shelf, then item.
+func shelfCards(shelves []catalog.Shelf, m *kept[feedKey, [][]cardText]) [][]cardText {
+	if m.stale(keyOf(shelves)) {
 		m.v = make([][]cardText, len(shelves))
 		for i, sh := range shelves {
 			m.v[i] = make([]cardText, len(sh.Items))
@@ -162,37 +224,42 @@ func (a *app) songShelf(c *ui.Context, w float32, sh *catalog.Shelf, playAll boo
 
 func songShelfColumns(w float32) int { return columnsFor(w, 300, 1, 3) }
 
+// lazyShelf is how many cards a shelf loads the covers of at once: a mood's
+// may hold some 50, in a dozen shelves, at 0.5 MB a cover.
+const lazyShelf = 20
+
 func (a *app) cardShelf(c *ui.Context, sh *catalog.Shelf, cards []cardText) {
 	ui.Column(c).Children(func() {
 		sectionHeader(c, nil, sh.Strapline, sh.Title, "")
-		size := th.Layout.Sized().Card
+		opts := cardOpts{size: th.Layout.Sized().Card, isLazy: len(sh.Items) > lazyShelf}
 		shelf(c, "cards", func() {
 			for i := range sh.Items {
-				a.feedCard(c, &sh.Items[i], cards[i], size)
+				a.feedCard(c, &sh.Items[i], cards[i], opts)
 			}
 		})
 	})
 }
 
-func (a *app) feedCard(c *ui.Context, it *catalog.Item, text cardText, size float32) {
+func (a *app) feedCard(c *ui.Context, it *catalog.Item, text cardText, opts cardOpts) {
 	switch it.Kind {
 	case catalog.ItemSong:
 		s := &it.Song
-		if mediaCard(c, text.key, s.Art, s.Title, text.sub, size, false).Clicked() {
+		if mediaCard(c, text.key, s.Art, s.Title, text.sub, opts).Clicked() {
 			a.playSong(s)
 		}
 	case catalog.ItemAlbum:
 		album := &it.Album
-		if mediaCard(c, text.key, album.Art, album.Title, text.sub, size, false).Clicked() {
+		if mediaCard(c, text.key, album.Art, album.Title, text.sub, opts).Clicked() {
 			a.router.Push(albumPath(album.ID))
 		}
 	case catalog.ItemPlaylist:
 		playlist := &it.Playlist
-		if mediaCard(c, text.key, playlist.Art, playlist.Name, text.sub, size, false).Clicked() {
+		if mediaCard(c, text.key, playlist.Art, playlist.Name, text.sub, opts).Clicked() {
 			a.router.Push(playlistPath(playlist.ID))
 		}
 	case catalog.ItemArtist:
-		a.artistCard(c, &it.Artist, text, size*0.82)
+		opts.size *= 0.82
+		a.artistCard(c, &it.Artist, text, opts)
 	}
 }
 

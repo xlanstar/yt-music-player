@@ -10,6 +10,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - `ytm search` finds songs, albums and artists from the command line, with `--json` for scripts, and `ytm play` with words plays the first song found: `ytm play paper moons`.
 - `ytm like` and `ytm unlike` like or unlike the current song, for key bindings and scripts, and `ytm lyrics` prints its lyrics, with their times as `--json`.
 - *Save to library* on an album's or playlist's page now works: it saves it to your YouTube Music library, or removes it, and shows a check while it is saved. You need to be signed in.
+- Explore's moods and genres open a page of their playlists, and Home's chips, now those YouTube Music offers you, show a mood's music in place of the feed; *All* brings the feed back.
 
 ### Changed
 
@@ -17,6 +18,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Fixed
 
+- *New releases*, *Charts* and *Moods & genres* at the top of Explore did nothing: each now scrolls to its part of the page.
 - The + beside *Playlists* in the app's sidebar did nothing: it now makes a new, empty playlist, private unless you choose Unlisted or Public. You need to be signed in.
 
 ## [0.8.0] - 2026-12-27

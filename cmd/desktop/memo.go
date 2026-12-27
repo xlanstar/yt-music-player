@@ -20,6 +20,7 @@ type viewMemo struct {
 	sidebar    kept[uint64, []sideItem] // by the catalog's Gen
 	likedItem  sideItem
 	home       kept[feedKey, [][]cardText]
+	mood       kept[feedKey, [][]cardText] // as home, a mood page's shelves
 	releases   kept[feedKey, []cardText]
 	moods      kept[feedKey, []any] // the moods' keys, boxed
 	// The library's cards: playlists by the catalog's Gen, as it keeps
