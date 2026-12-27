@@ -268,8 +268,8 @@ func TestRuneWidths(t *testing.T) {
 		eastAsian bool
 		sum       string
 	}{
-		{false, "151c3a96f5f5f1ddb87bc94a6e2ce59e90ff7da82ff12e3e78ecbe9dce5f0744"},
-		{true, "f0286fab71523a0e42a2833ddd4e5a5b815e1591d7ccbbe529efd007b83b889d"},
+		{false, "f40e45ab14c093bdc4118c400afc9c76b13f9881aefcd4d6ebe447f02a5f92e7"},
+		{true, "b7992ef82ff52f59feab2c6fb458eec8bb0368c4b621296d6288787324015d89"},
 	} {
 		wc := runewidth.Condition{EastAsianWidth: tc.eastAsian, StrictEmojiNeutral: true}
 		widths := make([]byte, unicode.MaxRune+1)
