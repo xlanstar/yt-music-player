@@ -16,6 +16,7 @@
 | `ytm seek <sec\|+sec\|-sec>` | Goes to a time in the song, or forward or back, in seconds: `90`, `+10`, `-10`, not `1:30` |
 | `ytm volume <0-100\|+n\|-n>` | Sets the volume, or turns it up or down; unmutes too |
 | `ytm like`, `unlike` | Likes the current song, or takes the like back; you need to be signed in |
+| `ytm lyrics [--json]` | Shows the current song's lyrics and who wrote them down; [`--json`](#lyrics---json) for scripts |
 | `ytm login` | Signs in through a window, or with [a `Cookie` header piped in](usage.md#sign-in) |
 | `ytm logout` | Signs out |
 | `ytm daemon start\|stop\|restart\|status` | Controls ytmd, the [background player](usage.md#background-player); `stop` stops the music, `restart` plays on if it was playing |
@@ -28,7 +29,7 @@
 - `search`, `play`, `pause`, `toggle`, `next`, `prev`, `seek`, `volume`, `like`, `unlike`, `login`, `logout`, `discord on`, `discord off`, `daemon start` and `daemon restart` start ytmd when it isn't running; the others never do.
 - The playback commands print nothing when they succeed, but for `play` with words, which says the song it found. With an empty queue, they succeed too, and nothing plays.
 - The words to search for need no quotes. One starting with `-` is taken for an option, but for a lone `-`, unless it comes after `--`: `ytm play -- -Infinity`.
-- `like` and `unlike` take the current song, playing or paused. Liking a song already liked succeeds too, as does unliking one that isn't.
+- `like`, `unlike` and `lyrics` take the current song, playing or paused. Liking a song already liked succeeds too, as does unliking one that isn't.
 - Text follows the system's language, so scripts should read `--json` and exit codes instead. `LC_ALL=C` gives English.
 
 ## Exit codes
@@ -36,13 +37,13 @@
 | Code | Meaning |
 |---|---|
 | 0 | Done: ytmd took the command. A song that then fails to load doesn't change it |
-| 1 | Failed; stderr says why. Also when `search` finds nothing or `play` no song, and when `like` or `unlike` has no current song |
+| 1 | Failed; stderr says why. Also when `search` finds nothing, `play` no song or `lyrics` none, and when `like`, `unlike` or `lyrics` has no current song |
 | 2 | Unknown command or wrong arguments; stderr says how it is used |
-| 3 | ytmd isn't running: `status`, `watch`, `daemon status` and `discord status` only |
+| 3 | ytmd isn't running: `status`, `watch`, `lyrics`, `daemon status` and `discord status` only |
 
 `daemon stop` exits 0 when ytmd wasn't running, and `autostart status` whether it is on or off.
 
-An older ytmd still running after an update gets a warning on stderr; `ytm daemon restart` replaces it. When the two can't understand each other, `status`, `watch` and the commands that control ytmd exit 1, and stderr says which to update.
+An older ytmd still running after an update gets a warning on stderr; `ytm daemon restart` replaces it. When the two can't understand each other, `status`, `watch`, `lyrics` and the commands that control ytmd exit 1, and stderr says which to update.
 
 ## `status --json`
 
@@ -145,6 +146,33 @@ One line of JSON, here spread out by `jq`, each list in YouTube Music's order:
 | `year` | number | The album's year; 0 when unknown |
 
 When all three are empty, the exit code is 1. Any other failure writes nothing on stdout.
+
+## `lyrics --json`
+
+One line of JSON, here spread out by `jq`:
+
+```json
+{
+  "songId": "dQw4w9WgXcQ",
+  "timed": true,
+  "source": "Source: LyricFind",
+  "lines": [
+    { "text": "Paper moons above the bay", "start": 12.5, "end": 16.25 },
+    { "text": "♪", "start": 16.25, "end": 30 }
+  ]
+}
+```
+
+| Field | Type | Value |
+|---|---|---|
+| `songId` | string | The current song's YouTube video ID, as `status --json`'s `song.id` |
+| `timed` | boolean | Whether the lines have their times |
+| `source` | string | Who wrote them down, as YouTube Music credits it; `""` when unknown |
+| `lines` | array of objects | The lines; empty when the song has no lyrics, never null |
+| `lines[].text` | string | The line: `""` parts verses, `♪` marks music without words |
+| `lines[].start`, `lines[].end` | number | Seconds into the song, as `status --json`'s `position`; 0 when not `timed` |
+
+When `lines` is empty, the exit code is 1. Any other failure, such as no current song or ytmd not running, writes nothing on stdout.
 
 ## Examples
 

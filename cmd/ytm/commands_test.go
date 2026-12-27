@@ -26,6 +26,8 @@ func TestSpawn(t *testing.T) {
 		{[]string{"logs"}, 0, exitOK, 0},
 		{[]string{"autostart", "status"}, 0, exitOK, 0},
 		{[]string{"discord", "status"}, 0, exitStopped, 0},
+		{[]string{"lyrics"}, 0, exitStopped, 0},
+		{[]string{"lyrics", "--json"}, 0, exitStopped, 0},
 		{[]string{"help"}, 0, exitOK, 0},
 		{[]string{"play"}, 1, exitOK, api.MethodResume},
 		{[]string{"pause"}, 1, exitOK, api.MethodPause},
@@ -110,6 +112,8 @@ func TestUsage(t *testing.T) {
 		{"play", "--"},
 		{"like", "moons"},
 		{"unlike", "moons"},
+		{"lyrics", "moons"},
+		{"lyrics", "--json", "moons"},
 		{"seek"},
 		{"seek", "soon"},
 		{"seek", "-"},
@@ -154,6 +158,7 @@ const helpText = `Control YT Music Player from the terminal. Commands:
   ytm seek <sec|+sec|-sec>              Go to a time in the song, or forward or back by seconds
   ytm volume <0-100|+n|-n>              Set the volume, or turn it up or down
   ytm like | unlike                     Like or unlike the song playing
+  ytm lyrics [--json]                   Show the lyrics of the song playing
   ytm login                             Sign in through the app’s window, or with a session’s cookies piped in
   ytm logout                            Sign out
   ytm daemon start|stop|restart|status  Start, stop or restart the background player
@@ -194,6 +199,7 @@ func TestUsageText(t *testing.T) {
 		{[]string{"volume"}, "Usage: ytm volume <0-100|+n|-n>\n"},
 		{[]string{"like", "x"}, "Usage: ytm like\n"},
 		{[]string{"unlike", "x"}, "Usage: ytm unlike\n"},
+		{[]string{"lyrics", "x"}, "Usage: ytm lyrics [--json]\n"},
 		{[]string{"login", "x"}, "Usage: ytm login\n"},
 		{[]string{"logout", "x"}, "Usage: ytm logout\n"},
 		{[]string{"daemon"}, "Usage: ytm daemon start|stop|restart|status\n"},

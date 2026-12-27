@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io"
 	"net"
 	"time"
 	"yt-music-player/internal/api"
@@ -18,7 +19,8 @@ const (
 	// callTimeout bounds a control, Status and SignOut, which the daemon
 	// answers at once.
 	callTimeout = 10 * time.Second
-	// askTimeout bounds SignIn, Search and Like, which ask YouTube Music.
+	// askTimeout bounds SignIn, Search, Like and Lyrics, which ask YouTube
+	// Music.
 	askTimeout = time.Minute
 	// stopTimeout bounds Shutdown and Handoff, which save first.
 	stopTimeout = 10 * time.Second
@@ -71,6 +73,24 @@ func (e *env) open(ctx context.Context, what string) (c *remote.Client, ok bool)
 		return nil, false
 	}
 	return c, true
+}
+
+// openRunning is open for a command that never starts ytmd: without one,
+// it says so on w and code is exitStopped. c is nil unless code is exitOK.
+func (e *env) openRunning(ctx context.Context, what string, w io.Writer) (c *remote.Client, code int) {
+	c, peer, err := e.connect(ctx, false)
+	switch {
+	case errors.Is(err, errNotRunning):
+		writeLine(w, locales.CliDaemonNotRunning())
+		return nil, exitStopped
+	case err != nil:
+		return nil, e.fail(what, err)
+	}
+	if !e.checkPeer(peer) {
+		c.Close()
+		return nil, exitFailed
+	}
+	return c, exitOK
 }
 
 // checkPeer tells of a version skew: a warning for an older daemon, an

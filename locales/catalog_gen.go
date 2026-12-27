@@ -2919,6 +2919,16 @@ func (msgs Messages) CliHelpLike() string {
 	return Catalog.Format(msgs.locale, "cliHelpLike", nil)
 }
 
+// CliHelpLyrics says "Show the lyrics of the song playing"
+// in the language the app shows.
+func CliHelpLyrics() string { return In(i18n.Locale()).CliHelpLyrics() }
+
+// CliHelpLyrics says "Show the lyrics of the song playing"
+// in the language of msgs.
+func (msgs Messages) CliHelpLyrics() string {
+	return Catalog.Format(msgs.locale, "cliHelpLyrics", nil)
+}
+
 // CliHelpLogin says "Sign in through the app’s window, or with a session’s cookies piped in"
 // in the language the app shows.
 func CliHelpLogin() string { return In(i18n.Locale()).CliHelpLogin() }

@@ -60,6 +60,10 @@ func commands() []command {
 		},
 		{name: "like", about: locales.CliHelpLike, run: withoutArgs(like(true))},
 		{name: "unlike", run: withoutArgs(like(false))},
+		{
+			name: "lyrics", synopsis: "lyrics [--json]", about: locales.CliHelpLyrics,
+			hasArgs: true, run: (*env).lyricsCommand,
+		},
 		{name: "login", about: locales.CliHelpLogin, run: withoutArgs((*env).login)},
 		{name: "logout", about: locales.CliHelpLogout, run: withoutArgs((*env).logout)},
 		{

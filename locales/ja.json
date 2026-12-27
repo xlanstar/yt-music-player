@@ -258,6 +258,7 @@
   "cliHelpSeek": "曲の指定した時間に移動、または秒単位で進む・戻る",
   "cliHelpVolume": "音量を設定、または上げる・下げる",
   "cliHelpLike": "再生中の曲を高く評価、または取り消す",
+  "cliHelpLyrics": "再生中の曲の歌詞を表示",
   "cliHelpLogin": "アプリのウィンドウでログイン、またはパイプで渡したセッションの Cookie でログイン",
   "cliHelpLogout": "ログアウト",
   "cliHelpDaemon": "バックグラウンドプレーヤーを起動、停止、再起動",

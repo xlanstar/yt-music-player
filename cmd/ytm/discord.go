@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"yt-music-player/internal/api"
 	"yt-music-player/locales"
 )
@@ -44,18 +43,11 @@ func (e *env) setDiscord(ctx context.Context, on bool) int {
 // keeps the setting.
 func (e *env) discordStatus(ctx context.Context) int {
 	what := locales.CliStatusFailed()
-	c, peer, err := e.connect(ctx, false)
-	switch {
-	case errors.Is(err, errNotRunning):
-		writeLine(e.stdout, locales.CliDaemonNotRunning())
-		return exitStopped
-	case err != nil:
-		return e.fail(what, err)
+	c, code := e.openRunning(ctx, what, e.stdout)
+	if code != exitOK {
+		return code
 	}
 	defer c.Close()
-	if !e.checkPeer(peer) {
-		return exitFailed
-	}
 	ctx, cancel := context.WithTimeout(ctx, callTimeout)
 	defer cancel()
 	s, err := c.Status(ctx)

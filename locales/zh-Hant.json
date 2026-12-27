@@ -258,6 +258,7 @@
   "cliHelpSeek": "跳到歌曲的某個時間，或往前、往後幾秒",
   "cliHelpVolume": "設定音量，或調高、調低",
   "cliHelpLike": "喜歡或取消喜歡正在播放的歌曲",
+  "cliHelpLyrics": "顯示正在播放的歌曲的歌詞",
   "cliHelpLogin": "透過 App 的視窗登入，或以從管線輸入的工作階段 Cookie 登入",
   "cliHelpLogout": "登出",
   "cliHelpDaemon": "啟動、停止或重新啟動背景播放器",

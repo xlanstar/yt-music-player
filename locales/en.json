@@ -429,6 +429,7 @@
   "cliHelpSeek": "Go to a time in the song, or forward or back by seconds",
   "cliHelpVolume": "Set the volume, or turn it up or down",
   "cliHelpLike": "Like or unlike the song playing",
+  "cliHelpLyrics": "Show the lyrics of the song playing",
   "cliHelpLogin": "Sign in through the app’s window, or with a session’s cookies piped in",
   "cliHelpLogout": "Sign out",
   "cliHelpDaemon": "Start, stop or restart the background player",
