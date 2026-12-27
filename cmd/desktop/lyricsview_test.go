@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image"
 	"math"
 	"testing"
 	"yt-music-player/internal/catalog"
@@ -283,6 +284,56 @@ func TestLyricsViewFocus(t *testing.T) {
 	if !tt.Focused("Now playing") {
 		t.Fatal("gone to a page, the focus is not back on the cover")
 	}
+}
+
+// Lyrics view's collapse button shows while the pointer is over the view,
+// as the scroll bar does, or while it has the keyboard focus, and hidden
+// it asks for no frame.
+func TestLyricsViewHidesCollapse(t *testing.T) {
+	a := idleApp(t)
+	a.panel.isShown, a.panel.tab = true, tabLyrics
+	tt := newTester(a)
+	enterLyricsView(t, tt, a, "Show Lyrics view")
+	want := func(what string, isShown bool) {
+		t.Helper()
+		settle(t, tt, "the fade", func() bool { return !tt.FramePending() })
+		if got := hasInk(tt.Image(), find(t, tt, "Close Lyrics view")); got != isShown {
+			t.Errorf("%s, the collapse button shown %v, want %v", what, got, isShown)
+		}
+	}
+	want("entered by the pointer", true)
+	tt.Move(-1, -1)
+	want("the pointer gone", false)
+	tt.Move(680, 430)
+	want("the pointer over the lyrics", true)
+	tt.Move(680, th.Layout.Gutter+th.Layout.Header/2)
+	want("the pointer over the bar", true)
+	tt.Move(-1, -1)
+	want("the pointer gone again", false)
+	a.full.collapse.Focus()
+	tt.Frame()
+	want("focused", true)
+	tt.Key(0, ui.KeyEscape)
+	frames(tt, 2)
+	wantPages(t, tt, true)
+}
+
+// hasInk reports whether anything stands out from the background in r, a
+// button's bounds in img at scale 1: its rows are of one color, but for
+// the window's tint, when nothing does.
+func hasInk(img *image.RGBA, r ui.Rect) bool {
+	const tint = 24
+	for y := int(r.Y); y < int(r.Y+r.H); y++ {
+		lo, hi := uint8(255), uint8(0)
+		for x := int(r.X); x < int(r.X+r.W); x++ {
+			g := img.RGBAAt(x, y).G
+			lo, hi = min(lo, g), max(hi, g)
+		}
+		if hi-lo > tint {
+			return true
+		}
+	}
+	return false
 }
 
 // untimedPlayingScreen plays a song of untimed lyrics, focused.

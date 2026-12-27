@@ -15,13 +15,16 @@ const (
 	lyricsMeasure     = 24
 )
 
-// lyricsView shows the song playing's lyrics alone, as the Lyrics tab
-// does but scaled to the window: the line sung in the window's middle,
-// as the collapse bar's height pads the viewport's bottom too.
+// lyricsView shows the song playing's lyrics alone, scaled to the window:
+// the line sung in its middle, as the collapse bar's height pads the
+// viewport's bottom too. The bar shows as the scroll bar does, while the
+// pointer is over the view, or while its button has the keyboard focus.
 func (a *app) lyricsView(c *ui.Context) {
 	w, h := c.Size()
-	ui.Column(c).Grow(1).MinWidth(0).Padding(0, 0, th.Layout.Header).Children(func() {
-		a.collapseBar(c, locales.CloseLyricsView())
+	view := ui.Column(c).Grow(1).MinWidth(0).Padding(0, 0, th.Layout.Header)
+	view.Children(func() {
+		hide := 1 - boolToFloat(view.Hovered() || a.full.collapse.Focused(c))
+		a.collapseBar(c, locales.CloseLyricsView()).AnimatePose(ui.Pose{Fade: hide}, liftMotion)
 		a.lyricsViewport(c, &a.lyrics.view, "lyrics-view", lyricsViewLook(w, h))
 	})
 }

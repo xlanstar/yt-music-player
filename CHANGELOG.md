@@ -4,6 +4,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Changed
+
+- In Lyrics view, the button that closes it hides as the scroll bar does: it shows while the pointer is over the view, or when you reach it with Tab. Esc closes the view either way.
+
 ## [0.9.0] - 2026-12-27
 
 ### Added

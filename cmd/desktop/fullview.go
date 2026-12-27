@@ -134,11 +134,11 @@ func (a *app) fullScreen(c *ui.Context) {
 // collapseBar heads a full view with the button that leaves it, label
 // saying what it leaves, in the window's top-left corner beside the
 // window controls. The bar drags the window.
-func (a *app) collapseBar(c *ui.Context, label string) {
+func (a *app) collapseBar(c *ui.Context, label string) ui.Element {
 	left := th.Space(4) + a.titleBarRoom(c, theme.Left, 0)
 	bar := ui.Row(c).Height(th.Layout.Header).Shrink(0).Padding(0, th.Space(4), 0, left).AlignItems(ui.Center).
 		DragWindow()
-	bar.Children(func() {
+	return bar.Children(func() {
 		collapse := iconButton(c, "collapse", icChevronDown, label, btnChrome, iconOpts{keys: hints.escape})
 		if collapse.Bind(&a.full.collapse).Clicked() {
 			a.full.leave()
