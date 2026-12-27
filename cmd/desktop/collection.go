@@ -226,17 +226,20 @@ func (a *app) collectionActions(c *ui.Context, col collection) {
 	holdsCurrent := a.holdsCurrent(songs)
 	row := ui.Row(c).Gap(th.Space(2.5)).AlignItems(ui.Center).Margin(th.Space(7), 0, th.Space(3), 0).
 		FocusGroup(ui.Horizontal)
+	isEmpty := len(songs) == 0
 	row.Children(func() {
 		icon, label := icPlay, locales.Play()
 		if holdsCurrent && a.isPlaying() {
 			icon, label = icPause, locales.Pause()
 		}
-		play := roundPlayButton(c, "play-all", icon, label, btnPlayAll, th.Color.Accent, th.Color.AccentText).
-			Shadow(0, 8, 24, 0, th.Color.Accent.Alpha(0.35))
-		if play.Hovered() {
+		play := roundPlayButton(c, "play-all", icon, label, btnPlayAll, th.Color.Accent, th.Color.AccentText, isEmpty)
+		if !isEmpty {
+			play.Shadow(0, 8, 24, 0, th.Color.Accent.Alpha(0.35))
+		}
+		if play.Hovered() && !isEmpty {
 			play.Background(th.Color.Accent.Mix(th.Color.Light, 0.08))
 		}
-		if play.Clicked() && len(songs) > 0 {
+		if play.Clicked() {
 			if holdsCurrent {
 				a.client.Toggle()
 			} else {
@@ -245,7 +248,7 @@ func (a *app) collectionActions(c *ui.Context, col collection) {
 		}
 		ui.Box(c).Width(th.Space(1.5))
 		a.shuffleButton(c, btnAction)
-		enqueue := iconOpts{isDisabled: len(songs) == 0}
+		enqueue := iconOpts{isDisabled: isEmpty}
 		if iconButton(c, "enqueue", icListPlus, locales.AddToQueue(), btnAction, enqueue).Clicked() {
 			a.enqueueAll(c, songs)
 		}

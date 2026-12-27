@@ -85,10 +85,13 @@ func iconButton(c *ui.Context, key any, icon *ui.SVG, label string, size btnSize
 
 // roundPlayButton is a filled round button that grows while hovered and
 // shrinks while pressed, as a pose: liftMotion explains.
-func roundPlayButton(c *ui.Context, key any, icon *ui.SVG, label string, size btnSize, bg, fg ui.Color) ui.Element {
+func roundPlayButton(c *ui.Context, key any, icon *ui.SVG, label string, size btnSize, bg, fg ui.Color, isDisabled bool) ui.Element {
+	if isDisabled {
+		bg = bg.Alpha(0.35)
+	}
 	b := ui.ButtonBase(c.Key(key)).Size(size.box, size.box).Radius(size.box / 2).Center().Background(bg).
-		Label(label).Cursor(ui.CursorPointer).KeepFocus()
-	grow := boolToFloat(b.Hovered())
+		Label(label).Cursor(ui.CursorPointer).KeepFocus().Disabled(isDisabled)
+	grow := boolToFloat(b.Hovered() && !isDisabled)
 	if b.Pressed() {
 		grow = -0.6
 	}
@@ -99,10 +102,11 @@ func roundPlayButton(c *ui.Context, key any, icon *ui.SVG, label string, size bt
 
 var pressMotion = ui.Animation{Duration: 120 * time.Millisecond}
 
-// likeButton's label stays Like, pressed while liked.
+// likeButton's label stays Like, pressed while liked. id is "" without a
+// song to like.
 func (a *app) likeButton(c *ui.Context, id string, size btnSize) {
 	liked := a.session.IsLiked(id)
-	icon, opts := icHeart, iconOpts{isToggle: true, isChecked: liked}
+	icon, opts := icHeart, iconOpts{isToggle: true, isChecked: liked, isDisabled: id == ""}
 	if liked {
 		icon, opts.tip, opts.fg = icHeartFilled, locales.Unlike(), th.Color.Accent
 	}

@@ -261,6 +261,11 @@ func TestQueueEmpty(t *testing.T) {
 	if !tt.HasText("The queue is empty") || tt.HasText("Clear up next") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	for _, name := range []string{"Previous", "Play", "Next", "Like"} {
+		if info, ok := tt.Access(name); !ok || !info.Disabled {
+			t.Errorf("%s is enabled with nothing to act on: %+v", name, info)
+		}
+	}
 }
 
 // The page follows the current song as ytm's cursor does: from the page

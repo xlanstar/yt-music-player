@@ -22,6 +22,11 @@ func TestEmptyPlaylist(t *testing.T) {
 	if !tt.HasText("Blank Tape") || !tt.HasText("Nothing here yet") || tt.HasText(likedEmpty) {
 		t.Errorf("empty playlist wrong, texts %q", tt.Texts())
 	}
+	for _, info := range tt.AccessAll() {
+		if info.Name == "Play" && info.Bounds.Y < find(t, tt, "Nothing here yet").Y && !info.Disabled {
+			t.Error("Play offers to play nothing")
+		}
+	}
 }
 
 // An album's artist is shown by their picture, never by their initials.

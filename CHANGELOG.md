@@ -18,6 +18,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ### Fixed
 
+- Play on an empty album or playlist, and the player bar's Previous, Play, Next and Like with an empty queue, looked ready but did nothing: they are now disabled.
 - *New releases*, *Charts* and *Moods & genres* at the top of Explore did nothing: each now scrolls to its part of the page.
 - The + beside *Playlists* in the app's sidebar did nothing: it now makes a new, empty playlist, private unless you choose Unlisted or Public. You need to be signed in.
 

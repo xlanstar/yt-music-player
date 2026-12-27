@@ -197,14 +197,15 @@ func percent(n int) string {
 }
 
 func (a *app) transport(c *ui.Context) {
+	isEmpty := a.currentID() == ""
 	ui.Row(c).Gap(th.Space(3.5)).AlignItems(ui.Center).FocusGroup(ui.Horizontal).Children(func() {
 		a.shuffleButton(c, btnBar)
-		prev := iconOpts{fg: th.Color.Text, keys: hints.prev}
+		prev := iconOpts{fg: th.Color.Text, keys: hints.prev, isDisabled: isEmpty}
 		if iconButton(c, "prev", icSkipBack, locales.Previous(), btnSkip, prev).Clicked() {
 			a.client.Prev()
 		}
 		a.playButton(c)
-		next := iconOpts{fg: th.Color.Text, keys: hints.next}
+		next := iconOpts{fg: th.Color.Text, keys: hints.next, isDisabled: isEmpty}
 		if iconButton(c, "next", icSkipForward, locales.Next(), btnSkip, next).Clicked() {
 			a.client.Next()
 		}
@@ -217,7 +218,7 @@ func (a *app) playButton(c *ui.Context) {
 	if a.isPlaying() {
 		icon, label = icPause, locales.Pause()
 	}
-	play := roundPlayButton(c, "play", icon, label, btnPlay, th.Color.Text, th.Color.Base)
+	play := roundPlayButton(c, "play", icon, label, btnPlay, th.Color.Text, th.Color.Base, a.currentID() == "")
 	tip(c, play, label, locales.KeySpace())
 	if play.Clicked() {
 		a.client.Toggle()
