@@ -21,13 +21,15 @@ import (
 type request struct {
 	// what is "refresh", "like +id" or "like -id", "signin <credentials>",
 	// "signout", "create <name>/<song>", "add <playlist>/<song>" or
-	// "remove <playlist>/<song>/<entry>".
+	// "remove <playlist>/<song>/<entry>", "save +<id>" or "save -<id>".
 	what     string
 	done     func(error)
 	signedIn func(catalog.Account, error)
 	created  func(catalog.Playlist, error)
 	// song is what a like or an add described.
 	song *catalog.Song
+	// edit is an edit of the library's.
+	edit api.LibraryEdit
 }
 
 // fakeDaemon records the requests a Session makes.
@@ -68,6 +70,19 @@ func (d *fakeDaemon) AddToPlaylist(playlistID, songID string, song *catalog.Song
 
 func (d *fakeDaemon) RemoveFromPlaylist(playlistID, songID, entryID string, done func(error)) {
 	d.requests = append(d.requests, request{what: "remove " + playlistID + "/" + songID + "/" + entryID, done: done})
+}
+
+func (d *fakeDaemon) EditLibrary(edit api.LibraryEdit, done func(error)) {
+	what := "save -"
+	if edit.Saved {
+		what = "save +"
+	}
+	if edit.Album != nil {
+		what += edit.Album.ID
+	} else {
+		what += edit.Playlist.ID
+	}
+	d.requests = append(d.requests, request{what: what, done: done, edit: edit})
 }
 
 // take returns the requests made since the last take, which must be want.

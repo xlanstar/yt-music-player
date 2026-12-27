@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 	"yt-music-player/internal/accountcache"
+	"yt-music-player/internal/api"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/catalog/catalogtest"
 	"yt-music-player/internal/fetchstate"
@@ -47,6 +48,8 @@ func (instantDaemon) CreatePlaylist(_ string, _ catalog.Privacy, _ string, done 
 func (instantDaemon) AddToPlaylist(_, _ string, _ *catalog.Song, done func(error)) { done(nil) }
 
 func (instantDaemon) RemoveFromPlaylist(_, _, _ string, done func(error)) { done(nil) }
+
+func (instantDaemon) EditLibrary(_ api.LibraryEdit, done func(error)) { done(nil) }
 
 // newSession is a Session over the placeholder's source, which answers
 // at once, and cat; its fetches' results queue in q.

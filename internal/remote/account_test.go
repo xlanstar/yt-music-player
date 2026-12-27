@@ -111,6 +111,35 @@ func TestAccountPlaylistEdits(t *testing.T) {
 	})
 }
 
+// A ytmd older than the library's edits refuses their method as one it
+// does not know.
+func TestAccountLibraryEdits(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		af := newAccountFixture(t)
+		var errs []error
+		keep := func(err error) { errs = append(errs, err) }
+		album := &catalog.Album{ID: "MPREb_1", Title: "Far Signals"}
+		af.a.EditLibrary(api.LibraryEdit{Album: album, Saved: true}, keep)
+		af.settle()
+		af.d.answer = func(*api.Call) *api.Reply { return &api.Reply{Err: api.Encode(api.ErrInvalid)} }
+		af.a.EditLibrary(api.LibraryEdit{Playlist: &catalog.Playlist{ID: "PL1"}}, keep)
+		af.settle()
+		if len(errs) != 2 || errs[0] != nil || !errors.Is(errs[1], api.ErrInternal) {
+			t.Errorf("done got %v, want nil, ErrInternal", errs)
+		}
+		calls := af.d.received()
+		if len(calls) != 2 {
+			t.Fatalf("daemon got %d frames, want 2", len(calls))
+		}
+		if c := calls[0].Call; c.Method != api.MethodEditLibrary || *c.Library.Album != *album || !c.Library.Saved {
+			t.Errorf("sent %+v", c)
+		}
+		if c := calls[1].Call; c.Library.Playlist.ID != "PL1" || c.Library.Album != nil || c.Library.Saved {
+			t.Errorf("sent %+v", c)
+		}
+	})
+}
+
 func TestAccountSignIn(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		af := newAccountFixture(t)

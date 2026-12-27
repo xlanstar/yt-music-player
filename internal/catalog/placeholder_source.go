@@ -30,6 +30,8 @@ type PlaceholderSource struct {
 	// added counts the entries added, which it names. Guarded by mu.
 	library []Playlist
 	added   int
+	// albums holds the saved albums, newest first; guarded by mu.
+	albums []Album
 }
 
 var _ Source = (*PlaceholderSource)(nil)
@@ -51,6 +53,7 @@ func newPlaceholderSource(cat *Catalog, delay time.Duration) *PlaceholderSource 
 		albumText: make([][]string, len(cat.Albums)),
 		likes:     PlaceholderLikes(),
 		library:   placeholderLibrary(cat),
+		albums:    slices.Clone(cat.Albums),
 	}
 	s.artistText = make([][]string, len(s.artists))
 	for i, song := range cat.Songs {
@@ -320,18 +323,18 @@ func (s *PlaceholderSource) Account(ctx context.Context) (Account, error) {
 	return Account{Name: placeholderUser, Handle: "@lan", ID: "placeholder"}, nil
 }
 
-// Library implements Source: the saved playlists and every song, album
+// Library implements Source: the saved playlists and albums and every song
 // and artist, all copied so the caller may keep them.
 func (s *PlaceholderSource) Library(ctx context.Context) (Library, error) {
 	if err := s.wait(ctx); err != nil {
 		return Library{}, err
 	}
 	s.mu.Lock()
-	playlists := clonePlaylists(s.library)
+	playlists, albums := clonePlaylists(s.library), slices.Clone(s.albums)
 	s.mu.Unlock()
 	return Library{
 		Playlists: playlists,
-		Albums:    slices.Clone(s.cat.Albums),
+		Albums:    albums,
 		Artists:   slices.Clone(s.artists),
 		Songs:     slices.Clone(s.cat.Songs),
 	}, nil
@@ -351,6 +354,49 @@ func (s *PlaceholderSource) Like(ctx context.Context, songID string, liked bool)
 	s.likes = slices.DeleteFunc(s.likes, func(id string) bool { return id == songID })
 	if liked {
 		s.likes = slices.Insert(s.likes, 0, songID)
+	}
+	return nil
+}
+
+// SaveAlbum implements Source; the album saved last goes first.
+func (s *PlaceholderSource) SaveAlbum(ctx context.Context, id string, saved bool) error {
+	if err := s.wait(ctx); err != nil {
+		return err
+	}
+	album, ok := s.cat.Album(id)
+	if !ok {
+		return fmt.Errorf("album %q: %w", id, ErrNotFound)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.albums = slices.DeleteFunc(s.albums, func(a Album) bool { return a.ID == id })
+	if saved {
+		s.albums = slices.Insert(s.albums, 0, album)
+	}
+	return nil
+}
+
+// SavePlaylist implements Source, for playlists not the user's; the one
+// saved last goes first.
+func (s *PlaceholderSource) SavePlaylist(ctx context.Context, id string, saved bool) error {
+	if err := s.wait(ctx); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	playlist, ok := s.cat.Playlist(id)
+	if i := s.saved(id); i >= 0 {
+		playlist, ok = s.library[i], true
+	}
+	switch {
+	case !ok:
+		return fmt.Errorf("playlist %q: %w", id, ErrNotFound)
+	case playlist.Editable:
+		return fmt.Errorf("playlist %q: the user's", id)
+	}
+	s.library = slices.DeleteFunc(s.library, func(p Playlist) bool { return p.ID == id })
+	if saved {
+		s.library = slices.Insert(s.library, 0, clonePlaylist(playlist))
 	}
 	return nil
 }

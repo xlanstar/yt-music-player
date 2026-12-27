@@ -344,6 +344,31 @@ func TestLibraryStates(t *testing.T) {
 	h.settle("fetched again", func() bool { return h.m.fetches.Get(session.LibraryRes).State == fetchstate.Loaded })
 }
 
+// Albums taken out of the library in the Desktop go from the Library tab,
+// the last, selected, too, and a playlist saved there shows.
+func TestLibraryEditedElsewhere(t *testing.T) {
+	h := placeholderHarness(t)
+	h.press("shift+tab", "end")
+	told := func(edit api.LibraryEdit) {
+		h.m.posts.post(func() { h.m.session.ApplyLibraryEdit(edit) })
+		h.send(postedMsg{})
+	}
+	albums := slices.Clone(h.m.session.Library().Albums)
+	for _, al := range slices.Backward(albums) {
+		h.screenHas(al.Title)
+		told(api.LibraryEdit{Album: &al})
+		if strings.Contains(h.screen(), al.Title) {
+			t.Fatalf("%q still shows:\n%s", al.Title, h.screen())
+		}
+	}
+	h.press("enter")
+	h.loaded()
+	h.screenHas("Indie Discoveries")
+	h.press("esc", "home")
+	told(api.LibraryEdit{Playlist: &catalog.Playlist{ID: "PLtheirs", Name: "Static Hours", Owner: "Grace"}, Saved: true})
+	h.screenHas("Static Hours")
+}
+
 func TestSignedOut(t *testing.T) {
 	h := placeholderHarness(t)
 	h.m.session.ApplyAccount(api.AccountEvent{SignedIn: false})

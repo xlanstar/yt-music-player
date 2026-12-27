@@ -156,6 +156,13 @@ var methodSteps = []methodStep{
 		event: func(ev api.Event) bool { return ev.Playlist != nil && ev.Playlist.Removed },
 	},
 	{
+		call: api.Call{Method: api.MethodEditLibrary, Library: &api.LibraryEdit{
+			Album: &catalog.Album{ID: "MPREb_0"}, Saved: true,
+		}},
+		serve: answer("save album", "+MPREb_0", catalogtest.Reply{}),
+		event: func(ev api.Event) bool { return ev.Library != nil && ev.Library.Saved },
+	},
+	{
 		call:  api.Call{Method: api.MethodRefresh},
 		serve: answer("account", "", catalogtest.Reply{Account: catalog.Account{Name: "Ada"}}),
 		event: func(ev api.Event) bool { return ev.Account != nil && ev.Account.Account.Name == "Ada" },

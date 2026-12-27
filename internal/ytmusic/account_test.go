@@ -50,6 +50,11 @@ var signedInRoutes = map[string]string{
 	`browse {"browseId":"VLPLfakeplaylist0001"}`:                 "own_playlist.json",
 	createKey:      "playlist_create.json",
 	createEmptyKey: "playlist_create.json",
+
+	saveKey:        "like.json",
+	unsaveKey:      "like.json",
+	saveAlbumKey:   "like.json",
+	unsaveAlbumKey: "like.json",
 	addKey:         "playlist_add.json",
 	removeKey:      "playlist_remove.json",
 	addAgainKey:    "playlist_edit_failed.json",

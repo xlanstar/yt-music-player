@@ -162,7 +162,9 @@ func (s *Session) ApplyPlaylistEdit(edit api.PlaylistEdit) {
 	switch {
 	case edit.Created:
 		s.cat.Add(nil, nil, []catalog.Playlist{edit.Playlist})
-		s.addToLibrary(id)
+		// First, as YouTube Music lists a playlist just made.
+		s.placePlaylist(id, true, 0)
+		s.libraryEdited()
 	case edit.Removed:
 		s.cat.RemovePlaylistEntry(id, edit.EntryID)
 	case s.isFetched(id):
@@ -176,26 +178,6 @@ func (s *Session) ApplyPlaylistEdit(edit api.PlaylistEdit) {
 	if res := playlistRes(id); s.fetches.Get(res).State == fetchstate.Loading {
 		s.loader.Forget(res)
 	}
-}
-
-// addToLibrary puts playlist id first in the library, as YouTube Music
-// lists a playlist just made.
-func (s *Session) addToLibrary(id string) {
-	saved := s.cat.LibraryPlaylists()
-	ids := make([]string, 0, len(saved)+1)
-	ids = append(ids, id)
-	for _, pl := range saved {
-		if pl.ID != id {
-			ids = append(ids, pl.ID)
-		}
-	}
-	s.cat.SetLibrary(ids)
-	if s.libraryJob.IsRunning() {
-		s.libraryJob.Stop()
-		s.fetchLibrary()
-		return
-	}
-	s.saveCache()
 }
 
 func playlistNotice(kind notice.Kind, title notice.Code, name string) notice.Notice {

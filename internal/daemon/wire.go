@@ -11,7 +11,7 @@ import (
 
 func wireRepeat(r player.Repeat) api.Repeat { return api.Repeat(r) + 1 }
 
-// The account's Status and Likes convert as they are: a field added on
+// The account's changes convert as they are: a field added on
 // one side fails to compile here until the other has it.
 
 func accountEvent(st *account.Status) *api.AccountEvent {
@@ -26,6 +26,11 @@ func likesEvent(l *account.Likes) *api.Likes {
 
 func playlistEvent(e *account.PlaylistEdit) *api.PlaylistEdit {
 	ev := api.PlaylistEdit(*e)
+	return &ev
+}
+
+func libraryEvent(e *account.LibraryEdit) *api.LibraryEdit {
+	ev := api.LibraryEdit(*e)
 	return &ev
 }
 

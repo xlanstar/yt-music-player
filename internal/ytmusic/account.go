@@ -211,13 +211,18 @@ func (c *Client) Like(ctx context.Context, songID string, liked bool) error {
 	if songID == "" {
 		return errors.New("ytmusic: like: empty song id")
 	}
-	endpoint := "like/removelike"
-	if liked {
-		endpoint = "like/like"
-	}
 	body := map[string]any{"target": map[string]any{"videoId": songID}}
-	if _, err := c.signedCall(ctx, endpoint, body); err != nil {
+	if _, err := c.signedCall(ctx, likeEndpoint(liked), body); err != nil {
 		return fmt.Errorf("ytmusic: like %q: %w", songID, err)
 	}
 	return nil
+}
+
+// likeEndpoint likes a song or, as YouTube Music has it, saves a playlist,
+// or undoes it.
+func likeEndpoint(isOn bool) string {
+	if isOn {
+		return "like/like"
+	}
+	return "like/removelike"
 }

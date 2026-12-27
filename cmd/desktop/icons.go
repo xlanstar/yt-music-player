@@ -62,6 +62,7 @@ var (
 	icChevronLeft  = mustIcon("chevron-left")
 	icChevronRight = mustIcon("chevron-right")
 	icPlus         = mustIcon("plus")
+	icCheck        = mustIcon("check")
 	icMore         = mustIcon("ellipsis")
 	icExpand       = mustIcon("maximize-2")
 	icPanel        = mustIcon("panel-right")

@@ -9,6 +9,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - In `ytm`, the Lyrics tab, or `L`, shows the playing song's lyrics, in time with it: the line sung stays in the middle, also while another window has the focus. Click a line, or pick one with ↑ and ↓ and press enter, to play from there; esc goes back to the line sung.
 - `ytm search` finds songs, albums and artists from the command line, with `--json` for scripts, and `ytm play` with words plays the first song found: `ytm play paper moons`.
 - `ytm like` and `ytm unlike` like or unlike the current song, for key bindings and scripts, and `ytm lyrics` prints its lyrics, with their times as `--json`.
+- *Save to library* on an album's or playlist's page now works: it saves it to your YouTube Music library, or removes it, and shows a check while it is saved. You need to be signed in.
 
 ### Changed
 

@@ -139,10 +139,24 @@ func (s Source) Library(ctx context.Context) (catalog.Library, error) {
 
 // Like asks for "like +id", or "like -id" to unlike.
 func (s Source) Like(ctx context.Context, id string, liked bool) error {
-	if liked {
-		return s.ask(ctx, "like", "+"+id).Err
+	return s.ask(ctx, "like", sign(liked)+id).Err
+}
+
+func sign(isOn bool) string {
+	if isOn {
+		return "+"
 	}
-	return s.ask(ctx, "like", "-"+id).Err
+	return "-"
+}
+
+// SaveAlbum asks for "save album +id", or "save album -id" to take it out.
+func (s Source) SaveAlbum(ctx context.Context, id string, saved bool) error {
+	return s.ask(ctx, "save album", sign(saved)+id).Err
+}
+
+// SavePlaylist asks for "save playlist +id", or "save playlist -id".
+func (s Source) SavePlaylist(ctx context.Context, id string, saved bool) error {
+	return s.ask(ctx, "save playlist", sign(saved)+id).Err
 }
 
 // CreatePlaylist asks for "create name/song/privacy", the privacy a

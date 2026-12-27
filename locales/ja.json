@@ -161,6 +161,7 @@
   "nothingHereYet": "まだ何もありません",
   "likedEmpty": "高く評価した曲がここに表示されます。",
   "saveToLibrary": "ライブラリに保存",
+  "removeFromLibrary": "ライブラリから削除",
   "columnTitle": "タイトル",
   "columnAlbum": "アルバム",
 
@@ -220,6 +221,9 @@
   "noticePlaylistCreated": "「{playlist}」を作成しました",
   "noticePlaylistCreateFailed": "「{playlist}」を作成できませんでした",
   "noticePlaylistRemoveFailed": "曲を「{playlist}」から削除できませんでした",
+  "noticeSaveFailed": "「{title}」をライブラリに保存できませんでした",
+  "noticeUnsaveFailed": "「{title}」をライブラリから削除できませんでした",
+  "noticeSignInToSave": "ライブラリに保存するにはログインしてください",
   "noticeSignInForPlaylists": "プレイリストに曲を追加するにはログインしてください",
 
   "quitAndStop": "終了して再生を停止",

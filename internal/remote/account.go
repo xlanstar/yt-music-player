@@ -58,6 +58,13 @@ func (a *Account) RemoveFromPlaylist(playlistID, songID, entryID string, done fu
 		func(_ *api.Reply, err error) { done(err) })
 }
 
+// EditLibrary saves edit's album or playlist to the account's library, or
+// takes it out.
+func (a *Account) EditLibrary(edit api.LibraryEdit, done func(error)) {
+	a.c.Go(context.Background(), api.Call{Method: api.MethodEditLibrary, Library: &edit},
+		func(_ *api.Reply, err error) { done(err) })
+}
+
 // SignIn sends credentials as pasted, canceling the sign-in in flight;
 // the daemon drops a sign-in canceled or replaced.
 func (a *Account) SignIn(credentials string, done func(catalog.Account, error)) {

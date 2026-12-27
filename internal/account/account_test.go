@@ -319,6 +319,44 @@ func TestPlaylistEdits(t *testing.T) {
 	f.want(t, edited{quota})
 }
 
+func TestLibraryEdits(t *testing.T) {
+	f := newFixture(t)
+	album, playlist := &catalog.Album{ID: "MPREb_1", Title: "Far Signals"}, &catalog.Playlist{ID: "PL1", Name: "Mix"}
+	quota := errors.New("quota exceeded")
+	for _, tc := range []struct {
+		edit     LibraryEdit
+		kind, id string
+		err      error
+	}{
+		{LibraryEdit{Album: album, Saved: true}, "save album", "+MPREb_1", nil},
+		{LibraryEdit{Album: album}, "save album", "-MPREb_1", nil},
+		{LibraryEdit{Playlist: playlist, Saved: true}, "save playlist", "+PL1", nil},
+		{LibraryEdit{Playlist: playlist}, "save playlist", "-PL1", nil},
+		{LibraryEdit{Playlist: playlist, Saved: true}, "save playlist", "+PL1", quota},
+	} {
+		f.a.EditLibrary(tc.edit, func(err error) { f.log = append(f.log, edited{err}) })
+		f.src.Next(t, nil, tc.kind, tc.id).Reply <- catalogtest.Reply{Err: tc.err}
+		f.run(t)
+		if tc.err != nil {
+			f.want(t, edited{tc.err})
+			continue
+		}
+		f.want(t, edited{}, Change{Library: &tc.edit})
+	}
+
+	// Answered signed out, it signs out; sent with the previous
+	// credentials, it changes nothing.
+	f.a.EditLibrary(LibraryEdit{Album: album}, func(err error) { f.log = append(f.log, edited{err}) })
+	stale := f.src.Next(t, nil, "save album", "-MPREb_1")
+	f.a.EditLibrary(LibraryEdit{Playlist: playlist}, func(err error) { f.log = append(f.log, edited{err}) })
+	f.src.Next(t, nil, "save playlist", "-PL1").Reply <- catalogtest.Reply{Err: catalog.ErrSignedOut}
+	f.run(t)
+	f.want(t, edited{catalog.ErrSignedOut}, noOne)
+	stale.Reply <- catalogtest.Reply{}
+	f.run(t)
+	f.want(t, edited{})
+}
+
 // An edit answered signed out signs out, as a like does.
 func TestPlaylistEditSignedOut(t *testing.T) {
 	f := newFixture(t)

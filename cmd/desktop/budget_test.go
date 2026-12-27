@@ -27,10 +27,10 @@ var frameBudgets = map[string]frameBudget{
 	"Library/Songs":     {33, 2060, 1, 3850}, // 28 allocs, 1800 B, 3346 KB today.
 	"Library/Albums":    {29, 1900, 1, 2850}, // 25 allocs, 1648 B, 2471 KB today.
 	"Library/Artists":   {29, 1880, 1, 2840}, // 25 allocs, 1632 B, 2462 KB today.
-	"Album":             {21, 1170, 1, 2450}, // 20 allocs, 1096 B, 2139 KB today, one the artist's link's.
-	"Playlist":          {21, 1170, 1, 3090}, // 18 allocs, 1032 B, 2681 KB today.
+	"Album":             {21, 1170, 1, 2450}, // 21 allocs, 1144 B, 2139 KB today, one the artist's link's.
+	"Playlist":          {21, 1170, 1, 3090}, // 20 allocs, 1096 B, 2615 KB today.
 	"Artist":            {15, 670, 1, 2970},  // 13 allocs, 576 B, 2577 KB today.
-	"LikedMusic":        {20, 1100, 1, 2830}, // 17 allocs, 968 B, 2455 KB today.
+	"LikedMusic":        {20, 1100, 1, 2830}, // 19 allocs, 1032 B, 2454 KB today.
 	"Search":            {18, 1220, 1, 2580}, // 15 allocs, 1056 B, 2241 KB today, with an artist's card.
 	"Home/PanelHidden":  {25, 980, 1, 4280},  // 21 allocs, 848 B, 3719 KB today.
 	"Home/Lyrics":       {30, 1160, 1, 4420}, // 26 allocs, 1008 B, 3838 KB today.
@@ -44,11 +44,11 @@ var frameBudgets = map[string]frameBudget{
 	// The page's covers and those of Home artwork's memory keeps, not
 	// all those MyGo's states of Home keep (releaseBitmap).
 	"Library/Playlists/AfterFeed": {27, 1500, 1, 51600}, // 23 allocs, 1296 B, 44888 KB today.
-	"Playlist/2000":               {21, 1170, 1, 5470},  // 18 allocs, 1032 B, 4749 KB today.
+	"Playlist/2000":               {21, 1170, 1, 5470},  // 20 allocs, 1096 B, 4855 KB today.
 	// The sheet's radios and segmented controls, MyGo's, built only while
 	// it is open; a disabled switch's Opacity paints a layer (MyGo 0.8).
 	"Home/Appearance": {74, 2580, 1, 5510}, // 64 allocs, 2240 B, 4789 KB today, with the background player's switches.
-	"LikedMusic/2000": {20, 1100, 1, 5960}, // 17 allocs, 968 B, 5181 KB today.
+	"LikedMusic/2000": {20, 1100, 1, 5960}, // 19 allocs, 1032 B, 5285 KB today.
 	// ListState.Reorder makes each row built a drag source: 14 allocs,
 	// MyGo's (list.go's dragFrom), by the rows shown, not the queue's.
 	"Queue":      {36, 1460, 1, 3890}, // 31 allocs, 1184 B, 3375 KB today.

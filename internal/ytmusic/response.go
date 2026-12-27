@@ -386,6 +386,8 @@ type endpoint struct {
 
 type watchEndpoint struct {
 	VideoID string `json:"videoId"`
+	// PlaylistID is, on an album's page, its audio playlist's.
+	PlaylistID string `json:"playlistId"`
 }
 
 type browseEndpoint struct {

@@ -30,6 +30,9 @@ type collection struct {
 	ownerArt catalog.Art
 	art      catalog.Art
 	songs    []catalog.Song
+	// saves is what Save to library saves, zero for none: Liked music and
+	// the account's own playlists are in the library for good.
+	saves fetchstate.Resource
 }
 
 func (a *app) likedCollection() collection {
@@ -92,7 +95,7 @@ func (a *app) cachedCollection(res fetchstate.Resource) collection {
 			}
 			m.v = collection{
 				kind: albumCollection, eyebrow: albumKind(al.Kind), title: al.Title, owner: al.Artist,
-				ownerArt: al.ArtistArt, meta: meta, art: al.Art, songs: songs,
+				ownerArt: al.ArtistArt, meta: meta, art: al.Art, songs: songs, saves: res,
 			}
 			if al.ArtistID != "" {
 				m.v.ownerPath = artistPath(al.ArtistID)
@@ -105,6 +108,9 @@ func (a *app) cachedCollection(res fetchstate.Resource) collection {
 		m.v = collection{
 			kind: playlistCollection, eyebrow: locales.Playlist(), title: pl.Name, owner: pl.Owner,
 			meta: totalLength(songs), art: pl.Art, songs: songs,
+		}
+		if !pl.Editable && pl.ID != catalog.LikedID {
+			m.v.saves = res
 		}
 	}
 	return m.v
@@ -214,7 +220,7 @@ func collectionSkeleton(c *ui.Context, w float32, label string) {
 }
 
 // collectionActions are Play, Shuffle, Add to queue and More, with Save to
-// library for an album or playlist.
+// library for an album or another's playlist.
 func (a *app) collectionActions(c *ui.Context, col collection) {
 	songs := col.songs
 	holdsCurrent := a.holdsCurrent(songs)
@@ -243,12 +249,36 @@ func (a *app) collectionActions(c *ui.Context, col collection) {
 		if iconButton(c, "enqueue", icListPlus, locales.AddToQueue(), btnAction, enqueue).Clicked() {
 			a.enqueueAll(c, songs)
 		}
-		if col.kind != artistCollection {
-			iconButton(c, "save", icPlus, locales.SaveToLibrary(), btnAction, iconOpts{})
+		if col.saves != (fetchstate.Resource{}) {
+			a.saveButton(c, col.saves)
 		}
 		more := iconButton(c, "more", icMore, locales.More(), btnAction, enqueue)
 		more.PopoverMenuButton(func(m *ui.Menu) { a.collectionMenu(c, m, songs) })
 	})
+}
+
+// saveButton's label stays Save to library, pressed while res is saved.
+// Not knowing the library, it is disabled rather than say it lacks res.
+func (a *app) saveButton(c *ui.Context, res fetchstate.Resource) {
+	saved := a.isSaved(res)
+	icon, opts := icPlus, iconOpts{isToggle: true, isChecked: saved}
+	if saved {
+		icon, opts.tip, opts.fg = icCheck, locales.RemoveFromLibrary(), th.Color.Accent
+	}
+	library := a.fetches.Get(session.LibraryRes).State
+	opts.isDisabled = library != fetchstate.Loaded && library != fetchstate.SignedOut
+	if iconButton(c, "save", icon, locales.SaveToLibrary(), btnAction, opts).Clicked() {
+		a.session.SetSaved(res, !saved)
+	}
+}
+
+// isSaved is memoized, as holdsCurrent is.
+func (a *app) isSaved(res fetchstate.Resource) bool {
+	m := &a.memo.saved
+	if m.stale(savedKey{res: res, albums: keyOf(a.session.Library().Albums), music: a.cat.Gen()}) {
+		m.v = a.session.IsSaved(res)
+	}
+	return m.v
 }
 
 // collectionMenu is an album's or playlist's More menu: its songs, all at

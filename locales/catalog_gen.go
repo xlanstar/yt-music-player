@@ -1765,6 +1765,22 @@ func (msgs Messages) SaveToLibrary() string {
 	return Catalog.Format(msgs.locale, "saveToLibrary", nil)
 }
 
+// RemoveFromLibrary says "Remove from library"
+// in the language the app shows.
+//
+// The tooltip of Save to library on the page of an album or playlist the
+// library holds: takes it out.
+func RemoveFromLibrary() string { return In(i18n.Locale()).RemoveFromLibrary() }
+
+// RemoveFromLibrary says "Remove from library"
+// in the language of msgs.
+//
+// The tooltip of Save to library on the page of an album or playlist the
+// library holds: takes it out.
+func (msgs Messages) RemoveFromLibrary() string {
+	return Catalog.Format(msgs.locale, "removeFromLibrary", nil)
+}
+
 // ColumnTitle says "TITLE"
 // in the language the app shows.
 //
@@ -2439,6 +2455,40 @@ func NoticePlaylistRemoveFailed(playlist string) string {
 // in the language of msgs.
 func (msgs Messages) NoticePlaylistRemoveFailed(playlist string) string {
 	return Catalog.Format(msgs.locale, "noticePlaylistRemoveFailed", map[string]any{"playlist": playlist})
+}
+
+// NoticeSaveFailed says "Couldn’t save “{title}” to your library"
+// in the language the app shows.
+func NoticeSaveFailed(title string) string { return In(i18n.Locale()).NoticeSaveFailed(title) }
+
+// NoticeSaveFailed says "Couldn’t save “{title}” to your library"
+// in the language of msgs.
+func (msgs Messages) NoticeSaveFailed(title string) string {
+	return Catalog.Format(msgs.locale, "noticeSaveFailed", map[string]any{"title": title})
+}
+
+// NoticeUnsaveFailed says "Couldn’t remove “{title}” from your library"
+// in the language the app shows.
+func NoticeUnsaveFailed(title string) string { return In(i18n.Locale()).NoticeUnsaveFailed(title) }
+
+// NoticeUnsaveFailed says "Couldn’t remove “{title}” from your library"
+// in the language of msgs.
+func (msgs Messages) NoticeUnsaveFailed(title string) string {
+	return Catalog.Format(msgs.locale, "noticeUnsaveFailed", map[string]any{"title": title})
+}
+
+// NoticeSignInToSave says "Sign in to save to your library"
+// in the language the app shows.
+//
+// Save to library was pressed on an album's or playlist's page, signed out.
+func NoticeSignInToSave() string { return In(i18n.Locale()).NoticeSignInToSave() }
+
+// NoticeSignInToSave says "Sign in to save to your library"
+// in the language of msgs.
+//
+// Save to library was pressed on an album's or playlist's page, signed out.
+func (msgs Messages) NoticeSignInToSave() string {
+	return Catalog.Format(msgs.locale, "noticeSignInToSave", nil)
 }
 
 // NoticeSignInForPlaylists says "Sign in to add songs to your playlists"

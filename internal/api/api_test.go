@@ -99,6 +99,7 @@ func fullFrame() *Frame {
 			Create:  &CreatePlaylistArgs{Name: "Mix", SongID: "song1", Privacy: catalog.PrivacyUnlisted},
 			Entry:   &EntryArgs{PlaylistID: "PL1", SongID: "song1", EntryID: "entry1", Song: new(testSong(1))},
 			Discord: &DiscordArgs{On: true},
+			Library: &LibraryEdit{Album: new(testAlbum()), Playlist: new(testPlaylist()), Saved: true},
 		},
 		Reply: &Reply{
 			Err: &Error{Code: CodeInvalidCredentials, Detail: "why"},
@@ -155,6 +156,7 @@ func fullFrame() *Frame {
 				Playlist: testPlaylist(), SongID: "song1", EntryID: "entry1", Song: new(testSong(1)),
 				Created: true, Removed: true,
 			},
+			Library: &LibraryEdit{Album: new(testAlbum()), Playlist: new(testPlaylist()), Saved: true},
 		},
 	}
 }
@@ -270,6 +272,39 @@ func TestForwardCompatible(t *testing.T) {
 	}
 }
 
+// An older peer, whose Frame lacks the library's edits, reads the Call as
+// of a method it does not know, which it refuses, and the Event as empty.
+func TestOlderPeerLibraryEdit(t *testing.T) {
+	type olderCall struct {
+		Method  Method
+		Discord *DiscordArgs
+	}
+	type olderFrame struct {
+		ID    uint32
+		Call  *olderCall
+		Event *struct{ State *State }
+	}
+	edit := &LibraryEdit{Album: new(testAlbum()), Saved: true}
+	var buf bytes.Buffer
+	enc := gob.NewEncoder(&buf)
+	for _, f := range []Frame{{ID: 1, Call: &Call{Method: MethodEditLibrary, Library: edit}}, {Event: &Event{Library: edit}}} {
+		if err := enc.Encode(&f); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dec := gob.NewDecoder(&buf)
+	var call, event olderFrame
+	if err := errors.Join(dec.Decode(&call), dec.Decode(&event)); err != nil {
+		t.Fatal(err)
+	}
+	if call.Call == nil || call.Call.Method <= MethodSetDiscord {
+		t.Errorf("call %+v, want a method past the older's last", call.Call)
+	}
+	if event.Call != nil || event.Event == nil || event.Event.State != nil {
+		t.Errorf("event %+v, want an empty one", event)
+	}
+}
+
 func TestEnumsRejectZero(t *testing.T) {
 	for _, tc := range []struct {
 		name         string
@@ -345,6 +380,7 @@ func TestCallValidate(t *testing.T) {
 		{"refresh", Call{Method: MethodRefresh}, true},
 		{"lyrics", Call{Method: MethodLyrics, Ref: &RefArgs{ID: "song1"}}, true},
 		{"artist", Call{Method: MethodArtist, Ref: &RefArgs{ID: "UC1"}}, true},
+		{"library", Call{Method: MethodEditLibrary, Library: &LibraryEdit{}}, true},
 		{"zero method", Call{}, false},
 		{"unknown method", Call{Method: numMethods}, false},
 		{"missing args", Call{Method: MethodSeek}, false},

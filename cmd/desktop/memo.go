@@ -32,6 +32,7 @@ type viewMemo struct {
 	typed      kept[string, typedText]
 	found      kept[foundKey, foundText]
 	holds      kept[holdsKey, bool]
+	saved      kept[savedKey, bool]
 	themesHint kept[settings.Dir, string]
 	// current and upNext are the Mirror's, never copied per build.
 	current kept[playingKey, catalog.Song]
@@ -80,6 +81,14 @@ type holdsKey struct {
 	first   *catalog.Song
 	n       int
 	current string
+}
+
+// savedKey is an album or playlist and what the library holds: albums by
+// the session's slice, playlists by the catalog's Gen.
+type savedKey struct {
+	res    fetchstate.Resource
+	albums feedKey
+	music  uint64
 }
 
 type typedText struct{ searching, none string }

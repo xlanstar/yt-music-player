@@ -1,8 +1,8 @@
 // Package account signs in and out through catalog.Accounts, fetches who
-// is signed in, and sends likes and the playlists' edits, reporting those
-// that went through. It holds no UI state, so that a process without a
-// window can own it; package session keeps the library and likes, which
-// front-ends fetch.
+// is signed in, and sends likes and the library's and playlists' edits,
+// reporting those that went through. It holds no UI state, so that a
+// process without a window can own it; package session keeps the library
+// and likes, which front-ends fetch.
 //
 // Any call answering catalog.ErrSignedOut signs out, and so does any
 // other request with the same credentials (Answered): the fetch stops,
@@ -30,6 +30,7 @@ type Change struct {
 	Status   *Status
 	Likes    *Likes
 	Playlist *PlaylistEdit
+	Library  *LibraryEdit
 	// Failed is why who is signed in could not be fetched, for another
 	// reason than being signed out.
 	Failed error
@@ -60,6 +61,14 @@ type PlaylistEdit struct {
 	SongID, EntryID  string
 	Song             *catalog.Song
 	Created, Removed bool
+}
+
+// LibraryEdit is Album or Playlist, the one set, saved to the account's
+// library or, not Saved, taken out.
+type LibraryEdit struct {
+	Album    *catalog.Album
+	Playlist *catalog.Playlist
+	Saved    bool
 }
 
 // Account is the credentials the Source holds, and who they sign in.
@@ -193,8 +202,8 @@ func (a *Account) finishLike(id string, liked bool, song *catalog.Song, seq uint
 
 // CreatePlaylist makes a playlist of the account's, named name, holding
 // song songID, or none if "", off the thread; done gets it, owned by who
-// is signed in, or why not. If it went through with the credentials it was sent with,
-// Playlist reports it after done.
+// is signed in, or why not. If it went through with the credentials it was
+// sent with, Playlist reports it after done.
 func (a *Account) CreatePlaylist(name string, privacy catalog.Privacy, songID string, done func(catalog.Playlist, error)) {
 	owner := a.status.Account.Name
 	a.edit(
@@ -231,34 +240,71 @@ func (a *Account) RemoveFromPlaylist(playlistID, songID, entryID string, done fu
 		func(_ PlaylistEdit, err error) { done(err) })
 }
 
-// edit runs send off the thread; done gets its answer on the thread, then
-// Playlist reports the edit if it went through with the credentials it
-// was sent with. Like a like's, its catalog.ErrSignedOut signs out.
+// EditLibrary saves edit's album or playlist to the library, or takes it
+// out, off the thread. If it went through with the credentials it was sent
+// with, Library reports it after done.
+func (a *Account) EditLibrary(edit LibraryEdit, done func(error)) {
+	a.send(
+		func(ctx context.Context, src catalog.Source) (Change, error) {
+			err := edit.send(ctx, src)
+			return Change{Library: &edit}, err
+		},
+		func(_ Change, err error) {
+			if err != nil {
+				log.Debug().Bool("saved", edit.Saved).Err(err).Msg("library edit failed")
+			}
+			done(err)
+		})
+}
+
+func (e *LibraryEdit) send(ctx context.Context, src catalog.Source) error {
+	if e.Album != nil {
+		return src.SaveAlbum(ctx, e.Album.ID, e.Saved)
+	}
+	return src.SavePlaylist(ctx, e.Playlist.ID, e.Saved)
+}
+
+// edit sends an edit of the playlists, which Playlist reports.
 func (a *Account) edit(
 	send func(context.Context, catalog.Source) (PlaylistEdit, error),
 	done func(PlaylistEdit, error),
 ) {
+	a.send(
+		func(ctx context.Context, src catalog.Source) (Change, error) {
+			edit, err := send(ctx, src)
+			return Change{Playlist: &edit}, err
+		},
+		func(c Change, err error) {
+			if err != nil {
+				log.Debug().Str("playlist", c.Playlist.Playlist.ID).Str("song", c.Playlist.SongID).Err(err).
+					Msg("playlist edit failed")
+			}
+			done(*c.Playlist, err)
+		})
+}
+
+// send runs ask off the thread; done gets its answer on the thread, then
+// its Change is reported if it went through with the credentials it was
+// sent with. Like a like's, its catalog.ErrSignedOut signs out.
+func (a *Account) send(ask func(context.Context, catalog.Source) (Change, error), done func(Change, error)) {
 	ctx, src, post, gen := a.sendCtx, a.src, a.post, a.gen
 	go func() {
-		edit, err := send(ctx, src)
+		c, err := ask(ctx, src)
 		if ctx.Err() != nil {
 			return
 		}
-		post(func() { a.finishEdit(gen, edit, err, done) })
+		post(func() { a.finishSend(gen, c, err, done) })
 	}()
 }
 
-func (a *Account) finishEdit(gen uint64, edit PlaylistEdit, err error, done func(PlaylistEdit, error)) {
-	if err != nil {
-		log.Debug().Str("playlist", edit.Playlist.ID).Str("song", edit.SongID).Err(err).Msg("playlist edit failed")
-	}
+func (a *Account) finishSend(gen uint64, c Change, err error, done func(Change, error)) {
 	// Before the change it causes, so the caller still knows the edit.
-	done(edit, err)
+	done(c, err)
 	switch {
 	case err != nil:
 		a.Answered(gen, err)
 	case gen == a.gen:
-		a.report(Change{Playlist: &edit})
+		a.report(c)
 	}
 }
 

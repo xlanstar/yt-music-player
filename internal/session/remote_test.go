@@ -299,6 +299,26 @@ func TestRemoteLikeDescribed(t *testing.T) {
 	}
 }
 
+// An album saved on one front-end shows in the other's library, whose
+// catalog never had it, and goes when taken out.
+func TestRemoteSave(t *testing.T) {
+	f := newRemoteFixture(t)
+	f.signedIn(t)
+	other := f.connect(t)
+	f.fetched(t, other, adaLikedIDs, adaSongs())
+	f.cat.Add(nil, []catalog.Album{farAlbum}, nil)
+	f.s.SetSaved(farRes, true)
+	f.next(t, "save album", "+"+farAlbum.ID).Reply <- catalogtest.Reply{}
+	other.until(t, "shown the album", func() bool { return other.s.IsSaved(farRes) })
+	if got := other.s.Library().Albums; len(got) != 1 || got[0] != farAlbum {
+		t.Errorf("albums %+v", got)
+	}
+	f.until(t, "saved", func() bool { return !f.s.IsBusy() })
+	f.s.SetSaved(farRes, false)
+	f.next(t, "save album", "-"+farAlbum.ID).Reply <- catalogtest.Reply{}
+	other.until(t, "shown without the album", func() bool { return !other.s.IsSaved(farRes) })
+}
+
 // A fetch answered ErrSignedOut signs ytmd out, and every front-end.
 func TestRemoteFetchSignedOut(t *testing.T) {
 	f := newRemoteFixture(t)

@@ -69,6 +69,9 @@ const (
 	SignInForPlaylists        // Sign in to add songs to your playlists
 	DiscordFailed             // Couldn’t change showing songs on Discord
 	PlaylistCreated           // Created “{playlist}”
+	SaveFailed                // Couldn’t save “{title}” to your library
+	UnsaveFailed              // Couldn’t remove “{title}” from your library
+	SignInToSave              // Sign in to save to your library
 
 	// NumCodes is the length of a table indexed by Code.
 	NumCodes

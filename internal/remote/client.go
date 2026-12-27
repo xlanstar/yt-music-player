@@ -37,6 +37,7 @@ type AccountEvents interface {
 	ApplyAccount(api.AccountEvent)
 	ApplyLikes(api.Likes)
 	ApplyPlaylistEdit(api.PlaylistEdit)
+	ApplyLibraryEdit(api.LibraryEdit)
 	ApplyFailed(api.FailedEvent)
 }
 
@@ -486,6 +487,9 @@ func applyAccount(e AccountEvents, ev *api.Event) {
 	}
 	if ev.Playlist != nil {
 		e.ApplyPlaylistEdit(*ev.Playlist)
+	}
+	if ev.Library != nil {
+		e.ApplyLibraryEdit(*ev.Library)
 	}
 	if ev.Failed != nil {
 		e.ApplyFailed(*ev.Failed)

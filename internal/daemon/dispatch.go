@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"yt-music-player/internal/account"
 	"yt-music-player/internal/api"
 	"yt-music-player/internal/catalog"
 
@@ -23,6 +24,7 @@ var (
 	errLikeSong        = fmt.Errorf("%w: a like describing another song", api.ErrInvalid)
 	errNoPlaylistName  = fmt.Errorf("%w: a playlist without a name or privacy", api.ErrInvalid)
 	errEntry           = fmt.Errorf("%w: a playlist's entry without its playlist, song or ID", api.ErrInvalid)
+	errLibraryEdit     = fmt.Errorf("%w: a library's edit without its album or playlist, or with both", api.ErrInvalid)
 	errEntrySong       = fmt.Errorf("%w: an entry describing another song", api.ErrInvalid)
 	// errUnknownMethod is a method of this Proto that nothing serves: a bug,
 	// failed loudly rather than answered as done.
@@ -63,6 +65,8 @@ func (s *Service) dispatch(c *conn, id uint32, cl *api.Call) {
 		s.acct.Like(like.ID, like.Liked, like.Song, func(err error) { c.fail(id, err) })
 	case api.MethodCreatePlaylist, api.MethodAddToPlaylist, api.MethodRemoveFromPlaylist:
 		s.editPlaylist(c, id, cl)
+	case api.MethodEditLibrary:
+		s.editLibrary(c, id, cl.Library)
 	case api.MethodSignIn:
 		s.signInFor(c, id, cl.SignIn.Credentials)
 	case api.MethodSignOut:
@@ -117,6 +121,18 @@ func (s *Service) editPlaylist(c *conn, id uint32, cl *api.Call) {
 	default:
 		s.acct.AddToPlaylist(entry.PlaylistID, entry.SongID, entry.Song, func(err error) { c.fail(id, err) })
 	}
+}
+
+// editLibrary has the account save an album or playlist for c, or take it
+// out; the edit that went through follows the reply as an event.
+func (s *Service) editLibrary(c *conn, id uint32, edit *api.LibraryEdit) {
+	isAlbum := edit.Album != nil && edit.Album.ID != ""
+	isPlaylist := edit.Playlist != nil && edit.Playlist.ID != ""
+	if isAlbum == isPlaylist {
+		c.fail(id, errLibraryEdit)
+		return
+	}
+	s.acct.EditLibrary(account.LibraryEdit(*edit), func(err error) { c.fail(id, err) })
 }
 
 // bootstrap answers the methods of every Proto, and only those.

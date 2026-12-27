@@ -74,11 +74,15 @@ type Source interface {
 	// an error.
 	Lyrics(ctx context.Context, songID string) (Lyrics, error)
 
-	// Account, Library, Like and the playlists' edits return ErrSignedOut
-	// when no one is signed in.
+	// Account, Library, Like and the library's and playlists' edits return
+	// ErrSignedOut when no one is signed in.
 	Account(ctx context.Context) (Account, error)
 	Library(ctx context.Context) (Library, error)
 	Like(ctx context.Context, songID string, liked bool) error
+	// SaveAlbum saves an album to the library or takes it out, SavePlaylist
+	// another's playlist.
+	SaveAlbum(ctx context.Context, id string, saved bool) error
+	SavePlaylist(ctx context.Context, id string, saved bool) error
 	// CreatePlaylist makes a playlist of the account's holding song songID,
 	// or none if "", and returns it, Editable, without its songs.
 	CreatePlaylist(ctx context.Context, name string, privacy Privacy, songID string) (Playlist, error)

@@ -161,6 +161,7 @@
   "nothingHereYet": "這裡還沒有內容",
   "likedEmpty": "你喜歡的歌曲會出現在這裡。",
   "saveToLibrary": "儲存到媒體庫",
+  "removeFromLibrary": "從媒體庫移除",
   "columnTitle": "標題",
   "columnAlbum": "專輯",
 
@@ -220,6 +221,9 @@
   "noticePlaylistCreated": "已建立〈{playlist}〉",
   "noticePlaylistCreateFailed": "無法建立〈{playlist}〉",
   "noticePlaylistRemoveFailed": "無法將這首歌從〈{playlist}〉移除",
+  "noticeSaveFailed": "無法將〈{title}〉儲存到媒體庫",
+  "noticeUnsaveFailed": "無法將〈{title}〉從媒體庫移除",
+  "noticeSignInToSave": "登入後即可儲存到媒體庫",
   "noticeSignInForPlaylists": "登入後即可將歌曲加入你的播放清單",
 
   "quitAndStop": "結束並停止播放",

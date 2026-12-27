@@ -2,9 +2,9 @@
 // as ytmd's account tells it (api events), and the library and liked
 // songs, which it fetches through ytmd whenever ytmd says who is signed
 // in. SetLiked shows a like at once and undoes it if the daemon says it
-// failed, as RemoveFromPlaylist does a removal; the playlists' edits that
-// went through come as events (playlists.go); results come out as
-// notices.
+// failed, as RemoveFromPlaylist does a removal and SetSaved an album or
+// playlist saved (library.go); the playlists' and library's edits that
+// went through come as events; results come out as notices.
 //
 // A Session asks ytmd through a Daemon (remote.Account) and tracks what
 // is not answered yet, relying on an answer coming before the events its
@@ -64,6 +64,9 @@ type Daemon interface {
 	// RemoveFromPlaylist takes song songID's entry entryID out of playlist
 	// playlistID.
 	RemoveFromPlaylist(playlistID, songID, entryID string, done func(error))
+	// EditLibrary saves edit's album or playlist to the library, or takes
+	// it out.
+	EditLibrary(edit api.LibraryEdit, done func(error))
 }
 
 // Source is where the library and Liked music come from: ytmd, through
@@ -120,6 +123,9 @@ type Session struct {
 	// changes clear it.
 	editing  int
 	removing map[string]removal
+	// saving are the albums and playlists whose edit of the library is not
+	// answered yet. Account changes clear it.
+	saving map[fetchstate.Resource]*pendingSave
 
 	// libraryJob and likesJob fetch the library and Liked music; told are
 	// the likes that went through since, in order, newer than the list
@@ -172,6 +178,7 @@ func New(opts Options) *Session {
 		cat:     opts.Catalog,
 		liked:   map[string]bool{},
 		pending: map[string]pendingLike{},
+		saving:  map[fetchstate.Resource]*pendingSave{},
 	}
 	if opts.AccountCache != "" {
 		s.cache = accountcache.File(opts.AccountCache)
@@ -460,6 +467,7 @@ func (s *Session) setLibrary(lib catalog.Library) {
 	s.cat.SetLibrary(ids)
 	lib.Playlists = nil
 	s.library = lib
+	s.reapplySaves()
 }
 
 // seedLikes makes ids, newest first and edited in place, the liked songs,
@@ -656,6 +664,7 @@ func (s *Session) clearLibrary() {
 	}
 	clear(s.pending)
 	clear(s.removing)
+	clear(s.saving)
 	s.told = s.told[:0]
 	s.seedLikes(nil)
 	for _, res := range [...]fetchstate.Resource{LibraryRes, LikedRes} {
@@ -731,12 +740,12 @@ func (s *Session) finishSignOut(err error) {
 // IsSigningOut reports whether a sign-out is in flight.
 func (s *Session) IsSigningOut() bool { return s.isSigningOut }
 
-// IsBusy reports whether a fetch, a like, a playlist's edit, a sign-in or
+// IsBusy reports whether a fetch, a like, a playlist's or the library's edit, a sign-in or
 // sign-out, or the cache's read or write is in flight.
 func (s *Session) IsBusy() bool {
 	isFetching := s.libraryJob.IsRunning() || s.likesJob.IsRunning()
 	isCaching := s.cacheJob.IsRunning() || s.diskJob.IsRunning()
-	isEditing := len(s.pending) > 0 || s.editing > 0
+	isEditing := len(s.pending) > 0 || s.editing > 0 || len(s.saving) > 0
 	if isEditing || s.isSigningIn || s.isSigningOut || isFetching || isCaching {
 		return true
 	}

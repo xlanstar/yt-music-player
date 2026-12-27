@@ -249,6 +249,8 @@ func (s *Service) accountChanged(c account.Change) {
 		ev.Likes = likesEvent(c.Likes)
 	case c.Playlist != nil:
 		ev.Playlist = playlistEvent(c.Playlist)
+	case c.Library != nil:
+		ev.Library = libraryEvent(c.Library)
 	case c.Failed != nil:
 		ev.Failed = failedEvent(c.Failed)
 	}

@@ -69,6 +69,7 @@ type Call struct {
 	Create  *CreatePlaylistArgs // CreatePlaylist
 	Entry   *EntryArgs          // AddToPlaylist, RemoveFromPlaylist
 	Discord *DiscordArgs        // SetDiscord
+	Library *LibraryEdit        // EditLibrary
 }
 
 // Reply answers a Call: Err, or at most one result. Methods without a
@@ -103,6 +104,8 @@ type Event struct {
 	Handoff *HandoffEvent
 	// Playlist is an edit of the account's playlists that went through.
 	Playlist *PlaylistEdit
+	// Library is an edit of the account's library that went through.
+	Library *LibraryEdit
 }
 
 // IDsArgs are songs to play or enqueue.
@@ -258,6 +261,16 @@ type PlaylistEdit struct {
 	SongID, EntryID  string
 	Song             *catalog.Song
 	Created, Removed bool
+}
+
+// LibraryEdit saves Album or Playlist, the one set, to the account's
+// library, or takes it out: as asked in a Call; in an Event, as it went
+// through (account.LibraryEdit), never coalesced. It is described whole,
+// a playlist without its songs, for the front-ends that lack it.
+type LibraryEdit struct {
+	Album    *catalog.Album
+	Playlist *catalog.Playlist
+	Saved    bool
 }
 
 // AccountEvent is who is signed in (account.Status). Switched reports a

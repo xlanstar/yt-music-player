@@ -794,6 +794,57 @@ func TestCreateEmptyPlaylist(t *testing.T) {
 	}
 }
 
+// An edit of the library reaches every subscriber as described, after its
+// reply; one that failed, or names nothing or two things, none.
+func TestLibraryEdits(t *testing.T) {
+	h := newHarness(t, Options{})
+	c, other := h.connect(true), h.connect(true)
+	c.event()
+	other.event()
+	h.signedIn()
+	isAccount := func(ev api.Event) bool { return ev.Account != nil }
+	c.eventWith(isAccount)
+	other.eventWith(isAccount)
+
+	album := catalog.Album{ID: "MPREb_1", Title: "Far Signals", Artist: "Nova Static"}
+	playlist := catalog.Playlist{ID: "PL1", Name: "Static Hours"}
+	for _, tc := range []struct {
+		edit     api.LibraryEdit
+		kind, id string
+	}{
+		{api.LibraryEdit{Album: &album, Saved: true}, "save album", "+MPREb_1"},
+		{api.LibraryEdit{Album: &album}, "save album", "-MPREb_1"},
+		{api.LibraryEdit{Playlist: &playlist, Saved: true}, "save playlist", "+PL1"},
+		{api.LibraryEdit{Playlist: &playlist}, "save playlist", "-PL1"},
+	} {
+		id := c.send(api.Call{Method: api.MethodEditLibrary, Library: &tc.edit})
+		h.src.Next(t, nil, tc.kind, tc.id).Reply <- catalogtest.Reply{}
+		if r := c.reply(id); r.Err != nil || len(c.events) > 0 {
+			t.Fatalf("%s %s: reply %+v after %+v", tc.kind, tc.id, r, c.events)
+		}
+		for _, conn := range []*client{c, other} {
+			if ev := conn.event(); !reflect.DeepEqual(ev.Library, &tc.edit) {
+				t.Errorf("%s %s: event %+v", tc.kind, tc.id, ev.Library)
+			}
+		}
+	}
+
+	id := c.send(api.Call{Method: api.MethodEditLibrary, Library: &api.LibraryEdit{Album: &album, Saved: true}})
+	h.src.Next(t, nil, "save album", "+MPREb_1").Reply <- catalogtest.Reply{Err: catalog.ErrNotFound}
+	if r := c.reply(id); !errors.Is(r.Err.Err(), catalog.ErrNotFound) {
+		t.Errorf("failed: reply %+v", r)
+	}
+	for _, edit := range []api.LibraryEdit{
+		{Saved: true}, {Album: &catalog.Album{}}, {Playlist: &catalog.Playlist{Name: "Mix"}}, {Album: &album, Playlist: &playlist},
+	} {
+		if r := c.reply(c.send(api.Call{Method: api.MethodEditLibrary, Library: &edit})); r.Err == nil {
+			t.Errorf("%+v answered %+v", edit, r)
+		}
+	}
+	h.src.None(t, nil, 30*time.Millisecond)
+	other.none(30 * time.Millisecond)
+}
+
 // A front-end's fetch answered ErrSignedOut signs ytmd out, as its own
 // do, unless the credentials changed since it was asked.
 func TestFetchSignedOut(t *testing.T) {

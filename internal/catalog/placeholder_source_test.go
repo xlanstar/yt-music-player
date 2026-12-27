@@ -398,6 +398,51 @@ func TestPlaceholderSourcePlaylistEdits(t *testing.T) {
 	}
 }
 
+func TestPlaceholderSourceLibraryEdits(t *testing.T) {
+	src := NewPlaceholderSource(0)
+	ctx := t.Context()
+	saved := func() (albums, playlists []string) {
+		lib, err := src.Library(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, al := range lib.Albums {
+			albums = append(albums, al.ID)
+		}
+		for _, pl := range lib.Playlists {
+			playlists = append(playlists, pl.ID)
+		}
+		return albums, playlists
+	}
+	albums, playlists := saved()
+	const album, playlist, mix = "paper-moons", "indie-discoveries", "supermix"
+	if err := errors.Join(src.SaveAlbum(ctx, album, false), src.SavePlaylist(ctx, playlist, false)); err != nil {
+		t.Fatal(err)
+	}
+	gotAlbums, gotPlaylists := saved()
+	if len(gotAlbums) != len(albums)-1 || slices.Contains(gotAlbums, album) ||
+		len(gotPlaylists) != len(playlists)-1 || slices.Contains(gotPlaylists, playlist) {
+		t.Errorf("after removing: albums %q, playlists %q", gotAlbums, gotPlaylists)
+	}
+	// Saved, twice too, they go first, once.
+	if err := errors.Join(src.SaveAlbum(ctx, album, true), src.SaveAlbum(ctx, album, true), src.SavePlaylist(ctx, mix, true)); err != nil {
+		t.Fatal(err)
+	}
+	gotAlbums, gotPlaylists = saved()
+	if len(gotAlbums) != len(albums) || gotAlbums[0] != album || len(gotPlaylists) != len(playlists) || gotPlaylists[0] != mix {
+		t.Errorf("after saving: albums %q, playlists %q", gotAlbums, gotPlaylists)
+	}
+	if err := src.SaveAlbum(ctx, "nope", true); !errors.Is(err, ErrNotFound) {
+		t.Errorf("an unknown album: %v", err)
+	}
+	if err := src.SavePlaylist(ctx, "nope", true); !errors.Is(err, ErrNotFound) {
+		t.Errorf("an unknown playlist: %v", err)
+	}
+	if err := src.SavePlaylist(ctx, "late-night-drive", false); err == nil {
+		t.Error("took out the user's own playlist")
+	}
+}
+
 func TestPlaceholderSourceConcurrentLikes(t *testing.T) {
 	src := NewPlaceholderSource(0)
 	songs := Placeholder().SongIDs()

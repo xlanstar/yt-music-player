@@ -85,6 +85,10 @@ func (*watchedAccount) ApplyLikes(api.Likes) {}
 // playlists.
 func (*watchedAccount) ApplyPlaylistEdit(api.PlaylistEdit) {}
 
+// ApplyLibraryEdit implements remote.AccountEvents; the JSON has no
+// library.
+func (*watchedAccount) ApplyLibraryEdit(api.LibraryEdit) {}
+
 // ApplyFailed implements remote.AccountEvents; status tells no failure
 // either.
 func (*watchedAccount) ApplyFailed(api.FailedEvent) {}
