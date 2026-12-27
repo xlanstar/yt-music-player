@@ -31,12 +31,12 @@ func TestBudgetSourceRead(t *testing.T) {
 func TestBudgetOpusRead(t *testing.T) {
 	s := openTone(t, toneFixtures[1])
 	buf := make([]float32, 2048*2)
-	// 8 allocs today for six seconds, 5 of them SetPosition's.
-	budget.Allocs(t, 10, 20, func() { decodeThrough(t, s, buf) })
+	// 3 allocs today for six seconds, all SetPosition's.
+	budget.Allocs(t, 4, 20, func() { decodeThrough(t, s, buf) })
 }
 
 func TestBudgetOpusSetPosition(t *testing.T) {
 	s := openTone(t, toneFixtures[1])
-	// 5 allocs today: the Opus decoder's SILK state, made anew.
-	budget.Allocs(t, 6, 100, func() { sinkErr = s.SetPosition(3 * opusRate) })
+	// 3 allocs today: the Opus decoder's SILK state, made anew.
+	budget.Allocs(t, 4, 100, func() { sinkErr = s.SetPosition(3 * opusRate) })
 }

@@ -15,7 +15,7 @@ require (
 	github.com/egoist/mygo v0.11.1
 	github.com/godbus/dbus/v5 v5.2.4
 	github.com/mattn/go-runewidth v0.0.31
-	github.com/pion/opus v0.1.0
+	github.com/pion/opus v0.2.0
 	github.com/rs/zerolog v1.35.1
 	golang.org/x/image v0.49.0
 	golang.org/x/sys v0.51.0

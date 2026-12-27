@@ -40,8 +40,6 @@ type opusStream struct {
 	r   *webm.Reader
 	dec opus.Decoder
 
-	// What r gives (the length, the first packet's position) is read from
-	// it: 4104 bytes and the malloc header's 8 took 4864, not 4096.
 	preSkip int64 // frames decoded before the start
 	preRoll time.Duration
 
