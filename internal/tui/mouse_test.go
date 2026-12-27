@@ -130,7 +130,7 @@ func TestClickTabs(t *testing.T) {
 	for _, tc := range []struct {
 		label string
 		want  tab
-	}{{"Search", tabSearch}, {"Library", tabLibrary}, {"Queue", tabQueue}} {
+	}{{"Lyrics", tabLyrics}, {"Search", tabSearch}, {"Library", tabLibrary}, {"Queue", tabQueue}} {
 		x, y := h.find(tc.label)
 		// The tab's cell: a space either side of its name.
 		h.click(x-1, y)
@@ -287,13 +287,13 @@ func TestHitsDrawn(t *testing.T) {
 		prepare func(h *harness)
 		want    map[hitKind]int
 	}{
-		{"queue-5000", viewCase("queue-5000"), map[hitKind]int{hitTab: 3, hitRow: 18, hitProgress: 1, hitHelp: 1}},
+		{"queue-5000", viewCase("queue-5000"), map[hitKind]int{hitTab: 4, hitRow: 18, hitProgress: 1, hitHelp: 1}},
 		{"signed-out", func(h *harness) {
 			h.m.session.ApplyAccount(api.AccountEvent{SignedIn: false})
 			h.m.setLink(remote.Link{Health: remote.Unresponsive, Connection: 1})
 			h.press("shift+tab")
-		}, map[hitKind]int{hitTab: 3, hitHint: 1, hitBanner: 1, hitProgress: 1, hitHelp: 1}},
-		{"search", func(h *harness) { h.press("tab") }, map[hitKind]int{hitTab: 3, hitInput: 1, hitProgress: 1, hitHelp: 1}},
+		}, map[hitKind]int{hitTab: 4, hitHint: 1, hitBanner: 1, hitProgress: 1, hitHelp: 1}},
+		{"search", func(h *harness) { h.press("tab", "tab") }, map[hitKind]int{hitTab: 4, hitInput: 1, hitProgress: 1, hitHelp: 1}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := viewing(t, tc.prepare)
@@ -305,7 +305,7 @@ func TestHitsDrawn(t *testing.T) {
 				var want string
 				switch x.kind {
 				case hitTab:
-					want = []string{" Queue ", " Search ", " Library "}[x.tab]
+					want = []string{" Queue ", " Lyrics ", " Search ", " Library "}[x.tab]
 					if span != want {
 						t.Errorf("tab %d covers %q, want %q", x.tab, span, want)
 					}
@@ -445,6 +445,7 @@ func TestClickEdges(t *testing.T) {
 		acted func(h *harness, cmd tea.Cmd) bool
 	}{
 		{"tab-queue", func(h *harness) { h.press("shift+tab") }, tabAt("Queue"), onTab(tabQueue)},
+		{"tab-lyrics", nil, tabAt("Lyrics"), onTab(tabLyrics)},
 		{"tab-search", nil, tabAt("Search"), onTab(tabSearch)},
 		{"tab-library", nil, tabAt("Library"), onTab(tabLibrary)},
 		{"tab-queue-narrow", func(h *harness) {
@@ -470,7 +471,7 @@ func TestClickEdges(t *testing.T) {
 			h.m.session.ApplyAccount(api.AccountEvent{SignedIn: false})
 			h.press("shift+tab")
 		}, lineAt("Open the Desktop app"), func(_ *harness, cmd tea.Cmd) bool { return cmd != nil }},
-		{"input", func(h *harness) { h.press("tab") }, lineAt("Search songs"), func(h *harness, _ tea.Cmd) bool {
+		{"input", func(h *harness) { h.press("tab", "tab") }, lineAt("Search songs"), func(h *harness, _ tea.Cmd) bool {
 			return h.m.isTyping
 		}},
 		// The bar's top cut: what is left moved up.

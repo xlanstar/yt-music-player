@@ -1,6 +1,6 @@
 --- connecting
 === 80×9, 9 lines
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
  ▸ ♪ Midnight Arcade              Lumen Drive         Neon Tide          3:47 ♥
      Satellite Hearts             Lumen Drive         Neon Tide          4:05
@@ -10,7 +10,7 @@
  0:41 ━━━━━━━━━━━━──────────────────────────────────────────────────────── 3:47
                                                                          ? Help
 === 40×9, 9 lines
- Queue   Search   Library    Lan (@lan)
+ Queue   Lyrics   Search   Library   L…
 ━━━━━━━─────────────────────────────────
  ▸ ♪ Midnight Arca…  Lumen Dri…  3:47 ♥
      Satellite Hea…  Lumen Dri…  4:05
@@ -21,7 +21,7 @@
                                  ? Help
 --- reconnecting
 === 80×9, 9 lines
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
  ▸ ♪ Midnight Arcade              Lumen Drive         Neon Tide          3:47 ♥
      Satellite Hearts             Lumen Drive         Neon Tide          4:05
@@ -31,7 +31,7 @@
  0:41 ━━━━━━━━━━━━──────────────────────────────────────────────────────── 3:47
  Volume 40%                                                              ? Help
 === 40×9, 9 lines
- Queue   Search   Library    Lan (@lan)
+ Queue   Lyrics   Search   Library   L…
 ━━━━━━━─────────────────────────────────
  ▸ ♪ Midnight Arca…  Lumen Dri…  3:47 ♥
      Satellite Hea…  Lumen Dri…  4:05
@@ -42,7 +42,7 @@
  Volume 40%                      ? Help
 --- unresponsive
 === 80×9, 9 lines
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
  ▸ ♪ Midnight Arcade              Lumen Drive         Neon Tide          3:47 ♥
      Satellite Hearts             Lumen Drive         Neon Tide          4:05
@@ -52,7 +52,7 @@
  0:41 ━━━━━━━━━━━━──────────────────────────────────────────────────────── 3:47
  Volume 40%                                                              ? Help
 === 40×9, 9 lines
- Queue   Search   Library    Lan (@lan)
+ Queue   Lyrics   Search   Library   L…
 ━━━━━━━─────────────────────────────────
  ▸ ♪ Midnight Arca…  Lumen Dri…  3:47 ♥
      Satellite Hea…  Lumen Dri…  4:05
@@ -63,7 +63,7 @@
  Volume 40%                      ? Help
 --- unavailable
 === 80×9, 9 lines
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
  ▸ ♪ Midnight Arcade              Lumen Drive         Neon Tide          3:47 ♥
      Satellite Hearts             Lumen Drive         Neon Tide          4:05
@@ -73,7 +73,7 @@
  0:41 ━━━━━━━━━━━━──────────────────────────────────────────────────────── 3:47
  Volume 40%                                                              ? Help
 === 40×9, 9 lines
- Queue   Search   Library    Lan (@lan)
+ Queue   Lyrics   Search   Library   L…
 ━━━━━━━─────────────────────────────────
  ▸ ♪ Midnight Arca…  Lumen Dri…  3:47 ♥
      Satellite Hea…  Lumen Dri…  4:05
@@ -84,7 +84,7 @@
  Volume 40%                      ? Help
 --- daemon-outdated
 === 80×9, 9 lines
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
  ▸ ♪ Midnight Arcade              Lumen Drive         Neon Tide          3:47 ♥
      Satellite Hearts             Lumen Drive         Neon Tide          4:05
@@ -94,7 +94,7 @@
  0:41 ━━━━━━━━━━━━──────────────────────────────────────────────────────── 3:47
  Volume 40%                                                              ? Help
 === 40×9, 9 lines
- Queue   Search   Library    Lan (@lan)
+ Queue   Lyrics   Search   Library   L…
 ━━━━━━━─────────────────────────────────
  ▸ ♪ Midnight Arca…  Lumen Dri…  3:47 ♥
      Satellite Hea…  Lumen Dri…  4:05
@@ -105,7 +105,7 @@
  Volume 40%                      ? Help
 --- daemon-incompatible
 === 80×9, 9 lines
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
  ▸ ♪ Midnight Arcade              Lumen Drive         Neon Tide          3:47 ♥
      Satellite Hearts             Lumen Drive         Neon Tide          4:05
@@ -115,7 +115,7 @@
  0:41 ━━━━━━━━━━━━──────────────────────────────────────────────────────── 3:47
  Volume 40%                                                              ? Help
 === 40×9, 9 lines
- Queue   Search   Library    Lan (@lan)
+ Queue   Lyrics   Search   Library   L…
 ━━━━━━━─────────────────────────────────
  ▸ ♪ Midnight Arca…  Lumen Dri…  3:47 ♥
      Satellite Hea…  Lumen Dri…  4:05
@@ -126,7 +126,7 @@
  Volume 40%                      ? Help
 --- frontend-outdated
 === 80×9, 9 lines
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
  ▸ ♪ Midnight Arcade              Lumen Drive         Neon Tide          3:47 ♥
      Satellite Hearts             Lumen Drive         Neon Tide          4:05
@@ -136,7 +136,7 @@
  0:41 ━━━━━━━━━━━━──────────────────────────────────────────────────────── 3:47
                                                                          ? Help
 === 40×9, 9 lines
- Queue   Search   Library    Lan (@lan)
+ Queue   Lyrics   Search   Library   L…
 ━━━━━━━─────────────────────────────────
  ▸ ♪ Midnight Arca…  Lumen Dri…  3:47 ♥
      Satellite Hea…  Lumen Dri…  4:05

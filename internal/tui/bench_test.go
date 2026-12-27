@@ -13,47 +13,49 @@ import (
 
 // viewCases are screens as Update renders them: a long queue playing
 // (which draws only the rows that show), the queue measured by grapheme,
-// the library, search results, an artist, the help and the queue with
+// the library, lyrics as they are sung, search results, an artist, the help and the queue with
 // covers; allocs is each one's budget (TestBudgetView).
 var viewCases = []struct {
 	name    string
 	prepare func(h *harness)
 	allocs  float64
 }{
-	// 34 allocs today.
+	// 35 allocs today.
 	{"queue-5000", func(h *harness) {
 		songs := longQueue(5000)
 		h.mirror.setQueue(songs)
 		h.mirror.state.Playing, h.mirror.state.Index, h.mirror.state.Current = true, 2500, songs[2500].ID
 		h.mirror.state.Shuffled, h.mirror.state.Repeat = true, api.RepeatAll
 	}, 39},
-	// 33 allocs today, as by runes: the queue in a terminal that knows
+	// 34 allocs today, as by runes: the queue in a terminal that knows
 	// mode 2027.
 	{"queue-graphemes", func(h *harness) { h.send(unicodeCore) }, 38},
-	// 31 allocs today.
+	// 32 allocs today.
 	{"library", func(h *harness) { h.press("shift+tab") }, 36},
-	// 30 allocs today.
+	// 16 allocs today.
+	{"lyrics", singing, 18},
+	// 31 allocs today.
 	{"search", func(h *harness) {
 		h.press("/")
 		h.typeText("o")
 		h.loaded()
 		h.press("esc")
 	}, 35},
-	// 26 allocs today.
+	// 27 allocs today.
 	{"artist", func(h *harness) {
 		h.m.open(opened{kind: itemArtist, id: "orbit-kids"})
 		h.send(postedMsg{})
 		h.loaded()
 	}, 30},
-	// 13 allocs today.
+	// 14 allocs today.
 	{"help", func(h *harness) { h.press("?") }, 15},
-	// 33 allocs today, as without covers: one, encoded once, costs a
+	// 34 allocs today, as without covers: one, encoded once, costs a
 	// render nothing.
 	{"queue-cover-kitty", func(h *harness) {
 		h.withCovers(termimage.Kitty, newCoverHost(h.t))
 		h.covered()
 	}, 38},
-	// 33 allocs today.
+	// 34 allocs today.
 	{"queue-cover-sixel", func(h *harness) {
 		h.withCovers(termimage.Sixel, newCoverHost(h.t))
 		h.covered()
@@ -102,7 +104,7 @@ func BenchmarkUpdate(b *testing.B) {
 	b.Run("tick", func(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
-			h.send(tickMsg{})
+			h.send(tickMsg{h.m.tickAt})
 		}
 		sinkContent = h.m.content
 	})

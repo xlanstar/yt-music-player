@@ -35,12 +35,12 @@ func TestBudgetCells(t *testing.T) {
 func TestBudgetUpdate(t *testing.T) {
 	t.Run("tick", func(t *testing.T) {
 		h := viewing(t, func(h *harness) { h.mirror.state.Playing = true })
-		// 39 allocs today: the render, and the tick's timer.
-		budget.Allocs(t, 45, 100, func() { h.send(tickMsg{}) })
+		// 40 allocs today: the render, and the tick's timer.
+		budget.Allocs(t, 45, 100, func() { h.send(tickMsg{h.m.tickAt}) })
 	})
 	t.Run("click", func(t *testing.T) {
 		h := viewing(t, func(*harness) {})
-		// 34 allocs today: the render.
+		// 35 allocs today: the render.
 		budget.Allocs(t, 39, 100, clicking(h))
 	})
 }

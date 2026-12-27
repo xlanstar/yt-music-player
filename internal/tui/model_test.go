@@ -59,7 +59,7 @@ func TestQueueRemove(t *testing.T) {
 	h.screenHas("Removed “" + songs[1].Title + "” from the queue")
 
 	// Elsewhere backspace goes back, removing nothing.
-	h.press("tab", "tab", "enter", "backspace")
+	h.press("shift+tab", "enter", "backspace")
 	if got := h.ctl.take(); len(got) > 0 {
 		t.Errorf("backspace in the library sent %q", got)
 	}
@@ -164,7 +164,7 @@ func TestEmptyKey(t *testing.T) {
 
 func TestSearch(t *testing.T) {
 	h := placeholderHarness(t)
-	h.press("tab")
+	h.press("tab", "tab")
 	h.golden("search-idle")
 	h.press("/")
 	// Keys go to the input while it has focus: q types, not quits.
@@ -494,32 +494,32 @@ func TestNotices(t *testing.T) {
 
 func TestTicks(t *testing.T) {
 	h := placeholderHarness(t)
-	if h.m.isTicking {
+	if !h.m.tickAt.IsZero() {
 		t.Fatal("paused, yet ticking")
 	}
 	h.mirror.state.Playing = true
 	h.mirror.state.Position = 41.25
-	if cmd := h.send(postedMsg{}); cmd == nil || !h.m.isTicking {
+	if cmd := h.send(postedMsg{}); cmd == nil || h.m.tickAt.IsZero() {
 		t.Fatal("playing, yet not ticking")
 	}
-	if d := h.m.untilNextSecond(); d < 750_000_000 || d > 800_000_000 {
+	if d, _ := h.m.untilTick(); d < 750_000_000 || d > 800_000_000 {
 		t.Errorf("the next tick in %v, want at the next second", d)
 	}
 	h.send(tea.BlurMsg{})
-	h.send(tickMsg{})
-	if h.m.isTicking {
+	h.send(tickMsg{h.m.tickAt})
+	if !h.m.tickAt.IsZero() {
 		t.Error("blurred, yet ticking")
 	}
 	h.send(tea.FocusMsg{})
-	if !h.m.isTicking {
+	if h.m.tickAt.IsZero() {
 		t.Error("focused again, yet not ticking")
 	}
 	if !reflect.DeepEqual(h.sup.calls, []string{"Foreground"}) {
 		t.Errorf("focus asked %q of the Supervisor", h.sup.calls)
 	}
 	h.mirror.state.Playing = false
-	h.send(tickMsg{})
-	if h.m.isTicking {
+	h.send(tickMsg{h.m.tickAt})
+	if !h.m.tickAt.IsZero() {
 		t.Error("paused, yet ticking")
 	}
 }

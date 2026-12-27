@@ -29,6 +29,9 @@ const (
 	volumeStep = 0.05
 	// noticeFor is how long a notice shows in the status line.
 	noticeFor = 5 * time.Second
+	// tickSlack is how much sooner than the pending tick a new one must be
+	// due: each State moves the position a little.
+	tickSlack = 50 * time.Millisecond
 )
 
 // tab is one of the TUI's pages.
@@ -36,6 +39,7 @@ type tab uint8
 
 const (
 	tabQueue tab = iota
+	tabLyrics
 	tabSearch
 	tabLibrary
 	numTabs
@@ -115,6 +119,7 @@ type model struct {
 	// opened is each tab's open collection, collection its list.
 	opened     [numTabs]opened
 	collection [numTabs]listState
+	lyrics     lyricsState
 
 	query string
 
@@ -130,6 +135,8 @@ type model struct {
 	// notice expires when clearNoticeMsg carries the matching noticeSeq.
 	notice    string
 	noticeSeq uint64
+	// tickAt is when the pending tick is due, zero without one.
+	tickAt time.Time
 
 	probe  probe
 	covers covers
@@ -153,11 +160,11 @@ type model struct {
 	isTyping     bool
 	// isNoticeNew asks settle to schedule the notice's expiry.
 	isNoticeNew bool
-	isTicking   bool
 }
 
-// tickMsg moves the progress on by a second.
-type tickMsg struct{}
+// tickMsg moves the progress or the lyrics on, unless a sooner tick than
+// the one due at due took over.
+type tickMsg struct{ due time.Time }
 
 // clearNoticeMsg ends the notice seq.
 type clearNoticeMsg struct{ seq uint64 }
@@ -208,7 +215,10 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.BlurMsg:
 		m.isBlurred = true
 	case tickMsg:
-		m.isTicking = false
+		if !msg.due.Equal(m.tickAt) {
+			return m, nil
+		}
+		m.tickAt = time.Time{}
 	case clearNoticeMsg:
 		if msg.seq != m.noticeSeq {
 			return m, nil
@@ -256,7 +266,7 @@ func (m *model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 // settle follows what a message changed: it tells the session's notices,
-// tells the loader what shows, schedules the progress and the notice's
+// tells the loader what shows, schedules the next tick and the notice's
 // end, and renders.
 func (m *model) settle(cmd tea.Cmd) tea.Cmd {
 	for _, n := range m.session.TakeNotices() {
@@ -271,30 +281,44 @@ func (m *model) settle(cmd tea.Cmd) tea.Cmd {
 		seq := m.noticeSeq
 		cmds = append(cmds, tea.Tick(noticeFor, func(time.Time) tea.Msg { return clearNoticeMsg{seq} }))
 	}
-	if !m.isTicking && m.wantsTicks() {
-		m.isTicking = true
-		cmds = append(cmds, tea.Tick(m.untilNextSecond(), func(time.Time) tea.Msg { return tickMsg{} }))
+	if wait, ok := m.untilTick(); ok {
+		due := m.now().Add(wait)
+		if m.tickAt.IsZero() || m.tickAt.Sub(due) > tickSlack {
+			m.tickAt = due
+			cmds = append(cmds, tea.Tick(wait, func(time.Time) tea.Msg { return tickMsg{due} }))
+		}
 	}
 	return tea.Batch(cmds...)
 }
 
-// wantsTicks reports the progress moving where someone sees it.
-func (m *model) wantsTicks() bool {
+// untilTick is how long until the screen moves on by itself: at the shown
+// position's next second in a focused terminal, and as the next lyric
+// line starts in any (docs/performance.md#the-tui); ok is false if never.
+func (m *model) untilTick() (wait time.Duration, ok bool) {
 	st := m.mirror.State()
-	return st.Playing && !st.Waiting && !m.isBlurred && st.Current != ""
-}
-
-// untilNextSecond is how long until the shown position's next second.
-func (m *model) untilNextSecond() time.Duration {
+	if !st.Playing || st.Waiting || st.Current == "" {
+		return 0, false
+	}
 	pos := m.mirror.Position(m.now())
-	_, frac := math.Modf(pos)
-	// A little past it, so the second has turned when the tick comes.
-	return time.Duration((1-frac)*float64(time.Second)) + 10*time.Millisecond
+	seconds, ok := m.untilNextLyric(pos)
+	if !m.isBlurred {
+		_, frac := math.Modf(pos)
+		if second := 1 - frac; !ok || second < seconds {
+			seconds, ok = second, true
+		}
+	}
+	// A little past it, so it has come when the tick does.
+	return time.Duration(seconds*float64(time.Second)) + 10*time.Millisecond, ok
 }
 
 // syncLoad tells the loader what the shown tab shows: the collection open
-// over it, the search page's query.
+// over it, the lyrics' song, the search page's query.
 func (m *model) syncLoad() {
+	song := ""
+	if m.tab == tabLyrics {
+		song = m.mirror.State().Current
+	}
+	m.loader.ShowLyrics(song)
 	if res := m.opened[m.tab].resource(); res != m.shown {
 		m.shown = res
 		m.loader.Show(res)
@@ -414,6 +438,8 @@ func (m *model) browseKey(s string) (ok bool, cmd tea.Cmd) {
 		m.tab = tabSearch
 		m.opened[tabSearch] = opened{}
 		m.isTyping = true
+	case "L":
+		m.tab = tabLyrics
 	case "up":
 		m.moveBy(-1)
 	case "down":
@@ -535,14 +561,18 @@ func (m *model) moveBy(delta int) {
 	if p.list == nil || p.n == 0 {
 		return
 	}
-	if p.list == &m.queue {
+	switch p.list {
+	case &m.queue:
 		m.queueFollows = false
+	case &m.lyrics.list:
+		m.lyrics.awayAt = m.now()
 	}
 	p.list.moveBy(delta, p.n, p.selectable)
 }
 
-// activate plays the selected song or collection, opens the selected
-// album or playlist, or retries what failed.
+// activate plays the selected song or collection, or from the selected
+// lyric line, opens the selected album or playlist, or retries what
+// failed.
 func (m *model) activate() bool {
 	p := m.page()
 	return m.activateOn(&p)
@@ -582,6 +612,8 @@ func (m *model) activateOn(p *page) bool {
 		m.open(opened{kind: itemPlaylist, id: it.playlist.ID})
 	case itemLiked:
 		m.open(opened{kind: itemLiked})
+	case itemLyric:
+		return m.playLyric(p.list.cursor)
 	default:
 		return false
 	}
@@ -628,12 +660,12 @@ func (m *model) remove() bool {
 	return true
 }
 
-// like likes or unlikes the selected song; on a page without a list, the
-// current one.
+// like likes or unlikes the selected song; on the lyrics and a page
+// without a list, the current one.
 func (m *model) like() bool {
 	id := m.mirror.State().Current
 	p := m.page()
-	if it, ok := p.selected(); ok {
+	if it, ok := p.selected(); ok && it.kind != itemLyric {
 		if it.kind != itemSong {
 			return false
 		}
@@ -647,10 +679,12 @@ func (m *model) like() bool {
 }
 
 // back closes the open collection, or goes back to the artist an album
-// opened from.
+// opened from; the lyrics go back to the line sung.
 func (m *model) back() bool {
 	o := m.opened[m.tab]
 	switch {
+	case m.tab == tabLyrics:
+		return m.followLyrics()
 	case o.kind == 0:
 		return false
 	case o.artist != "":

@@ -129,6 +129,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - A render is `prepare` (`frame.go`; `layout.go` places the parts by the rows each declares) → `draw` (`view.go`, `rows.go`, `scene.go`) → `covers.sync` → `compose`.
 - `draw` puts each part in its `region`'s own cells, never the screen's; spacing is `padX`/`gapX`.
 - A part's cover is a rect and an image, whose protocol, size key and overlay are `covers.go`'s; screens are golden files in `testdata/` ([testing.md](testing.md#golden-files)).
+- The Lyrics tab (`lyrics.go`): the lines wrapped once per lyrics and width, the one sung in the middle unless the user moved the cursor within `lyricsResume`.
 - `termimage`: images in a terminal (Kitty's Unicode placeholders, iTerm2, Sixel, half blocks): detection, encoders and the marks that splice overlays into frames, no I/O.
 - The TUI's covers: `tui/probe.go` (detection), `tui/covers.go` (loads, encodes, the overlays' tables), `tui/termout.go` (the terminal Bubble Tea writes to).
 - `third_party/go-runewidth` stands in for go-runewidth through go.mod's `replace`: only x/ansi links it, into ytm alone, and upstream fills a 2.2 MB table at the first rune past U+02FF. Ours is 19 KB of constants giving every rune upstream's width (`TestRuneWidths` holds their SHA-256), with only the API x/ansi uses.

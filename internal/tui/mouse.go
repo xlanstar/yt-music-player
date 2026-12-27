@@ -25,8 +25,9 @@ type click struct {
 	hasActed bool
 }
 
-// seeking is the progress as the pointer drags it: its position shows
-// instead of the Mirror's, and is sent once let go. After, it still
+// seeking is the progress as the pointer drags it, or as a lyric line
+// sent it: its position shows instead of the Mirror's, and is sent once
+// let go. After, it still
 // shows until a State answers, as the Desktop's sliders do (held).
 type seeking struct {
 	song               string
@@ -127,11 +128,16 @@ func (m *model) click(ms tea.Mouse) (ok bool, cmd tea.Cmd) {
 }
 
 // clickRow selects row h, and plays or opens it if it was selected
-// already or double-clicked. A row drawn before the page changed, no
-// longer on its list, plays nothing; the next fit moves its selection.
+// already or double-clicked; the song plays from a lyric line at once. A
+// row drawn before the page changed, no longer on its list, plays
+// nothing; the next fit moves its selection.
 func (m *model) clickRow(h hit, isDouble bool) {
 	wasTyping := m.isTyping
 	m.isTyping = false
+	if h.list == &m.lyrics.list {
+		m.lastClick.hasActed = m.playLyric(h.i)
+		return
+	}
 	if h.list == &m.queue {
 		m.queueFollows = false
 	}
@@ -191,9 +197,15 @@ func (m *model) release() bool {
 	if st.Current != s.song {
 		return true
 	}
-	m.ctl.Seek(s.to)
-	s.isHeld, s.sentGen = true, m.mirror.StateGen()
+	m.seekTo(s.song, s.to)
 	return true
+}
+
+// seekTo seeks song, the current one, and shows it there until a State
+// answers.
+func (m *model) seekTo(song string, to float64) {
+	m.ctl.Seek(to)
+	m.seek = seeking{song: song, to: to, isHeld: true, sentGen: m.mirror.StateGen()}
 }
 
 // wheel moves the shown list's cursor a few rows.

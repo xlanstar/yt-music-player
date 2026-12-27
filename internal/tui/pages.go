@@ -21,6 +21,8 @@ const (
 	itemPlayAll
 	itemHeading
 	itemArtist
+	// itemLyric is a row of the lyrics, whose text is lyricsState's.
+	itemLyric
 )
 
 // item is a list's row; only the fields of its kind are set.
@@ -99,6 +101,8 @@ func (m *model) page() page {
 		return m.collectionPage(o)
 	}
 	switch m.tab {
+	case tabLyrics:
+		return m.lyricsPage()
 	case tabSearch:
 		return m.searchPage()
 	case tabLibrary:

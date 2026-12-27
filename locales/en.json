@@ -537,10 +537,9 @@
   "@tuiHelpAdd": { "description": "What a (add the selected song or collection) and backspace (on the queue: take the selected song out) do in the terminal player." },
   "tuiHelpLike": "Like or unlike",
   "tuiHelpSearch": "Search",
-  "tuiHelpTab": "Queue, Search, Library",
-  "@tuiHelpTab": { "description": "What the tab key does: switch between the three tabs, named as they show." },
+  "tuiHelpTab": "Queue, Lyrics, Search, Library",
+  "@tuiHelpTab": { "description": "What the tab key does: switch between the four tabs, named as they show." },
   "tuiHelpBack": "Back, or stop typing",
   "tuiHelpRetry": "Reconnect, or restart the background player",
-  "tuiHelpHelp": "Show or hide the keys",
   "tuiHelpQuit": "Quit; the music plays on"
 }

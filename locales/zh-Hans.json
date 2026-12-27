@@ -329,9 +329,8 @@
   "tuiHelpAdd": "添加到待播列表或从中移除",
   "tuiHelpLike": "赞或取消赞",
   "tuiHelpSearch": "搜索",
-  "tuiHelpTab": "待播列表、搜索、媒体库",
+  "tuiHelpTab": "待播列表、歌词、搜索、媒体库",
   "tuiHelpBack": "返回，或结束输入",
   "tuiHelpRetry": "重新连接，或重新启动后台播放器",
-  "tuiHelpHelp": "显示或隐藏按键说明",
   "tuiHelpQuit": "退出（音乐会继续播放）"
 }

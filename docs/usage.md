@@ -26,6 +26,8 @@ Some songs, such as those made for kids, play only with [yt-dlp](https://github.
 | macOS `.dmg` | `/Applications/YT Music Player.app/Contents/Resources/ytm` |
 | Windows setup | Turn on *Use ytm in a terminal* in Settings, then open a new terminal |
 
+The Lyrics tab, or `L`, shows the playing song's lyrics in time with it: click a line, or pick one with ↑ and ↓ and press enter, to play from there. `?` lists every key.
+
 Covers show as images where the terminal can, else as colored blocks; `YTM_IMAGES=off` turns them off.
 
 ## Background player

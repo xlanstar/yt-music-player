@@ -110,7 +110,7 @@ func TestOverDaemon(t *testing.T) {
 	// still, and nothing ticks.
 	d.until("played", func() bool { return m.mirror.State().Playing })
 	d.until("showed it loading", func() bool { return d.shows("… Midnight Arcade") })
-	if m.isTicking {
+	if !m.tickAt.IsZero() {
 		t.Error("ticking while the song loads")
 	}
 
@@ -153,7 +153,8 @@ func TestSignInEmptiesTheQueue(t *testing.T) {
 			t.Errorf("%q still shows:\n%s", text, m.content)
 		}
 	}
-	if !d.shows("Nothing playing") || !d.shows("The queue is empty") || m.mirror.State().Playing || m.wantsTicks() {
+	_, isTicking := m.untilTick()
+	if !d.shows("Nothing playing") || !d.shows("The queue is empty") || m.mirror.State().Playing || isTicking {
 		t.Errorf("the player plays on:\n%s", m.content)
 	}
 }

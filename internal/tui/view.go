@@ -88,7 +88,10 @@ func (m *model) drawTabs(g region) {
 		n, gap = n+1, 2
 	}
 	first := n
-	labels := [numTabs]string{tabQueue: locales.Queue(), tabSearch: locales.NavSearch(), tabLibrary: locales.NavLibrary()}
+	labels := [numTabs]string{
+		tabQueue: locales.Queue(), tabLyrics: locales.Lyrics(),
+		tabSearch: locales.NavSearch(), tabLibrary: locales.NavLibrary(),
+	}
 	for i, label := range labels {
 		style := paint{}
 		if tab(i) == m.tab {
@@ -162,6 +165,8 @@ func (m *model) drawBody(screen region, f *frame) {
 	switch {
 	case p.title != "":
 		m.drawMessage(content, p)
+	case p.list == &m.lyrics.list:
+		m.drawLyrics(content, f.sung)
 	case p.list != nil:
 		m.drawList(content, p)
 	}
@@ -297,11 +302,11 @@ var helpKeys = [...]helpKey{
 	{"enter", locales.TuiHelpPlay},
 	{"a / ⌫", locales.TuiHelpAdd},
 	{"l", locales.TuiHelpLike},
+	{"L", locales.Lyrics},
 	{"/", locales.TuiHelpSearch},
 	{"tab", locales.TuiHelpTab},
 	{"esc", locales.TuiHelpBack},
 	{"R", locales.TuiHelpRetry},
-	{"?", locales.TuiHelpHelp},
 	{"q", locales.TuiHelpQuit},
 }
 

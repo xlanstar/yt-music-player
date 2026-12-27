@@ -329,9 +329,8 @@
   "tuiHelpAdd": "キューに追加、またはキューから削除",
   "tuiHelpLike": "高く評価、または取り消す",
   "tuiHelpSearch": "検索",
-  "tuiHelpTab": "キュー、検索、ライブラリ",
+  "tuiHelpTab": "キュー、歌詞、検索、ライブラリ",
   "tuiHelpBack": "戻る、または入力を終了",
   "tuiHelpRetry": "再接続、またはバックグラウンドプレーヤーを再起動",
-  "tuiHelpHelp": "キーの一覧を表示または非表示",
   "tuiHelpQuit": "終了（音楽は再生を続けます）"
 }

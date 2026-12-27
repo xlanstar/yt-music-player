@@ -1,4 +1,4 @@
- YT Music Player   Queue   Search   Library                          Lan (@lan)
+ YT Music Player   Queue   Lyrics   Search   Library                 Lan (@lan)
 ──────────────────━━━━━━━───────────────────────────────────────────────────────
 
  Keys  Click selects, again plays; Shift-, Option- or Fn-drag selects text
@@ -12,11 +12,11 @@
    enter  Play, open or retry
    a / ⌫  Add to or remove from the queue
    l      Like or unlike
+   L      Lyrics
    /      Search
-   tab    Queue, Search, Library
+   tab    Queue, Lyrics, Search, Library
    esc    Back, or stop typing
    R      Reconnect, or restart the background player
-   ?      Show or hide the keys
    q      Quit; the music plays on
 ────────────────────────────────────────────────────────────────────────────────
  ❙❙ Midnight Arcade · Lumen Drive                                             ♥

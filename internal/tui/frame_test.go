@@ -227,6 +227,7 @@ func checkListDrawn(t *testing.T, h *harness) {
 // drawState is what a draw must leave as it found it.
 type drawState struct {
 	lists      [3]listState
+	lyrics     listState
 	collection [numTabs]listState
 	follows    bool
 	memo       memo
@@ -247,6 +248,7 @@ func (h *harness) drawState() drawState {
 	g := &h.m.covers
 	s := drawState{
 		lists:      [3]listState{h.m.queue, h.m.search, h.m.library},
+		lyrics:     h.m.lyrics.list,
 		collection: h.m.collection,
 		follows:    h.m.queueFollows,
 		memo:       h.m.memo,

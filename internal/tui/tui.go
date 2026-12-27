@@ -1,7 +1,7 @@
 // Package tui is YT Music Player in the terminal, `ytm` without arguments:
 // a Bubble Tea program over ytmd (docs/daemon.md), through a
-// remote.Client that a Supervisor keeps connected. Three tabs (the queue,
-// search, the library) sit over the player bar.
+// remote.Client that a Supervisor keeps connected. Four tabs (the queue,
+// the lyrics, search, the library) sit over the player bar.
 //
 // Covers show in the player bar and over an album or playlist where the
 // terminal shows images (package termimage): Kitty's placeholders and half
@@ -26,7 +26,8 @@
 // composes the screen View returns, with the terminal's cursor where the
 // search's input placed it, if typing; settle then publishes the table to
 // termOut, once per Update. Keys and clicks read the model afresh, never a
-// frame. Only a song playing in a focused terminal ticks, once a second.
+// frame. Only a song playing ticks: once a second in a focused terminal, and
+// as each line shown of its lyrics starts (untilTick).
 //
 // Lines measure text as Bubble Tea's renderer does (cells): by rune, by
 // grapheme once the terminal says it knows mode 2027, which renders every

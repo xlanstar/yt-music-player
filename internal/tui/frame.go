@@ -20,11 +20,13 @@ type frame struct {
 	// text beside them, in their own cells.
 	bar, head beside
 	status    string
+	// sung is the lyrics' line sung, -1 for none.
+	sung int
 }
 
 // prepare makes the frame that draw draws, and changes beforehand what
 // drawing would: the queue's cursor following the current song, the
-// list scrolled to the rows that show, the memos.
+// list or the lyrics scrolled to the rows that show, the memos.
 func (m *model) prepare() frame {
 	m.followQueue()
 	f := frame{rects: layout(m.layoutIn())}
@@ -36,7 +38,11 @@ func (m *model) prepare() frame {
 		f.page = m.page()
 		p := &f.page
 		f.header, f.content = splitBody(body, p.header.rows())
-		if p.title == "" && p.list != nil {
+		switch {
+		case p.title != "" || p.list == nil:
+		case p.list == &m.lyrics.list:
+			f.sung = m.placeLyrics(f.content.Dy())
+		default:
 			p.list.fit(p.n, f.content.Dy(), p.selectable)
 		}
 		// The header's cover spans its first lines.

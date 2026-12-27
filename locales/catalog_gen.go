@@ -3737,16 +3737,16 @@ func (msgs Messages) TuiHelpSearch() string {
 	return Catalog.Format(msgs.locale, "tuiHelpSearch", nil)
 }
 
-// TuiHelpTab says "Queue, Search, Library"
+// TuiHelpTab says "Queue, Lyrics, Search, Library"
 // in the language the app shows.
 //
-// What the tab key does: switch between the three tabs, named as they show.
+// What the tab key does: switch between the four tabs, named as they show.
 func TuiHelpTab() string { return In(i18n.Locale()).TuiHelpTab() }
 
-// TuiHelpTab says "Queue, Search, Library"
+// TuiHelpTab says "Queue, Lyrics, Search, Library"
 // in the language of msgs.
 //
-// What the tab key does: switch between the three tabs, named as they show.
+// What the tab key does: switch between the four tabs, named as they show.
 func (msgs Messages) TuiHelpTab() string {
 	return Catalog.Format(msgs.locale, "tuiHelpTab", nil)
 }
@@ -3769,16 +3769,6 @@ func TuiHelpRetry() string { return In(i18n.Locale()).TuiHelpRetry() }
 // in the language of msgs.
 func (msgs Messages) TuiHelpRetry() string {
 	return Catalog.Format(msgs.locale, "tuiHelpRetry", nil)
-}
-
-// TuiHelpHelp says "Show or hide the keys"
-// in the language the app shows.
-func TuiHelpHelp() string { return In(i18n.Locale()).TuiHelpHelp() }
-
-// TuiHelpHelp says "Show or hide the keys"
-// in the language of msgs.
-func (msgs Messages) TuiHelpHelp() string {
-	return Catalog.Format(msgs.locale, "tuiHelpHelp", nil)
 }
 
 // TuiHelpQuit says "Quit; the music plays on"
