@@ -49,10 +49,7 @@ func libraryPath(tab libraryTab) string {
 
 func (a *app) libraryHeader(c *ui.Context, tab libraryTab) {
 	ui.Column(c).Padding(0, rowBleed).Gap(th.Space(6)).MarginBottom(th.Space(6)).Children(func() {
-		ui.Row(c).Gap(th.Space(4)).AlignItems(ui.Center).Children(func() {
-			heading(c, locales.NavLibrary(), th.Type.Page, 1).Grow(1)
-			pill(c, "sort", nil, locales.RecentlyAdded(), pillOpts{style: pillGhost, size: pillMedium})
-		})
+		heading(c, locales.NavLibrary(), th.Type.Page, 1)
 		// The route owns the tab, so choosing one navigates.
 		chosen := int(tab)
 		tabs := ui.TabsBase(c.Key("tabs"), &chosen, len(libraryTabs))

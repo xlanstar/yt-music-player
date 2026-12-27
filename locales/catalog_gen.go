@@ -149,16 +149,6 @@ func (msgs Messages) NewPlaylist() string {
 	return Catalog.Format(msgs.locale, "newPlaylist", nil)
 }
 
-// Notifications says "Notifications"
-// in the language the app shows.
-func Notifications() string { return In(i18n.Locale()).Notifications() }
-
-// Notifications says "Notifications"
-// in the language of msgs.
-func (msgs Messages) Notifications() string {
-	return Catalog.Format(msgs.locale, "notifications", nil)
-}
-
 // Appearance says "Appearance"
 // in the language the app shows.
 func Appearance() string { return In(i18n.Locale()).Appearance() }
@@ -1557,16 +1547,6 @@ func (msgs Messages) Announcement(title string, detail string) string {
 	return Catalog.Format(msgs.locale, "announcement", map[string]any{"title": title, "detail": detail})
 }
 
-// RecentlyAdded says "Recently added"
-// in the language the app shows.
-func RecentlyAdded() string { return In(i18n.Locale()).RecentlyAdded() }
-
-// RecentlyAdded says "Recently added"
-// in the language of msgs.
-func (msgs Messages) RecentlyAdded() string {
-	return Catalog.Format(msgs.locale, "recentlyAdded", nil)
-}
-
 // Playlist says "Playlist"
 // in the language the app shows.
 func Playlist() string { return In(i18n.Locale()).Playlist() }
@@ -1783,16 +1763,6 @@ func SaveToLibrary() string { return In(i18n.Locale()).SaveToLibrary() }
 // in the language of msgs.
 func (msgs Messages) SaveToLibrary() string {
 	return Catalog.Format(msgs.locale, "saveToLibrary", nil)
-}
-
-// Download says "Download"
-// in the language the app shows.
-func Download() string { return In(i18n.Locale()).Download() }
-
-// Download says "Download"
-// in the language of msgs.
-func (msgs Messages) Download() string {
-	return Catalog.Format(msgs.locale, "download", nil)
 }
 
 // ColumnTitle says "TITLE"

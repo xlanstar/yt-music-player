@@ -11,7 +11,6 @@
   "autoPlaylist": "自動播放清單",
   "sidebarPlaylists": "播放清單",
   "newPlaylist": "新增播放清單",
-  "notifications": "通知",
   "appearance": "外觀",
   "searchPlaceholder": "搜尋歌曲、專輯、藝人",
   "clearSearch": "清除搜尋",
@@ -143,7 +142,6 @@
   "libraryFailed": "無法載入媒體庫",
   "announcement": "{title}：{detail}",
 
-  "recentlyAdded": "最近新增",
   "playlist": "播放清單",
   "playlistBy": "播放清單 · {owner}",
   "playlistSongs": "播放清單 · {count, plural, other {# 首歌曲}}",
@@ -163,7 +161,6 @@
   "nothingHereYet": "這裡還沒有內容",
   "likedEmpty": "你喜歡的歌曲會出現在這裡。",
   "saveToLibrary": "儲存到媒體庫",
-  "download": "下載",
   "columnTitle": "標題",
   "columnAlbum": "專輯",
 

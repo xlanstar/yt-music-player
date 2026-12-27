@@ -62,25 +62,25 @@ func TestLayoutArrangements(t *testing.T) {
 				tt := ui.NewTester(a.view, 1040, 680)
 				tt.SetTitleBar(bar.bar)
 				frames(tt, 2)
-				back, bell := find(t, tt, "Back"), find(t, tt, "Notifications")
-				if bell.X+bell.W-back.X <= 0 || !tt.HasText("Listen now") {
-					t.Fatalf("main panel from %v to %v", back, bell)
+				back, look := find(t, tt, "Back"), find(t, tt, "Appearance")
+				if look.X+look.W-back.X <= 0 || !tt.HasText("Listen now") {
+					t.Fatalf("main panel from %v to %v", back, look)
 				}
 				switch nav, ok := tt.Find("Explore"); {
 				case tc.sidebar == theme.Hidden && ok:
 					t.Error("hidden sidebar shown")
 				case tc.sidebar == theme.Left && (!ok || nav.X > back.X):
 					t.Errorf("sidebar at %v, main panel at %v, want it left", nav, back)
-				case tc.sidebar == theme.Right && (!ok || nav.X < bell.X):
-					t.Errorf("sidebar at %v, main panel at %v, want it right", nav, bell)
+				case tc.sidebar == theme.Right && (!ok || nav.X < look.X):
+					t.Errorf("sidebar at %v, main panel at %v, want it right", nav, look)
 				}
 				switch hide, ok := tt.Find("Hide panel"); {
 				case tc.panel == theme.Hidden && ok:
 					t.Error("hidden panel shown")
 				case tc.panel == theme.Left && (!ok || hide.X > back.X):
 					t.Errorf("panel at %v, main panel at %v, want it left", hide, back)
-				case tc.panel == theme.Right && (!ok || hide.X < bell.X):
-					t.Errorf("panel at %v, main panel at %v, want it right", hide, bell)
+				case tc.panel == theme.Right && (!ok || hide.X < look.X):
+					t.Errorf("panel at %v, main panel at %v, want it right", hide, look)
 				}
 				// The player bar's Lyrics, the panel's tab or Lyrics view,
 				// comes after its Show queue.
@@ -107,7 +107,7 @@ func TestLayoutArrangements(t *testing.T) {
 				// Whatever reaches the window's top corners keeps clear of
 				// the window controls.
 				w := float32(1040)
-				for _, s := range []string{"Back", "Notifications", "Hide panel", "YT Music Player", "Midnight Arcade"} {
+				for _, s := range []string{"Back", "Appearance", "Hide panel", "YT Music Player", "Midnight Arcade"} {
 					r, ok := tt.Find(s)
 					if !ok || r.Y >= bar.bar.Height {
 						continue
@@ -165,7 +165,7 @@ func TestLayoutPanelSlidesFromItsEdge(t *testing.T) {
 // Without a panel the toggles open nothing, and the main panel takes its
 // room.
 func TestLayoutNoPanel(t *testing.T) {
-	bellAt := func(a *app) float32 {
+	barEnd := func(a *app) float32 {
 		tt := newTester(a)
 		a.panel.isShown, a.panel.tab = true, tabLyrics
 		frames(tt, 2)
@@ -173,10 +173,10 @@ func TestLayoutNoPanel(t *testing.T) {
 		if a.theme.Layout.PanelSide == theme.Hidden && isPanelShown {
 			t.Error("a hidden panel opened")
 		}
-		return find(t, tt, "Notifications").X
+		return find(t, tt, "Appearance").X
 	}
-	with := bellAt(idleApp(t))
-	without := bellAt(arranged(t, func(l *theme.Layout) { l.PanelSide = theme.Hidden }))
+	with := barEnd(idleApp(t))
+	without := barEnd(arranged(t, func(l *theme.Layout) { l.PanelSide = theme.Hidden }))
 	if d := theme.Default().Layout; without-with != d.Panel+d.Gutter {
 		t.Errorf("top bar's end moved by %v without the panel, want %v", without-with, d.Panel+d.Gutter)
 	}

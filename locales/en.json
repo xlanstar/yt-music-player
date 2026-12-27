@@ -14,7 +14,6 @@
   "sidebarPlaylists": "Playlists",
   "@sidebarPlaylists": { "description": "The sidebar's heading over the user's playlists, shown in capitals." },
   "newPlaylist": "New playlist",
-  "notifications": "Notifications",
   "appearance": "Appearance",
   "searchPlaceholder": "Search songs, albums, artists",
   "clearSearch": "Clear search",
@@ -213,7 +212,6 @@
     "placeholders": { "title": { "type": "String" }, "detail": { "type": "String" } }
   },
 
-  "recentlyAdded": "Recently added",
   "playlist": "Playlist",
   "playlistBy": "Playlist · {owner}",
   "@playlistBy": { "placeholders": { "owner": { "type": "String" } } },
@@ -248,7 +246,6 @@
   "nothingHereYet": "Nothing here yet",
   "likedEmpty": "Songs you like will show up here.",
   "saveToLibrary": "Save to library",
-  "download": "Download",
   "columnTitle": "TITLE",
   "@columnTitle": { "description": "The song list's column heading, in capitals." },
   "columnAlbum": "ALBUM",

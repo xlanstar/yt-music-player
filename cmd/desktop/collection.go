@@ -214,7 +214,7 @@ func collectionSkeleton(c *ui.Context, w float32, label string) {
 }
 
 // collectionActions are Play, Shuffle, Add to queue and More, with Save to
-// library and Download for an album or playlist.
+// library for an album or playlist.
 func (a *app) collectionActions(c *ui.Context, col collection) {
 	songs := col.songs
 	holdsCurrent := a.holdsCurrent(songs)
@@ -245,7 +245,6 @@ func (a *app) collectionActions(c *ui.Context, col collection) {
 		}
 		if col.kind != artistCollection {
 			iconButton(c, "save", icPlus, locales.SaveToLibrary(), btnAction, iconOpts{})
-			iconButton(c, "download", icDownload, locales.Download(), btnAction, iconOpts{})
 		}
 		more := iconButton(c, "more", icMore, locales.More(), btnAction, enqueue)
 		more.PopoverMenuButton(func(m *ui.Menu) { a.collectionMenu(c, m, songs) })

@@ -34,7 +34,6 @@ func (a *app) topBar(c *ui.Context, width, panelShown float32) {
 		ui.Box(c).Width(th.Space(2))
 		a.searchBox(c, width > 560)
 		ui.Spacer(c)
-		iconButton(c, "notifications", icBell, locales.Notifications(), btnChrome, iconOpts{})
 		if iconButton(c, "appearance", icPalette, locales.Appearance(), btnChrome, iconOpts{keys: hints.appearance}).Clicked() {
 			a.openLook()
 		}

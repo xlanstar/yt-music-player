@@ -59,22 +59,18 @@ func TestArtistPage(t *testing.T) {
 	openArtist(t, a, tt, ui.RoleButton, "Lumen Drive", "lumen-drive")
 }
 
-// An artist's page plays their top songs but offers neither to save nor to
-// download them, as an album's does.
+// An artist's page plays their top songs but does not offer to save them,
+// as an album's does.
 func TestArtistPageActions(t *testing.T) {
 	a, tt := artistApp(t, "ivy-calder")
-	actions := []string{"Save to library", "Download"}
-	for _, name := range actions {
-		if _, ok := tt.Access(name); ok {
-			t.Errorf("%q on an artist's page", name)
-		}
+	const save = "Save to library"
+	if _, ok := tt.Access(save); ok {
+		t.Errorf("%q on an artist's page", save)
 	}
 	a.router.Push(albumPath("paper-moons"))
 	frames(tt, 2)
-	for _, name := range actions {
-		if _, ok := tt.Access(name); !ok {
-			t.Errorf("no %q on an album's page", name)
-		}
+	if _, ok := tt.Access(save); !ok {
+		t.Errorf("no %q on an album's page", save)
 	}
 }
 

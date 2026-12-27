@@ -10,6 +10,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 - `ytm search` finds songs, albums and artists from the command line, with `--json` for scripts, and `ytm play` with words plays the first song found: `ytm play paper moons`.
 - `ytm like` and `ytm unlike` like or unlike the current song, for key bindings and scripts, and `ytm lyrics` prints its lyrics, with their times as `--json`.
 
+### Changed
+
+- The app no longer shows three controls that did nothing: the bell in the top bar, *Download* on albums and playlists, and *Recently added* in the Library, whose order is YouTube Music's.
+
 ### Fixed
 
 - The + beside *Playlists* in the app's sidebar did nothing: it now makes a new, empty playlist, private unless you choose Unlisted or Public. You need to be signed in.
