@@ -114,6 +114,28 @@ func contains(fields []string, needle string) bool {
 	return slices.ContainsFunc(fields, func(field string) bool { return strings.Contains(field, needle) })
 }
 
+// maxSuggestions is about as many as YouTube Music suggests.
+const maxSuggestions = 7
+
+// SearchSuggestions implements Source: the names of what Search finds.
+func (s *PlaceholderSource) SearchSuggestions(ctx context.Context, text string) ([]string, error) {
+	if err := s.wait(ctx); err != nil {
+		return nil, err
+	}
+	found := s.search(text)
+	var names []string
+	for _, artist := range found.Artists {
+		names = append(names, artist.Name)
+	}
+	for _, album := range found.Albums {
+		names = append(names, album.Title)
+	}
+	for _, song := range found.Songs {
+		names = append(names, song.Title)
+	}
+	return names[:min(len(names), maxSuggestions)], nil
+}
+
 // Album implements Source.
 func (s *PlaceholderSource) Album(ctx context.Context, id string) (Album, []Song, error) {
 	if err := s.wait(ctx); err != nil {

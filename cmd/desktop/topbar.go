@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"yt-music-player/internal/theme"
 	"yt-music-player/locales"
 
@@ -45,6 +46,12 @@ func (a *app) searchBox(c *ui.Context, roomy bool) {
 	box := ui.Row(c).Height(40).Width(440).Shrink(1).MinWidth(110).Padding(0, th.Space(1.5), 0, th.Space(4)).
 		Gap(th.Space(2.5)).Radius(th.Radius.Pill).AlignItems(ui.Center).Cursor(ui.CursorText)
 	focused := a.search.field.Focused(c)
+	var suggestions []string
+	if focused {
+		suggestions = a.loader.Suggestions()
+	} else {
+		a.suggest("")
+	}
 	switch {
 	case focused:
 		// The input draws no focus ring, so the box does; the padding
@@ -63,10 +70,28 @@ func (a *app) searchBox(c *ui.Context, roomy bool) {
 		ui.Icon(c, icSearch).Size(16, 16).TextColor(th.Color.Muted)
 		input := ui.TextInputBase(c.Key("search"), &a.search.query).Grow(1).FontSize(th.Type.Title).
 			Placeholder(placeholder).Label(locales.NavSearch()).Description(hints.search).FocusRing(false).Bind(&a.search.field).
-			OnChange(a.actions.search)
+			OnChange(a.actions.search).
+			Role(ui.RoleComboBox).AutoComplete(ui.AutoCompleteList)
+		if a.search.isTaken {
+			input.SetTextSelection(math.MaxInt, math.MaxInt)
+			a.search.isTaken = false
+		}
 		if input.Shortcut(0, ui.KeyEscape) {
-			a.search.query = ""
-			a.leaveSearch()
+			if len(suggestions) > 0 {
+				a.suggest("")
+				suggestions = nil
+			} else {
+				a.search.query = ""
+				a.leaveSearch()
+			}
+		}
+		if input.Submitted() {
+			a.submitSearch(suggestions)
+			suggestions = nil
+		}
+		input.Expanded(len(suggestions) > 0)
+		if len(suggestions) > 0 {
+			a.suggestionList(c, box, input, suggestions)
 		}
 		if a.search.query != "" {
 			if iconButton(c, "clear", icClose, locales.ClearSearch(), btnSmall, iconOpts{}).Clicked() {

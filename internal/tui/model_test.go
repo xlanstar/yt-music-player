@@ -176,7 +176,7 @@ func TestSearch(t *testing.T) {
 	}
 	h.loaded()
 	h.golden("search")
-	h.press("esc", "down", "enter")
+	h.press("esc", "esc", "down", "enter")
 	if got := h.ctl.take(); !reflect.DeepEqual(got, []string{"Play slow-burn-summer 0"}) {
 		t.Errorf("enter sent %q", got)
 	}
@@ -198,7 +198,7 @@ func TestSearchArtist(t *testing.T) {
 	h.press("/")
 	h.typeText("orbit")
 	h.loaded()
-	h.press("esc", "end")
+	h.press("esc", "esc", "end")
 	h.golden("search-artist")
 	h.press("enter")
 	h.loaded()

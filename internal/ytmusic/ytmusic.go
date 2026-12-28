@@ -69,37 +69,37 @@ func New(api *innertube.Client, store auth.Store) *Client {
 // call is signed when the client is signed in, so feeds are personal.
 func (c *Client) call(ctx context.Context, endpoint string, body map[string]any) (*response, error) {
 	c.load()
-	return publicCall(ctx, c.api, endpoint, body)
+	return publicCall[response](ctx, c.api, endpoint, body)
 }
 
 // publicCall retries anonymously when the credentials are refused, so
 // stale credentials never break browsing.
-func publicCall(
+func publicCall[T any](
 	ctx context.Context,
 	api *innertube.Client,
 	endpoint string,
 	body map[string]any,
-) (*response, error) {
-	resp, err := callWith(ctx, api, endpoint, body)
+) (*T, error) {
+	resp, err := callWith[T](ctx, api, endpoint, body)
 	if errors.Is(err, innertube.ErrUnauthorized) && api.Auth.IsSignedIn() {
 		anon := *api
 		anon.Auth = nil
-		return callWith(ctx, &anon, endpoint, body)
+		return callWith[T](ctx, &anon, endpoint, body)
 	}
 	return resp, err
 }
 
 // callWith's errors, as every helper's, name the endpoint but not the
 // package: the exported method the caller called does, once.
-func callWith(
+func callWith[T any](
 	ctx context.Context,
 	api *innertube.Client,
 	endpoint string,
 	body map[string]any,
-) (*response, error) {
-	var resp *response
+) (*T, error) {
+	var resp *T
 	err := inLanguage(ctx, api).Call(ctx, endpoint, body, func(r io.Reader) (err error) {
-		if resp, err = decode(r); err != nil {
+		if resp, err = decodeAs[T](r); err != nil {
 			return fmt.Errorf("%s: %w", endpoint, err)
 		}
 		return nil

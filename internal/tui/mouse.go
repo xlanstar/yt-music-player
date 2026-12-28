@@ -103,7 +103,9 @@ func (m *model) click(ms tea.Mouse) (ok bool, cmd tea.Cmd) {
 	case hitTab:
 		m.tab = h.tab
 		m.isHelp = false
-		m.isTyping = m.isTyping && m.tab == tabSearch
+		if m.tab != tabSearch {
+			m.stopTyping()
+		}
 	case hitInput:
 		m.isTyping = true
 	case hitRow:
@@ -132,8 +134,15 @@ func (m *model) click(ms tea.Mouse) (ok bool, cmd tea.Cmd) {
 // row drawn before the page changed, no longer on its list, plays
 // nothing; the next fit moves its selection.
 func (m *model) clickRow(h hit, isDouble bool) {
+	if h.list == &m.suggested.list {
+		if s := m.suggestions(); h.i < len(s) {
+			m.lastClick.hasActed = true
+			m.takeSuggestion(s[h.i])
+		}
+		return
+	}
 	wasTyping := m.isTyping
-	m.isTyping = false
+	m.stopTyping()
 	if h.list == &m.lyrics.list {
 		m.lastClick.hasActed = m.playLyric(h.i)
 		return

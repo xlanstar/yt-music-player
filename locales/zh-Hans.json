@@ -14,6 +14,7 @@
   "appearance": "外观",
   "searchPlaceholder": "搜索歌曲、专辑、音乐人",
   "clearSearch": "清除搜索",
+  "searchSuggestions": "搜索建议",
   "shortcutHint": "{text}（{keys}）",
   "keySpace": "空格键",
 

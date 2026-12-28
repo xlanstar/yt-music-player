@@ -179,6 +179,22 @@ func (msgs Messages) ClearSearch() string {
 	return Catalog.Format(msgs.locale, "clearSearch", nil)
 }
 
+// SearchSuggestions says "Search suggestions"
+// in the language the app shows.
+//
+// The name screen readers read for the list of searches that complete what
+// is typed in the search field.
+func SearchSuggestions() string { return In(i18n.Locale()).SearchSuggestions() }
+
+// SearchSuggestions says "Search suggestions"
+// in the language of msgs.
+//
+// The name screen readers read for the list of searches that complete what
+// is typed in the search field.
+func (msgs Messages) SearchSuggestions() string {
+	return Catalog.Format(msgs.locale, "searchSuggestions", nil)
+}
+
 // ShortcutHint says "{text} ({keys})"
 // in the language the app shows.
 //

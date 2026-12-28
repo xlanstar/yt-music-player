@@ -114,12 +114,20 @@ func answer(t *testing.T, tt *ui.Tester, q posts, call catalogtest.Call, r reply
 // account or the session.
 func isPage(call catalogtest.Call) bool {
 	switch call.Kind {
-	case "album", "artist", "search", "home", "explore", "mood", "lyrics":
+	case "album", "artist", "search", "suggestions", "home", "explore", "mood", "lyrics":
 		return true
 	case "playlist":
 		return call.ID != catalog.LikedID
 	}
 	return false
+}
+
+// typedFor takes the search and the suggestions that typing text in the
+// search field asks for.
+func typedFor(t *testing.T, tt *ui.Tester, src catalogtest.Source, text string) (search, suggestions catalogtest.Call) {
+	t.Helper()
+	calls := src.Take(t, tt.Frame, "search "+text, "suggestions "+text)
+	return calls["search "+text], calls["suggestions "+text]
 }
 
 // sessionRes returns the resource of the session's fetch call, if it is
@@ -329,7 +337,7 @@ func TestSearchDebouncesAndCancels(t *testing.T) {
 	last := time.Now()
 	tt.Type("b")
 	// Typing a word searches once, for the whole word, after the debounce.
-	c := src.Next(t, tt.Frame, "search", "orb")
+	c, _ := typedFor(t, tt, src, "orb")
 	if d := time.Since(last); d < a.loader.Debounce {
 		t.Errorf("searched %v after typing, before the debounce", d)
 	}
@@ -349,7 +357,7 @@ func TestSearchDebouncesAndCancels(t *testing.T) {
 	// A newer query cancels the search in flight, even with its results
 	// posted, and the last results stay until the new ones come.
 	tt.Type("i")
-	c = src.Next(t, tt.Frame, "search", "orbi")
+	c, _ = typedFor(t, tt, src, "orbi")
 	c.Reply <- reply{Results: catalog.Results{Songs: remoteTracks}}
 	finish := heldPost(t, q)
 	tt.Type("t")
@@ -365,7 +373,7 @@ func TestSearchDebouncesAndCancels(t *testing.T) {
 	if !tt.HasText("Top result") || !tt.HasText("SEARCHING…") || !tt.HasText("“orb”") {
 		t.Errorf("previous results gone while searching, texts %q", tt.Texts())
 	}
-	c = src.Next(t, tt.Frame, "search", "orbit")
+	c, _ = typedFor(t, tt, src, "orbit")
 	src.None(t, tt.Frame, loader.SearchDebounce+50*time.Millisecond)
 	answer(t, tt, q, c, reply{Results: catalog.Results{Songs: remoteTracks, Albums: []catalog.Album{remoteAlbum}}})
 	if !tt.HasText("Carrier Wave") || !tt.HasText("“orbit”") || tt.HasText("SEARCHING…") {
@@ -440,8 +448,8 @@ func TestAlbumWithoutYearShowsNone(t *testing.T) {
 
 	tt.Key(ui.Cmd, ui.KeyK)
 	tt.Type("orbit")
-	answer(t, tt, q, src.Next(t, tt.Frame, "search", "orbit"),
-		reply{Results: catalog.Results{Albums: []catalog.Album{undated}}})
+	search, _ := typedFor(t, tt, src, "orbit")
+	answer(t, tt, q, search, reply{Results: catalog.Results{Albums: []catalog.Album{undated}}})
 	if !tt.HasText("Far Signals") || hasZero() {
 		t.Errorf("search card shows a year of 0, texts %q", tt.Texts())
 	}

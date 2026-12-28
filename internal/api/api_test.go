@@ -135,6 +135,7 @@ func fullFrame() *Frame {
 				Artist: testArtist(), Subscribers: "7.24M", Songs: songs, Albums: []catalog.Album{testAlbum()},
 				Singles: []catalog.Album{testAlbum()}, Related: []catalog.Artist{testArtist()},
 			},
+			Suggestions: &SuggestionsReply{Queries: []string{"周杰倫"}},
 		},
 		Ahead: &Ahead{
 			Songs: songs, Albums: []catalog.Album{testAlbum()},
@@ -308,6 +309,27 @@ func TestOlderPeerMoods(t *testing.T) {
 	}
 }
 
+// A ytmd older than search suggestions reads their call as of a method it
+// does not know, which it refuses.
+func TestOlderPeerSuggestions(t *testing.T) {
+	type olderFrame struct {
+		ID   uint32
+		Call *struct {
+			Method Method
+			Query  *QueryArgs
+		}
+	}
+	var buf bytes.Buffer
+	call := &Call{Method: MethodSearchSuggestions, Query: &QueryArgs{Query: "周杰"}}
+	if err := gob.NewEncoder(&buf).Encode(&Frame{ID: 1, Call: call}); err != nil {
+		t.Fatal(err)
+	}
+	var older olderFrame
+	if err := gob.NewDecoder(&buf).Decode(&older); err != nil || older.Call.Method <= MethodMood {
+		t.Errorf("call %+v, %v; want a method past the older's last", older.Call, err)
+	}
+}
+
 // An older peer, whose Frame lacks the library's edits, reads the Call as
 // of a method it does not know, which it refuses, and the Event as empty.
 func TestOlderPeerLibraryEdit(t *testing.T) {
@@ -415,6 +437,7 @@ func TestCallValidate(t *testing.T) {
 		{"handoff", Call{Method: MethodHandoff, Hand: &HandoffArgs{Wait: time.Second}}, true},
 		{"refresh", Call{Method: MethodRefresh}, true},
 		{"lyrics", Call{Method: MethodLyrics, Ref: &RefArgs{ID: "song1"}}, true},
+		{"suggestions", Call{Method: MethodSearchSuggestions, Query: &QueryArgs{Query: "周杰"}}, true},
 		{"artist", Call{Method: MethodArtist, Ref: &RefArgs{ID: "UC1"}}, true},
 		{"library", Call{Method: MethodEditLibrary, Library: &LibraryEdit{}}, true},
 		{"mood", Call{Method: MethodMood, Mood: &MoodArgs{Page: catalog.MoodHome, ID: "x"}}, true},

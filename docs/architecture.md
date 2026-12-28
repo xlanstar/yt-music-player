@@ -49,6 +49,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `innertube`: InnerTube transport; knows nothing about music.
 - `ytmusic`: `catalog.Source` over InnerTube, after ytmusicapi. Song = videoId, Album = `MPREb_…`, Playlist = playlistId without `VL`, Artist = channel ID (`UC…`), its page's carousels told apart by their titles. Responses decode into the structs of `response.go`. Tests are offline against `testdata/`.
 - Music comes in the language of the front-end asking, which each Call carries ([daemon.md](daemon.md#protocol)) and the context hands on (`catalog.WithLanguage`): artists' names, shelves, moods. What pages tell only by words (kinds, counts, an artist's carousels) is matched in every language at once (`language.go`); `testdata/languages/` holds the same pages in each.
+- Search suggestions are `music/get_search_suggestions`' words, in its order, signed in the past searches among them (`suggestions.go`); the results it adds are left out.
 - The account's own playlists are editable: a library card whose menu offers to delete it, a page whose header is `musicEditablePlaylistDetailHeaderRenderer` (Liked music aside, whose songs are liked instead).
 - Their songs carry their entries (`setVideoId`), which removing one needs. `playlist/create` and `browse/edit_playlist` (`ACTION_ADD_VIDEO` without duplicates, so an add not made is `catalog.ErrInPlaylist`; `ACTION_REMOVE_VIDEO`) edit them; a 403 there refuses the edit without signing out (`playlist_edit.go`).
 - The library holds the playlists liked, and the albums whose audio playlist (`OLAK5uy_…`) is: saving one is `like/like` with that `playlistId`, taking it out `like/removelike`. An album's ID gives no such ID, but its page's tracks play from it, so each edit of an album asks for its page first (`library_edit.go`).
@@ -84,6 +85,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - At a sign-in, `session` makes every playlist no one's and refetches the pages fetched: their entries were the old account's.
 - `accountcache`: the library and likes on disk, which a front-end's session shows at start while fetching them.
 - `loader`: page fetches (album, playlist, artist, feeds, the last `keptMoods` moods', search) for the page shown, and the lyrics shown (`ShowLyrics`), the last `keptLyrics` songs' kept; `FetchThen` fetches what a card's play badge or Home's banner plays, whatever page shows. `ForgetAll` refetches as the language changes.
+- `loader` also completes the text typed in the search field (`Suggest`), after search's debounce: a list stays until the next text's comes, a late one is dropped, a failure suggests nothing. One taken is searched for at once (`SearchNow`).
 - `fetchstate`: `Resource` and `Fetch` state; the `Registry` pages read (`a.fetches`).
 - `job`: one piece of off-thread work whose `done` runs on the UI thread, dropped when stale.
 - `notice`: messages for the user, made by ytmd, the session, playback, the settings and the front-ends' controls, as codes and arguments; `noticetext`: their words, which `tell` shows (`Render`).
@@ -111,6 +113,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `appearance.go`: the settings sheet.
 - `routes.go`: `/home`, `/explore`, `/library?tab=`, `/queue`, `/album/{id}`, `/playlist/{id}`, `/artist/{id}`, `/mood/{params}?name=`, `/liked`, `/search?q=`.
 - Pages: `home.go` (moods' pages too), `explore.go`, `library.go`, `queue.go` (the whole queue, and adding to it), `collection.go`, `artist.go` (a collection's head, then shelves), `search.go`. Chrome: `sidebar.go`, `topbar.go`, `playerbar.go`, `nowplaying.go` (the panel: up next, and the Lyrics tab). `lyrics.go`: the lyrics, the Lyrics tab's and Lyrics view's, each line centered, the one sung in the viewport's middle (`lyricsViewport`).
+- `suggestions.go`: the searches suggested under `topbar.go`'s search field while it has the focus, which it keeps: its keys move in the list, and screen readers follow (`ActiveDescendant`).
 - Full views fill the window with the song playing, hiding the chrome: `fullview.go` (`fullViews`: the view shown, the one each was entered from and leaves to, the control entering each, `opensFull`; `fullScreen`, `collapseBar`, `syncFull`), `cover.go` (Cover view) and `lyricsview.go` (Lyrics view: its bar shown on hover or focus). The pages build `Hidden` behind them, keeping their state.
 - `rows.go` (the one song row), `access.go` (what screen readers read of a song row), `widgets.go` (`artistName`: a song's artist, a link to their page), `theme.go` (`th`), `art.go`, `phrase.go` (messages of string arguments in one allocation).
 - `playlists.go`: the account's playlists from a song's menu (a row's, the panel's): Add to playlist, the New playlist dialog, which the sidebar's + opens for no song, and Remove from playlist on the page of one, for a song whose entry is known.
@@ -135,6 +138,7 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `draw` puts each part in its `region`'s own cells, never the screen's; spacing is `padX`/`gapX`.
 - A part's cover is a rect and an image, whose protocol, size key and overlay are `covers.go`'s; screens are golden files in `testdata/` ([testing.md](testing.md#golden-files)).
 - The Lyrics tab (`lyrics.go`): the lines wrapped once per lyrics and width, the one sung in the middle unless the user moved the cursor within `lyricsResume`.
+- `suggestions.go`: the searches suggested while typing, rows of the search page's header, on half of the free rows at most; enter or a click takes one, and ends typing.
 - `termimage`: images in a terminal (Kitty's Unicode placeholders, iTerm2, Sixel, half blocks): detection, encoders and the marks that splice overlays into frames, no I/O.
 - The TUI's covers: `tui/probe.go` (detection), `tui/covers.go` (loads, encodes, the overlays' tables), `tui/termout.go` (the terminal Bubble Tea writes to).
 - `third_party/go-runewidth` stands in for go-runewidth through go.mod's `replace`: only x/ansi links it, into ytm alone, and upstream fills a 2.2 MB table at the first rune past U+02FF. Ours is 19 KB of constants giving every rune upstream's width (`TestRuneWidths` holds their SHA-256), with only the API x/ansi uses.

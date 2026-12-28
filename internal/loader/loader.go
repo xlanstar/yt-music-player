@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/fetchstate"
@@ -72,6 +73,7 @@ type Found struct {
 // through remote.Client. Methods are called off the UI thread.
 type Source interface {
 	Search(ctx context.Context, query string) (catalog.Results, error)
+	SearchSuggestions(ctx context.Context, text string) ([]string, error)
 	Album(ctx context.Context, id string) (catalog.Album, []catalog.Song, error)
 	Playlist(ctx context.Context, id string) (catalog.Playlist, []catalog.Song, error)
 	Artist(ctx context.Context, id string) (catalog.ArtistPage, error)
@@ -88,8 +90,8 @@ type Loader struct {
 	cat     *catalog.Catalog
 	post    func(func())
 
-	// Debounce is how long Search waits for typing to pause. Tests
-	// lengthen it because the race detector slows typing past it.
+	// Debounce is how long Search and Suggest wait for typing to pause.
+	// Tests lengthen it because the race detector slows typing past it.
 	Debounce time.Duration
 
 	// page fetches the shown page's resource, lyrics the lyrics shown, and
@@ -109,6 +111,12 @@ type Loader struct {
 	pendingQuery string
 	wanted       string
 	found        Found
+
+	// suggestJob runs the debounce, then the source's suggestions for
+	// suggestFor, the text typed; suggestions are the last that came.
+	suggestJob  job.Job
+	suggestFor  string
+	suggestions []string
 }
 
 // slot fetches the one resource of its kind shown, zero none.
@@ -247,6 +255,7 @@ func (l *Loader) ForgetAll() {
 	l.RetryLyrics()
 	l.searchJob.Stop()
 	l.found = Found{}
+	l.Suggest("")
 	if l.wanted != "" {
 		l.RetrySearch(l.wanted)
 	}
@@ -483,6 +492,18 @@ func (l *Loader) Search(query string) {
 	}
 }
 
+// SearchNow is Search without debounce, for a query picked rather than
+// typed.
+func (l *Loader) SearchNow(query string) {
+	query = strings.TrimSpace(query)
+	l.wanted = query
+	if query == "" || query == l.found.Query {
+		l.searchJob.Stop()
+		return
+	}
+	l.startSearch(query, 0)
+}
+
 // RetrySearch searches for query without debounce.
 func (l *Loader) RetrySearch(query string) { l.startSearch(query, 0) }
 
@@ -491,21 +512,25 @@ func (l *Loader) startSearch(query string, delay time.Duration) {
 	l.found.FailedQuery, l.found.Err = "", nil
 	src := l.src
 	l.searchJob.Run(l.post,
-		func(ctx context.Context) (catalog.Results, error) { return debouncedSearch(ctx, src, query, delay) },
+		func(ctx context.Context) (catalog.Results, error) {
+			return debounced(ctx, delay, func() (catalog.Results, error) { return src.Search(ctx, query) })
+		},
 		func(results catalog.Results, err error) { l.finishSearch(query, results, err) })
 }
 
-func debouncedSearch(ctx context.Context, src Source, query string, delay time.Duration) (catalog.Results, error) {
+// debounced asks once delay passed, unless ctx ends first.
+func debounced[T any](ctx context.Context, delay time.Duration, ask func() (T, error)) (T, error) {
 	if delay > 0 {
 		timer := time.NewTimer(delay)
 		defer timer.Stop()
 		select {
 		case <-ctx.Done():
-			return catalog.Results{}, ctx.Err()
+			var none T
+			return none, ctx.Err()
 		case <-timer.C:
 		}
 	}
-	return src.Search(ctx, query)
+	return ask()
 }
 
 func (l *Loader) finishSearch(query string, results catalog.Results, err error) {
@@ -520,12 +545,46 @@ func (l *Loader) finishSearch(query string, results catalog.Results, err error) 
 	l.cat.Add(results.Songs, results.Albums, nil)
 }
 
+// Suggest follows the text typed in the search field: it fetches the
+// searches that complete it once typing pauses, and drops those of text no
+// longer there. Blank text, as once a search is picked, has none.
+func (l *Loader) Suggest(text string) {
+	text = strings.TrimSpace(text)
+	if text == l.suggestFor {
+		return
+	}
+	l.suggestFor = text
+	if text == "" {
+		l.suggestJob.Stop()
+		l.suggestions = nil
+		return
+	}
+	src, delay := l.src, l.Debounce
+	l.suggestJob.Run(l.post,
+		func(ctx context.Context) ([]string, error) {
+			return debounced(ctx, delay, func() ([]string, error) { return src.SearchSuggestions(ctx, text) })
+		},
+		func(suggestions []string, err error) {
+			if err != nil {
+				log.Debug().Err(err).Msg("search suggestions failed")
+				suggestions = nil
+			}
+			l.suggestions = Unique(suggestions, func(s string) string { return s })
+		})
+}
+
+// Suggestions returns the searches that complete the text typed, each once.
+// While new ones load, the last stay, so the list does not blink at every
+// keystroke; nothing changes them in place.
+func (l *Loader) Suggestions() []string { return l.suggestions }
+
 // Found returns the state of search.
 func (l *Loader) Found() Found { return l.found }
 
-// IsBusy reports whether a fetch or a search is in flight.
+// IsBusy reports whether a fetch, a search or its suggestions are in flight.
 func (l *Loader) IsBusy() bool {
-	return l.page.job.IsRunning() || l.lyrics.job.IsRunning() || l.next.job.IsRunning() || l.searchJob.IsRunning()
+	return l.page.job.IsRunning() || l.lyrics.job.IsRunning() || l.next.job.IsRunning() ||
+		l.searchJob.IsRunning() || l.suggestJob.IsRunning()
 }
 
 // Stop cancels the fetches and the search in flight; called as the window
@@ -535,4 +594,5 @@ func (l *Loader) Stop() {
 	l.stop(&l.lyrics)
 	l.stop(&l.next)
 	l.searchJob.Stop()
+	l.suggestJob.Stop()
 }

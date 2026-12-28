@@ -124,10 +124,13 @@ type actions struct {
 	chooseChip [len(layoutChoices)][]func()
 }
 
-// searchState's loc is the router location query last mirrored.
+// searchState's loc is the router location query last mirrored, and picked
+// the suggestion the arrows are on, "" none.
 type searchState struct {
-	query, loc string
-	field      ui.Handle
+	query, loc, picked string
+	field              ui.Handle
+	// isTaken puts the caret after a suggestion taken, in the next build.
+	isTaken bool
 }
 
 type panelState struct {
@@ -219,7 +222,10 @@ func appWith(cat *catalog.Catalog, clientPost func(func()), accountCache string)
 			a.full.close()
 			a.search.field.Focus()
 		},
-		search:    func() { a.searchFor(a.search.query) },
+		search: func() {
+			a.searchFor(a.search.query)
+			a.suggest(a.search.query)
+		},
 		leaveFull: a.full.leave, chooseMood: a.chooseMood,
 	}
 	for choice, lc := range layoutChoices {

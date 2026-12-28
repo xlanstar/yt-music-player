@@ -125,7 +125,8 @@ var interactionBudgets = map[string]interactionBudget{
 	// scroll brought under the pointer built hovered.
 	"ScrollSongs": {435, 29630, 2, 10, false}, // 371 allocs, 25765 B today.
 	// 3 builds deleting a letter, 2 typing one: 53 over 21 ops.
-	"TypeSearch":  {114, 8130, 2.53, 20, false}, // 102 allocs, 7023 B today.
+	// With the suggestions listed, and new ones asked for at each letter.
+	"TypeSearch":  {141, 8610, 2.53, 20, false}, // 122 allocs, 7487 B today.
 	"LibraryTabs": {114, 52500, 1, 8, false},    // 106 allocs, 45652 B today.
 	// With the other front-end's request and ytmd's work, in this process.
 	"remote-event": {79, 3880, 1, 20, false}, // 68 allocs, 3370 B today.

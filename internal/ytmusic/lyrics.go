@@ -32,7 +32,7 @@ func mobileAPI(api *innertube.Client) *innertube.Client {
 
 // mobileCall is Client.call as the Android app.
 func (c *Client) mobileCall(ctx context.Context, endpoint string, body map[string]any) (*response, error) {
-	return callWith(ctx, c.mobile, endpoint, body)
+	return callWith[response](ctx, c.mobile, endpoint, body)
 }
 
 // Lyrics returns a song's lyrics, by its video ID: those of the song's

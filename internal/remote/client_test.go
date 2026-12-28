@@ -134,6 +134,41 @@ func TestSourceReplies(t *testing.T) {
 	})
 }
 
+// Suggestions come in the order sent, none as none; a ytmd older than
+// their method refuses it, and goes on answering.
+func TestSearchSuggestions(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		d := newDaemon("1.0.0")
+		want := []string{"周杰倫", "周杰倫精選"}
+		reply := &api.Reply{Suggestions: &api.SuggestionsReply{Queries: want}}
+		d.answer = func(c *api.Call) *api.Reply {
+			if c.Method == api.MethodSearchSuggestions {
+				return reply
+			}
+			return &api.Reply{}
+		}
+		f := newFront()
+		attach(t, f, d)
+		if got, err := f.client.SearchSuggestions(t.Context(), "周杰"); err != nil || !slices.Equal(got, want) {
+			t.Errorf("suggested %q, %v", got, err)
+		}
+		if c := d.received()[0].Call; c.Query == nil || c.Query.Query != "周杰" {
+			t.Errorf("sent %+v", c)
+		}
+		reply = &api.Reply{Suggestions: &api.SuggestionsReply{}}
+		if got, err := f.client.SearchSuggestions(t.Context(), "zzz"); err != nil || len(got) != 0 {
+			t.Errorf("suggested %q, %v, want none", got, err)
+		}
+		reply = &api.Reply{Err: api.Encode(api.ErrInvalid)}
+		if got, err := f.client.SearchSuggestions(t.Context(), "周"); !errors.Is(err, api.ErrInternal) || len(got) != 0 {
+			t.Errorf("an older daemon suggested %q, %v", got, err)
+		}
+		if err := ping(t.Context(), f.client); err != nil {
+			t.Error(err)
+		}
+	})
+}
+
 // A reply in parts reaches its caller whole; one canceled or failed
 // midway leaves nothing behind.
 func TestReplyInParts(t *testing.T) {

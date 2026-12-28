@@ -19,7 +19,11 @@ type frame struct {
 	// bar and head are the bar's and the page header's covers and the
 	// text beside them, in their own cells.
 	bar, head beside
-	status    string
+	// suggested are the searches suggested in the header, on suggestedRows
+	// under the search's input.
+	suggested     page
+	suggestedRows int
+	status        string
 	// sung is the lyrics' line sung, -1 for none.
 	sung int
 }
@@ -37,7 +41,11 @@ func (m *model) prepare() frame {
 	if body := f.rects.body; body.Dy() > 0 && !m.isHelp {
 		f.page = m.page()
 		p := &f.page
-		f.header, f.content = splitBody(body, p.header.rows())
+		headerRows := p.header.rows()
+		if p.header.kind == headerSearch {
+			f.suggested, f.suggestedRows = m.suggestionPage(body.Dy() - headerRows)
+		}
+		f.header, f.content = splitBody(body, headerRows+f.suggestedRows)
 		switch {
 		case p.title != "" || p.list == nil:
 		case p.list == &m.lyrics.list:

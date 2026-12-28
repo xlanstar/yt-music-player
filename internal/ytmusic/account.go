@@ -74,7 +74,7 @@ func signedCallWith(
 	if !api.Auth.IsSignedIn() {
 		return nil, fmt.Errorf("%s: %w", endpoint, catalog.ErrSignedOut)
 	}
-	resp, err := callWith(ctx, api, endpoint, body)
+	resp, err := callWith[response](ctx, api, endpoint, body)
 	if errors.Is(err, innertube.ErrUnauthorized) {
 		return nil, fmt.Errorf("%s: %w: %w", endpoint, catalog.ErrSignedOut, err)
 	}

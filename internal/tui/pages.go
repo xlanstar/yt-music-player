@@ -23,6 +23,8 @@ const (
 	itemArtist
 	// itemLyric is a row of the lyrics, whose text is lyricsState's.
 	itemLyric
+	// itemSuggestion is a search suggested, in text.
+	itemSuggestion
 )
 
 // item is a list's row; only the fields of its kind are set.
@@ -31,7 +33,7 @@ type item struct {
 	album    catalog.Album
 	playlist catalog.Playlist
 	artist   catalog.Artist
-	// text is a heading's, or Liked music's count.
+	// text is a heading's or a suggestion's, or Liked music's count.
 	text string
 	kind itemKind
 	// isCurrent marks the queue's current song.

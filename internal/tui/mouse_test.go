@@ -154,8 +154,9 @@ func TestClickSearch(t *testing.T) {
 	}
 	h.typeText("moon")
 	h.loaded()
-	// A click on a result leaves the input and only selects it.
-	h.clickOn("Slow Burn Summer")
+	// A click on a result, its columns telling it from the suggestion,
+	// leaves the input and only selects it.
+	h.clickOn("Slow Burn Summer  ")
 	if h.m.isTyping {
 		t.Error("a click on a result left the input focused")
 	}

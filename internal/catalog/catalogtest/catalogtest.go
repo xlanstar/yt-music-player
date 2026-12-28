@@ -17,8 +17,8 @@ import (
 
 // Call is a request to a Source; it blocks until the test sends a Reply.
 type Call struct {
-	// Kind is "album", "playlist", "artist", "search", "home", "explore",
-	// "lyrics", "account", "library", "like", "create", "add", "remove",
+	// Kind is "album", "playlist", "artist", "search", "suggestions", "home",
+	// "explore", "lyrics", "account", "library", "like", "create", "add", "remove",
 	// "signin" or "signout"; ID is what the call names, as each method of
 	// Source says.
 	Kind, ID string
@@ -33,11 +33,13 @@ type Reply struct {
 	Artist   catalog.ArtistPage
 	Songs    []catalog.Song
 	Results  catalog.Results
-	Home     catalog.Home
-	Explore  catalog.Explore
-	Lyrics   catalog.Lyrics
-	Account  catalog.Account
-	Library  catalog.Library
+	// Suggestions answer "suggestions".
+	Suggestions []string
+	Home        catalog.Home
+	Explore     catalog.Explore
+	Lyrics      catalog.Lyrics
+	Account     catalog.Account
+	Library     catalog.Library
 	// EntryID is the entry an "add" made.
 	EntryID string
 	Err     error
@@ -87,6 +89,12 @@ func (s Source) ask(ctx context.Context, kind, id string) Reply {
 func (s Source) Search(ctx context.Context, query string) (catalog.Results, error) {
 	reply := s.ask(ctx, "search", query)
 	return reply.Results, reply.Err
+}
+
+// SearchSuggestions asks for "suggestions text".
+func (s Source) SearchSuggestions(ctx context.Context, text string) ([]string, error) {
+	reply := s.ask(ctx, "suggestions", text)
+	return reply.Suggestions, reply.Err
 }
 
 // Album asks for "album id".

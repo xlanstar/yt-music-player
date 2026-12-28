@@ -60,6 +60,9 @@ func (r Results) IsEmpty() bool {
 // safe for concurrent use and honor ctx.
 type Source interface {
 	Search(ctx context.Context, query string) (Results, error)
+	// SearchSuggestions returns the searches that text, still being typed,
+	// may go on to, best first.
+	SearchSuggestions(ctx context.Context, text string) ([]string, error)
 	// Album returns an album with its tracks in order.
 	Album(ctx context.Context, id string) (Album, []Song, error)
 	// Playlist returns a playlist with its songs in order; the playlist's

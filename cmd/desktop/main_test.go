@@ -269,6 +269,8 @@ func TestSearch(t *testing.T) {
 	if !tt.HasText("Top result") || !tt.HasText("Gravity Well") {
 		t.Errorf("no results for orbit, texts %q", tt.Texts())
 	}
+	// The first closes the suggestions.
+	tt.Key(0, ui.KeyEscape)
 	tt.Key(0, ui.KeyEscape)
 	settleLoads(t, tt, a, q)
 	if a.search.query != "" || !tt.HasText("Quick picks") {

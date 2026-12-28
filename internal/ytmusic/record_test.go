@@ -60,6 +60,10 @@ func TestRecord(t *testing.T) {
 		rec.start("artist")
 		recordArtist(t, rec, c)
 	})
+	t.Run("suggestions", func(t *testing.T) {
+		rec.start("suggestions")
+		recordSuggestions(t, rec, c)
+	})
 	t.Run("languages", func(t *testing.T) {
 		rec.start("languages")
 		recordLanguages(t, rec, c)
@@ -308,6 +312,18 @@ func recordArtist(t *testing.T, rec *recorder, c *Client) {
 	}
 }
 
+func recordSuggestions(t *testing.T, rec *recorder, c *Client) {
+	got, err := c.SearchSuggestions(t.Context(), typedText)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%q: %q", typedText, got)
+	rec.write(t)
+	if fixed, err := fixtureClient(t).SearchSuggestions(t.Context(), typedText); err != nil || !slices.Equal(got, fixed) {
+		t.Errorf("suggestions from fixtures differ (err %v)", err)
+	}
+}
+
 func recordFeeds(t *testing.T, rec *recorder, c *Client) {
 	ctx := t.Context()
 	home, err := c.Home(ctx)
@@ -516,6 +532,8 @@ func (r *recorder) RoundTrip(req *http.Request) (*http.Response, error) {
 func (r *recorder) fixtureName(body map[string]any) string {
 	id, _ := body["browseId"].(string)
 	switch {
+	case body["input"] != nil:
+		return "search_suggestions.json"
 	case body["videoId"] != nil:
 		r.song, _ = body["videoId"].(string)
 		return "lyrics_next_" + lyricsFixtures[r.song] + ".json"

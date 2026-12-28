@@ -91,6 +91,12 @@ var methodSteps = []methodStep{
 		reply: func(r api.Reply) bool { return r.Results != nil },
 	},
 	{
+		// Without any, still a reply.
+		call:  api.Call{Method: api.MethodSearchSuggestions, Query: &api.QueryArgs{Query: "zzz"}},
+		serve: answer("suggestions", "zzz", catalogtest.Reply{}),
+		reply: func(r api.Reply) bool { return r.Suggestions != nil },
+	},
+	{
 		call:  api.Call{Method: api.MethodAlbum, Ref: &api.RefArgs{ID: "MPREb_x"}},
 		serve: answer("album", "MPREb_x", catalogtest.Reply{}),
 		reply: func(r api.Reply) bool { return r.Album != nil },

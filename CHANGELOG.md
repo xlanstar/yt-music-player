@@ -4,6 +4,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Added
+
+- Search suggests as you type, in the app and in `ytm`: YouTube Music's suggestions show under the search field. Pick one with ↑ and ↓ and press enter, or click it, to search for it at once; Esc closes the list.
+
 ### Changed
 
 - On macOS, playing takes the background player a third of the CPU it did, and paused it holds about 3 MB less memory.

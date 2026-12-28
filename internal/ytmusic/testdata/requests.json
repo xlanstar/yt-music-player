@@ -171,5 +171,12 @@
       "query": "daft punk"
     },
     "file": "search_songs.json"
+  },
+  {
+    "endpoint": "music/get_search_suggestions",
+    "body": {
+      "input": "daft"
+    },
+    "file": "search_suggestions.json"
   }
 ]

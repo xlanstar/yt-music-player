@@ -514,8 +514,10 @@ func skipUnless(dec *jsontext.Decoder, want jsontext.Kind) error {
 	return dec.SkipValue()
 }
 
-func decode(r io.Reader) (*response, error) {
-	var resp response
+func decode(r io.Reader) (*response, error) { return decodeAs[response](r) }
+
+func decodeAs[T any](r io.Reader) (*T, error) {
+	var resp T
 	if err := json.UnmarshalRead(r, &resp, lenient); err != nil {
 		return nil, err
 	}

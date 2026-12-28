@@ -17,6 +17,8 @@
   "appearance": "Appearance",
   "searchPlaceholder": "Search songs, albums, artists",
   "clearSearch": "Clear search",
+  "searchSuggestions": "Search suggestions",
+  "@searchSuggestions": { "description": "The name screen readers read for the list of searches that complete what is typed in the search field." },
   "shortcutHint": "{text} ({keys})",
   "@shortcutHint": {
     "description": "A tooltip with its keyboard shortcut, as Play (Space).",

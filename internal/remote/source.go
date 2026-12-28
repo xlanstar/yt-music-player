@@ -14,6 +14,14 @@ func (c *Client) Search(ctx context.Context, query string) (catalog.Results, err
 	return resultOf(r, err, func(r *api.Reply) *catalog.Results { return r.Results })
 }
 
+// SearchSuggestions is catalog.Source's SearchSuggestions, through the
+// daemon; one older than the method fails them.
+func (c *Client) SearchSuggestions(ctx context.Context, text string) ([]string, error) {
+	r, err := c.Call(ctx, api.Call{Method: api.MethodSearchSuggestions, Query: &api.QueryArgs{Query: text}})
+	s, err := resultOf(r, err, func(r *api.Reply) *api.SuggestionsReply { return r.Suggestions })
+	return s.Queries, err
+}
+
 // Album is catalog.Source's Album, through the daemon.
 func (c *Client) Album(ctx context.Context, id string) (catalog.Album, []catalog.Song, error) {
 	r, err := c.Call(ctx, api.Call{Method: api.MethodAlbum, Ref: &api.RefArgs{ID: id}})

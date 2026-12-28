@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"strings"
 	"time"
 	"yt-music-player/internal/api"
@@ -121,7 +122,8 @@ type model struct {
 	collection [numTabs]listState
 	lyrics     lyricsState
 
-	query string
+	query     string
+	suggested suggestState
 
 	// lastClick is the last left click, to tell a double click.
 	lastClick click
@@ -474,16 +476,32 @@ func (m *model) browseKey(s string) (ok bool, cmd tea.Cmd) {
 // typeKey edits the search query, which takes every key while typing.
 func (m *model) typeKey(k tea.KeyPressMsg, s string) bool {
 	switch s {
+	case "up":
+		return m.pickSuggestion(-1)
+	case "down":
+		return m.pickSuggestion(1)
 	case "esc", "enter":
-		m.isTyping = false
+		shown := m.suggestions()
+		if at := slices.Index(shown, m.suggested.picked); s == "enter" && at >= 0 {
+			m.takeSuggestion(shown[at])
+			return true
+		}
+		if s == "esc" && len(shown) > 0 {
+			// It closes the suggestions alone.
+			m.suggest("")
+		} else {
+			m.stopTyping()
+		}
 	case "backspace":
 		if m.query == "" {
 			return false
 		}
 		r := []rune(m.query)
 		m.query = string(r[:len(r)-1])
+		m.suggest(m.query)
 	case "ctrl+u":
 		m.query = ""
+		m.suggest("")
 	default:
 		if k.Text == "" {
 			return false
@@ -493,6 +511,12 @@ func (m *model) typeKey(k tea.KeyPressMsg, s string) bool {
 	}
 	m.search = listState{}
 	return true
+}
+
+// stopTyping leaves the input, whose suggestions close.
+func (m *model) stopTyping() {
+	m.isTyping = false
+	m.suggest("")
 }
 
 // typeText adds text, typed or pasted, to the query, on one line.
@@ -505,6 +529,7 @@ func (m *model) typeText(text string) {
 	}, text)
 	m.query += text
 	m.search = listState{}
+	m.suggest(m.query)
 }
 
 func (m *model) seekBy(seconds float64) {

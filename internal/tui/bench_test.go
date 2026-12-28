@@ -39,8 +39,15 @@ var viewCases = []struct {
 		h.press("/")
 		h.typeText("o")
 		h.loaded()
-		h.press("esc")
+		h.press("esc", "esc")
 	}, 35},
+	// 25 allocs today.
+	{"suggestions", func(h *harness) {
+		h.press("/")
+		h.typeText("o")
+		h.loaded()
+		h.press("down")
+	}, 29},
 	// 27 allocs today.
 	{"artist", func(h *harness) {
 		h.m.open(opened{kind: itemArtist, id: "orbit-kids"})

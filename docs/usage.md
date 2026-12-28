@@ -11,6 +11,10 @@
 3. Close the window: a YouTube tab left open replaces the session's cookies within minutes, and the copy stops working.
 4. Pipe the copy in: `pbpaste | ytm login` on macOS.
 
+## Search
+
+As you type, YouTube Music's suggestions show under the search field, in the app and in `ytm`: pick one with ↑ and ↓ and press enter, or click it. Enter with none picked searches for what you typed, and Esc closes the list.
+
 ## Songs that don't play
 
 Some songs, such as those made for kids, play only with [yt-dlp](https://github.com/yt-dlp/yt-dlp) installed: with Homebrew, pipx, or on your `PATH`. Installed other than with Homebrew, it also needs [Deno](https://deno.com).

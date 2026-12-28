@@ -168,7 +168,11 @@ func (m *model) drawBody(screen region, f *frame) {
 	case p.list == &m.lyrics.list:
 		m.drawLyrics(content, f.sung)
 	case p.list != nil:
-		m.drawList(content, p)
+		cursor := p.list.cursor
+		if f.suggestedRows > 0 && f.suggested.list.cursor >= 0 {
+			cursor = -1 // enter takes the suggestion picked instead
+		}
+		m.drawList(content, p, cursor)
 	}
 }
 
@@ -180,8 +184,11 @@ func (m *model) drawHeader(g region, f *frame) {
 	switch hd.kind {
 	case headerSearch:
 		m.drawSearchInput(g)
+		if f.suggestedRows > 0 {
+			m.drawList(g.sub(band(w, 1, f.suggestedRows)), &f.suggested, f.suggested.list.cursor)
+		}
 		if hd.status != "" {
-			g.fit(padX, 1, hd.status, w-padX, styleMuted)
+			g.fit(padX, 1+f.suggestedRows, hd.status, w-padX, styleMuted)
 		}
 	case headerCollection:
 		g.cover(f.head.cover, slotHeader, hd.art)
@@ -228,8 +235,8 @@ func (m *model) drawMessage(g region, p *page) {
 }
 
 // drawList draws in g the rows of p's list it shows, which prepare
-// fitted the list to.
-func (m *model) drawList(g region, p *page) {
+// fitted the list to, selected the one at cursor, -1 for none.
+func (m *model) drawList(g region, p *page, cursor int) {
 	l := p.list
 	w, rows := g.size()
 	end := min(l.offset+max(rows, 0), p.n)
@@ -239,7 +246,7 @@ func (m *model) drawList(g region, p *page) {
 		if it.kind != itemHeading {
 			g.hit(image.Rect(0, y, w, y+1), hit{kind: hitRow, i: i, list: l})
 		}
-		m.drawRow(g, y, it, i == l.cursor)
+		m.drawRow(g, y, it, i == cursor)
 	}
 }
 

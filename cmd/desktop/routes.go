@@ -224,6 +224,7 @@ func (a *app) syncQuery() {
 	}
 	a.search.loc = loc
 	a.search.query = ""
+	a.suggest("")
 	if a.path() == pathSearch {
 		a.search.query = a.searchQuery()
 	}

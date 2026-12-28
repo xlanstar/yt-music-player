@@ -58,6 +58,7 @@ const (
 	MethodSetDiscord
 	MethodEditLibrary
 	MethodMood
+	MethodSearchSuggestions
 	numMethods
 )
 
@@ -105,6 +106,7 @@ var methods = [numMethods]struct {
 	MethodSetDiscord:         {"SetDiscord", discordArgs},
 	MethodEditLibrary:        {"EditLibrary", libraryArgs},
 	MethodMood:               {"Mood", moodArgs},
+	MethodSearchSuggestions:  {"SearchSuggestions", queryArgs},
 }
 
 // IsValid reports whether m is a method of this Proto.

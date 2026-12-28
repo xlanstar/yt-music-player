@@ -1,0 +1,28 @@
+{
+ "contents": [
+  {
+   "searchSuggestionsSectionRenderer": {
+    "contents": [
+     {
+      "historySuggestionRenderer": {
+       "suggestion": { "runs": [{ "text": "daft", "bold": true }, { "text": " punk aerodynamic" }] },
+       "navigationEndpoint": { "searchEndpoint": { "query": "daft punk aerodynamic" } },
+       "icon": { "iconType": "HISTORY" },
+       "serviceEndpoint": { "feedbackEndpoint": { "feedbackToken": "token" } }
+      }
+     },
+     {
+      "searchSuggestionRenderer": {
+       "suggestion": { "runs": [{ "text": "daft", "bold": true }, { "text": " punk" }] },
+       "navigationEndpoint": { "searchEndpoint": { "query": "daft punk" } },
+       "icon": { "iconType": "SEARCH" }
+      }
+     },
+     {
+      "unknownRenderer": {}
+     }
+    ]
+   }
+  }
+ ]
+}

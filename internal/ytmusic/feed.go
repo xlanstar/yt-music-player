@@ -96,7 +96,7 @@ func (c *Client) shelves(
 			break
 		}
 		seen[token] = true
-		next, err := publicCall(ctx, api, "browse", map[string]any{"continuation": token})
+		next, err := publicCall[response](ctx, api, "browse", map[string]any{"continuation": token})
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil, nil, err

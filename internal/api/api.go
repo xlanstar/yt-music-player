@@ -64,7 +64,7 @@ type Call struct {
 	Move     *MoveArgs   // Move
 	Seek     *SeekArgs   // Seek
 	Volume   *VolumeArgs // SetVolume
-	Query    *QueryArgs  // Search
+	Query    *QueryArgs  // Search, SearchSuggestions
 	Ref      *RefArgs    // Album, Playlist, Lyrics, Artist
 	Like     *LikeArgs   // Like
 	SignIn   *SignInArgs // SignIn
@@ -92,6 +92,8 @@ type Reply struct {
 	Status   *Status
 	Lyrics   *catalog.Lyrics
 	Artist   *catalog.ArtistPage
+	// Suggestions answers SearchSuggestions.
+	Suggestions *SuggestionsReply
 }
 
 // Event is what changed in the daemon, sent to subscribed connections:
@@ -148,7 +150,7 @@ type SeekArgs struct{ Seconds float64 }
 // VolumeArgs set the volume, 0 to 1.
 type VolumeArgs struct{ Volume float64 }
 
-// QueryArgs are a search.
+// QueryArgs are a search, or the text typed toward one.
 type QueryArgs struct{ Query string }
 
 // RefArgs name an album, a playlist, an artist or, for Lyrics, a song by
@@ -210,6 +212,10 @@ type AlbumReply struct {
 	Album catalog.Album
 	Songs []catalog.Song
 }
+
+// SuggestionsReply are the searches suggested; a list alone would come as
+// no reply when empty.
+type SuggestionsReply struct{ Queries []string }
 
 // PlaylistReply is a playlist with its songs in order.
 type PlaylistReply struct {

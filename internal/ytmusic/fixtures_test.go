@@ -15,6 +15,7 @@ import (
 // What the fixtures were recorded from (see TestRecord).
 const (
 	searchQuery       = "daft punk"
+	typedText         = "daft"                               // toward searchQuery
 	albumID           = "MPREb_7ltM34kr0mH"                  // Discovery
 	artistID          = "UCRr1xG_2WIDs18a6cIiCxeA"           // Daft Punk
 	playlistID        = "PLw_8I7j6_QFogcNFA-ZgwnDz7X8rvnVUN" // 151 tracks: one continuation

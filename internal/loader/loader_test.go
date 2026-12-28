@@ -516,6 +516,95 @@ func TestSearchDebouncesAndCancels(t *testing.T) {
 	}
 }
 
+// SearchNow skips the debounce, and the Search that follows it asks no more.
+func TestSearchNow(t *testing.T) {
+	src, l, _, queue := scripted(t)
+	l.Debounce = time.Hour
+	l.Search("orb")
+	l.SearchNow("orbit ")
+	l.Search("orbit")
+	src.Next(t, nil, "search", "orbit").Reply <- catalogtest.Reply{}
+	held(t, queue)()
+	if found := l.Found(); found.Query != "orbit" || l.IsBusy() {
+		t.Errorf("found %+v, busy %t", found, l.IsBusy())
+	}
+	// Found already, or none.
+	l.SearchNow("orbit")
+	l.SearchNow("")
+	src.None(t, nil, 30*time.Millisecond)
+}
+
+func TestSuggest(t *testing.T) {
+	src, l, _, queue := scripted(t)
+	want := func(when string, want ...string) {
+		t.Helper()
+		if got := l.Suggestions(); !slices.Equal(got, want) {
+			t.Errorf("%s: suggested %q, want %q", when, got, want)
+		}
+	}
+	// Blank text asks nothing; a word asks once, after the debounce.
+	l.Debounce = 200 * time.Millisecond
+	l.Suggest(" ")
+	l.Suggest("周")
+	start := time.Now()
+	l.Suggest("周杰")
+	l.Suggest("周杰 ")
+	call := src.Next(t, nil, "suggestions", "周杰")
+	if elapsed := time.Since(start); elapsed < l.Debounce {
+		t.Errorf("asked %v after typing, before the debounce", elapsed)
+	}
+	l.Debounce = 0
+	call.Reply <- catalogtest.Reply{Suggestions: []string{"周杰倫", "周杰倫精選", "周杰倫"}}
+	held(t, queue)()
+	want("answered, repeats dropped", "周杰倫", "周杰倫精選")
+
+	// Typed on, the last stay, and an answer for the older text, even one
+	// posted, never shows.
+	l.Suggest("周杰倫")
+	call = src.Next(t, nil, "suggestions", "周杰倫")
+	call.Reply <- catalogtest.Reply{Suggestions: []string{"late"}}
+	finish := held(t, queue)
+	l.Suggest("周杰倫 稻")
+	if call.Ctx.Err() == nil {
+		t.Error("typing on left the old request running")
+	}
+	finish()
+	want("a late answer", "周杰倫", "周杰倫精選")
+
+	// A failure suggests nothing.
+	src.Next(t, nil, "suggestions", "周杰倫 稻").Reply <- catalogtest.Reply{Err: errors.New("offline")}
+	held(t, queue)()
+	want("failed")
+
+	// Blank text cancels and clears.
+	l.Suggest("orb")
+	src.Next(t, nil, "suggestions", "orb").Reply <- catalogtest.Reply{Suggestions: []string{"orbit"}}
+	held(t, queue)()
+	want("answered", "orbit")
+	l.Suggest("orbi")
+	call = src.Next(t, nil, "suggestions", "orbi")
+	call.Reply <- catalogtest.Reply{Suggestions: []string{"late"}}
+	finish = held(t, queue)
+	l.Suggest("")
+	finish()
+	want("cleared")
+	if call.Ctx.Err() == nil || l.IsBusy() {
+		t.Error("clearing left the request running")
+	}
+}
+
+// Leaving cancels a request still in its debounce.
+func TestStopSuggestions(t *testing.T) {
+	src, l, _, _ := scripted(t)
+	l.Debounce = 20 * time.Millisecond
+	l.Suggest("orb")
+	l.Stop()
+	src.None(t, nil, 50*time.Millisecond)
+	if l.IsBusy() {
+		t.Error("still busy once stopped")
+	}
+}
+
 func TestSearchErrorThenRetry(t *testing.T) {
 	src, l, _, queue := scripted(t)
 	l.Debounce = 0
