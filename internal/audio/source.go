@@ -188,6 +188,12 @@ func (s *httpSource) Seek(offset int64, whence int) (int64, error) {
 func (s *httpSource) Close() error {
 	s.mu.Lock()
 	s.isClosed = true
+	for _, c := range s.chunks {
+		freeChunk(c)
+	}
+	for _, c := range s.free {
+		freeChunk(c)
+	}
 	s.chunks, s.free = nil, nil
 	s.cond.Broadcast()
 	s.mu.Unlock()
@@ -411,7 +417,7 @@ func (s *httpSource) put(at int64, b []byte) (moved, closed bool) {
 			continue
 		}
 		if c == nil {
-			c = s.newChunk()
+			c = s.takeChunk()
 		}
 		n := min(int64(len(b)), s.chunkLen(i)-off)
 		s.chunks[i] = append(c, b[:n]...)
@@ -429,18 +435,18 @@ func (s *httpSource) put(at int64, b []byte) (moved, closed bool) {
 	return readerAway || pastWindow, false
 }
 
-// newChunk returns an empty chunk, a dropped one if any; the caller holds
+// takeChunk returns an empty chunk, a dropped one if any; the caller holds
 // mu.
-func (s *httpSource) newChunk() []byte {
+func (s *httpSource) takeChunk() []byte {
 	if n := len(s.free); n > 0 {
 		c := s.free[n-1]
 		s.free = s.free[:n-1]
 		return c
 	}
-	return make([]byte, 0, chunkSize)
+	return newChunk()
 }
 
-// evict drops the chunks outside the window, for newChunk; the caller
+// evict drops the chunks outside the window, for takeChunk; the caller
 // holds mu.
 func (s *httpSource) evict() {
 	lo, hi := s.window()

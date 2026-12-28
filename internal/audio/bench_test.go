@@ -95,12 +95,11 @@ var sourceCases = []struct {
 	// limit is TestBudgetSourceRead's.
 	limit budget.Cost
 }{
-	// 132 allocs today (requests, chunks), 1.49 MB: the window, made once,
-	// and the download's buffer. Keeping the whole file took 4.27 MB, in
-	// fewer, longer requests (103 allocs).
-	{"4MB", 4 << 20, budget.Cost{Allocs: 152, Bytes: 1.72e6}},
-	// 288 allocs today, 1.50 MB.
-	{"10min", 10 << 20, budget.Cost{Allocs: 332, Bytes: 1.73e6}},
+	// 121 allocs today (requests), 44 KB, the download's buffer most of
+	// it: the window's 1.4 MB are outside the heap (newChunk).
+	{"4MB", 4 << 20, budget.Cost{Allocs: 140, Bytes: 52e3}},
+	// 277 allocs today, 59 KB.
+	{"10min", 10 << 20, budget.Cost{Allocs: 319, Bytes: 68e3}},
 }
 
 // readSource reads all of data through an httpSource, in the demuxer's

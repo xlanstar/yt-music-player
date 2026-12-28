@@ -114,17 +114,23 @@ One engine on every system (`internal/audio`, [its formats](architecture.md#musi
 
 - Opus over AAC: pure-Go Opus decoders exist under MIT/BSD, AAC's only under the GPL or LGPL, and Opus is at 48 kHz, MyGo's output rate, so nothing resamples. `pion/opus` decodes about 1050× faster than real time (`BenchmarkOpusRead`), 0.1% of a core while a song plays; it matches libopus's sample count exactly and its samples to about 139 dB.
 - Per packet nothing allocates: `webm` reuses one block buffer (about 8 GB/s, `BenchmarkReadFrame`), the decoder its output. A seek makes the decoder's SILK state anew (5 allocs).
-- The source keeps a window of 128 KiB chunks, 1 MiB ahead of the reader (a minute at 128 kbit/s) and 256 KiB behind, for short seeks back, refilling once half the read-ahead is left. Chunks leaving the window are reused: a song of any length allocates about 1.5 MB once (`BenchmarkSourceRead`), nothing as it plays.
+- The source keeps a window of 128 KiB chunks, 1 MiB ahead of the reader (a minute at 128 kbit/s) and 256 KiB behind, for short seeks back, refilling once half the read-ahead is left. Chunks leaving the window are reused: a song of any length takes about 1.5 MB once, nothing as it plays.
+- Chunks are mapped outside the Go heap (`newChunk`; not on Windows), and unmapped as the source closes: the GC lets the heap grow by half of what it holds, and macOS keeps what Go returns ([below](#what-macos-keeps)).
 - A seek out of the window costs one request, backwards as forwards. 1 MiB ahead is enough: the 15–30 s left when a request starts outlast a stalled response's 15 s timeout (`requestTimeout`); 2 MiB would halve the requests for 1 MB more heap.
 - A stream held is about 2 MB (the window, MyGo's second of decoded samples, the decoder). A minute paused (an ended song pauses too), `internal/playback` releases it; Play loads it again where it was, its URL resolved anew if near expiry. The timer runs from the pause, not the loop's last batch, so browsing paused still releases it.
 - The next song prepared in a song's last 20 s ([daemon.md](daemon.md#gapless)) holds ~1.5 MB more heap then: its read-ahead and MyGo's second of samples. Footprint stays ~1 MB above after, as macOS keeps pages Go returned; the live heap, ~2.9 MB paused, does not.
 - So prepared, the next song is heard within one output buffer of the end (≤10.7 ms), against the time to fetch and open it before: 20–32 ms from googlevideo on a kept connection, ~400 ms behind a 400 ms first byte (`TestLiveGap`, `-tags audiolive`).
 - MyGo frees a dropped player's decoder in a cleanup, a GC after the one that finds the player gone, and never if the decoder reaches the player: the source's and decoder's callbacks name their load by number (`TestEngineFreesWhatItDrops`). Until that second GC a dropped stream keeps ~640 KB, MyGo's second of samples most of it.
 - Paused, the loop allocates far below `quiet`'s 1 MB, so a released stream stayed garbage: `playback` calls `quiet.Dropped`, whose free 3 s on runs regardless, after a GC and MyGo's cleanup (`awaitCleanups`: else FreeOSMemory's GC often ran first). A real ytmd past the release keeps 0.9 MB of live heap, not 2.6, for one free of 0.7–4 ms.
-- Its footprint drops 0–1 MB (`-daemon -live`'s `ytmd-released`): macOS 27 often keeps the pages Go returns (MADV_FREE_REUSABLE) in footprint(1). A player still reachable at the free (2 runs in 26) keeps its ~640 KB until a later GC.
 - `quiet` needs no hook while a song plays: nothing posts to the loop then, but chunks are reused and nothing per packet allocates, so streaming allocates about 100 KB per MB (requests, TLS, HTTP/2 frames), below the 1 MB a free waits for. What a song held goes at its end, with the loop's batch for the next.
 - A song polls nothing: MyGo reports its end (`Player.OnEnd`), as it mixes it, and a timer fires, the source 200 ms into waiting for the network, when the decoded lead runs out. MyGo reports no underrun, so only a stall is polled (every 100 ms, until half a second is decoded).
 - The output mixes 250 ms ahead (`audio.LatencyPlayback`), not 40 ms: a song plays on through the moments the system keeps ytmd waiting, and plays, pauses and seeks are heard that much later. `Player.Position` is what is heard, so the decoded lead counts what the output holds.
+
+### What macOS keeps
+
+Go returns memory with `MADV_FREE_REUSABLE`. On macOS 27, measured in a bare program, 8 MB freed on the Go heap gave back 1.6–6 MB of footprint(1), a plain mapping all 8. What stays is in the heap's first 4 MB, which vmmap shows cut into small copy-on-write regions; the call reports success.
+
+So what the heap once grew to stays: keep its peak low, and what is large and short-lived out of it.
 
 ## Network
 
