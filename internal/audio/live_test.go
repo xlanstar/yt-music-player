@@ -158,7 +158,6 @@ func TestLiveStream(t *testing.T) {
 // prepared ahead or not: from googlevideo, and from a loopback server
 // answering each request after a delay, as a slow network does.
 func TestLiveGap(t *testing.T) {
-	mygoaudio.SetLatency(mygoaudio.LatencyPlayback)
 	tone := readFixture(t, toneFixtures[1])
 	for _, prepared := range []bool{false, true} {
 		name := "loaded"
@@ -193,8 +192,9 @@ func measureGap(t *testing.T, client *http.Client, a, b Media, prepared bool) {
 	t.Helper()
 	events := make(chan Event, 64)
 	outs := make(chan output, 4)
+	newOutput := newOutputs()
 	e := newEngine(func(ev Event) { events <- ev }, client, func(d mygoaudio.Decoder) output {
-		o := newMyGoOutput(d)
+		o := newOutput(d)
 		outs <- o
 		return o
 	})

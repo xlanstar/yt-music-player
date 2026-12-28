@@ -2,7 +2,8 @@
 // media keys and Now Playing control it, the same on every system: the
 // stream is fetched over HTTP (source.go), decoded in Go by the format its
 // first bytes tell (docs/architecture.md#music; opus.go registers Opus in
-// WebM), and MyGo's audio output plays it (engine.go). The system's media
+// WebM), and an Audio Queue on macOS (speaker_darwin.go), MyGo's audio
+// output elsewhere, plays it (engine.go). The system's media
 // controls are per system: MediaPlayer on macOS, MPRIS on Linux,
 // SystemMediaTransportControls on Windows.
 //

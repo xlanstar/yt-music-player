@@ -59,9 +59,9 @@ Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360
 
 Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt`: M4 Max, a placeholder ytmd, whose engine is a fake on a clock).
 
-- ytmd's footprint: ~6.5 MB idle (RSS ~11.9 MB), ~7.1 MB playing, ~7.6 in a song's last seconds, ~7.7 paused, ~7.9 after a Desktop toured every page (RSS ~13.5). A real engine adds about 2 MB of heap a stream held (below) and MyGo's audio output, which closes 5 s into a pause. The window's numbers above hold no player.
-- A real ytmd (`-daemon -live`): ~7.5 MB idle, ~14.5 MB playing, ~16.7 in a song's last seconds, the next prepared, ~16.3 paused (RSS ~47 MB, ~32 MB of it frameworks' shared pages). The Go runtime holds about half the footprint ("Untagged"), CoreAudio's malloc (~3.8 MB, kept once closed) and the frameworks' dirty data (~2.8 MB) most of the rest.
-- `MallocSpaceEfficient=1` ([above](#memory-on-macos)) packs that malloc: ~0.5 MB less idle and ~1.7 MB less playing and paused, for the same CPU (~1.0 s in 30 s playing); a placeholder ytmd 0.1–0.5 MB less.
+- ytmd's footprint: ~6.4 MB idle (RSS ~12.0 MB), ~6.6 MB playing, ~6.9 in a song's last seconds, ~7.2 paused, ~8.0 after a Desktop toured every page (RSS ~13.9). A real engine adds what a stream holds (below) and the system's audio output, closed as a pause is heard. The window's numbers above hold no player.
+- A real ytmd (`-daemon -live`): ~7.4 MB idle, ~13.9 MB playing, ~15.4 in a song's last seconds, the next prepared, ~13.7 paused, ~12.7 past the stream's release (RSS ~45 MB, ~32 MB of it frameworks' shared pages). The Go runtime holds about half the footprint ("Untagged"), CoreAudio's malloc and the frameworks' dirty data most of the rest.
+- `MallocSpaceEfficient=1` ([above](#memory-on-macos)) packs that malloc: ~0.5 MB less idle and ~1.7 MB less playing and paused, for the same CPU; a placeholder ytmd 0.1–0.5 MB less.
 - A front-end shows the library and likes it kept on disk (`accountcache`; 1.8 MB for 5000 liked) as soon as ytmd tells who is signed in, read in 4 ms off the UI thread, then the fetch's: 5000 liked take about 50 requests.
 - ytmd keeps its queue's songs, never the library or likes, which each front-end fetches through it and keeps: 5000 liked cost ytmd nothing and a front-end 1.9 MB (`TestBudgetLiveLikes`, `daemon` and `session`).
 - A queue replaced leaves the catalog and its index sized for the new songs, not both; the player's arrays too, for a list a quarter as long or less.
@@ -71,8 +71,9 @@ Numbers from `scripts/footprint.sh -daemon` (`perf/footprint-daemon-baseline.txt
 - A call's songs go in parts too, gob's reader keeping the last frame it read until the next: after 5000 songs played, ytmd keeps 122 KB, not 1214, and the front-end 160, not 1427 (`TestBudgetLiveCall`).
 - Idle, a connection's two ends keep about 145 KB, each gob decoder, which compiles the whole Frame, about 48 of it: socket buffers are 512 B (a State event is 39), and the frame queues grow with bursts rather than to their 128 up front, which took 185 (`TestBudgetLiveIdle`).
 - Paused, ytmd wakes nothing (0 idle wake-ups over 10 s, a TUI connected): state goes out on changes; the save 2 s after a change, the stream's release a minute paused (`internal/playback`) and the heap's release 3 s after the last batch or that release are one-shot timers (`TestPausedWakesNothing`). Only Go's sysmon wakes it, about once a minute.
-- ytmd's GOGC is 50 (`cmd/ytmd/main.go`): MyGo's audio output allocates 25–35 KB/s while a song plays, which `internal/quiet`, the loop asleep, never frees, so the heap stays at its goal, the live heap plus GOGC percent. 50 keeps ~2 MB less of ~25, for no measurable CPU; a memory limit would not help, the live heap growing with the song.
-- ytmd's GOMAXPROCS is at most 4 (`cmd/ytmd/main.go`), lowered only, the environment's winning. On an M4 Max's 16 cores it keeps ~0.7 MB less playing and paused (~17.9 → 17.2 MB) and 4 threads fewer, for the same CPU. Eight goroutines decoding JSON at once still never starve the audio (longest gap 33 ms of 43); 2 Ps would.
+- ytmd's GOGC is 50 (`cmd/ytmd/main.go`): a song playing, `internal/quiet`, the loop asleep, never frees, so the heap stays at its goal, the live heap plus GOGC percent. On macOS, where playing allocates 0.2 KB/s, 25 and 15 keep no less.
+- ytmd's GOMAXPROCS is at most 2 on macOS, 4 elsewhere (`maxProcs`), lowered only, the environment's winning. Each P costs memory and saves no CPU: 2 keep 0.3–0.9 MB less than 4, which kept ~0.7 less than 16.
+- Eight goroutines decoding JSON at once leave the macOS output 540 ms ahead on 2 Ps. A loop writing every 10 ms, as MyGo's, falls 300 ms behind there, more than it mixes ahead, and 37 on 4.
 - System frameworks stay: CoreFoundation's run loop serves Now Playing from start, and Security (the Keychain, read at start) links it anyway; MediaPlayer and AudioToolbox load as the first song plays, and Objective-C images never unload. Most of their pages are shared and clean (RSS, not footprint): CoreFoundation and MediaPlayer cost about 1 MB of footprint each.
 - Front-ends never poll ytmd ([docs/daemon.md](daemon.md#health)); paused, the TUI wakes nothing either ([daemon.md](daemon.md#known-limitations)).
 
@@ -110,21 +111,41 @@ Numbers from `hyperfine -N` and `/usr/bin/time -l` of a release ytm against a pl
 
 ## Audio
 
-One engine on every system (`internal/audio`, [its formats](architecture.md#music)), here on YouTube's Opus in WebM: fetched in ranges, decoded in Go, played through MyGo's `audio` output. Numbers on an M4 Max.
+One engine on every system (`internal/audio`, [its formats](architecture.md#music)), here on YouTube's Opus in WebM: fetched in ranges, decoded in Go, played through an Audio Queue on macOS ([below](#the-output-on-macos)), MyGo's `audio` output elsewhere. Numbers on an M4 Max.
 
 - Opus over AAC: pure-Go Opus decoders exist under MIT/BSD, AAC's only under the GPL or LGPL, and Opus is at 48 kHz, MyGo's output rate, so nothing resamples. `pion/opus` decodes about 1050× faster than real time (`BenchmarkOpusRead`), 0.1% of a core while a song plays; it matches libopus's sample count exactly and its samples to about 139 dB.
+- AudioToolbox's own Opus decoder takes as many instructions (30 M for a second of audio), so macOS decodes in Go too. PGO changes `BenchmarkOpusRead` by nothing significant (8 interleaved runs).
 - Per packet nothing allocates: `webm` reuses one block buffer (about 8 GB/s, `BenchmarkReadFrame`), the decoder its output. A seek makes the decoder's SILK state anew (5 allocs).
 - The source keeps a window of 128 KiB chunks, 1 MiB ahead of the reader (a minute at 128 kbit/s) and 256 KiB behind, for short seeks back, refilling once half the read-ahead is left. Chunks leaving the window are reused: a song of any length takes about 1.5 MB once, nothing as it plays.
 - Chunks are mapped outside the Go heap (`newChunk`; not on Windows), and unmapped as the source closes: the GC lets the heap grow by half of what it holds, and macOS keeps what Go returns ([below](#what-macos-keeps)).
 - A seek out of the window costs one request, backwards as forwards. 1 MiB ahead is enough: the 15–30 s left when a request starts outlast a stalled response's 15 s timeout (`requestTimeout`); 2 MiB would halve the requests for 1 MB more heap.
-- A stream held is about 2 MB (the window, MyGo's second of decoded samples, the decoder). A minute paused (an ended song pauses too), `internal/playback` releases it; Play loads it again where it was, its URL resolved anew if near expiry. The timer runs from the pause, not the loop's last batch, so browsing paused still releases it.
-- The next song prepared in a song's last 20 s ([daemon.md](daemon.md#gapless)) holds ~1.5 MB more heap then: its read-ahead and MyGo's second of samples. Footprint stays ~1 MB above after, as macOS keeps pages Go returned; the live heap, ~2.9 MB paused, does not.
-- So prepared, the next song is heard within one output buffer of the end (≤10.7 ms), against the time to fetch and open it before: 20–32 ms from googlevideo on a kept connection, ~400 ms behind a 400 ms first byte (`TestLiveGap`, `-tags audiolive`).
-- MyGo frees a dropped player's decoder in a cleanup, a GC after the one that finds the player gone, and never if the decoder reaches the player: the source's and decoder's callbacks name their load by number (`TestEngineFreesWhatItDrops`). Until that second GC a dropped stream keeps ~640 KB, MyGo's second of samples most of it.
-- Paused, the loop allocates far below `quiet`'s 1 MB, so a released stream stayed garbage: `playback` calls `quiet.Dropped`, whose free 3 s on runs regardless, after a GC and MyGo's cleanup (`awaitCleanups`: else FreeOSMemory's GC often ran first). A real ytmd past the release keeps 0.9 MB of live heap, not 2.6, for one free of 0.7–4 ms.
+- A stream held is about 2 MB (the window, a second of decoded samples, the decoder). A minute paused (an ended song pauses too), `internal/playback` releases it; Play loads it again where it was, its URL resolved anew if near expiry. The timer runs from the pause, not the loop's last batch, so browsing paused still releases it.
+- The next song prepared in a song's last 20 s ([daemon.md](daemon.md#gapless)) holds ~1.5 MB more then, its read-ahead most of it, given back once the song before it closes.
+- So prepared, the next song follows on macOS without a gap, elsewhere within one output buffer (≤10.7 ms). Not prepared, a kept connection to googlevideo still opens it in time (20–70 ms); behind a 400 ms first byte, macOS leaves 141 ms of silence, MyGo's output ~400 (`TestLiveGap`, `-tags audiolive`).
+- MyGo frees a dropped player's decoder in a cleanup, a GC after the one that finds the player gone, and never if the decoder reaches the player: the source's and decoder's callbacks name their load by number (`TestEngineFreesWhatItDrops`). Until that second GC a dropped stream keeps MyGo's second of samples, 384 KB.
+- The macOS output needs neither: closed, its decoder goes.
+- Paused, the loop allocates far below `quiet`'s 1 MB, so a released stream stayed garbage: `playback` calls `quiet.Dropped`, whose free 3 s on runs regardless, after a GC and MyGo's cleanup (`awaitCleanups`: else FreeOSMemory's GC often ran first).
 - `quiet` needs no hook while a song plays: nothing posts to the loop then, but chunks are reused and nothing per packet allocates, so streaming allocates about 100 KB per MB (requests, TLS, HTTP/2 frames), below the 1 MB a free waits for. What a song held goes at its end, with the loop's batch for the next.
-- A song polls nothing: MyGo reports its end (`Player.OnEnd`), as it mixes it, and a timer fires, the source 200 ms into waiting for the network, when the decoded lead runs out. MyGo reports no underrun, so only a stall is polled (every 100 ms, until half a second is decoded).
-- The output mixes 250 ms ahead (`audio.LatencyPlayback`), not 40 ms: a song plays on through the moments the system keeps ytmd waiting, and plays, pauses and seeks are heard that much later. `Player.Position` is what is heard, so the decoded lead counts what the output holds.
+- A song polls nothing: the output reports its end, ahead of its being heard, and a timer fires, the source 200 ms into waiting for the network, when the decoded lead runs out. Only a stall is polled (every 100 ms, until half a second is decoded).
+- MyGo's output mixes 250 ms ahead (`audio.LatencyPlayback`), not 40 ms: a song plays on through the moments the system keeps ytmd waiting, and plays, pauses and seeks are heard that much later. `output.Position` is what is heard, so the decoded lead counts what the output holds.
+
+### The output on macOS
+
+`speaker` plays every song through one Audio Queue (`queue_darwin.go`), four buffers of 250 ms, which the songs' decoders fill directly. MyGo's output took most of ytmd's CPU: it wakes every 10.7 ms and interpolates every sample, though nothing resamples.
+
+| Playing, a real ytmd | MyGo's output | `speaker` |
+|---|---|---|
+| CPU, ms a second | 14.8 | 4.6 |
+| cycles, M a second | 38 | 12 |
+| context switches a second | 800 | 160 |
+| energy, mW | 15 | 7 |
+
+- Decoding is most of what is left.
+- `kAudioHardwarePowerHintFavorSavingPower` has the device ask for 85 ms of samples at a time, not 11, which takes 3 to 5 times less of the output's own CPU. The device then holds up to 340 ms: a song is heard ~270 ms after Play, a seek ~190 ms after, about MyGo's.
+- Go waits on timers, never in C: a goroutine blocked in C keeps its P, and Go's sysmon polls every 20 µs meanwhile, ~59 wake-ups a wait. So MyGo's output with larger buffers alone woke more, 1100 times a second.
+- The queue is open only while something is heard: paused, it closes 0.4 s later, as an open one, even paused, wakes ytmd and coreaudiod. Play decodes again from where the pause was heard.
+- `AudioQueueStart` and `AudioQueueStop` take 5–130 ms, so a goroutine of the speaker's calls them, never ytmd's loop.
+- Its clock tells what is heard, the device's latency included, but not across an underrun: a queue the device emptied is flushed before the next push, which then says when it plays.
 
 ### What macOS keeps
 

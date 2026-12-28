@@ -23,7 +23,8 @@ const (
 	stallPoll   = 100 * time.Millisecond
 )
 
-// output plays a decoder: MyGo's audio.Player, or a fake in tests.
+// output plays a decoder: the speaker's track on macOS, MyGo's audio.Player
+// elsewhere, or a fake in tests.
 type output interface {
 	Play()
 	Pause()
@@ -31,23 +32,17 @@ type output interface {
 	Seek(t time.Duration)
 	Position() time.Duration
 	Duration() time.Duration
-	setVolume(v float64)
+	// setVolume sets the user's volume, and the gain of what this output
+	// plays.
+	setVolume(volume, gain float64)
 	// onEnd calls fn on a goroutine of its own each time the output plays
 	// to its end.
 	onEnd(fn func())
 	Close()
 }
 
-type mygoOutput struct{ *mygoaudio.Player }
-
-func (o mygoOutput) setVolume(v float64) { o.SetVolume(v) }
-
-func (o mygoOutput) onEnd(fn func()) { o.OnEnd(fn) }
-
-func newMyGoOutput(d mygoaudio.Decoder) output { return mygoOutput{mygoaudio.NewPlayer(d)} }
-
-// engine plays streams through an httpSource, a trackedDecoder and MyGo's
-// audio output. Its methods come from one thread (ytmd's loop); its
+// engine plays streams through an httpSource, a trackedDecoder and an
+// output. Its methods come from one thread (ytmd's loop); its
 // goroutines and timers send events holding mu, which keeps them in order (a
 // stall's StreamBuffering before its StreamPlaying), never from a method.
 type engine struct {
@@ -98,10 +93,7 @@ func New(events func(Event), client *http.Client) (Engine, error) {
 	if client == nil {
 		client = http.DefaultClient
 	}
-	// Mixing 250 ms ahead plays on through the moments the system keeps
-	// ytmd waiting; plays, pauses and seeks are heard that much later.
-	mygoaudio.SetLatency(mygoaudio.LatencyPlayback)
-	e := newEngine(events, client, newMyGoOutput)
+	e := newEngine(events, client, newOutputs())
 	e.controls = newControls(e.command)
 	return e, nil
 }
@@ -221,7 +213,7 @@ func (e *engine) open(l *load) {
 		return
 	}
 	l.stream, l.out, l.isReady = stream, out, true
-	out.setVolume(e.volume * l.gain)
+	out.setVolume(e.volume, l.gain)
 	if l.startAt > 0 {
 		out.Seek(seconds(l.startAt))
 	}
@@ -351,7 +343,7 @@ func (e *engine) SetVolume(v float64) {
 	e.volume = min(max(v, 0), 1)
 	for _, l := range [...]*load{e.cur, e.prepared} {
 		if l != nil && l.out != nil {
-			l.out.setVolume(e.volume * l.gain)
+			l.out.setVolume(e.volume, l.gain)
 		}
 	}
 	e.mu.Unlock()

@@ -89,10 +89,10 @@ func (o *fakeOutput) Duration() time.Duration {
 	return 0
 }
 
-func (o *fakeOutput) setVolume(v float64) {
+func (o *fakeOutput) setVolume(volume, gain float64) {
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	o.volume = v
+	o.volume = volume * gain
 }
 
 func (o *fakeOutput) onEnd(fn func()) {
@@ -402,16 +402,15 @@ func TestEngineFreesWhatItDrops(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				srv := serveTone(t)
 				type made struct {
-					player weak.Pointer[mygoaudio.Player]
 					stream weak.Pointer[trackedDecoder]
 					opus   weak.Pointer[opusStream]
 				}
 				outs := make(chan made, 2)
+				newOutput := newOutputs()
 				e := newEngine(func(Event) {}, srv.Client(), func(d mygoaudio.Decoder) output {
-					out := newMyGoOutput(d)
 					stream := d.(*trackedDecoder)
-					outs <- made{weak.Make(out.(mygoOutput).Player), weak.Make(stream), weak.Make(stream.Decoder.(*opusStream))}
-					return out
+					outs <- made{weak.Make(stream), weak.Make(stream.Decoder.(*opusStream))}
+					return newOutput(d)
 				})
 				t.Cleanup(e.Close)
 				tc.open(e, srv.URL)
@@ -421,12 +420,12 @@ func TestEngineFreesWhatItDrops(t *testing.T) {
 				// MyGo's cleanup frees the decoder a GC after the one that
 				// finds the player gone.
 				for i := 0; ; i++ {
-					player, stream, opus := first.player.Value() != nil, first.stream.Value() != nil, first.opus.Value() != nil
-					if !player && !stream && !opus {
+					stream, opus := first.stream.Value() != nil, first.opus.Value() != nil
+					if !stream && !opus {
 						break
 					}
 					if i == 100 {
-						t.Fatalf("kept: player %v, stream %v, Opus decoder %v", player, stream, opus)
+						t.Fatalf("kept: stream %v, Opus decoder %v", stream, opus)
 					}
 					runtime.GC()
 				}

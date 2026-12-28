@@ -20,15 +20,10 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-// gcPercent is ytmd's GOGC: while a song plays, MyGo's audio output leaves
-// garbage on every buffer that internal/quiet never frees, so the heap sits
-// at its goal. Half Go's default costs no measurable CPU (docs/performance.md).
+// gcPercent is ytmd's GOGC: while a song plays, internal/quiet never frees,
+// so the heap sits at its goal. Half Go's default costs no measurable CPU
+// (docs/performance.md).
 const gcPercent = 50
-
-// maxProcs caps ytmd's GOMAXPROCS: on 16 cores, 12 more Ps and their
-// threads cost ~0.7 MB of footprint and save no CPU; 4 keep the audio fed
-// under 8 busy goroutines, where 2 underrun (docs/performance.md).
-const maxProcs = 4
 
 func main() {
 	quiet.Tune(gcPercent, maxProcs)

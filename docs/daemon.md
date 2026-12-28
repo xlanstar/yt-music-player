@@ -98,7 +98,9 @@ AF_UNIX stream sockets on every OS (Windows 10 1803+), one gob stream per direct
 A song that ends by itself goes on to the next without waiting to resolve, fetch and open it (package `playback`):
 
 - 20 s before the end, a one-shot timer armed from the playback state resolves the song `player.AfterFinished` names: the next in play order, shuffled or not; the first again in a queue repeating; the same one under repeat one or in a queue of one repeating; none where the queue stops.
-- While the song plays, the engine opens that one ahead, paused (`audio.Engine.Prepare`): its download, decoder and output, one song at most. At the end, or skipped to, it plays at once; MyGo's mixer starts it at its next buffer, so up to 10.7 ms of silence (10 on Linux) remains.
+- While the song plays, the engine opens that one ahead, paused (`audio.Engine.Prepare`): its download, decoder and output, one song at most. At the end, or skipped to, it plays at once.
+- On macOS its samples follow the last song's in one queue, with no silence between; elsewhere MyGo's mixer starts it at its next buffer, up to 10.7 ms later (10 on Linux).
+- For that, the output tells the end before it is heard, so front-ends show the next song up to 0.45 s early on macOS, 0.25 elsewhere.
 - What changes the song that follows drops it: a queue edit, a skip to another song, shuffle or repeat switched, switching accounts, stopping, the stream's release a minute paused, and a seek back out of the last 20 s, which prepares it again there.
 - A stream that would expire within a minute is resolved anew; one that failed to open, opened anew as the song plays, its failure told then. Measured: [performance.md](performance.md#audio).
 
