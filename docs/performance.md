@@ -134,6 +134,7 @@ One `httpclient` client per process; YouTube's hosts speak HTTP/2, one connectio
 - `MaxConnsPerHost` 1: the artwork's 4 workers on a cold host made 4 TLS handshakes, now 1, in no more time.
 - YouTube keeps idle connections 1.5–5 minutes; Go's 90 s is now 2 minutes.
 - Resuming a TLS session saves a reconnect 3–6 ms.
+- `httpclient` names crypto/tls's key exchanges, all of them: left to its defaults, Go 1.27 makes a P-384 key for every handshake beside the one servers take, whose tables keep 250 KB of heap for good.
 - Prefetching the next song probes its URL, so its stream starts on an open connection.
 - Requests go through the system's proxy (`netproxy.Proxy`), whose answer for a host is kept 5 s: one lookup, not one a request; the proxy keys idle connections, so a changed setting opens new ones.
 

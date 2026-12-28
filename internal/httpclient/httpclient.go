@@ -15,6 +15,14 @@ import (
 // idleTimeout: YouTube keeps idle connections 1.5–5 minutes, Go 90 s.
 const idleTimeout = 2 * time.Minute
 
+// curves are crypto/tls's own: naming them only stops each handshake from
+// guessing a P-384 key too, whose tables keep 250 KB of heap for good
+// (docs/performance.md#network).
+var curves = []tls.CurveID{
+	tls.X25519MLKEM768, tls.SecP256r1MLKEM768, tls.SecP384r1MLKEM1024,
+	tls.X25519, tls.CurveP256, tls.CurveP384, tls.CurveP521,
+}
+
 // New returns a client over a Transport of its own; share one per process.
 // A zero timeout means none, as streams need.
 func New(timeout time.Duration) *http.Client {
@@ -26,8 +34,11 @@ func New(timeout time.Duration) *http.Client {
 	// one connection dropped once HTTP/2 is agreed.
 	t.MaxConnsPerHost = 1
 	t.IdleConnTimeout = idleTimeout
-	// Go resumes no TLS sessions by default.
-	t.TLSClientConfig = &tls.Config{ClientSessionCache: tls.NewLRUClientSessionCache(64)}
+	t.TLSClientConfig = &tls.Config{
+		// Go resumes no TLS sessions by default.
+		ClientSessionCache: tls.NewLRUClientSessionCache(64),
+		CurvePreferences:   curves,
+	}
 	return &http.Client{Transport: t, Timeout: timeout}
 }
 

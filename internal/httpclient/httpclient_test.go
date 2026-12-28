@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -75,6 +76,31 @@ func TestNewDialsOnce(t *testing.T) {
 	wg.Wait()
 	if n := conns.Load(); n != 1 {
 		t.Errorf("%d requests opened %d connections, want 1", requests, n)
+	}
+}
+
+// Every key exchange crypto/tls offers by default is offered still, but no
+// P-384 key is made before a server asks for one.
+func TestNewKeyExchanges(t *testing.T) {
+	hello := func(config *tls.Config) (offered []tls.CurveID) {
+		srv := httptest.NewUnstartedServer(http.NotFoundHandler())
+		srv.TLS = &tls.Config{GetConfigForClient: func(h *tls.ClientHelloInfo) (*tls.Config, error) {
+			offered = h.SupportedCurves
+			return nil, nil
+		}}
+		srv.StartTLS()
+		defer srv.Close()
+		conn, err := (&tls.Dialer{Config: config}).DialContext(t.Context(), "tcp", srv.Listener.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = conn.Close()
+		return offered
+	}
+	config := New(0).Transport.(*http.Transport).TLSClientConfig.Clone()
+	config.InsecureSkipVerify = true
+	if got, want := hello(config), hello(&tls.Config{InsecureSkipVerify: true}); !slices.Equal(got, want) {
+		t.Errorf("offers %v, want crypto/tls's %v", got, want)
 	}
 }
 
