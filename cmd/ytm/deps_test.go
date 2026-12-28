@@ -9,7 +9,8 @@ import (
 
 // forbidden are the packages ytm must not link (docs/daemon.md, Programs):
 // the window, MyGo's App and audio, everything that plays or signs in,
-// which only ytmd does, and the scaler artwork leaves out of it.
+// which only ytmd does, the scaler artwork leaves out of it, and Lip Gloss,
+// whose init slows every command (docs/performance.md#ytm-commands).
 var forbidden = []string{
 	"github.com/egoist/mygo",
 	"github.com/egoist/mygo/ui",
@@ -20,6 +21,7 @@ var forbidden = []string{
 	"yt-music-player/internal/innertube",
 	"yt-music-player/internal/ytmusic",
 	"golang.org/x/image/draw",
+	"charm.land/lipgloss/v2",
 }
 
 // TestDeps checks what the ytm binary links, not its tests, on every OS

@@ -1,22 +1,18 @@
 package tui
 
-import (
-	"strings"
-
-	"charm.land/lipgloss/v2"
-)
-
 // The styles use the terminal's own sixteen colors, so they follow its
 // theme, light or dark; Bubble Tea drops what a terminal cannot show.
+// Escapes rather than Lip Gloss, whose init detects the terminal for every
+// command of ytm (docs/performance.md#ytm-commands).
 var (
-	styleBold     = paintOf(lipgloss.NewStyle().Bold(true))
-	styleMuted    = paintOf(lipgloss.NewStyle().Foreground(lipgloss.BrightBlack))
-	styleAccent   = paintOf(lipgloss.NewStyle().Foreground(lipgloss.BrightRed))
-	styleAccentB  = paintOf(lipgloss.NewStyle().Bold(true).Foreground(lipgloss.BrightRed))
-	styleSelected = paintOf(lipgloss.NewStyle().Reverse(true))
-	styleWarn     = paintOf(lipgloss.NewStyle().Foreground(lipgloss.Yellow).Bold(true))
-	styleKey      = paintOf(lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Cyan))
-	styleHeading  = paintOf(lipgloss.NewStyle().Bold(true).Foreground(lipgloss.BrightBlack))
+	styleBold     = sgr("1")
+	styleMuted    = sgr("90")
+	styleAccent   = sgr("91")
+	styleAccentB  = sgr("1;91")
+	styleSelected = sgr("7")
+	styleWarn     = sgr("1;33")
+	styleKey      = sgr("1;36")
+	styleHeading  = sgr("1;90")
 )
 
 // The icons and the pieces of rules and lines. Their widths come from the
@@ -44,18 +40,13 @@ const (
 	ellipsis = "…"
 )
 
-// paint is a Lip Gloss style as the escape sequences around its text,
-// rendered once: a screen paints hundreds of cells, and rendering a
-// style parses it anew each time. Text painted is one line, without
-// styles of its own.
+// paint is a style as the escape sequences around its text. Text painted
+// is one line, without styles of its own.
 type paint struct{ pre, post string }
 
-// paintOf renders s around a placeholder, and keeps what comes before and
-// after it.
-func paintOf(s lipgloss.Style) paint {
-	const mark = "\uE000"
-	pre, post, _ := strings.Cut(s.Render(mark), mark)
-	return paint{pre: pre, post: post}
+// sgr is the paint of attrs, SGR parameters.
+func sgr(attrs string) paint {
+	return paint{pre: "\x1b[" + attrs + "m", post: "\x1b[m"}
 }
 
 // Render returns text in the paint's style.

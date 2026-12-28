@@ -9,8 +9,8 @@ import (
 
 // TestStyles holds what the stripped goldens cannot: the selected row
 // reversed across the whole line, the current song's row and the bar
-// playing it, the warning banner. Lip Gloss renders the same escapes on
-// every terminal, Bubble Tea downsamples them after; covers are off.
+// playing it, the warning banner. The escapes are the same on every
+// terminal, Bubble Tea downsamples them after; covers are off.
 func TestStyles(t *testing.T) {
 	inLanguage(t, "en")
 	var got strings.Builder
