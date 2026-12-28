@@ -74,10 +74,9 @@ type autostarter struct {
 // (docs/performance.md).
 const gcPercent = 50
 
-// maxProcs caps ytm's GOMAXPROCS: on 16 cores, 14 more Ps and their
-// threads cost ~1.2 MB of footprint; 2 keep Update and Bubble Tea's
-// renderer apart (docs/performance.md).
-const maxProcs = 2
+// maxProcs caps ytm's GOMAXPROCS: each P and its threads cost memory, and
+// one draws a key as soon as two (docs/performance.md#the-tui).
+const maxProcs = 1
 
 func main() {
 	quiet.Tune(gcPercent, maxProcs)
