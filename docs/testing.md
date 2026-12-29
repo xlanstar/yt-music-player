@@ -32,9 +32,11 @@ Tests show English; `inLanguage(t, "zh-Hant")` switches.
 
 ## Race detector
 
-Under `-race` the Desktop's tests run on two Ps (`TestMain`): every frame is rasterized, and MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on. Two keep the goroutines parallel at under half the time: about 4 min on 16 cores, over 10 on CI's runner, hence the hook's 30 min timeout.
+Under `-race` the Desktop's tests run on two Ps (`TestMain`): every frame is rasterized, and MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on. Two keep the goroutines parallel at under half the time.
 
-The hook runs `scripts/test-race.sh`, which CI splits into four jobs: every fourth of the Desktop's tests each, the other packages in the first. A checkout's files take mtimes from their contents, so Go reuses main's test results for packages a change leaves alone.
+The tests share globals (the theme, the language), so none is parallel; the hook, `scripts/test-race.sh`, splits them between processes instead, one per two cores.
+
+CI splits them into four jobs too: every fourth of the Desktop's tests each, the other packages in the first. A checkout's files take mtimes from their contents, so Go reuses main's test results for packages a change leaves alone.
 
 Building MyGo without the detector (`-gcflags=…=-race=false`) runs the Desktop's tests in a third of the time, but reports races that are not: memory MyGo writes unseen keeps an earlier owner's accesses.
 

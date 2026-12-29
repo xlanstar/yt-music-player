@@ -54,9 +54,8 @@ jobs:
           path: ${{ steps.go.outputs.paths }}
           key: ${{ steps.go.outputs.key }}
 
-  # The go-test-race hook in parts (docs/testing.md#race-detector): the
-  # Desktop's take over 10 min on one runner. Four with prek fill the five
-  # macOS runners a free plan runs at once.
+  # The go-test-race hook in parts (docs/testing.md#race-detector): four
+  # with prek fill the five macOS runners a free plan runs at once.
   race:
     if: github.event_name != 'schedule'
     runs-on: macos-latest

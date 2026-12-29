@@ -78,8 +78,7 @@ pass_filenames = false
 # The test hooks run the whole module, on whatever builds or tests read:
 # go.mod and go.sum, testdata, the embedded icons and catalogs, not only
 # Go files; the tests also check the systemd unit Linux packages ship.
-# The Desktop's race tests take over 10 min on CI's runner, which splits
-# them (docs/testing.md#race-detector).
+# CI splits the race tests between jobs (docs/testing.md#race-detector).
 [[repos.hooks]]
 id = "go-test-race"
 name = "Go tests (race detector)"
