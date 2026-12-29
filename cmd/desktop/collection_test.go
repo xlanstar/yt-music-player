@@ -157,7 +157,7 @@ func TestTableKeepsTitles(t *testing.T) {
 		for _, width := range []int{1040, 1100, 1160, 1360} {
 			t.Run(fmt.Sprint(page.name, "/", width), func(t *testing.T) {
 				a := idleApp(t)
-				tt := ui.NewTester(a.view, width, 680)
+				tt := viewTester(a.view, width, 680)
 				tt.SetTitleBar(ui.TitleBar{Height: a.theme.Layout.TitleBar, Left: 78})
 				songs := page.open(a)
 				frames(tt, 3)

@@ -24,7 +24,7 @@ Tests show English; `inLanguage(t, "zh-Hant")` switches.
 
 ## Waiting
 
-- `newScreen`, `showApp` and `newTester` show an app on a Tester whose builds first run the Client's posts.
+- `newScreen`, `showApp` and `newTester` show an app on a Tester whose builds first run the Client's posts. Other views take `viewTester`, never `ui.NewTester`, and tests that look at pixels `wholeFrame` ([Race detector](#race-detector)).
 - `settleLoads` and `busy` wait for fetches, thumbnails, the session and ytmd's round trips (`syncDaemon`, `settled`).
 - `answer` waits until ytmd took the reply and the app has it.
 - Scripted sources wait drawing frames: `src.Next(t, tt.Frame, …)`, `Take`, `None`. `catalogtest.New(t)` fails the requests still unanswered when `t` ends.
@@ -32,9 +32,11 @@ Tests show English; `inLanguage(t, "zh-Hant")` switches.
 
 ## Race detector
 
-Under `-race` the Desktop's tests run on two Ps (`TestMain`): every frame is rasterized, and MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on. Two keep the goroutines parallel at under half the time.
+Every frame of a Tester is rasterized, which the race detector slows most. So under `-race` `viewTester` draws at a tenth of the scale (`raceScale`); layout, in DIPs, stays the same. `wholeFrame` draws the last frame again at scale 1, and later ones too: count builds before it.
 
-The tests share globals (the theme, the language), so none is parallel; the hook, `scripts/test-race.sh`, splits them between processes instead, one per two cores.
+The Desktop's tests also run on two Ps (`TestMain`): MyGo's rasterizer, a worker per P up to eight, checks a `sync.Once` for each pixel of an Oklab gradient, an atomic the race detector makes its workers contend on.
+
+They share globals (the theme, the language), so none is parallel; the hook, `scripts/test-race.sh`, splits them between processes instead, one per two cores: about 1.5 min for every package on 16.
 
 CI splits them into four jobs too: every fourth of the Desktop's tests each, the other packages in the first. A checkout's files take mtimes from their contents, so Go reuses main's test results for packages a change leaves alone.
 

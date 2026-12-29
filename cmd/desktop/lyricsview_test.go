@@ -297,7 +297,7 @@ func TestLyricsViewHidesCollapse(t *testing.T) {
 	want := func(what string, isShown bool) {
 		t.Helper()
 		settle(t, tt, "the fade", func() bool { return !tt.FramePending() })
-		if got := hasInk(tt.Image(), find(t, tt, "Close Lyrics view")); got != isShown {
+		if got := hasInk(wholeFrame(tt), find(t, tt, "Close Lyrics view")); got != isShown {
 			t.Errorf("%s, the collapse button shown %v, want %v", what, got, isShown)
 		}
 	}

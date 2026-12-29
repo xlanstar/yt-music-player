@@ -93,7 +93,7 @@ func TestPlayerChromeAllocations(t *testing.T) {
 	startPlaying(t, a, q, e)
 	a.client.Seek(30.5)
 	syncDaemon(t, q)
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := viewTester(func(c *ui.Context) {
 		a.syncPlayback(c)
 		ui.Row(c).Fill().Children(func() { a.nowPlaying(c, 0) })
 		a.playerBar(c)

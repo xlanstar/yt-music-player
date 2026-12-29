@@ -574,7 +574,7 @@ func TestStaysDarkInLightMode(t *testing.T) {
 	tt := newTester(idleApp(t))
 	tt.SetDark(false)
 	frames(tt, 2)
-	px := tt.Image().RGBAAt(700, 3)
+	px := wholeFrame(tt).RGBAAt(700, 3)
 	if px.R > 30 || px.G > 30 || px.B > 30 {
 		t.Errorf("window background %v in light mode, want dark", px)
 	}
@@ -584,7 +584,7 @@ func TestReduceMotion(t *testing.T) {
 	for _, reduce := range []bool{false, true} {
 		a := idleApp(t)
 		builds := 0
-		tt := ui.NewTester(func(c *ui.Context) { builds++; a.view(c) }, 1360, 860)
+		tt := viewTester(func(c *ui.Context) { builds++; a.view(c) }, 1360, 860)
 		tt.SetPreferences(ui.Preferences{ReduceMotion: reduce})
 		frames(tt, 3)
 		builds = 0

@@ -91,7 +91,7 @@ func (s *imageServer) count(path string) int {
 
 // pixels counts the last frame's pixels close to color c.
 func pixels(tt *ui.Tester, c color.RGBA) int {
-	frame := tt.Image()
+	frame := wholeFrame(tt)
 	n := 0
 	near := func(a, b uint8) bool { return a-b < 4 || b-a < 4 }
 	for i := 0; i+3 < len(frame.Pix); i += 4 {
@@ -119,7 +119,7 @@ func TestCoverShowsThumbnailOnceLoaded(t *testing.T) {
 			a, q := testApp(t)
 			art := catalog.Art(s.URL + tc.path)
 			builds := 0
-			tt := ui.NewTester(func(c *ui.Context) {
+			tt := viewTester(func(c *ui.Context) {
 				builds++
 				a.useArt()
 				ui.Box(c).Fill().Center().Children(func() {
@@ -127,8 +127,9 @@ func TestCoverShowsThumbnailOnceLoaded(t *testing.T) {
 				})
 			}, 300, 300)
 			// The URL's generated cover, while it loads.
-			if n := pixels(tt, tc.col); n != 0 || builds != tc.builds {
-				t.Fatalf("%d pixels of the thumbnail before it loaded, first shown in %d builds", n, builds)
+			first := builds
+			if n := pixels(tt, tc.col); n != 0 || first != tc.builds {
+				t.Fatalf("%d pixels of the thumbnail before it loaded, first shown in %d builds", n, first)
 			}
 			waitPost(t, tt, q)
 			// The whole cover but its rounded corners.

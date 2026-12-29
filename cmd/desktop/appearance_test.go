@@ -52,7 +52,7 @@ func saved(t *testing.T, a *app, dir settings.Dir) settings.Settings {
 
 // windowAt is the window's color by the sidebar's edge, where nothing
 // covers the background.
-func windowAt(tt *ui.Tester) color.RGBA { return tt.Image().RGBAAt(3, 500) }
+func windowAt(tt *ui.Tester) color.RGBA { return wholeFrame(tt).RGBAAt(3, 500) }
 
 func rgba(c ui.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, c.A} }
 

@@ -14,7 +14,7 @@ import (
 // pageTester shows a in a window tall enough for a whole artist's page.
 func pageTester(a *app, width int) *ui.Tester {
 	y := ytmdOf(a)
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := viewTester(func(c *ui.Context) {
 		y.runClient()
 		a.view(c)
 	}, width, 1400)
@@ -163,7 +163,7 @@ func TestArtistLinkInButton(t *testing.T) {
 func TestArtistNameRightToLeft(t *testing.T) {
 	a := idleApp(t)
 	s := catalog.Song{Artist: "עומר אדם"}
-	tt := ui.NewTester(func(c *ui.Context) { a.artistName(c, &s, ui.Element{}) }, 400, 40)
+	tt := viewTester(func(c *ui.Context) { a.artistName(c, &s, ui.Element{}) }, 400, 40)
 	tt.Frame()
 	if r := find(t, tt, s.Artist); r.X < 200 {
 		t.Errorf("the name at %v, want it at the right", r)

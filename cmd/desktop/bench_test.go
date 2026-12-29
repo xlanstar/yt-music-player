@@ -260,7 +260,7 @@ func showApp(tb testing.TB, a *app, q posts) *screen {
 	tb.Helper()
 	s := &screen{a: a, q: q}
 	y := q.ytmd
-	s.tt = ui.NewTester(func(c *ui.Context) {
+	s.tt = viewTester(func(c *ui.Context) {
 		s.builds++
 		y.runClient()
 		a.view(c)

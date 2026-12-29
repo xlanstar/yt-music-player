@@ -332,10 +332,10 @@ func TestBudgetIdleFrames(t *testing.T) {
 			s.steady()
 			// The equalizer only repaints (Painter.After), which builds
 			// nothing: its frames show in the pixels.
-			before := slices.Clone(s.tt.Image().Pix)
+			before := slices.Clone(wholeFrame(s.tt).Pix)
 			s.builds = 0
 			s.tt.Advance(tc.quiet)
-			moved := s.builds > 0 || s.tt.FramePending() || !bytes.Equal(before, s.tt.Image().Pix)
+			moved := s.builds > 0 || s.tt.FramePending() || !bytes.Equal(before, wholeFrame(s.tt).Pix)
 			switch {
 			case moved && !tc.moves:
 				t.Errorf("drew while idle: %d builds, frame pending %v", s.builds, s.tt.FramePending())

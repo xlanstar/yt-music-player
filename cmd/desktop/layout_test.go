@@ -59,7 +59,7 @@ func TestLayoutArrangements(t *testing.T) {
 		}{{"mac", ui.TitleBar{Height: 52, Left: 78}}, {"linux", ui.TitleBar{Height: 52, Right: 138}}} {
 			t.Run(tc.name+"/"+bar.name, func(t *testing.T) {
 				a := arranged(t, tc.change)
-				tt := ui.NewTester(a.view, 1040, 680)
+				tt := viewTester(a.view, 1040, 680)
 				tt.SetTitleBar(bar.bar)
 				frames(tt, 2)
 				back, look := find(t, tt, "Back"), find(t, tt, "Appearance")
@@ -128,7 +128,7 @@ func TestLayoutPanelSlidesFromItsEdge(t *testing.T) {
 	const width, shown = 1040, 0.4
 	for _, side := range []theme.Side{theme.Left, theme.Right} {
 		a := arranged(t, func(l *theme.Layout) { l.SidebarSide, l.PanelSide = theme.Left+theme.Right-side, side })
-		tt := ui.NewTester(func(c *ui.Context) {
+		tt := viewTester(func(c *ui.Context) {
 			a.applyTheme(c)
 			edge := ui.Row(c).Fill().AlignItems(ui.Stretch)
 			if side == theme.Right {

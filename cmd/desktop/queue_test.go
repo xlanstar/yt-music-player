@@ -157,7 +157,7 @@ func TestQueueRemovesWhatItShows(t *testing.T) {
 	a := idleApp(t)
 	y := ytmdOf(a)
 	isHeld := false
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := viewTester(func(c *ui.Context) {
 		if !isHeld {
 			y.runClient()
 		}

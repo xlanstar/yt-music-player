@@ -43,7 +43,7 @@ func lyricsTester(t *testing.T, a *app, q posts) (s *screen, viewport *ui.Rect) 
 	a.panel.isShown, a.panel.tab = true, tabLyrics
 	s, viewport = &screen{a: a, q: q}, new(ui.Rect)
 	y := q.ytmd
-	s.tt = ui.NewTester(func(c *ui.Context) {
+	s.tt = viewTester(func(c *ui.Context) {
 		s.builds++
 		y.runClient()
 		a.view(c)
@@ -320,7 +320,7 @@ func (s longLyricsSource) Lyrics(context.Context, string) (catalog.Lyrics, error
 // pixel.
 func wantInkCentered(t *testing.T, tt *ui.Tester, r ui.Rect, viewport *ui.Rect) {
 	t.Helper()
-	frame := tt.Image()
+	frame := wholeFrame(tt)
 	x0, x1 := int(viewport.X)+1, int(viewport.X+viewport.W)-1
 	bg := frame.RGBAAt(x0, int(r.Y))
 	d := func(a, b uint8) int { return max(int(a)-int(b), int(b)-int(a)) }

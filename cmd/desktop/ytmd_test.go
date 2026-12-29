@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"image"
 	"net"
 	"path/filepath"
 	"sync"
@@ -10,6 +11,7 @@ import (
 	"time"
 	"yt-music-player/internal/api"
 	"yt-music-player/internal/audio"
+	"yt-music-player/internal/budget"
 	"yt-music-player/internal/catalog"
 	"yt-music-player/internal/daemon"
 	"yt-music-player/internal/remote"
@@ -262,11 +264,43 @@ func (e *testEngine) isPlaying() (playing bool) {
 	return playing
 }
 
+// raceScale is the scale Testers draw at under -race, whose cost is mostly
+// the rasterizer's, by the pixel (docs/testing.md#race-detector).
+const raceScale = 0.1
+
+// viewTester shows view on a Tester of a window of width×height. Under
+// -race it draws few of its pixels: a test that looks at them takes
+// wholeFrame.
+func viewTester(view func(*ui.Context), width, height int) *ui.Tester {
+	if !budget.Race {
+		return ui.NewTester(view, width, height)
+	}
+	// NewTester draws at scale 1: nothing yet, so the view's first build
+	// is at raceScale.
+	isScaled := false
+	tt := ui.NewTester(func(c *ui.Context) {
+		if isScaled {
+			view(c)
+		}
+	}, width, height)
+	isScaled = true
+	tt.SetScale(raceScale)
+	return tt
+}
+
+// wholeFrame is tt's last frame at scale 1, at which it draws from then on.
+func wholeFrame(tt *ui.Tester) *image.RGBA {
+	if budget.Race {
+		tt.SetScale(1)
+	}
+	return tt.Image()
+}
+
 // newTester shows a on a Tester that runs the Client's posts before every
 // build.
 func newTester(a *app) *ui.Tester {
 	y := ytmdOf(a)
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := viewTester(func(c *ui.Context) {
 		y.runClient()
 		a.view(c)
 	}, 1360, 860)
