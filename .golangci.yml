@@ -1,5 +1,9 @@
 version: "2"
 
+# prek lints for several platforms at once.
+run:
+  allow-parallel-runners: true
+
 linters:
   default: standard
   enable:

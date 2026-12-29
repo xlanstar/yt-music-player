@@ -2,6 +2,14 @@ default_install_hook_types = ["pre-commit", "commit-msg"]
 # Else every hook would run on the commit message too.
 default_stages = ["pre-commit"]
 
+# Hooks of one priority run at once: the checks, which only read. Those
+# without one, which may write files, run before, in order.
+[priorities]
+checks = 100
+budgets = 200
+benchmarks = 201
+race = 202
+
 [[repos]]
 repo = "builtin"
 hooks = [
@@ -22,31 +30,34 @@ hooks = [
 repo = "https://github.com/golangci/golangci-lint"
 rev = "v2.16.0"
 hooks = [
-  { id = "golangci-lint-config-verify", name = "Go lint config is valid" },
+  { id = "golangci-lint-config-verify", name = "Go lint config is valid", priority = "checks" },
   # prek's Go may be older than go.mod requires; let Go fetch the right toolchain.
-  { id = "golangci-lint-fmt", name = "Go formatting", env = { GOTOOLCHAIN = "auto" } },
+  # Only the files changed: it formats one at a time.
+  { id = "golangci-lint-fmt", name = "Go formatting", pass_filenames = true, env = { GOTOOLCHAIN = "auto" } },
+  # The four run at once, on four Ps each: more only contend.
   # `-full` because the diff-only hook misses cross-file linters like `unused`;
   # it lints the whole module, so a new go.mod or config lints again too.
-  { id = "golangci-lint-full", name = "Go lint", env = { GOTOOLCHAIN = "auto" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
+  { id = "golangci-lint-full", name = "Go lint", priority = "checks", env = { GOTOOLCHAIN = "auto", GOMAXPROCS = "4" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
   # The memprof harness, footprint's signal, the placeholder source and the
   # audiolive tests are behind build tags, so the hook above never compiles them.
-  { id = "golangci-lint-full", name = "Go lint (memprof, footprint, placeholder, audiolive build tags)", args = ["--build-tags", "memprof,footprint,placeholder,audiolive"], env = { GOTOOLCHAIN = "auto" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
+  { id = "golangci-lint-full", name = "Go lint (memprof, footprint, placeholder, audiolive build tags)", priority = "checks", args = ["--build-tags", "memprof,footprint,placeholder,audiolive"], env = { GOTOOLCHAIN = "auto", GOMAXPROCS = "4" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
   # CI runs on macOS: Linux's files (MPRIS) and Windows' compile only here.
-  { id = "golangci-lint-full", name = "Go lint (Linux)", env = { GOTOOLCHAIN = "auto", GOOS = "linux" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
-  { id = "golangci-lint-full", name = "Go lint (Windows)", env = { GOTOOLCHAIN = "auto", GOOS = "windows" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
+  { id = "golangci-lint-full", name = "Go lint (Linux)", priority = "checks", env = { GOTOOLCHAIN = "auto", GOMAXPROCS = "4", GOOS = "linux" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
+  { id = "golangci-lint-full", name = "Go lint (Windows)", priority = "checks", env = { GOTOOLCHAIN = "auto", GOMAXPROCS = "4", GOOS = "windows" }, types = ["file"], files = '(\.go|^go\.(mod|sum)|^\.golangci\.yml)$' },
 ]
 
 # The workflows release the app: a mistake there shows only on a tag.
 [[repos]]
 repo = "https://github.com/rhysd/actionlint"
 rev = "v1.7.12"
-hooks = [{ id = "actionlint", name = "GitHub Actions workflows (actionlint)" }]
+hooks = [{ id = "actionlint", name = "GitHub Actions workflows (actionlint)", priority = "checks" }]
 
 [[repos]]
 repo = "local"
 
 [[repos.hooks]]
 id = "go-mod-tidy"
+priority = "checks"
 name = "go.mod and go.sum are tidy"
 language = "system"
 entry = "go mod tidy -diff"
@@ -58,6 +69,7 @@ pass_filenames = false
 # dependencies or the toolchain change; pinned like golangci-lint.
 [[repos.hooks]]
 id = "govulncheck"
+priority = "checks"
 name = "Go vulnerabilities (govulncheck)"
 language = "system"
 entry = "go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./..."
@@ -81,6 +93,7 @@ pass_filenames = false
 # CI splits the race tests between jobs (docs/testing.md#race-detector).
 [[repos.hooks]]
 id = "go-test-race"
+priority = "race"
 name = "Go tests (race detector)"
 language = "system"
 entry = "scripts/test-race.sh"
@@ -91,6 +104,7 @@ pass_filenames = false
 # on its own, so they run once more without it.
 [[repos.hooks]]
 id = "go-alloc-budgets"
+priority = "budgets"
 name = "Go allocation budgets"
 language = "system"
 entry = "go test -run Budget ./..."
@@ -102,6 +116,7 @@ pass_filenames = false
 # run on every commit rather than fold into the budget tests.
 [[repos.hooks]]
 id = "go-bench-once"
+priority = "benchmarks"
 name = "Go benchmarks, each once"
 language = "system"
 entry = "go test -run '^$' -bench . -benchtime 1x ./..."
@@ -111,6 +126,7 @@ pass_filenames = false
 # Comments and docs stay short: only what a change touches.
 [[repos.hooks]]
 id = "short-prose"
+priority = "checks"
 name = "Comments and docs stay short"
 language = "system"
 entry = "scripts/check-prose.sh"
@@ -121,6 +137,7 @@ exclude = '(/testdata/|_gen\.go$)'
 # AGENTS.md's list of pages; on any file that may cite or hold one.
 [[repos.hooks]]
 id = "docs-links"
+priority = "checks"
 name = "Docs links and anchors"
 language = "system"
 entry = "scripts/check-docs.sh"
@@ -130,6 +147,7 @@ pass_filenames = false
 # A version's changes only under Added, Changed or Fixed.
 [[repos.hooks]]
 id = "changelog-sections"
+priority = "checks"
 name = "CHANGELOG.md's sections"
 language = "system"
 entry = "scripts/check-changelog.sh"
@@ -140,6 +158,7 @@ pass_filenames = false
 # typed fields, never a string built before the level check.
 [[repos.hooks]]
 id = "logging"
+priority = "checks"
 name = "Logging (typed fields, silent tests)"
 language = "system"
 entry = "go run scripts/check-logs.go"
