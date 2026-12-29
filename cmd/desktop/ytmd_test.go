@@ -23,8 +23,9 @@ import (
 // saved state, connected to the app's client over net.Pipe. It plays the
 // placeholder's queue on audio.Fake when a test gives it a Resolver.
 
-// wait bounds every wait for the daemon, the app's posts or a request.
-const wait = 5 * time.Second
+// wait bounds every wait for the daemon, the app's posts or a request: long,
+// as only a failing test takes it, and a busy machine slows -race further.
+const wait = 30 * time.Second
 
 // posts stand in for Window.Update: what the app and its Client post runs
 // on the test's goroutine, the Tester's UI thread. Every build runs the
