@@ -147,7 +147,7 @@ function Home() {
           <dl className="mt-12 grid grid-cols-2 gap-x-10 gap-y-10 lg:grid-cols-4">
             {[
               { value: m.desktopIdleMB, unit: "MB", label: "The Desktop, idle" },
-              { value: m.daemonIdleMB, unit: "MB", label: `idle daemon; ${m.daemonPlayingMB} MB playing` },
+              { value: m.daemonIdleMB, unit: "MB", label: "idle daemon" },
               {
                 value: m.frames.find((row) => row.label === "Idle")!.perMinute,
                 unit: "frames",
@@ -187,7 +187,7 @@ function Home() {
                 ))}
               </ul>
               <p className="text-muted-foreground mt-6 text-sm">
-                Playing in front, the playing song's equalizer moves 30 times a second; behind other windows, the
+                Playing in front, the playing song's equalizer moves 15 times a second; behind other windows, the
                 progress bar once every 5 seconds; none where no one sees it.
               </p>
             </div>

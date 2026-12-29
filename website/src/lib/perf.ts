@@ -62,7 +62,6 @@ export interface Measurements {
   /** Footprint in MB. */
   desktopIdleMB: number;
   daemonIdleMB: number;
-  daemonPlayingMB: number;
   /** Idle wake-ups of a paused ytmd over its phase. */
   daemonPausedWakeups: number;
   daemonPausedSecs: number;
@@ -93,7 +92,6 @@ export function measurements(desktopText: string, daemonText: string, sizeText: 
   return {
     desktopIdleMB: d("idle", "MB-mean"),
     daemonIdleMB: y("ytmd-idle", "MB-mean"),
-    daemonPlayingMB: y("ytmd-playing", "MB-mean"),
     daemonPausedWakeups: y("ytmd-paused", "idle-wakeups"),
     daemonPausedSecs: y("ytmd-paused", "secs"),
     // footprint.sh measures seconds, not a minute: 1799.6 reads as 1800.
