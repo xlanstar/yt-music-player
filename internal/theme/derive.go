@@ -67,22 +67,25 @@ func Derive(seed Seed) Theme {
 	c.InverseText = c.Text
 
 	// The accent tints icons on the surfaces: 3:1, as for graphics.
-	c.Accent, _ = lighten(accent, 3, surfaces...)
-	accentL, _, _ = lch(c.Accent)
-	c.AccentHover = c.Accent.Mix(white, 0.1)
-	c.AccentPressed = c.Accent.Mix(black, 0.1)
-	c.AccentText = white
-	if accentL > whiteOnAccentL {
-		c.AccentText = c.Base
+	accent, _ = lighten(accent, 3, surfaces...)
+	accentText := white
+	if accentL, _, _ = lch(accent); accentL > whiteOnAccentL {
+		accentText = c.Base
 	}
-	c.Focus = c.Accent.Alpha(0.8)
-	c.Selection = c.Accent.Alpha(0.35)
-	c.Charts = c.Accent
+	t.setAccent(accent, accentText)
 	c.CoverFrom, c.CoverTo, c.CoverInk = surface(0.21), c.Raised, c.Muted
 
 	hc := &t.Contrast
-	hc.Focus = c.Accent
 	hc.Faint, _ = lighten(Oklch(max(0.76, faintL+0.1), grayC, baseH), legible, surfaces...)
 	hc.Muted, _ = lighten(Oklch(0.86, grayC, baseH), legible, surfaces...)
 	return t.SRGB()
+}
+
+// setAccent sets the accent, its states and what else takes its color.
+func (t *Theme) setAccent(accent, text ui.Color) {
+	c := &t.Color
+	c.Accent, c.AccentText, c.Charts = accent, text, accent
+	c.AccentHover, c.AccentPressed = accent.Mix(white, 0.1), accent.Mix(black, 0.1)
+	c.Focus, c.Selection = accent.Alpha(0.8), accent.Alpha(0.35)
+	t.Contrast.Focus = accent
 }

@@ -1,14 +1,14 @@
 package theme
 
-// Preset is a built-in theme. Settings keep its ID, so IDs never change;
-// Name is what the user sees.
+// Preset is a built-in theme.
 type Preset struct {
-	ID, Name string
-	build    func() Theme
+	// ID is what settings and theme files name it by, so it never changes.
+	ID string
+	// Name is what the user sees.
+	Name string
+	// Theme makes the theme anew on each call.
+	Theme func() Theme
 }
-
-// Theme makes the preset's theme anew on each call.
-func (p Preset) Theme() Theme { return p.build() }
 
 // DefaultID is the ID of Default's preset.
 const DefaultID = "default"

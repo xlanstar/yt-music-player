@@ -29,8 +29,8 @@ type lookState struct {
 }
 
 type themeOption struct {
-	id, name, problem              string
-	base, panel, accent, text, dim ui.Color
+	id, name, problem string
+	base              ui.Color
 	// choose and preview are made with the option, not per build.
 	choose  func()
 	preview func(*ui.Painter, ui.Rect)
@@ -146,8 +146,7 @@ func (a *app) themeOptions() {
 		colors := &t.Color
 		panel, accent, text, dim := colors.Panel, colors.Accent, colors.Text, colors.Muted
 		opts = append(opts, themeOption{
-			id: id, name: name, problem: errText(err),
-			base: colors.Base, panel: panel, accent: accent, text: text, dim: dim,
+			id: id, name: name, problem: errText(err), base: colors.Base,
 			choose:  func() { a.chooseTheme(id) },
 			preview: func(p *ui.Painter, bounds ui.Rect) { paintThemePreview(p, bounds, panel, accent, text, dim) },
 		})
