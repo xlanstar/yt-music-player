@@ -120,7 +120,7 @@ func TestStartupRepairs(t *testing.T) {
 func TestStartAtLoginSwitch(t *testing.T) {
 	f := &fakeStartup{}
 	a, q, _, tt := startupApp(t, f, "", false)
-	openLookSheet(t, tt, q, a)
+	openLookSwitches(t, tt, q, a)
 	if !tt.HasText("Start background player at login") || a.startup.atLogin {
 		t.Fatalf("no switch, or on, texts %q", tt.Texts())
 	}
@@ -143,9 +143,7 @@ func TestStartAtLoginSwitch(t *testing.T) {
 func TestTerminalSwitch(t *testing.T) {
 	f := &fakeStartup{}
 	a, q, dir, tt := startupApp(t, f, "", false)
-	openLookSheet(t, tt, q, a)
-	tt.Scroll(680, 430, 0, 2000) // the last switch
-	frames(tt, 2)
+	openLookSwitches(t, tt, q, a)
 	click(t, tt, "Use ytm in a terminal")
 	eventually(t, tt, q, "turned on", func() bool { return saved(t, a, dir).TerminalPath == fakeYtmDir })
 	click(t, tt, "Use ytm in a terminal")

@@ -21,7 +21,7 @@ func TestDiscordSwitch(t *testing.T) {
 		signedOut: true, newPresence: func() daemon.Presence { return noPresence{} },
 	})
 	tt := newTester(a)
-	openLookSheet(t, tt, q, a)
+	openLookSwitches(t, tt, q, a)
 	const label = "Show songs on Discord"
 	for _, want := range []bool{true, false} {
 		click(t, tt, label)
@@ -41,7 +41,7 @@ func TestDiscordSwitch(t *testing.T) {
 func TestDiscordSwitchRefused(t *testing.T) {
 	a, q := testApp(t)
 	tt := newTester(a)
-	openLookSheet(t, tt, q, a)
+	openLookSwitches(t, tt, q, a)
 	click(t, tt, "Show songs on Discord")
 	eventually(t, tt, q, "told", func() bool { return toasted(tt, "Couldn’t change showing songs on Discord") })
 	if a.discord.isOn {

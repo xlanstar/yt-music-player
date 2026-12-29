@@ -160,7 +160,8 @@ func (a *app) themeOptions() {
 	a.look.options = opts
 }
 
-// presetName says a built-in theme's name in the app's language.
+// presetName says a preset's name in the app's language; published color
+// schemes keep their own.
 func presetName(p theme.Preset) string {
 	switch p.ID {
 	case theme.DefaultID:
@@ -243,7 +244,8 @@ func (a *app) appearanceSheet(c *ui.Context) {
 	}
 	ty, col := &th.Type, &th.Color
 	ui.DialogBase(c, &a.look.isOpen, func(back, panel ui.Element) {
-		sheetFrame(back, panel, 600, locales.Appearance()).MaxHeight(780).Gap(th.Space(6))
+		// Fits five theme cards a row.
+		sheetFrame(back, panel, 738, locales.Appearance()).MaxHeight(780).Gap(th.Space(6))
 		sheetHeader(c, locales.Appearance(), locales.AppearanceIntro())
 		ui.Scroll(c.Key("appearance-scroll")).Grow(1).MinHeight(0).Gap(th.Space(6)).Children(func() {
 			ui.Column(c).Gap(th.Space(3)).Children(func() {
@@ -252,7 +254,7 @@ func (a *app) appearanceSheet(c *ui.Context) {
 					for i := range a.look.options {
 						a.themeCard(c, &a.look.options[i])
 					}
-				}).Row().Wrap().Gap(th.Space(2.5)).Label(locales.Theme())
+				}).Row().Wrap().AlignItems(ui.Stretch).Gap(th.Space(2.5)).Label(locales.Theme())
 				ui.Text(c, a.themesHint()).
 					FontSize(ty.Small).TextColor(col.Faint).Selectable()
 			})
@@ -305,7 +307,7 @@ func (a *app) themeCard(c *ui.Context, option *themeOption) {
 			return
 		}
 		ui.Box(c).Height(44).Radius(th.Radius.Small).Background(option.base).Draw(option.preview)
-		ui.Text(c, option.name).FontSize(th.Type.Label).FontWeight(600).SingleLine()
+		ui.Text(c, option.name).FontSize(th.Type.Label).FontWeight(600).MaxLines(2)
 	})
 }
 

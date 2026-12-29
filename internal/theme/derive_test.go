@@ -111,6 +111,20 @@ func TestPresets(t *testing.T) {
 		if _, err := readable(th); err != nil {
 			t.Errorf("%s: %v", p.ID, err)
 		}
+		c := th.Color
+		for _, pair := range []struct {
+			name   string
+			fg, bg ui.Color
+			least  float64
+		}{
+			{"toasts' lines", c.Muted, c.Inverse, legible},
+			{"errors", c.Error, c.Raised, legible},
+			{"accent on raised", c.Accent, c.Raised, 3},
+		} {
+			if r := contrastRatio(pair.fg, pair.bg); r < pair.least {
+				t.Errorf("%s: %s %.2f:1, want %v", p.ID, pair.name, r, pair.least)
+			}
+		}
 		if got, ok := PresetByID(p.ID); !ok || got.Name != p.Name {
 			t.Errorf("PresetByID(%q) = %v, %v", p.ID, got.Name, ok)
 		}

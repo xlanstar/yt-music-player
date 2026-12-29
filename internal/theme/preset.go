@@ -32,6 +32,15 @@ var presets = []Preset{
 		t.Layout.Density, t.Layout.PlayerBar = Compact, Top
 		return t
 	}},
+	{"catppuccin-frappe", "Catppuccin Frappé", catppuccinFrappe},
+	{"catppuccin-macchiato", "Catppuccin Macchiato", catppuccinMacchiato},
+	{"catppuccin-mocha", "Catppuccin Mocha", catppuccinMocha},
+	{"one-dark", "One Dark", oneDark},
+	{"dracula", "Dracula", dracula},
+	{"nord", "Nord", nord},
+	{"gruvbox-dark", "Gruvbox", gruvboxDark},
+	{"tokyo-night", "Tokyo Night", tokyoNight},
+	{"rose-pine", "Rosé Pine", rosePine},
 }
 
 // Presets returns the built-in themes, Default first. The slice is shared:

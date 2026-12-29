@@ -4,6 +4,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+### Added
+
+- Nine more themes, from well-known color schemes: Catppuccin (Frappé, Macchiato and Mocha), One Dark, Dracula, Nord, Gruvbox, Tokyo Night and Rosé Pine.
+
 ## [0.10.0] - 2026-12-29
 
 ### Added

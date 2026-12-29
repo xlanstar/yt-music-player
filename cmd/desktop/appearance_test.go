@@ -67,6 +67,15 @@ func openLookSheet(t *testing.T, tt *ui.Tester, q posts, a *app) {
 	}
 }
 
+// openLookSwitches opens the sheet scrolled to its end, where the background
+// player's switches are.
+func openLookSwitches(t *testing.T, tt *ui.Tester, q posts, a *app) {
+	t.Helper()
+	openLookSheet(t, tt, q, a)
+	tt.Scroll(680, 430, 0, 2000)
+	frames(tt, 2)
+}
+
 func TestAppearanceChoosesPreset(t *testing.T) {
 	a, q, dir := lookApp(t, nil)
 	tt := newTester(a)
