@@ -4,6 +4,8 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-29
+
 ### Added
 
 - Search suggests as you type, in the app and in `ytm`: YouTube Music's suggestions show under the search field. Pick one with ↑ and ↓ and press enter, or click it, to search for it at once; Esc closes the list.
