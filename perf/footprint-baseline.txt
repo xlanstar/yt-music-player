@@ -1,17 +1,17 @@
 # yt-music-player footprint, scripts/footprint.sh
 # source: placeholder
-# date: 2026-12-11T11:44:13Z
+# date: 2026-12-29T06:48:40Z
 # go: go version go1.27.5 darwin/arm64
 # cpu: Apple M4 Max, macOS 27.3
-# git: f68b8c8, 3 files changed
+# git: 4ecac68, 4 files changed
 # window: 1360x860 points
 # phases: one line each, key=value; frame-ms: frame times; MB: footprint(1)'s, sampled 5 times a second; gfx-MB: its unmapped graphics part
 phase=idle focus=yes shown=yes secs=3.0 frames=0 frames/min=0.0 frame-ms-median=0.0 frame-ms-max=0.0 MB-min=64 MB-mean=64 MB-max=64 gfx-MB-mean=4 gfx-MB-max=4
-phase=playing-focused focus=yes shown=yes secs=5.0 frames=145 frames/min=1739.3 frame-ms-median=0.4 frame-ms-max=2.9 MB-min=353 MB-mean=353 MB-max=353 gfx-MB-mean=252 gfx-MB-max=252
+phase=playing-focused focus=yes shown=yes secs=5.0 frames=75 frames/min=899.8 frame-ms-median=0.6 frame-ms-max=2.6 MB-min=353 MB-mean=354 MB-max=354 gfx-MB-mean=252 gfx-MB-max=252
 phase=paused focus=yes shown=yes secs=3.0 frames=0 frames/min=0.0 frame-ms-median=0.0 frame-ms-max=0.0 MB-min=64 MB-mean=64 MB-max=64 gfx-MB-mean=4 gfx-MB-max=4
-phase=idle-after-pages focus=yes shown=yes secs=3.0 frames=0 frames/min=0.0 frame-ms-median=0.0 frame-ms-max=0.0 MB-min=74 MB-mean=74 MB-max=74 gfx-MB-mean=7 gfx-MB-max=7
-phase=playing-unfocused focus=no shown=yes secs=10.0 frames=2 frames/min=12.0 frame-ms-median=9.3 frame-ms-max=9.3 MB-min=73 MB-mean=141 MB-max=347 gfx-MB-mean=64 gfx-MB-max=255
-phase=playing-minimized focus=no shown=no secs=6.0 frames=0 frames/min=0.0 frame-ms-median=0.0 frame-ms-max=0.0 MB-min=76 MB-mean=76 MB-max=77 gfx-MB-mean=7 gfx-MB-max=7
-# one frame: 1 drawn (12.7 ms), footprint 64 MB, +270 MB at its peak, held about 1.0 s
-# pages: 27 shown, idle footprint +10 MB, +0.4 MB a page
+phase=idle-after-pages focus=yes shown=yes secs=3.0 frames=0 frames/min=0.0 frame-ms-median=0.0 frame-ms-max=0.0 MB-min=71 MB-mean=71 MB-max=71 gfx-MB-mean=4 gfx-MB-max=4
+phase=playing-unfocused focus=no shown=yes secs=10.0 frames=2 frames/min=12.0 frame-ms-median=11.6 frame-ms-max=11.6 MB-min=70 MB-mean=130 MB-max=342 gfx-MB-mean=53 gfx-MB-max=252
+phase=playing-minimized focus=no shown=no secs=6.0 frames=0 frames/min=0.0 frame-ms-median=0.0 frame-ms-max=0.0 MB-min=70 MB-mean=71 MB-max=71 gfx-MB-mean=4 gfx-MB-max=4
+# one frame: 1 drawn (11.7 ms), footprint 64 MB, +271 MB at its peak, held about 1.2 s
+# pages: 27 shown, idle footprint +7 MB, +0.2 MB a page
 # end

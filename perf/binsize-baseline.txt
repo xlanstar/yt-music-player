@@ -1,24 +1,24 @@
 # yt-music-player binary sizes, scripts/binsize.sh
 # platforms: released
-# date: 2026-12-11T11:41:06Z
+# date: 2026-12-29T06:44:47Z
 # go: go1.27.5
-# git: f68b8c8, 1 files changed
+# git: 4ecac68, 0 files changed
 # format: program, platform, bytes
-desktop darwin/arm64 17564050
-ytmd darwin/arm64 8430274
-ytm darwin/arm64 10044978
-desktop darwin/amd64 19017648
-ytmd darwin/amd64 9069664
-ytm darwin/amd64 10749680
-desktop linux/amd64 17981703
-ytmd linux/amd64 10514695
-ytm linux/amd64 10494215
-desktop linux/arm64 16515335
-ytmd linux/arm64 9765127
-ytm linux/arm64 9765127
-desktop windows/amd64 19256832
-ytmd windows/amd64 8969216
-ytm windows/amd64 10759680
-desktop windows/arm64 17401856
-ytmd windows/arm64 8139776
-ytm windows/arm64 9825792
+desktop darwin/arm64 17801938
+ytmd darwin/arm64 8684946
+ytm darwin/arm64 10466530
+desktop darwin/amd64 19290480
+ytmd darwin/amd64 9330560
+ytm darwin/amd64 11200720
+desktop linux/amd64 18252039
+ytmd linux/amd64 10821895
+ytm linux/amd64 10932487
+desktop linux/arm64 16777479
+ytmd linux/arm64 10092807
+ytm linux/arm64 10158343
+desktop windows/amd64 19525632
+ytmd windows/amd64 9289728
+ytm windows/amd64 11202048
+desktop windows/arm64 17640448
+ytmd windows/arm64 8438784
+ytm windows/arm64 10230272

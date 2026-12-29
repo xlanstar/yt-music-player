@@ -38,7 +38,7 @@ The rules, why they are what they are, and how to measure.
 Numbers from `scripts/footprint.sh` (`perf/footprint-baseline.txt`: M4 Max, 1360×860 window, placeholder catalog), but for thumbnails.
 
 - Any frame makes Metal hold ~270 MB for ~1 s ("Owned physical footprint (unmapped) (graphics)", ~250 MB of it): the GPU driver's, for any GPU work (a render pass ~230 MB, a blit ~160), in a bare Metal app too, whatever the layer's settings. So idle means no frames.
-- Playing draws one frame per shown step, 15 a second while the playing song's equalizer shows (`eqStep`, focused only): ~350 MB focused, ~140 MB on average unfocused (5 s; the driver's memory goes ~1 s after a frame), ~75 MB out of sight; paused and idle draw none, ~65 MB.
+- Playing draws one frame per shown step, 15 a second while the playing song's equalizer shows (`eqStep`, focused only): ~350 MB focused, ~130 MB on average unfocused (5 s; the driver's memory goes ~1 s after a frame), ~71 MB out of sight; paused and idle draw none, ~65 MB.
 - A frame that only paints costs ~3 ms of CPU, nine tenths of it Metal's, however little it draws: the equalizer at 30 frames a second took 90 ms a second and 2000 wake-ups, at 15 it takes 45 and 1000, without one playing takes 6 and 70.
 - `MYGO_GPU=0`, MyGo's CPU renderer, plays in 88 MB but draws the whole window each frame on macOS: ~500 ms of CPU a second with the equalizer at 30 frames, ~25 without.
 - While the Lyrics tab shows timed lyrics, playing also draws a frame as each line starts, unfocused too (the user reads them beside another window), then its motion: 24 frames a line in all. A line scrolled away asks for one frame, `lyricsResume` after the last scroll, to glide back.
