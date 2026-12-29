@@ -1925,46 +1925,6 @@ func (msgs Messages) ThemeDefault() string {
 	return Catalog.Format(msgs.locale, "themeDefault", nil)
 }
 
-// ThemeMidnight says "Midnight"
-// in the language the app shows.
-func ThemeMidnight() string { return In(i18n.Locale()).ThemeMidnight() }
-
-// ThemeMidnight says "Midnight"
-// in the language of msgs.
-func (msgs Messages) ThemeMidnight() string {
-	return Catalog.Format(msgs.locale, "themeMidnight", nil)
-}
-
-// ThemeForest says "Forest"
-// in the language the app shows.
-func ThemeForest() string { return In(i18n.Locale()).ThemeForest() }
-
-// ThemeForest says "Forest"
-// in the language of msgs.
-func (msgs Messages) ThemeForest() string {
-	return Catalog.Format(msgs.locale, "themeForest", nil)
-}
-
-// ThemeOrchid says "Orchid"
-// in the language the app shows.
-func ThemeOrchid() string { return In(i18n.Locale()).ThemeOrchid() }
-
-// ThemeOrchid says "Orchid"
-// in the language of msgs.
-func (msgs Messages) ThemeOrchid() string {
-	return Catalog.Format(msgs.locale, "themeOrchid", nil)
-}
-
-// ThemeStudio says "Studio"
-// in the language the app shows.
-func ThemeStudio() string { return In(i18n.Locale()).ThemeStudio() }
-
-// ThemeStudio says "Studio"
-// in the language of msgs.
-func (msgs Messages) ThemeStudio() string {
-	return Catalog.Format(msgs.locale, "themeStudio", nil)
-}
-
 // LayoutSidebar says "Sidebar"
 // in the language the app shows.
 func LayoutSidebar() string { return In(i18n.Locale()).LayoutSidebar() }

@@ -53,7 +53,7 @@ func BenchmarkLoad(b *testing.B) {
 
 func BenchmarkSave(b *testing.B) {
 	s := saved(b)
-	v := Settings{Theme: "midnight", Layout: theme.Arrangement{PlayerBar: "top"}}
+	v := Settings{Theme: "nord", Layout: theme.Arrangement{PlayerBar: "top"}}
 	b.ReportAllocs()
 	for b.Loop() {
 		sinkErr = s.Save(v)

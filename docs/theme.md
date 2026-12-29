@@ -6,7 +6,7 @@ Dragging the gutter beside the now-playing panel sets its width, within `regions
 
 ## Presets
 
-A preset is a theme built into the player (`internal/theme/preset.go`). The player's own are `default` ([brand.md](brand.md#color)), `midnight`, `forest`, `orchid` and `studio`. The others are published color schemes, in their dark variants, as the player is always dark (so no Catppuccin Latte):
+A preset is a theme built into the player (`internal/theme/preset.go`). `default` is the player's own ([brand.md](brand.md#color)). The others are published color schemes, in their dark variants, as the player is always dark (so no Catppuccin Latte):
 
 | ID | Accent | Colors from |
 |---|---|---|

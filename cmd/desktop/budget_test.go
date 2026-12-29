@@ -51,7 +51,7 @@ var frameBudgets = map[string]frameBudget{
 	"Playlist/2000":               {21, 1170, 1, 5470},  // 20 allocs, 1096 B, 4855 KB today.
 	// The sheet's radios and segmented controls, MyGo's, built only while
 	// it is open; a disabled switch's Opacity paints a layer (MyGo 0.8).
-	"Home/Appearance": {93, 2610, 1, 5510}, // 81 allocs, 2272 B, 4675 KB today, with 14 presets and the background player's switches.
+	"Home/Appearance": {87, 2800, 1, 5780}, // 76 allocs, 2432 B, 5028 KB today, with 10 presets and the background player's switches.
 	"LikedMusic/2000": {20, 1100, 1, 5960}, // 19 allocs, 1032 B, 5285 KB today.
 	// ListState.Reorder makes each row built a drag source: 14 allocs,
 	// MyGo's (list.go's dragFrom), by the rows shown, not the queue's.

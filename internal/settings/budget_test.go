@@ -14,7 +14,7 @@ func TestBudgetLoad(t *testing.T) {
 
 func TestBudgetSave(t *testing.T) {
 	s := saved(t)
-	v := Settings{Theme: "midnight", Layout: theme.Arrangement{PlayerBar: "top"}}
+	v := Settings{Theme: "nord", Layout: theme.Arrangement{PlayerBar: "top"}}
 	// 16 allocs today.
 	budget.Allocs(t, 19, 10, func() { sinkErr = s.Save(v) })
 }

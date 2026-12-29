@@ -50,8 +50,8 @@ func TestParsePartial(t *testing.T) {
 				t.Error("an empty file is not Default")
 			}
 		}},
-		{"base", `{"base": "studio"}`, func(t *testing.T, th Theme) {
-			p, _ := PresetByID("studio")
+		{"base", `{"base": "nord"}`, func(t *testing.T, th Theme) {
+			p, _ := PresetByID("nord")
 			if th != p.Theme() {
 				t.Error("not the base preset")
 			}

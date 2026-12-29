@@ -83,26 +83,26 @@ func TestAppearanceChoosesPreset(t *testing.T) {
 		t.Fatalf("window %v, want %v", got, want)
 	}
 	openLookSheet(t, tt, q, a)
-	click(t, tt, "Midnight")
+	click(t, tt, "Nord")
 	frames(tt, 2)
-	midnight, _ := theme.PresetByID("midnight")
-	want := midnight.Theme()
+	nord, _ := theme.PresetByID("nord")
+	want := nord.Theme()
 	if a.theme != want || th != &a.theme || a.contrast != want.HighContrast() {
-		t.Fatal("Midnight is not the theme in use")
+		t.Fatal("Nord is not the theme in use")
 	}
 	tt.Key(0, ui.KeyEscape)
 	frames(tt, 2)
 	if got := windowAt(tt); got != rgba(want.Color.Base) {
-		t.Errorf("window %v, want Midnight's %v", got, rgba(want.Color.Base))
+		t.Errorf("window %v, want Nord's %v", got, rgba(want.Color.Base))
 	}
-	if got := saved(t, a, dir); got != (settings.Settings{Theme: "midnight"}) {
+	if got := saved(t, a, dir); got != (settings.Settings{Theme: "nord"}) {
 		t.Errorf("saved %+v", got)
 	}
 	// The next run starts with it.
 	b, _, _ := lookApp(t, nil)
 	b.useSettings(dir)
 	if b.theme != want {
-		t.Error("the next run did not start with Midnight")
+		t.Error("the next run did not start with Nord")
 	}
 }
 
@@ -287,8 +287,8 @@ func TestAppearanceCorruptSettings(t *testing.T) {
 		t.Error("no toast for the settings")
 	}
 	// A choice then overwrites the corrupt file.
-	a.chooseTheme("forest")
-	if got := saved(t, a, dir); got.Theme != "forest" {
+	a.chooseTheme("nord")
+	if got := saved(t, a, dir); got.Theme != "nord" {
 		t.Errorf("saved %+v", got)
 	}
 }
@@ -324,7 +324,7 @@ func TestAppearanceFailuresAreNotices(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(string(dir), 0o700) })
-	a.chooseTheme("forest")
+	a.chooseTheme("nord")
 	a.look.saver.Wait()
 	eventually(t, tt, q, "told the save failed", func() bool { return toasted(tt, "Couldn’t save your settings") })
 }
@@ -349,7 +349,7 @@ func TestAppearanceKeyboard(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyRight)
 	frames(tt, 2)
-	if a.look.set.Theme != "midnight" {
+	if a.look.set.Theme != theme.Presets()[1].ID {
 		t.Errorf("the arrows chose %q", a.look.set.Theme)
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -361,14 +361,14 @@ func TestAppearanceKeyboard(t *testing.T) {
 
 func TestAppearanceKeepsNothingWithoutDir(t *testing.T) {
 	a := idleApp(t)
-	a.chooseTheme("orchid")
+	a.chooseTheme("dracula")
 	a.look.saver.Wait()
 	if a.look.dir != "" || len(a.notices) != 0 {
 		t.Errorf("an app without a store kept its settings in %q, or failed: %v", a.look.dir, a.notices)
 	}
-	orchid, _ := theme.PresetByID("orchid")
-	if a.theme != orchid.Theme() {
-		t.Error("Orchid is not the theme in use")
+	dracula, _ := theme.PresetByID("dracula")
+	if a.theme != dracula.Theme() {
+		t.Error("Dracula is not the theme in use")
 	}
 }
 

@@ -152,30 +152,17 @@ func (a *app) themeOptions() {
 		})
 	}
 	for _, p := range theme.Presets() {
-		add(p.ID, presetName(p), p.Theme(), nil)
+		name := p.Name
+		if p.ID == theme.DefaultID {
+			// The others' names are their color schemes' own.
+			name = locales.ThemeDefault()
+		}
+		add(p.ID, name, p.Theme(), nil)
 	}
 	for _, u := range a.look.users {
 		add(u.File, u.Name, u.Theme, u.Err)
 	}
 	a.look.options = opts
-}
-
-// presetName says a preset's name in the app's language; published color
-// schemes keep their own.
-func presetName(p theme.Preset) string {
-	switch p.ID {
-	case theme.DefaultID:
-		return locales.ThemeDefault()
-	case "midnight":
-		return locales.ThemeMidnight()
-	case "forest":
-		return locales.ThemeForest()
-	case "orchid":
-		return locales.ThemeOrchid()
-	case "studio":
-		return locales.ThemeStudio()
-	}
-	return p.Name
 }
 
 func (a *app) chooseTheme(id string) {

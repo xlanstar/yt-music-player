@@ -50,7 +50,7 @@ func TestLoadCorrupt(t *testing.T) {
 func TestSaveLoad(t *testing.T) {
 	s := store(t)
 	want := Settings{
-		Theme: "midnight", Layout: theme.Arrangement{Sidebar: "right", Density: "compact"},
+		Theme: "nord", Layout: theme.Arrangement{Sidebar: "right", Density: "compact"},
 		TerminalPath: `C:\Users\ada\AppData\Local\Programs\YT Music Player`,
 	}
 	if err := s.Save(want); err != nil {
@@ -61,10 +61,10 @@ func TestSaveLoad(t *testing.T) {
 		t.Errorf("Load = %+v, %v; want %+v", got, err, want)
 	}
 	// Saving again replaces it whole and leaves no temporary file.
-	if err := s.Save(Settings{Theme: "forest"}); err != nil {
+	if err := s.Save(Settings{Theme: "dracula"}); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := s.Load(); got != (Settings{Theme: "forest"}) {
+	if got, _ := s.Load(); got != (Settings{Theme: "dracula"}) {
 		t.Errorf("Load = %+v", got)
 	}
 	entries, err := os.ReadDir(string(s))
@@ -72,8 +72,8 @@ func TestSaveLoad(t *testing.T) {
 		t.Errorf("directory holds %v, %v", entries, err)
 	}
 	// Unknown fields come from a later version, not mistakes.
-	write(t, filepath.Join(string(s), fileName), `{"theme": "orchid", "volume": 3}`)
-	if got, err := s.Load(); err != nil || got.Theme != "orchid" {
+	write(t, filepath.Join(string(s), fileName), `{"theme": "one-dark", "volume": 3}`)
+	if got, err := s.Load(); err != nil || got.Theme != "one-dark" {
 		t.Errorf("Load = %+v, %v", got, err)
 	}
 }
@@ -83,7 +83,7 @@ func TestSavePermissions(t *testing.T) {
 		t.Skip("no Unix permissions")
 	}
 	s := store(t)
-	if err := s.Save(Settings{Theme: "studio"}); err != nil {
+	if err := s.Save(Settings{Theme: "rose-pine"}); err != nil {
 		t.Fatal(err)
 	}
 	for path, want := range map[string]os.FileMode{string(s): 0o700, filepath.Join(string(s), fileName): 0o600} {
@@ -102,17 +102,17 @@ func TestSaveFailsWhole(t *testing.T) {
 		t.Skip("no Unix permissions")
 	}
 	s := store(t)
-	if err := s.Save(Settings{Theme: "forest"}); err != nil {
+	if err := s.Save(Settings{Theme: "dracula"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Chmod(string(s), 0o500); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = os.Chmod(string(s), 0o700) })
-	if err := s.Save(Settings{Theme: "orchid"}); err == nil {
+	if err := s.Save(Settings{Theme: "one-dark"}); err == nil {
 		t.Skip("the directory stayed writable, as for root")
 	}
-	if got, err := s.Load(); err != nil || got.Theme != "forest" {
+	if got, err := s.Load(); err != nil || got.Theme != "dracula" {
 		t.Errorf("Load = %+v, %v", got, err)
 	}
 }
@@ -161,11 +161,14 @@ func TestThemes(t *testing.T) {
 
 func TestResolve(t *testing.T) {
 	dusk := theme.Derive(theme.Seed{Accent: theme.Oklch(0.7, 0.1, 250)})
+	dense := theme.Default()
+	dense.Layout.Density, dense.Layout.PlayerBar = theme.Compact, theme.Top
 	users := []UserTheme{
+		{File: "dense.json", Name: "Dense", Theme: dense},
 		{File: "dusk.json", Name: "Dusk", Theme: dusk},
 		{File: "broken.json", Name: "broken", Err: errors.New("bad color")},
 	}
-	studio, _ := theme.PresetByID("studio")
+	nord, _ := theme.PresetByID("nord")
 	for _, tc := range []struct {
 		name string
 		v    Settings
@@ -173,12 +176,12 @@ func TestResolve(t *testing.T) {
 		err  string
 	}{
 		{"default", Settings{}, theme.Default(), ""},
-		{"preset", Settings{Theme: "studio"}, studio.Theme(), ""},
+		{"preset", Settings{Theme: "nord"}, nord.Theme(), ""},
 		{"user", Settings{Theme: "dusk.json"}, dusk, ""},
 		{"broken", Settings{Theme: "broken.json"}, theme.Default(), "bad color"},
 		{"gone", Settings{Theme: "gone.JSON"}, theme.Default(), "no such theme file"},
 		{"unknown preset", Settings{Theme: "neon"}, theme.Default(), "no such preset"},
-		{"preset as file", Settings{Theme: "studio.json"}, theme.Default(), "no such theme file"},
+		{"preset as file", Settings{Theme: "nord.json"}, theme.Default(), "no such theme file"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err, layoutErr := Resolve(tc.v, users)
@@ -192,7 +195,7 @@ func TestResolve(t *testing.T) {
 		})
 	}
 	// The user's layout goes over the theme's, normalized.
-	prefs := Settings{Theme: "studio", Layout: theme.Arrangement{Sidebar: "right", PlayerBar: "bottom"}}
+	prefs := Settings{Theme: "dense.json", Layout: theme.Arrangement{Sidebar: "right", PlayerBar: "bottom"}}
 	got, err, layoutErr := Resolve(prefs, users)
 	if err != nil || layoutErr != nil {
 		t.Fatal(err, layoutErr)
@@ -203,15 +206,15 @@ func TestResolve(t *testing.T) {
 		t.Errorf("layout %+v", layout)
 	}
 	// An unreadable layout keeps the theme's.
-	got, err, layoutErr = Resolve(Settings{Theme: "studio", Layout: theme.Arrangement{Sidebar: "up"}}, users)
+	got, err, layoutErr = Resolve(Settings{Theme: "dense.json", Layout: theme.Arrangement{Sidebar: "up"}}, users)
 	isLayoutErr := layoutErr != nil && strings.Contains(layoutErr.Error(), "layout: sidebar")
-	if err != nil || !isLayoutErr || got.Layout != studio.Theme().Layout {
+	if err != nil || !isLayoutErr || got.Layout != dense.Layout {
 		t.Errorf("layout %+v, %v", got.Layout, layoutErr)
 	}
 	// The panel's width goes over the theme's, within the bounds a file
 	// has.
-	for width, want := range map[float32]float32{0: studio.Theme().Layout.Panel, 400: 400, 100: 240, 9000: 520} {
-		if got, _, _ := Resolve(Settings{Theme: "studio", PanelWidth: width}, users); got.Layout.Panel != want {
+	for width, want := range map[float32]float32{0: dense.Layout.Panel, 400: 400, 100: 240, 9000: 520} {
+		if got, _, _ := Resolve(Settings{Theme: "dense.json", PanelWidth: width}, users); got.Layout.Panel != want {
 			t.Errorf("panel width %v resolved to %v, want %v", width, got.Layout.Panel, want)
 		}
 	}
@@ -221,11 +224,11 @@ func TestSaver(t *testing.T) {
 	s := store(t)
 	failed := make(chan error, 8)
 	saver := NewSaver(s, func(err error) { failed <- err })
-	for _, id := range []string{"forest", "orchid", "midnight", "studio"} {
+	for _, id := range []string{"dracula", "one-dark", "nord", "rose-pine"} {
 		saver.Save(Settings{Theme: id})
 	}
 	saver.Wait()
-	if got, err := s.Load(); err != nil || got.Theme != "studio" {
+	if got, err := s.Load(); err != nil || got.Theme != "rose-pine" {
 		t.Errorf("Load = %+v, %v", got, err)
 	}
 	if len(failed) != 0 {
@@ -233,13 +236,13 @@ func TestSaver(t *testing.T) {
 	}
 	// A file where the directory should be makes the write fail.
 	saver = NewSaver(Dir(filepath.Join(string(s), fileName)), func(err error) { failed <- err })
-	saver.Save(Settings{Theme: "forest"})
+	saver.Save(Settings{Theme: "dracula"})
 	saver.Wait()
 	if len(failed) != 1 {
 		t.Error("a failed write went untold")
 	}
 	// An empty Dir never fails, so failed may be nil.
 	saver = NewSaver("", nil)
-	saver.Save(Settings{Theme: "forest"})
+	saver.Save(Settings{Theme: "dracula"})
 	saver.Wait()
 }

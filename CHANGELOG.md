@@ -8,6 +8,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - Nine more themes, from well-known color schemes: Catppuccin (Frappé, Macchiato and Mocha), One Dark, Dracula, Nord, Gruvbox, Tokyo Night and Rosé Pine.
 
+### Changed
+
+- The themes Midnight, Forest, Orchid and Studio are gone. The app shows Default in their place until you choose another; a theme file whose `base` names one needs another.
+
 ## [0.10.0] - 2026-12-29
 
 ### Added
