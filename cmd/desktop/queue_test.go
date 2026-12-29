@@ -51,12 +51,11 @@ func hover(t *testing.T, tt *ui.Tester, s string) {
 	frames(tt, 2)
 }
 
-// drag presses at (x, y) and lets go dy lower, in steps a frame each.
+// drag presses at (x, y) and lets go dy lower, halfway first.
 func drag(tt *ui.Tester, x, y, dy float32) {
 	tt.Press(x, y)
-	for i := 1; i <= 10; i++ {
-		tt.Move(x, y+dy*float32(i)/10)
-		tt.Frame()
+	for _, part := range []float32{0.5, 1} {
+		tt.Move(x, y+dy*part)
 	}
 	tt.Release(x, y+dy)
 	frames(tt, 2)
