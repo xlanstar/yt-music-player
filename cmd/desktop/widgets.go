@@ -347,12 +347,12 @@ func (s *seekPaint) draw(p *ui.Painter, r ui.Rect) {
 	}
 }
 
-// eqPeriod is one equalizer cycle; eqStep is how often it moves. A small
-// indicator reads as dancing at 30 steps a second, a quarter of the
-// display's frames.
+// eqPeriod is one equalizer cycle; eqStep is how often it moves: a small
+// indicator reads as dancing at 15 steps a second, and each is a frame
+// (docs/performance.md#memory-on-macos).
 const (
 	eqPeriod = 1400 * time.Millisecond
-	eqStep   = 33 * time.Millisecond
+	eqStep   = 66 * time.Millisecond
 )
 
 // eqBars stand still when paused or when the desktop asks for reduced
@@ -401,8 +401,8 @@ func paintEq(p *ui.Painter, r ui.Rect, isDancing bool, col ui.Color) {
 	}
 }
 
-// eqDancing is false unless a song plays in a focused, shown window: 30
-// frames a second would hold the Metal driver's ~250 MB for as long as a song
+// eqDancing is false unless a song plays in a focused, shown window: its
+// frames would hold the Metal driver's ~250 MB for as long as a song
 // plays in the background.
 func (a *app) eqDancing() bool {
 	return a.isPlaying() && a.progress.isWatched()

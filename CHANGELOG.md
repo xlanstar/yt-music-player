@@ -12,6 +12,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - On macOS, playing takes the background player a third of the CPU it did, and paused it holds about 3 MB less memory.
 - The app holds about 30 MB less memory on Home, and 25 MB less after a look around: it loads the covers near what you see, the others as you scroll to them.
+- With the playing song's equalizer in view, the app takes half the CPU it did: the bars move 15 times a second rather than 30.
 - On macOS, one song follows another without a gap: up to 10.7 ms of silence separated them.
 - In tmux, `ytm`'s commands typed in a terminal answer in about half the time, 4 ms rather than 8, and the player in the terminal holds a little less memory.
 - In Lyrics view, the button that closes it hides as the scroll bar does: it shows while the pointer is over the view, or when you reach it with Tab. Esc closes the view either way.
