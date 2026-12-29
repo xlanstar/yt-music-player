@@ -217,11 +217,11 @@ func TestMoodPageStates(t *testing.T) {
 	wantTexts(t, tt, "R&B / Soul", "Nothing here yet")
 }
 
-// A shelf of many cards loads the covers near the view, the others as it
-// scrolls to them.
-func TestLongShelfLoadsCoversNearby(t *testing.T) {
+// A shelf loads the covers near the view, the others as it scrolls to
+// them.
+func TestShelfLoadsCoversNearby(t *testing.T) {
 	long := catalog.Shelf{Title: "Long shelf"}
-	for i := range 50 {
+	for i := range 16 {
 		id := "long-" + strconv.Itoa(i)
 		long.Items = append(long.Items, catalog.Item{Kind: catalog.ItemPlaylist, Playlist: catalog.Playlist{
 			ID: id, Name: id, Art: thumbArt(catalog.Art(id)),
@@ -239,15 +239,15 @@ func TestLongShelfLoadsCoversNearby(t *testing.T) {
 		return a.art.Get(string(long.Items[i].Playlist.Art), px) != nil
 	}
 	// Asking loads it, so each is asked of once.
-	if !isLoaded(1) || isLoaded(30) {
-		t.Fatal("want the second cover loaded, and not the thirty-first")
+	if !isLoaded(1) || isLoaded(14) {
+		t.Fatal("want the second cover loaded, and not the fifteenth")
 	}
 	settleLoads(t, tt, a, q)
 	card := find(t, tt, "long-1")
 	tt.Scroll(card.X+10, card.Y+10, 20000, 0)
 	frames(tt, 2)
 	settleLoads(t, tt, a, q)
-	if !isLoaded(49) {
+	if !isLoaded(15) {
 		t.Error("the last cover is not loaded once in view")
 	}
 }

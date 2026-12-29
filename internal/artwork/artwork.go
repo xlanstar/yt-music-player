@@ -171,6 +171,17 @@ func (l *Loader) Get(url string, px int) *Image {
 	return e.img
 }
 
+// Peek returns the image at url if memory has it at that size, neither
+// loading it nor keeping it there, for a cover out of view.
+func (l *Loader) Peek(url string, px int) *Image {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if e := l.mem[key{url, Bucket(px)}]; e != nil {
+		return e.img
+	}
+	return nil
+}
+
 // better reports whether size a suits a cover of want pixels better than
 // size b: the smallest at least as large, which the GPU scales down
 // sharply, else the largest.

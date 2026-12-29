@@ -40,13 +40,14 @@ var frameBudgets = map[string]frameBudget{
 	"Library/Songs/2000": {33, 2060, 1, 5220}, // 28 allocs, 1800 B (as 18 songs), 4532 KB today.
 	// The covers' pixels at the size they show.
 	"Library/Albums/Thumbnails": {29, 1900, 1, 9020}, // 25 allocs, 1648 B, 7840 KB today.
-	// Some 90 covers of 352 px. Each of Home's chips takes 2 allocs.
-	"Home/Feed": {30, 1160, 1, 55300}, // 27 allocs, 1024 B, 47993 KB today.
-	// 290 cards, the covers near the view loaded: all would take 184 MB.
-	"Mood/Feed": {17, 1270, 1, 61200}, // 15 allocs, 1104 B, 53189 KB today.
+	// Some 90 cards, the covers near the view loaded: all would take 48 MB.
+	// Each of Home's chips takes 2 allocs.
+	"Home/Feed": {30, 1160, 1, 14900}, // 27 allocs, 1024 B, 12923 KB today.
+	// 290 cards: all would take 184 MB.
+	"Mood/Feed": {17, 1270, 1, 29300}, // 15 allocs, 1104 B, 25477 KB today.
 	// The page's covers and those of Home artwork's memory keeps, not
 	// all those MyGo's states of Home keep (releaseBitmap).
-	"Library/Playlists/AfterFeed": {27, 1500, 1, 51600}, // 23 allocs, 1296 B, 44888 KB today.
+	"Library/Playlists/AfterFeed": {27, 1500, 1, 29400}, // 24 allocs, 1312 B, 25556 KB today.
 	"Playlist/2000":               {21, 1170, 1, 5470},  // 20 allocs, 1096 B, 4855 KB today.
 	// The sheet's radios and segmented controls, MyGo's, built only while
 	// it is open; a disabled switch's Opacity paints a layer (MyGo 0.8).

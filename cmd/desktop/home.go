@@ -224,14 +224,10 @@ func (a *app) songShelf(c *ui.Context, w float32, sh *catalog.Shelf, playAll boo
 
 func songShelfColumns(w float32) int { return columnsFor(w, 300, 1, 3) }
 
-// lazyShelf is how many cards a shelf loads the covers of at once: a mood's
-// may hold some 50, in a dozen shelves, at 0.5 MB a cover.
-const lazyShelf = 20
-
 func (a *app) cardShelf(c *ui.Context, sh *catalog.Shelf, cards []cardText) {
 	ui.Column(c).Children(func() {
 		sectionHeader(c, nil, sh.Strapline, sh.Title, "")
-		opts := cardOpts{size: th.Layout.Sized().Card, isLazy: len(sh.Items) > lazyShelf}
+		opts := cardOpts{size: th.Layout.Sized().Card}
 		shelf(c, "cards", func() {
 			for i := range sh.Items {
 				a.feedCard(c, &sh.Items[i], cards[i], opts)

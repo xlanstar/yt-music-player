@@ -56,8 +56,7 @@ var pageCases = []struct {
 	}},
 	// A Home of YouTube Music's size, beside a library of 40 playlists.
 	{"Home/Feed", useFeed},
-	// A mood of YouTube Music's size, whose long shelves load the covers
-	// near the view (lazyShelf).
+	// A mood of YouTube Music's size.
 	{"Mood/Feed", useFeedMood},
 	// The library's playlists after that Home (pageVisits).
 	{"Library/Playlists/AfterFeed", useFeed},

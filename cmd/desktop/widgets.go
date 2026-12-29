@@ -501,9 +501,6 @@ func playBadge(c *ui.Context, size float32, shown bool) ui.Element {
 type cardOpts struct {
 	size    float32
 	isRound bool
-	// isLazy asks for the cover only near the view, for a shelf of many
-	// (lazyShelf).
-	isLazy bool
 }
 
 // cardClick is what a click on a card asks for.
@@ -515,7 +512,8 @@ const (
 	cardPlay
 )
 
-// coverMargin is how far out of view a lazy cover starts to load, in DIPs.
+// coverMargin is how far out of view a card's cover starts to load, in
+// DIPs (docs/performance.md#memory-on-macos).
 const coverMargin = 400
 
 // mediaCard is a cover over its title. Hovered, one that is not round, an
@@ -533,14 +531,13 @@ func mediaCard(c *ui.Context, key any, art catalog.Art, title, sub string, opts 
 	if isRound {
 		radius = th.Radius.Pill
 	}
-	if opts.isLazy && !card.InViewMargin(coverMargin) {
-		art = ""
-	}
+	// Stretched cards are a List's, which builds only rows near the view.
+	isNear := size == 0 || !art.IsURL() || card.InViewMargin(coverMargin)
 	click := cardNone
 	card.Children(func() {
 		// The cover rises in the layout, not as a pose: a cover clips its
 		// motif, and MyGo draws a moved clip through a mask texture it keeps.
-		artBox := coverArt(c, art, size, radius).Top(-4*lift).
+		artBox := lazyCoverArt(c, art, size, radius, isNear).Top(-4*lift).
 			Shadow(0, 8+10*lift, 28, -4, th.Color.Shadow.Alpha(0.35+0.2*lift))
 		artBox.Children(func() {
 			if isRound {

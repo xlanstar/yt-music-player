@@ -143,8 +143,9 @@ func releaseBitmap(bitmap any) {
 }
 
 // thumbnail returns art's bitmap for box, a cover w DIPs wide (0 if
-// stretched), or nil while it loads.
-func thumbnail(c *ui.Context, box ui.Element, art catalog.Art, w float32) *ui.Bitmap {
+// stretched), or nil while it loads. One that is not near the view is not
+// loaded, only shown if memory has it.
+func thumbnail(c *ui.Context, box ui.Element, art catalog.Art, w float32, isNear bool) *ui.Bitmap {
 	if thumbs == nil || !art.IsURL() {
 		return nil
 	}
@@ -154,7 +155,11 @@ func thumbnail(c *ui.Context, box ui.Element, art catalog.Art, w float32) *ui.Bi
 	if w <= 0 {
 		return nil
 	}
-	img := thumbs.Get(string(art), int(math.Ceil(float64(w*artScale))))
+	get := thumbs.Get
+	if !isNear {
+		get = thumbs.Peek
+	}
+	img := get(string(art), int(math.Ceil(float64(w*artScale))))
 	if img == nil {
 		return nil
 	}
@@ -193,13 +198,18 @@ func stretchedWidth(c *ui.Context, box ui.Element, art catalog.Art) float32 {
 
 // coverArt is a square of side size; 0 stretches it across its parent.
 func coverArt(c *ui.Context, art catalog.Art, size, radius float32) ui.Element {
+	return lazyCoverArt(c, art, size, radius, true)
+}
+
+// lazyCoverArt is coverArt, loading a thumbnail only while isNear.
+func lazyCoverArt(c *ui.Context, art catalog.Art, size, radius float32, isNear bool) ui.Element {
 	box := ui.Box(c).Shrink(0).Radius(radius)
 	if size > 0 {
 		box.Size(size, size)
 	} else {
 		box.AspectRatio(1)
 	}
-	bitmap := thumbnail(c, box, art, size)
+	bitmap := thumbnail(c, box, art, size, isNear)
 	cv := coverOf(art)
 	if bitmap != nil {
 		// The image rounds its own corners in its shader, even turned: a

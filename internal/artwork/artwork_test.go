@@ -325,6 +325,36 @@ func TestMemoryBudgetKeepsWhatIsOnScreen(t *testing.T) {
 	})
 }
 
+// Peeked at in every frame, as a cover out of view is, an image is neither
+// loaded nor kept on screen.
+func TestPeekNeitherLoadsNorKeeps(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s := newServer(t)
+		l, q := newLoader(t, s, Options{MemoryBytes: 96 * 96 * 4})
+		a, b := s.URL+"/a.png", s.URL+"/b.png"
+		if l.Peek(a, 96) != nil || l.IsBusy() {
+			t.Fatal("Peek loads")
+		}
+		load := func(u string) {
+			l.Get(u, 96)
+			waitIdle(t, l)
+			q.wait(t)
+		}
+		load(a)
+		if l.Peek(a, 96) == nil {
+			t.Fatal("Peek misses an image in memory")
+		}
+		for range 3 {
+			l.NextFrame()
+			l.Peek(a, 96)
+		}
+		load(b)
+		if l.Peek(a, 96) != nil || l.Peek(b, 96) == nil {
+			t.Error("want the image only peeked at evicted for the one got")
+		}
+	})
+}
+
 func TestMemoryBudgetEvictsWhatAPageLeftShowed(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newServer(t)
