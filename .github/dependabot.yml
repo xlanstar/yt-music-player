@@ -20,7 +20,8 @@ updates:
       go:
         update-types: [minor, patch]
     # Replaced by third_party/go-runewidth, generated from this version
-    # (docs/architecture.md): a bump alone would leave the table behind.
+    # (docs/architecture.md): a bump alone would leave the table behind. x/ansi
+    # can still raise it: prek's go-runewidth hook then fails.
     ignore:
       - dependency-name: github.com/mattn/go-runewidth
 

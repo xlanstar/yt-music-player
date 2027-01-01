@@ -47,5 +47,5 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 )
 
-// A table of 19 KB for upstream's 2.2 MB (docs/architecture.md#ytm-and-the-tui).
+// A table of 19 KB for upstream's 1.1 MB (docs/architecture.md#ytm-and-the-tui).
 replace github.com/mattn/go-runewidth => ./third_party/go-runewidth
