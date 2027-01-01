@@ -7,6 +7,7 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 ### Added
 
 - Nine more themes, from well-known color schemes: Catppuccin (Frappé, Macchiato and Mocha), One Dark, Dracula, Nord, Gruvbox, Tokyo Night and Rosé Pine.
+- On Windows, winget now has the app: `winget install xlanstar.YTMusicPlayer`.
 
 ### Changed
 

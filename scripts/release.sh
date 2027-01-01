@@ -382,10 +382,7 @@ winget() {
 	# Each version's manifests are in a directory of the package's.
 	if ! versions=$(gh api "repos/microsoft/winget-pkgs/contents/manifests/x/xlanstar/YTMusicPlayer" \
 		--jq '.[] | select(.type == "dir") | .name' 2>"$tmp/err"); then
-		grep -q 'HTTP 404' "$tmp/err" || die "cannot list winget-pkgs' $winget_package: $(cat "$tmp/err")"
-		# Until its first version is merged, which komac update needs.
-		echo "winget-pkgs has no $winget_package yet: submit its first version by hand (docs/release.md#winget)." >&2
-		return
+		die "cannot list winget-pkgs' $winget_package: $(cat "$tmp/err")"
 	fi
 	if printf '%s\n' "$versions" | grep -qx "$1"; then
 		echo "winget-pkgs already has $winget_package $1."

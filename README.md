@@ -81,7 +81,13 @@ sudo apt update && sudo apt install yt-music-player
 
 ### Windows
 
-Windows 10 or later, x64 or Arm. Download the `-setup.exe` from [Releases](../../releases/latest).
+Windows 10 or later, x64 or Arm.
+
+```powershell
+winget install xlanstar.YTMusicPlayer
+```
+
+Or download the `-setup.exe` from [Releases](../../releases/latest).
 
 > [!NOTE]
 > The setup isn't code-signed: in SmartScreen, choose *More info → Run anyway*.

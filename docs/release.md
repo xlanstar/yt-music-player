@@ -148,22 +148,10 @@ gh secret set MYGO_UPDATER_PRIVATE_KEY --env release < <dir>/mygo-update.key
 
 ## winget
 
-Not in winget yet: [the first version's pull request](https://github.com/microsoft/winget-pkgs/pull/501644) waits for a moderator. Once it is merged, offer the command in README's Install and as Windows' `command` in `website/src/lib/site.ts`.
-
 `winget install xlanstar.YTMusicPlayer` installs the setup for the machine's architecture, per user, as the downloads do; winget accepts it unsigned.
 
 - `scripts/release.sh winget X.Y.Z` has [komac](https://github.com/russellbanks/Komac) open a pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) with the published setups, from the latest merged version's manifests: nothing when winget-pkgs has the version, and in the workflow nothing when a pull request for it exists already (elsewhere komac asks). winget-pkgs' checks and moderators then merge it.
 - The app updates itself, also when winget installed it, and rewrites the version that Settings → Apps shows, which winget compares: `winget upgrade` updates only an app that did not.
-- `komac update` needs a version in winget-pkgs: until the first is merged, `winget` only says so. Submit it once, by hand, for the latest release, and answer komac's questions (`Scope` is `user`):
-
-```sh
-url=https://github.com/xlanstar/yt-music-player/releases/download/vX.Y.Z/YT-Music-Player-X.Y.Z-windows
-komac new xlanstar.YTMusicPlayer --version X.Y.Z --urls "$url-amd64-setup.exe" "$url-arm64-setup.exe" \
-  --package-locale en-US --publisher xlanstar --package-name "YT Music Player" --moniker yt-music-player \
-  --publisher-url https://github.com/xlanstar --package-url https://github.com/xlanstar/yt-music-player \
-  --license MIT --license-url https://github.com/xlanstar/yt-music-player/blob/main/LICENSE \
-  --short-description "A lightweight YouTube Music player" --submit   # with WINGET_TOKEN as the token it asks for
-```
 
 ## The package repository
 
