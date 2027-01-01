@@ -141,8 +141,8 @@ A stream that fails once loaded is resolved anew, once; a song that cannot play 
 - `suggestions.go`: the searches suggested while typing, rows of the search page's header, on half of the free rows at most; enter or a click takes one, and ends typing.
 - `termimage`: images in a terminal (Kitty's Unicode placeholders, iTerm2, Sixel, half blocks): detection, encoders and the marks that splice overlays into frames, no I/O.
 - The TUI's covers: `tui/probe.go` (detection), `tui/covers.go` (loads, encodes, the overlays' tables), `tui/termout.go` (the terminal Bubble Tea writes to).
-- `third_party/go-runewidth` stands in for go-runewidth through go.mod's `replace`: only x/ansi links it, into ytm alone, and upstream fills a 2.2 MB table at the first rune past U+02FF. Ours is 19 KB of constants giving every rune upstream's width (`TestRuneWidths` holds their SHA-256), with only the API x/ansi uses.
-- Its `go generate` rebuilds the table from upstream at the version go.mod requires, which `gen/go.mod` must name too: regenerate when x/ansi needs a newer one. Once upstream's table costs no memory, delete the `replace` and the directory; `TestRuneWidths` must still pass.
+- `third_party/go-runewidth` stands in for go-runewidth through go.mod's `replace`: only x/ansi links it, into ytm alone, and upstream fills a 1.1 MB table at the first rune past U+02FF. Ours is 19 KB of constants giving every rune upstream's width (`TestRuneWidths` holds their SHA-256), with only the API x/ansi uses.
+- Its `go generate` rebuilds the table from upstream at the version go.mod requires, which `gen/go.mod` must name too: regenerate when x/ansi needs a newer one; `prek` checks it. Once upstream's table costs no memory, delete the `replace` and the directory; `TestRuneWidths` must still pass.
 
 ## ytmd
 

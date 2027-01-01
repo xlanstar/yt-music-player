@@ -13,6 +13,10 @@ What changes for users, by version ([Semantic Versioning](https://semver.org)). 
 
 - The themes Midnight, Forest, Orchid and Studio are gone. The app shows Default in their place until you choose another; a theme file whose `base` names one needs another.
 
+### Fixed
+
+- In a terminal of 256 colors, `ytm`'s covers show strong pinks as pink; they were gray.
+
 ## [0.10.0] - 2026-12-29
 
 ### Added

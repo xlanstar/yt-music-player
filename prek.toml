@@ -87,6 +87,15 @@ entry = "sh -c 'go tool mygo generate . >/dev/null && git diff --exit-code -- lo
 files = '^(locales/|mygo\.json$)'
 pass_filenames = false
 
+# x/ansi can raise go-runewidth past the version its table is from.
+[[repos.hooks]]
+id = "go-runewidth"
+name = "go-runewidth's width table (go generate)"
+language = "system"
+entry = "sh -c 'cd third_party/go-runewidth && go generate . >/dev/null && git diff --exit-code -- .'"
+files = '^(go\.mod$|third_party/go-runewidth/)'
+pass_filenames = false
+
 # The test hooks run the whole module, on whatever builds or tests read:
 # go.mod and go.sum, testdata, the embedded icons and catalogs, not only
 # Go files; the tests also check the systemd unit Linux packages ship.

@@ -1,6 +1,6 @@
 // Package runewidth stands in for github.com/mattn/go-runewidth (MIT,
 // Yasuhiro Matsumoto: LICENSE) through go.mod's replace: upstream fills a
-// 2.2 MB table on the first rune past U+02FF, a sixth of ytm's footprint.
+// 1.1 MB table on the first rune past U+02FF, a tenth of ytm's footprint.
 // It has what the build uses, x/ansi's Condition and RuneWidth, over
 // tables gen derives from upstream, rune by rune
 // (docs/architecture.md#ytm-and-the-tui).
